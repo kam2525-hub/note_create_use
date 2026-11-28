@@ -135,6 +135,7 @@ def main():
     parser.add_argument("--comment", default="", help="Comment text (overrides [固定コメント案])")
     parser.add_argument("--post-comment", action="store_true", help="Post comment after upload (requires unlisted/public & force-ssl scope)")
     parser.add_argument("--comment-only", action="store_true", help="Only post comment to --video-id without uploading a video")
+    parser.add_argument("--update-metadata", action="store_true", help="Update title/description/tags of --video-id without uploading")
     parser.add_argument("--tags", default="Shorts,ミニゲーム,ブラウザゲーム,個人開発", help="Comma-separated tags")
     parser.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     args = parser.parse_args()
@@ -160,6 +161,26 @@ def main():
 
     youtube = get_youtube_service()
 
+    if args.update_metadata:
+        if not args.video_id:
+            raise ValueError("--video-id is required with --update-metadata")
+        if not title:
+            raise ValueError("Video title is required via --title or --metadata-file")
+        youtube.videos().update(
+            part="snippet",
+            body={
+                "id": args.video_id,
+                "snippet": {
+                    "title": title[:100],
+                    "description": desc,
+                    "tags": tags,
+                    "categoryId": "20",
+                },
+            },
+        ).execute()
+        print(f"Updated metadata for {args.video_id}: {title[:100]}")
+        return
+
     if args.comment_only:
         if not args.video_id:
             raise ValueError("--video-id is required with --comment-only")
@@ -167,7 +188,7 @@ def main():
         return
 
     if not args.video:
-        raise ValueError("--video is required unless --comment-only is set")
+        raise ValueError("--video is required unless --comment-only or --update-metadata is set")
     if not title:
         raise ValueError("Video title is required via --title or --metadata-file")
 

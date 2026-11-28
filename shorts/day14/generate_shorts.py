@@ -329,7 +329,11 @@ def draw_overlay(frame_img, t, total_dur, hook_top, sub_lines, seg_start, pulse,
         alpha = int(130 * (gy / 380.0) ** 1.4)
         draw.rectangle((0, H - 380 + gy, W, H - 380 + gy + 14), fill=(28, 25, 23, alpha))
 
-    # 0.0s Instant Visual Top Hook (NO "Day 14" clutter at top, pure swipe-stopper!)
+    # Compact DAY 14 corner badge (non-intrusive, series identity)
+    draw.rounded_rectangle((34, 34, 188, 80), radius=12, fill=(217, 119, 6, 235), outline=(255, 255, 255, 230), width=2)
+    draw.text((54, 42), "DAY 14", font=fonts["mini"], fill=(255, 255, 255, 255))
+
+    # 0.0s Instant Visual Top Hook (pure swipe-stopper!)
     if hook_top:
         draw_rich_line(W // 2, 96, hook_top, fonts["hook"], outer=15, inner=6)
 

@@ -21,9 +21,14 @@ on:
         default: true
         type: boolean
       video_id:
-        description: "Optional existing YouTube video ID to post comment only (skips render & upload)"
+        description: "Optional existing YouTube video ID (skips render & upload)"
         required: false
         default: ""
+      update_metadata:
+        description: "When video_id is set, update title/description/tags instead of posting a comment"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   render-and-upload:
@@ -98,7 +103,7 @@ jobs:
             $EXTRA_FLAG
 
       - name: Post comment only to existing video ${{ inputs.video_id }}
-        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != ''
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && !inputs.update_metadata
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -110,5 +115,21 @@ jobs:
           fi
           python3 scripts/upload_youtube.py \
             --comment-only \
+            --video-id "${{ inputs.video_id }}" \
+            --metadata-file "$META_FILE"
+
+      - name: Update metadata on existing video ${{ inputs.video_id }}
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && inputs.update_metadata
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          META_FILE="shorts/day${{ inputs.day }}/youtube_metadata.txt"
+          if [ ! -f "$META_FILE" ]; then
+            META_FILE="shorts/day${{ inputs.day }}/output/youtube_metadata.txt"
+          fi
+          python3 scripts/upload_youtube.py \
+            --update-metadata \
             --video-id "${{ inputs.video_id }}" \
             --metadata-file "$META_FILE"
