@@ -907,7 +907,7 @@
 
     if (sim.phase === 'lifting') {
       // 引き上げ速度計算
-      const activeLift = sim.lifting ? Math.max(0.45, sim.liftSpeedInput) : 0;
+      const activeLift = sim.lifting ? Math.max(0.32, sim.liftSpeedInput) : 0;
       if (activeLift > 0) {
         const liftRate = activeLift * 0.48;
         sim.cupY += liftRate * dt;
@@ -1095,6 +1095,11 @@
     },
     forceLand(offsetMm = 0.12) {
       const tr = TIERS[sim.tierIdx];
+      splatChunks.forEach((c) => { c.visible = false; c.userData.landed = false; });
+      puddingRoot.scale.set(1, 1, 1);
+      puddingRoot.rotation.set(0, 0, 0);
+      sim.leanX = 0;
+      sim.suction = Math.min(sim.suction, 0.42);
       sim.phase = 'lifting';
       sim.cupX = offsetMm / 28.0;
       sim.cupY = tr.releaseH + 0.1;

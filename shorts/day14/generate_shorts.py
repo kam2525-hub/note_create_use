@@ -464,11 +464,11 @@ def main():
             elif f_idx == int(0.85 * fps):
                 cdp.eval_js("window.__shortsDemo.forceSplat('ブチッ!! 真空破裂ベチャァ!!', '勢いよく引きすぎて大惨事ｗ');")
             elif f_idx == int(3.20 * fps):
-                cdp.eval_js("window.__shortsDemo.startTier(3); window.__shortsDemo.snap(); window.__shortsDemo.setLift(true, 0.58, 0.01);")
+                cdp.eval_js("window.__shortsDemo.startTier(3); window.__shortsDemo.snap(); window.__shortsDemo.setLift(true, 0.38, 0.01);")
             elif f_idx == int(6.20 * fps):
                 cdp.eval_js("window.__shortsDemo.forceLand(0.24);")
             elif f_idx == int(8.60 * fps):
-                cdp.eval_js("window.__shortsDemo.startTier(4); window.__shortsDemo.snap(); window.__shortsDemo.setLift(true, 0.56, 0.003);")
+                cdp.eval_js("window.__shortsDemo.startTier(4); window.__shortsDemo.snap(); window.__shortsDemo.setLift(true, 0.36, 0.003);")
             elif f_idx == int(10.60 * fps):
                 cdp.eval_js("window.__shortsDemo.forceLand(0.08);")
 
