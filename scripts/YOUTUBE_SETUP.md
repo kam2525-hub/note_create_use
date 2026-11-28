@@ -14,8 +14,7 @@
    pip install google-api-python-client google-auth-oauthlib
    python3 scripts/upload_youtube.py \
      --video shorts/day01/output/day01_short.mp4 \
-     --title "99%が3回目でミスる鬼ゲー作ったｗ【無料ブラウザゲーム】 #Shorts" \
-     --description-file notes/day01/youtube_metadata.txt
+     --metadata-file shorts/day01/youtube_metadata.txt \
+     --privacy unlisted --post-comment
    ```
-6. 初回だけブラウザが開くので YouTube チャンネルのあるアカウントで許可すると、`private`（非公開）状態で YouTube Studio にアップロードされます。
-7. あなたは **YouTube Studio を開いて中身を確認し、「公開」を押すだけ** です。
+6. 初回だけブラウザが開くので YouTube チャンネルのあるアカウントで許可すると、YouTube Studio にアップロードされます（`--privacy private` だと YouTube API の仕様上コメント投稿ができないため、ゲームのURLや説明をコメントにも自動投稿したい場合は `--privacy unlisted` にして Studio で「公開」に切り替えてください。なお、コメントの「ピン留め固定」は API 非対応のため Studio で手動操作が必要です）。

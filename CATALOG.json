@@ -10,7 +10,6 @@
       "genre": "タイミングアクション / 反射神経",
       "core_mechanic": "左右に往復するレーザーバーが中央ゾーンに重なった瞬間に1タップ（5連続FEVER・赤TRAP回避あり）",
       "game_path": "games/day01-just-slash/index.html",
-      "note_path": "notes/day01/note_draft.md",
       "shorts_script": "shorts/day01/generate_shorts.py"
     },
     {
@@ -22,7 +21,6 @@
       "genre": "ローグライト反射ブロック崩し",
       "core_mechanic": "角度をなぞって発射する物理反射ショット＋BOMB/PRISM連鎖＋ウェーブ毎の3択スキル強化ビルド",
       "game_path": "games/day02-angle-breaker/index.html",
-      "note_path": "notes/day02/note_draft.md",
       "shorts_script": "shorts/day02/generate_shorts.py"
     },
     {
@@ -34,7 +32,6 @@
       "genre": "時間停止ワープ斬撃アクション",
       "core_mechanic": "ホールドで時間停止→ドラッグして離すと瞬間ワープ斬り＋見切り回避＋4種刀スタイル解放・チップ強化・実績12種",
       "game_path": "games/day03-blink-slash/index.html",
-      "note_path": "notes/day03/note_draft.md",
       "shorts_script": "shorts/day03/generate_shorts.py"
     },
     {
@@ -46,7 +43,6 @@
       "genre": "一人称3Dスポーツアクション / 11人抜きサッカー",
       "core_mechanic": "一人称POV視点で360°自由移動（スタート地点は自分が動くまで相手待機）＋4大必殺ドリブル技（アクセルバースト・ダブルタッチ・360°回転ルーレット・頭上ヒールリフト）＋3難易度（イージー/ノーマル/ベリーハード）で猛プレスを突破し、いつでも好きな軌道でバナナカーブ＆ループシュートを決める11人抜きサッカー",
       "game_path": "games/day04-eleven-dribble/index.html",
-      "note_path": "notes/day04/note_draft.md",
       "shorts_script": "shorts/day04/generate_shorts.py"
     },
     {
@@ -58,7 +54,6 @@
       "genre": "群衆増殖ゲート・超爽快ハイパーカジュアルランナー",
       "core_mechanic": "左右スワイプだけで青軍団が自動連射しながら突撃！赤のマイナスゲートを撃って青のプラスに反転させ、×2/×3/×4ゲート・3WAY拡散砲＆巨人召喚タル・FEVERモードで大群を数百人へ爆増させ、敵軍団＆巨大ボスを押し潰す純ドーパミン増殖アクション",
       "game_path": "games/day05-crowd-999/index.html",
-      "note_path": "notes/day05/note_draft.md",
       "shorts_script": "shorts/day05/generate_shorts.py"
     },
     {
@@ -70,7 +65,6 @@
       "genre": "Three.js 一人称3Dボクシング / 厳格タイミングカウンターアクション",
       "core_mechanic": "Three.js立体3Dキャラ＆立体3Dグローブ×黒背景ネオンリング！0フレーム遅延スワイプで左右・下ダック・上アッパーを使い分け、2本指同時押し（PC: Shift/右クリック）で3Dガード＆直前JUST PARRY！相手の3Dガードはアッパーでガードブレイク、赤のダック狩りアッパーは横見切り、緑のワイド薙ぎ払いは下ダックで攻略！最初から選べる4難度×各5試合（全20強敵）",
       "game_path": "games/day06-counter-ko-3d/index.html",
-      "note_path": "notes/day06/note_draft.md",
       "shorts_script": "shorts/day06/generate_shorts.py"
     },
     {
@@ -82,7 +76,6 @@
       "genre": "Three.js 一人称3Dパルクール / 高速斬撃アクション",
       "core_mechanic": "一人称3D視点でサイバー刀を構えてネオン屋上を音速疾走！0フレームスワイプ移動・2段ジャンプ・スライディング・壁走りに加え、引きつけて斬るJUST SLASH（3D真っ二つ切断）・敵弾パリィ反射・無敵OVERDRIVE・スタイルランク(D〜PHANTOM)を搭載。さらに160m到達で紅蓮の満月と鳥居がそびえる専用異界ステージ『紅蓮ノ社』へワープし、巨大ボス『紅蓮の機神・KUROGANE』の衝撃波回避＆突進弾き返し(CLASH)→超高速連打(RUSH)→一閃両断フィニッシャーで撃破して3択サイバーMOD能力を覚醒させる",
       "game_path": "games/day07-phantom-rush-3d/index.html",
-      "note_path": "notes/day07/note_draft.md",
       "shorts_script": "shorts/day07/generate_shorts.py"
     },
     {
@@ -94,7 +87,6 @@
       "genre": "Three.js 一人称3Dバレーボール / スポーツアクション",
       "core_mechanic": "Three.js一人称POV視点＆完全ボール追従カメラ！レシーブ直前のスローモーション中に『オーバー』と『アンダー（ダイブ対応）』を選んでAパスを繋ぎ、レフト/速攻/ライト＆ツーアタックを打ち分ける司令塔トス、大ジャンプ＆空中スローで150km/h級トップスピンを叩き込むスパイク＆軟打フェイント、トスアップ→助走→踏み切りジャンプの本格ジャンプサーブ、ドシャットブロックまで全操作！スマホ親指最適化UI・全国大会4戦＋技別特訓モード搭載",
       "game_path": "games/day08-ace-spike-3d/index.html",
-      "note_path": "notes/day08/note_draft.md",
       "shorts_script": "shorts/day08/generate_shorts.py"
     },
     {
@@ -106,7 +98,6 @@
       "genre": "Three.js 一人称3Dアーケードシューティング / 20種ランダム武器ルーレット",
       "core_mechanic": "指1本（マウス1つ）で狙って撃ちまくる本格アーケード一人称3Dシューティング！全20種の完全別3Dモデル武器（精密ピストル・二丁拳銃・両手ダブルバレル散弾・盾貫通3点バースト・対物スナイパー・6銃身バルカン・両手プラズマバルカン・6連グレネード・4連追尾ロケット・火炎放射器・敵を70%スロー化する冷凍ビーム・5連鎖テスラ電撃砲・3回跳弾ノコギリ・電磁レール砲・重力ブラックホール砲・衛星軌道レーザー・敵弾も斬り落とすサイバー刀・全効果発動カオスオムニガン）が9.5秒ごとに強制ランダム切替！OVERDRIVEで現武器ロック＆超連射、盾兵・赤レーザースナイパー・特攻ドローン・3種巨大ボス＆全8種シナジーMOD覚醒！縦画面＆横画面フル対応",
       "game_path": "games/day09-overclock-gunner-3d/index.html",
-      "note_path": "notes/day09/note_draft.md",
       "shorts_script": "shorts/day09/generate_shorts.py"
     },
     {
@@ -118,7 +109,6 @@
       "genre": "バカ物理×ダダサバイバー風ローグライト立ち幅跳び",
       "core_mechanic": "1プレイ限りのレベルアップ＆3択スキル進化!! 立ち幅跳びから空中で「おならジェット噴射」し、空を飛ぶ敵群を倒してXPジェムを回収→追尾おなら弾・回転焼き芋・悪臭ガスオーラ・サンダーすかし・ロケット推進屁など全7種スキルをLv.5超進化EVOへ覚醒させながら砂場→富士山→宇宙まで飛距離を競う！別モードのチュートリアル・全16種おなら図鑑・Web Audio屁シンセ搭載",
       "game_path": "games/day10-onara-long-jump/index.html",
-      "note_path": "notes/day10/note_draft.md",
       "shorts_script": "shorts/day10/generate_shorts.py"
     },
     {
@@ -130,7 +120,6 @@
       "genre": "Three.js 一人称3Dバドミントン / スポーツアクション",
       "core_mechanic": "Three.js一人称POV視点＆バドミントン専用空気抵抗物理（初速400km/h級スマッシュ＆急落クリア・ヘアピン軌道）！ショート/ロングサーブから、高い球には大ジャンプ＋空中スローで狙い撃つジャンプスマッシュ＆カットドロップ、ネット前のドロップにはスローモーション中にヘアピンorロブを選択、相手の強打にはカウンタードライブorダイブレシーブで逆襲！ストーリー全5章（EASY〜鬼）・技別特訓4種・オンライン1vs1対戦対応",
       "game_path": "games/day11-sky-smash-3d/index.html",
-      "note_path": "notes/day11/note_draft.md",
       "shorts_script": "shorts/day11/generate_shorts.py"
     },
     {
@@ -142,7 +131,6 @@
       "genre": "Three.js 一人称3D物理アクション / 極限割り箸割り",
       "core_mechanic": "Three.js一人称3Dアリーナで割り箸を両手で握り、左右に揺れ動く緑帯テンションゲージを維持しながら下へ割る！赤ゾーン過負荷で横折れ即死「ポキッ!!」、時間切れで「麺が伸びた」、3Dの節（フシ）＆凶悪木目へ左右逆ステアで「⚡ JUST節見切り!!」を発動し0.01%精度で50.00% : 50.00%を目指す！5段階鬼難度・3D断面ターンテーブル保存・Googleスプレッドシート(GAS)全国ランキング対応",
       "game_path": "games/day12-waribashi-3d/index.html",
-      "note_path": "notes/day12/note_draft.md",
       "shorts_script": "shorts/day12/generate_shorts.py"
     },
     {
@@ -154,7 +142,6 @@
       "genre": "Three.js 一人称3D物理アクション / カップ焼きそば湯切り",
       "core_mechanic": "明るい昼間のキッチンシンクでカップ焼きそばを傾けてお湯を切り、終盤は『ひと振り』で表面張力の残り数滴を切って残湯0.00mL＆麺流出0本(S+)を狙うシンプル極限湯切り！傾けすぎると『蓋ペロッ!! 麺ドバァァ!!』で高密度ちぢれ麺とキャベツがシンク排水口へ全流出！ピンクノイズ3層ASMR水流＆水泡音・並盛〜激辛〜極の全5種カップ・Googleスプレッドシート(GAS)全国ランキング対応",
       "game_path": "games/day13-yugiri-3d/index.html",
-      "note_path": "notes/day13/note_draft.md",
       "shorts_script": "shorts/day13/generate_shorts.py"
     },
     {

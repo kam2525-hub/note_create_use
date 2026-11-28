@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
 """
-Upload a Shorts MP4 to YouTube Studio as PRIVATE (draft) via YouTube Data API v3,
-so the creator only needs to review and click Publish in YouTube Studio.
+Upload a Shorts MP4 to YouTube Studio via YouTube Data API v3,
+and optionally post the game URL & description as a top-level comment.
+
+NOTE on YouTube Data API v3 limitations:
+  - Video description (title / description / tags) ALWAYS works on `private` uploads.
+  - Posting a comment (`commentThreads.insert`) requires:
+      1) OAuth scope `https://www.googleapis.com/auth/youtube.force-ssl`
+      2) Video privacy status `unlisted` or `public` (YouTube API forbids comments on `private` videos).
+  - Pinning a comment is NOT supported by YouTube Data API v3 and must be clicked manually in Studio.
 
 Supports BOTH:
   1. GitHub Actions / headless env vars:
@@ -15,7 +22,10 @@ import os
 import re
 from pathlib import Path
 
-SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+]
 SCRIPT_DIR = Path(__file__).resolve().parent
 CLIENT_SECRET = SCRIPT_DIR / "client_secret.json"
 TOKEN_FILE = SCRIPT_DIR / "youtube_token.json"
@@ -32,13 +42,13 @@ def get_youtube_service():
     rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
 
     if cid and csec and rtok:
+        # Leave scopes=None so existing refresh tokens (upload-only OR upload+force-ssl) both refresh cleanly.
         creds = Credentials(
             token=None,
             refresh_token=rtok,
             token_uri="https://oauth2.googleapis.com/token",
             client_id=cid,
             client_secret=csec,
-            scopes=SCOPES,
         )
         creds.refresh(Request())
         return build("youtube", "v3", credentials=creds)
@@ -80,42 +90,87 @@ def parse_metadata_file(path: Path):
 
     title = sections.get("YouTube Shorts タイトル", "").splitlines()[0].strip() if "YouTube Shorts タイトル" in sections else ""
     desc = sections.get("YouTube Shorts 説明文", "")
+    comment = sections.get("固定コメント案", "")
     tags_raw = sections.get("タグ（カンマ区切り）", "")
     tags = [t.strip() for t in tags_raw.split(",") if t.strip()]
-    return title, desc, tags
+    return title, desc, tags, comment
+
+
+def post_top_level_comment(youtube, video_id: str, comment_text: str):
+    if not comment_text.strip():
+        print("Skipping comment: comment text is empty.")
+        return
+    try:
+        res = youtube.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": comment_text.strip(),
+                        }
+                    },
+                }
+            },
+        ).execute()
+        cid = res.get("id", "")
+        print(f"Posted comment on {video_id}: {cid}")
+    except Exception as exc:
+        print(
+            f"[WARN] Could not post comment automatically ({exc}).\n"
+            "Note: YouTube Data API v3 requires privacy='unlisted' or 'public' (not 'private') "
+            "AND OAuth scope 'https://www.googleapis.com/auth/youtube.force-ssl'."
+        )
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Upload Short as Private Draft to YouTube Studio")
-    parser.add_argument("--video", required=True, help="Path to MP4 file")
+    parser = argparse.ArgumentParser(description="Upload Short to YouTube Studio (+ optional comment)")
+    parser.add_argument("--video", help="Path to MP4 file")
+    parser.add_argument("--video-id", help="Existing YouTube video ID (for --comment-only)")
     parser.add_argument("--metadata-file", help="Path to youtube_metadata.txt")
     parser.add_argument("--title", default="", help="Video title (<= 100 chars)")
     parser.add_argument("--description", default="", help="Video description")
     parser.add_argument("--description-file", help="Path to text file for description")
+    parser.add_argument("--comment", default="", help="Comment text (overrides [固定コメント案])")
+    parser.add_argument("--post-comment", action="store_true", help="Post comment after upload (requires unlisted/public & force-ssl scope)")
+    parser.add_argument("--comment-only", action="store_true", help="Only post comment to --video-id without uploading a video")
     parser.add_argument("--tags", default="Shorts,ミニゲーム,ブラウザゲーム,個人開発", help="Comma-separated tags")
     parser.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     args = parser.parse_args()
 
     title = args.title
     desc = args.description
+    comment = args.comment
     tags = [t.strip() for t in args.tags.split(",") if t.strip()]
 
     if args.metadata_file:
-        m_title, m_desc, m_tags = parse_metadata_file(Path(args.metadata_file))
+        m_title, m_desc, m_tags, m_comment = parse_metadata_file(Path(args.metadata_file))
         if not title and m_title:
             title = m_title
         if not desc and m_desc:
             desc = m_desc
         if m_tags:
             tags = m_tags
+        if not comment and m_comment:
+            comment = m_comment
 
     if args.description_file:
         desc = Path(args.description_file).read_text(encoding="utf-8")
 
+    youtube = get_youtube_service()
+
+    if args.comment_only:
+        if not args.video_id:
+            raise ValueError("--video-id is required with --comment-only")
+        post_top_level_comment(youtube, args.video_id, comment)
+        return
+
+    if not args.video:
+        raise ValueError("--video is required unless --comment-only is set")
     if not title:
         raise ValueError("Video title is required via --title or --metadata-file")
 
-    youtube = get_youtube_service()
     body = {
         "snippet": {
             "title": title[:100],
@@ -141,6 +196,16 @@ def main():
 
     vid = response["id"]
     print(f"Uploaded as '{args.privacy}': https://studio.youtube.com/video/{vid}/edit")
+
+    if args.post_comment:
+        if args.privacy == "private":
+            print(
+                "[INFO] YouTube Data API v3 does not allow posting comments while privacy='private'. "
+                "Use privacy='unlisted' to auto-post the comment before publishing, or run:\n"
+                f"  python3 scripts/upload_youtube.py --comment-only --video-id {vid} --metadata-file {args.metadata_file or '<metadata>'}"
+            )
+        else:
+            post_top_level_comment(youtube, vid, comment)
 
 
 if __name__ == "__main__":

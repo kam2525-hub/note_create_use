@@ -24,8 +24,9 @@
 ## ステップ 2：OAuth 2.0 Playground で Refresh Token を取得（スマホブラウザ）
 1. [Google OAuth 2.0 Playground](https://developers.google.com/oauthplayground/) を開く。
 2. 右上の **歯車アイコン（⚙）** をタップし、**`Use your own OAuth credentials`** にチェックを入れて、ステップ1の **OAuth Client ID** と **OAuth Client secret** を貼り付ける。
-3. 左側の「Step 1 Select & authorize APIs」の入力欄に以下を貼り付けて **Authorize APIs** をタップ：
-   `https://www.googleapis.com/auth/youtube.upload`
+3. 左側の「Step 1 Select & authorize APIs」の入力欄に以下の **2つ** を貼り付けて **Authorize APIs** をタップ（カンマ区切り、または1行ずつ追加）：
+   `https://www.googleapis.com/auth/youtube.upload,https://www.googleapis.com/auth/youtube.force-ssl`
+   （※ `youtube.force-ssl` を入れておくと、`unlisted` 限定公開でアップした際にゲームのURL＆説明コメントも自動投稿できます。なお YouTube API の仕様上、`private` 非公開のままではコメント欄への自動投稿ができないため、コメントも残したい場合は `unlisted` を選んで確認後に「公開」へ切り替えてください）
 4. Google ログイン＆アクセス許可画面が出たら自分のチャンネルのアカウントで許可する（「このアプリは Google で確認されていません」が出たら「詳細」→「安全ではないページに移動」をタップ。自分で作ったテスト用アプリのため問題ありません）。
 5. 「Step 2 Exchange authorization code for tokens」に戻ったら **Exchange authorization code for tokens** をタップ。
 6. 表示された **`Refresh token`** をコピーする。

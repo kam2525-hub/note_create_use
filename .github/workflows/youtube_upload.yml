@@ -1,20 +1,25 @@
-name: Generate Short & Upload Private Draft to YouTube
+name: Generate Short & Upload Draft to YouTube
 
 on:
   workflow_dispatch:
     inputs:
       day:
-        description: "Day number to render & upload (e.g. 01)"
+        description: "Day number to render & upload (e.g. 14)"
         required: true
-        default: "01"
+        default: "14"
       privacy:
-        description: "YouTube privacy status (recommended: private)"
+        description: "YouTube privacy status (private = draft without comment API; unlisted = draft WITH auto comment)"
         required: true
-        default: "private"
+        default: "unlisted"
         type: choice
         options:
           - private
           - unlisted
+      post_comment:
+        description: "Auto-post [固定コメント案] (only works when privacy is unlisted)"
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   render-and-upload:
@@ -75,10 +80,12 @@ jobs:
           if [ ! -f "$META_FILE" ]; then
             META_FILE="shorts/day${{ inputs.day }}/output/youtube_metadata.txt"
           fi
-          if [ ! -f "$META_FILE" ]; then
-            META_FILE="notes/day${{ inputs.day }}/youtube_metadata.txt"
+          EXTRA_FLAG=""
+          if [ "${{ inputs.post_comment }}" = "true" ]; then
+            EXTRA_FLAG="--post-comment"
           fi
           python3 scripts/upload_youtube.py \
             --video "shorts/day${{ inputs.day }}/output/day${{ inputs.day }}_short.mp4" \
             --metadata-file "$META_FILE" \
-            --privacy "${{ inputs.privacy }}"
+            --privacy "${{ inputs.privacy }}" \
+            $EXTRA_FLAG
