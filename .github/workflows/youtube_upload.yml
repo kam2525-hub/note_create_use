@@ -20,6 +20,10 @@ on:
         required: false
         default: true
         type: boolean
+      video_id:
+        description: "Optional existing YouTube video ID to post comment only (skips render & upload)"
+        required: false
+        default: ""
 
 jobs:
   render-and-upload:
@@ -46,6 +50,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install system dependencies (ffmpeg & Noto CJK fonts)
+        if: inputs.video_id == ''
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
@@ -60,17 +65,19 @@ jobs:
           pip install pillow numpy edge-tts gTTS google-api-python-client google-auth-oauthlib
 
       - name: Render Short MP4 for Day ${{ inputs.day }}
+        if: inputs.video_id == ''
         run: |
           python3 "shorts/day${{ inputs.day }}/generate_shorts.py"
 
       - name: Upload Short MP4 as Workflow Artifact (always available)
+        if: inputs.video_id == ''
         uses: actions/upload-artifact@v4
         with:
           name: day${{ inputs.day }}-short-video
           path: shorts/day${{ inputs.day }}/output/day${{ inputs.day }}_short.mp4
 
       - name: Upload to YouTube Studio as ${{ inputs.privacy }}
-        if: steps.check_secrets.outputs.ready == 'true'
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id == ''
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -89,3 +96,19 @@ jobs:
             --metadata-file "$META_FILE" \
             --privacy "${{ inputs.privacy }}" \
             $EXTRA_FLAG
+
+      - name: Post comment only to existing video ${{ inputs.video_id }}
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != ''
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          META_FILE="shorts/day${{ inputs.day }}/youtube_metadata.txt"
+          if [ ! -f "$META_FILE" ]; then
+            META_FILE="shorts/day${{ inputs.day }}/output/youtube_metadata.txt"
+          fi
+          python3 scripts/upload_youtube.py \
+            --comment-only \
+            --video-id "${{ inputs.video_id }}" \
+            --metadata-file "$META_FILE"
