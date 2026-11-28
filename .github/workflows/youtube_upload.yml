@@ -71,7 +71,14 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
+          META_FILE="shorts/day${{ inputs.day }}/youtube_metadata.txt"
+          if [ ! -f "$META_FILE" ]; then
+            META_FILE="shorts/day${{ inputs.day }}/output/youtube_metadata.txt"
+          fi
+          if [ ! -f "$META_FILE" ]; then
+            META_FILE="notes/day${{ inputs.day }}/youtube_metadata.txt"
+          fi
           python3 scripts/upload_youtube.py \
             --video "shorts/day${{ inputs.day }}/output/day${{ inputs.day }}_short.mp4" \
-            --metadata-file "notes/day${{ inputs.day }}/youtube_metadata.txt" \
+            --metadata-file "$META_FILE" \
             --privacy "${{ inputs.privacy }}"

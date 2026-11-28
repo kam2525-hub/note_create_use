@@ -1,13 +1,19 @@
-# note_create_use — 1日1アプリ＋ショート動画＋note記事ラボ
+# note_create_use — 1日1ゲーム＋ショート動画ラボ
 
-毎日1本、遊べるブラウザゲームまたは便利なWebツールを作成し、以下をワンセットで生成するリポジトリです。
+毎日1本、遊べるブラウザゲームを作成し、以下をワンセットで生成するリポジトリです（Day 14以降はゲーム本体＋Shorts動画に集中し、note記事・コピペ画面・サムネ生成は廃止）。
 
-1. **Webゲーム／ツール本体**（`games/`）
-2. **YouTube Shorts / TikTok / Reels 用 縦型ショート動画（1080×1920 MP4）**（`shorts/`）
-3. **note.com 投稿用記事原稿・見出し画像・1クリックコピペ画面**（`notes/`）
+1. **Webゲーム本体**（`games/`）
+2. **YouTube Shorts / TikTok / Reels 用 縦型ショート動画（1080×1920 60fps MP4）＆ メタデータ**（`shorts/`）
 
-## 制作ログ（重複防止カタログ）
-- 一覧表: [CATALOG.md](CATALOG.md) / 機械可読データ: [CATALOG.json](CATALOG.json)
+## 制作ルール・カタログ
+- ゲーム制作方針（方針B）: [GAME_RULES.md](GAME_RULES.md)
+- Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
+- 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
+
+## Day 14: PUTCHIN MASTER 3D（極限・一人称3D プリンのプッチン着地）
+- ゲーム本体: [games/day14-pudding-3d/index.html](games/day14-pudding-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.5s）: [shorts/day14/generate_shorts.py](shorts/day14/generate_shorts.py)
+- YouTube メタデータ: [shorts/day14/youtube_metadata.txt](shorts/day14/youtube_metadata.txt)
 
 ## Day 13: YUGIRI MASTER 3D（極限・一人称3Dカップ焼きそば湯切り）
 - ゲーム本体: [games/day13-yugiri-3d/index.html](games/day13-yugiri-3d/index.html)

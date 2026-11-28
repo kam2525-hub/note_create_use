@@ -156,6 +156,17 @@
       "game_path": "games/day13-yugiri-3d/index.html",
       "note_path": "notes/day13/note_draft.md",
       "shorts_script": "shorts/day13/generate_shorts.py"
+    },
+    {
+      "day": 14,
+      "date": "2026-11-28",
+      "slug": "day14-pudding-3d",
+      "title": "PUTCHIN MASTER 3D（極限・一人称3Dプリンのプッチン着地）",
+      "type": "game",
+      "genre": "Three.js 一人称3D物理アクション / プリンのプッチン着地",
+      "core_mechanic": "カフェテーブルのお皿の上で逆さまカップのツメを「パキッ！」と折り、真空ストレスと手ブレを制御しながら絶妙な速度でカップを引き上げてプルプル着地（中心ズレ 0.00mm S+）を狙う！引きすぎると「ブチッ!! 真空破裂ベチャァ!!」でプリン大爆発！ミニ〜3段プリンタワー〜特大王様まで全5種",
+      "game_path": "games/day14-pudding-3d/index.html",
+      "shorts_script": "shorts/day14/generate_shorts.py"
     }
   ]
 }

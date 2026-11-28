@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fef3c7" />
+<title>PUTCHIN MASTER 3D｜極限・プリンのプッチン着地</title>
+<meta name="description" content="一人称3Dプリンのプッチン着地物理ゲーム！ツメをパキッと折って絶妙なスピードでカップを引き上げ、プルプル着地で中心ズレ 0.00mm（S+）を狙え！引きすぎると真空破裂でベチャァ!!" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #fef3c7; color: #1f2937; font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; touch-action: none; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 2; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  #ui {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+
+  .top-bar { display: flex; flex-direction: column; gap: 8px; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group { pointer-events: auto; display: flex; gap: 4px; background: rgba(255,255,255,0.88); padding: 4px; border-radius: 10px; border: 1px solid rgba(120,53,15,0.14); box-shadow: 0 2px 10px rgba(120,53,15,0.08); backdrop-filter: blur(8px); overflow-x: auto; max-width: 100%; }
+  .pill-group::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    border: none; background: transparent; color: #57534e; font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; text-decoration: none;
+    transition: background 0.12s, color 0.12s;
+  }
+  .tab-btn:hover { background: rgba(120,53,15,0.08); }
+  .tab-btn.active { background: #d97706; color: #ffffff; }
+  .tab-btn.active.hard { background: #991b1b; color: #ffffff; }
+
+  .metrics-strip {
+    display: inline-flex; align-items: baseline; gap: 16px; align-self: flex-start;
+    background: rgba(255,255,255,0.92); border: 1px solid rgba(120,53,15,0.14);
+    border-radius: 12px; padding: 8px 14px; box-shadow: 0 4px 14px rgba(120,53,15,0.10); backdrop-filter: blur(8px);
+  }
+  .metric { display: flex; flex-direction: column; }
+  .metric-label { font-size: 10px; font-weight: 700; color: #78716c; }
+  .metric-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #1c1917; line-height: 1.15; }
+  .metric-val.accent { font-size: 22px; color: #b45309; }
+  .metric-val.danger { color: #dc2626; }
+  .metric-val.good { color: #15803d; }
+
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+  .hint-pill {
+    background: rgba(28, 25, 23, 0.80); color: #fef3c7; font-size: 12px; font-weight: 700;
+    padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); text-align: center;
+  }
+
+  .action-dock {
+    pointer-events: auto; display: flex; gap: 10px; justify-content: center;
+    width: 100%; max-width: 440px;
+  }
+  .act-pad {
+    flex: 1; border: 2px solid rgba(180,83,9,0.28); border-radius: 16px; padding: 13px 10px;
+    background: rgba(255,255,255,0.95); color: #1c1917; font-size: 15px; font-weight: 900;
+    cursor: pointer; text-align: center; box-shadow: 0 5px 14px rgba(120,53,15,0.16);
+    transition: transform 0.06s, background 0.1s; touch-action: none;
+  }
+  .act-pad small { display: block; font-size: 10.5px; font-weight: 700; color: #78716c; margin-top: 2px; }
+  .act-pad.snap { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; border-color: #b45309; }
+  .act-pad.snap small { color: #fef3c7; }
+  .act-pad.lift:active, .act-pad.lift.held { transform: scale(0.96); background: #fef3c7; border-color: #d97706; }
+  .act-pad.snap:active { transform: scale(0.95); }
+
+  .result-card {
+    pointer-events: auto; width: 100%; max-width: 420px;
+    background: rgba(255,255,255,0.96); border: 1px solid rgba(120,53,15,0.16);
+    border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 32px rgba(120,53,15,0.18);
+    display: flex; flex-direction: column; gap: 10px; backdrop-filter: blur(10px);
+  }
+  .res-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .res-rank { font-size: 30px; font-weight: 900; line-height: 1; color: #d97706; }
+  .res-rank.fail { color: #dc2626; }
+  .res-rank.god { color: #b45309; text-shadow: 0 0 10px rgba(245,158,11,0.45); }
+  .res-title { font-size: 16px; font-weight: 900; color: #1c1917; }
+  .res-sub { font-size: 12px; color: #57534e; margin-top: 2px; font-weight: 600; }
+  .res-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .res-btn {
+    flex: 1 1 auto; border: 1px solid rgba(120,53,15,0.16); border-radius: 10px; padding: 9px 12px;
+    background: #ffffff; color: #1c1917; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .res-btn.primary { background: #d97706; color: #ffffff; border-color: #d97706; }
+
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90; background: rgba(28, 25, 23, 0.48); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 14px; touch-action: auto;
+  }
+  .modal-box {
+    width: 100%; max-width: 440px; max-height: 84dvh; overflow-y: auto; touch-action: pan-y;
+    background: #ffffff; color: #1c1917; border-radius: 16px; padding: 18px;
+    box-shadow: 0 24px 50px rgba(28,25,23,0.24); display: flex; flex-direction: column; gap: 12px;
+  }
+  .rank-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .rank-table th { text-align: left; color: #78716c; font-size: 11px; padding: 6px 4px; border-bottom: 1px solid #e7e5e4; }
+  .rank-table td { padding: 7px 4px; border-bottom: 1px solid #f5f5f4; font-variant-numeric: tabular-nums; }
+
+  body.shorts-mode .back-link, body.shorts-mode .nav-row, body.shorts-mode .hint-pill, body.shorts-mode .action-dock, body.shorts-mode .result-card { display: none !important; }
+  body.shorts-mode #ui { padding-top: 205px !important; }
+  @media (max-width: 440px) {
+    .metrics-strip { gap: 12px; padding: 6px 11px; }
+    .metric-val { font-size: 17px; }
+    .metric-val.accent { font-size: 19px; }
+    .act-pad { padding: 11px 8px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="ui">
+    <div class="top-bar">
+      <div class="nav-row">
+        <div class="pill-group" id="tierGroup"></div>
+        <div class="pill-group">
+          <a class="tab-btn back-link" href="../../index.html">← 一覧</a>
+          <button class="tab-btn" id="btnRank" type="button">ベスト記録</button>
+          <button class="tab-btn" id="btnSound" type="button">音 ON</button>
+          <button class="tab-btn" id="btnRetry" type="button">やり直す</button>
+        </div>
+      </div>
+
+      <div class="metrics-strip">
+        <div class="metric">
+          <span class="metric-label">中心ズレ</span>
+          <span class="metric-val accent" id="offsetVal">0.00 mm</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">真空ストレス</span>
+          <span class="metric-val" id="stressVal">0%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">カップ高さ</span>
+          <span class="metric-val" id="liftVal">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="hint-pill" id="hintPill">まず「ツメを折る！」をタップ（Space / 画面タップ）</div>
+
+      <div class="action-dock" id="actionDock">
+        <button class="act-pad snap" id="btnSnap" type="button">
+          ツメをパキッ！
+          <small>タップ / Space</small>
+        </button>
+        <button class="act-pad lift hidden" id="btnLift" type="button">
+          カップを引き上げる
+          <small>長押し / 上ドラッグ（左右で中央合わせ）</small>
+        </button>
+      </div>
+
+      <div class="result-card hidden" id="resultCard">
+        <div class="res-head">
+          <div>
+            <div class="res-title" id="resTitle">プルプル着地!!</div>
+            <div class="res-sub" id="resSub">中心ズレ 0.28 mm / 形崩れ 0%</div>
+          </div>
+          <div class="res-rank" id="resRank">S</div>
+        </div>
+        <div class="res-btns">
+          <button class="res-btn primary" id="btnAgain" type="button">もう1個プッチン</button>
+          <button class="res-btn" id="btnSavePng" type="button">写真保存</button>
+          <button class="res-btn" id="btnShareX" type="button">Xで共有</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自己ベスト記録モーダル -->
+  <div id="rankModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:16px;font-weight:900;">プッチン記録</div>
+        <button class="tab-btn" id="btnRankClose" type="button">閉じる</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;background:#fef3c7;padding:10px;border-radius:10px;font-size:12px;">
+        <div><div style="color:#78716c;font-size:10px;">挑戦回数</div><b id="stPlays">0回</b></div>
+        <div><div style="color:#78716c;font-size:10px;">最小ズレ</div><b id="stBest">--</b></div>
+        <div><div style="color:#78716c;font-size:10px;">連続成功</div><b id="stStreak">0回</b></div>
+      </div>
+      <table class="rank-table">
+        <thead><tr><th>#</th><th>プリン</th><th>ズレ</th><th>ランク</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================
+  // PROCEDURAL PUDDING ASMR & COMEDY AUDIO
+  // =========================================================
+  const Sfx = (() => {
+    let ctx = null, on = true, master = null, lastCreak = 0;
+
+    function ensure() {
+      if (!on) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.65;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playNoiseBurst(dur, f0, f1, q, gainVal, type = 'bandpass') {
+      const c = ensure(); if (!c) return;
+      const len = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(); src.buffer = buf;
+      const filt = c.createBiquadFilter(); filt.type = type;
+      const t = c.currentTime;
+      filt.frequency.setValueAtTime(f0, t);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+      filt.Q.value = q;
+      const g = c.createGain();
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(filt).connect(g).connect(master);
+      src.start(t); src.stop(t + dur);
+    }
+
+    function snap() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      // Crisp plastic snap "パキッ!"
+      playNoiseBurst(0.065, 2400, 6200, 1.5, 0.85, 'highpass');
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(1450, t);
+      o.frequency.exponentialRampToValueAtTime(320, t + 0.055);
+      g.gain.setValueAtTime(0.45, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.065);
+    }
+
+    function suctionTick(stress) {
+      const c = ensure(); if (!c) return;
+      const now = performance.now();
+      if (now - lastCreak < 110) return;
+      lastCreak = now;
+      const t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      const base = 180 + stress * 320;
+      o.frequency.setValueAtTime(base, t);
+      o.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.07);
+      g.gain.setValueAtTime(0.06 + stress * 0.10, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.085);
+    }
+
+    function airRelease() {
+      // Wet suction pop "ズポッ!"
+      playNoiseBurst(0.16, 480, 1900, 2.5, 0.42, 'bandpass');
+    }
+
+    function wobbleLand(intensity = 1.0) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      // Juicy jelly "プルルルンッ!" FM boing
+      const o = c.createOscillator(), mod = c.createOscillator(), modG = c.createGain(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(155, t);
+      o.frequency.exponentialRampToValueAtTime(92, t + 0.48);
+      mod.frequency.setValueAtTime(17, t);
+      modG.gain.setValueAtTime(38 * intensity, t);
+      modG.gain.exponentialRampToValueAtTime(2, t + 0.48);
+      g.gain.setValueAtTime(0.38 * intensity, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+      mod.connect(modG).connect(o.frequency);
+      o.connect(g).connect(master);
+      o.start(t); mod.start(t);
+      o.stop(t + 0.54); mod.stop(t + 0.54);
+      playNoiseBurst(0.09, 520, 180, 1.2, 0.25, 'lowpass');
+    }
+
+    function splat() {
+      const c = ensure(); if (!c) return;
+      // Comedic wet crash "ベチャァァ!!"
+      playNoiseBurst(0.34, 1600, 190, 0.8, 0.78, 'lowpass');
+      const t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(210, t);
+      o.frequency.exponentialRampToValueAtTime(48, t + 0.24);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.26);
+    }
+
+    function sparkle() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [659.25, 880, 1046.5, 1318.5].forEach((f, idx) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        const s = t + idx * 0.065;
+        o.frequency.setValueAtTime(f, s);
+        g.gain.setValueAtTime(0.001, s);
+        g.gain.linearRampToValueAtTime(0.16, s + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, s + 0.35);
+        o.connect(g).connect(master);
+        o.start(s); o.stop(s + 0.36);
+      });
+    }
+
+    function toggle() { on = !on; return on; }
+    return { ensure, snap, suctionTick, airRelease, wobbleLand, splat, sparkle, toggle };
+  })();
+
+  // =========================================================
+  // STAGE TIERS
+  // =========================================================
+  const TIERS = [
+    { id: 0, name: 'ミニ',     label: 'ミニプリン（初級）',   radBot: 0.44, radTop: 0.31, height: 0.56, tiers: 1, suctionSpeed: 0.85, wobbleForce: 0.35, releaseH: 0.44, safeDropH: 0.55, tableTilt: 0.00, hard: false },
+    { id: 1, name: '定番',     label: '定番カスタード（普通）', radBot: 0.52, radTop: 0.36, height: 0.68, tiers: 1, suctionSpeed: 1.05, wobbleForce: 0.55, releaseH: 0.52, safeDropH: 0.50, tableTilt: 0.00, hard: false },
+    { id: 2, name: 'ジャンボ', label: 'ジャンボ2倍（上級）',   radBot: 0.64, radTop: 0.44, height: 0.88, tiers: 1, suctionSpeed: 1.32, wobbleForce: 0.82, releaseH: 0.65, safeDropH: 0.45, tableTilt: 0.00, hard: false },
+    { id: 3, name: '3段タワー', label: '3段プリンタワー（鬼）', radBot: 0.56, radTop: 0.34, height: 1.18, tiers: 3, suctionSpeed: 1.48, wobbleForce: 1.05, releaseH: 0.84, safeDropH: 0.42, tableTilt: 0.00, hard: true },
+    { id: 4, name: '極・王様', label: '特大王様プリン（神域）', radBot: 0.72, radTop: 0.48, height: 1.04, tiers: 1, suctionSpeed: 1.65, wobbleForce: 1.25, releaseH: 0.76, safeDropH: 0.38, tableTilt: 0.05, hard: true }
+  ];
+
+  // =========================================================
+  // EVENTS FOR SHORTS AUDIO SYNC
+  // =========================================================
+  window.__gameEvents = [];
+  let shortsClock = 0;
+  function emitEv(type) {
+    window.__gameEvents.push({ t: Math.round(shortsClock * 1000) / 1000, type });
+  }
+
+  // =========================================================
+  // STATE
+  // =========================================================
+  const sim = {
+    tierIdx: 1,
+    phase: 'ready', // 'ready' | 'lifting' | 'falling' | 'wobble' | 'splat'
+    snapped: false,
+    snapAnim: 0,
+    lifting: false,
+    liftSpeedInput: 0,
+    cupY: 0.0,       // Height lifted above plate surface
+    cupX: 0.0,       // Horizontal center offset (world units; 1 unit ~ 25mm)
+    cupZ: 0.0,
+    puddingY: 0.0,
+    puddingVy: 0.0,
+    puddingX: 0.0,
+    puddingZ: 0.0,
+    suction: 0.0,    // 0..1 vacuum stress
+    released: false,
+    wobbleAmp: 0.0,
+    wobblePhase: 0.0,
+    leanX: 0.0,
+    leanZ: 0.0,
+    leanVx: 0.0,
+    caramelSpread: 0.0,
+    camShake: 0.0,
+    orbitYaw: 0.0,
+    damagePct: 0,
+    offsetMm: 0,
+    resRank: 'S',
+    resTitle: '',
+    resSub: '',
+    driftPhase: 0.0,
+    flashAlpha: 0.0
+  };
+
+  // =========================================================
+  // THREE.JS SCENE
+  // =========================================================
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let viewW = window.innerWidth, viewH = window.innerHeight;
+  let renderer, scene, camera;
+  let tableGroup, plateGroup, puddingRoot, puddingUnits = [], cupGroup, snapTabGroup, handGroup;
+  let splatChunks = [], caramelPoolMesh, caramelDrips = [], sparkleStars = [];
+  let lastTs = performance.now();
+
+  function makeWoodTex() {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#d49a6a'; c.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 3) {
+      c.fillStyle = `rgba(120, 62, 24, ${0.04 + Math.sin(y * 0.08) * 0.03 + Math.random() * 0.04})`;
+      c.fillRect(0, y, 512, 2);
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
+    return tex;
+  }
+
+  function makeCheckeredMatTex() {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+    const c = cv.getContext('2d');
+    const sq = 32;
+    for (let y = 0; y < 256; y += sq) {
+      for (let x = 0; x < 256; x += sq) {
+        const odd = ((x / sq) + (y / sq)) % 2 === 0;
+        c.fillStyle = odd ? '#fffbeb' : '#fca5a5';
+        c.fillRect(x, y, sq, sq);
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 2);
+    return tex;
+  }
+
+  function makePlateRingTex() {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, 512, 512);
+    // Subtle gold target rings for precision alignment
+    c.strokeStyle = 'rgba(217, 119, 6, 0.25)'; c.lineWidth = 4;
+    c.beginPath(); c.arc(256, 256, 170, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(217, 119, 6, 0.45)'; c.lineWidth = 3;
+    c.beginPath(); c.arc(256, 256, 85, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(220, 38, 38, 0.65)';
+    c.beginPath(); c.arc(256, 256, 8, 0, Math.PI * 2); c.stroke(); c.fill();
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function buildHand() {
+    const g = new THREE.Group();
+    const skin = new THREE.MeshStandardMaterial({ color: 0xf3c6a5, roughness: 0.55 });
+    const sleeve = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.8 });
+
+    // Fingers wrapping cup sides
+    [-1, 1].forEach((side) => {
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.34), skin);
+      palm.position.set(side * 0.56, 0.38, 0.05);
+      palm.rotation.z = -side * 0.14;
+      palm.castShadow = true;
+      g.add(palm);
+
+      for (let i = 0; i < 3; i++) {
+        const f = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.04, 0.22, 8), skin);
+        f.rotation.z = side * 1.15;
+        f.position.set(side * 0.44, 0.34 + i * 0.075, -0.05 + i * 0.05);
+        g.add(f);
+      }
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 1.35, 12), sleeve);
+      arm.rotation.x = Math.PI * 0.35;
+      arm.rotation.z = -side * 0.35;
+      arm.position.set(side * 0.88, 0.26, 0.72);
+      g.add(arm);
+    });
+    return g;
+  }
+
+  function initThree() {
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xfef3c7);
+    scene.fog = new THREE.Fog(0xfef3c7, 8, 22);
+
+    camera = new THREE.PerspectiveCamera(42, viewW / viewH, 0.1, 45);
+    camera.position.set(0, 2.35, 3.85);
+
+    scene.add(new THREE.HemisphereLight(0xfffbeb, 0xd6b48c, 0.92));
+    const sun = new THREE.DirectionalLight(0xfff7ed, 1.35);
+    sun.position.set(3.2, 6.2, 4.0);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const rim = new THREE.DirectionalLight(0xfde68a, 0.45);
+    rim.position.set(-3.5, 2.8, -3.0);
+    scene.add(rim);
+
+    // === カフェテーブル環境 ===
+    tableGroup = new THREE.Group();
+    const tableMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(12, 0.4, 9),
+      new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.45 })
+    );
+    tableMesh.position.set(0, -0.22, -0.5);
+    tableMesh.receiveShadow = true;
+    tableGroup.add(tableMesh);
+
+    const coaster = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.025, 2.5),
+      new THREE.MeshStandardMaterial({ map: makeCheckeredMatTex(), roughness: 0.85 })
+    );
+    coaster.position.set(0, -0.005, 0);
+    coaster.receiveShadow = true;
+    tableGroup.add(coaster);
+
+    // 脇役：銀スプーン＆アイスコーヒー
+    const spoonMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.82, roughness: 0.18 });
+    const spoonHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 1.05), spoonMat);
+    spoonHandle.position.set(1.52, 0.02, 0.25); spoonHandle.rotation.y = -0.18; spoonHandle.castShadow = true;
+    tableGroup.add(spoonHandle);
+    const spoonBowl = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), spoonMat);
+    spoonBowl.scale.set(0.85, 0.22, 1.25); spoonBowl.position.set(1.42, 0.025, -0.28); spoonBowl.rotation.y = -0.18;
+    tableGroup.add(spoonBowl);
+
+    const coffeeCup = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.36, 0.28, 0.85, 20),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.42, roughness: 0.12 })
+    );
+    coffeeCup.position.set(-1.75, 0.42, -1.25); coffeeCup.castShadow = true;
+    tableGroup.add(coffeeCup);
+    const coffeeLiq = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.26, 0.65, 20),
+      new THREE.MeshStandardMaterial({ color: 0x3e1f0d, roughness: 0.2 })
+    );
+    coffeeLiq.position.set(-1.75, 0.34, -1.25);
+    tableGroup.add(coffeeLiq);
+
+    scene.add(tableGroup);
+
+    // === 白い陶器のお皿（中心にターゲットリング付き） ===
+    plateGroup = new THREE.Group();
+    const plateMat = new THREE.MeshStandardMaterial({ map: makePlateRingTex(), roughness: 0.16, metalness: 0.04 });
+    const plateSideMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 });
+    const plateBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 0.88, 0.08, 42), [plateSideMat, plateMat, plateSideMat]);
+    plateBase.position.set(0, 0.04, 0);
+    plateBase.receiveShadow = true; plateBase.castShadow = true;
+    plateGroup.add(plateBase);
+
+    const plateRim = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.045, 12, 42), plateSideMat);
+    plateRim.rotation.x = Math.PI / 2; plateRim.position.set(0, 0.085, 0);
+    plateRim.receiveShadow = true;
+    plateGroup.add(plateRim);
+
+    scene.add(plateGroup);
+
+    // === カラメル溜まり＆滴り ===
+    caramelPoolMesh = new THREE.Mesh(
+      new THREE.CircleGeometry(0.75, 32),
+      new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.92 })
+    );
+    caramelPoolMesh.rotation.x = -Math.PI / 2;
+    caramelPoolMesh.position.set(0, 0.084, 0);
+    caramelPoolMesh.scale.setScalar(0.01);
+    caramelPoolMesh.visible = false;
+    plateGroup.add(caramelPoolMesh);
+
+    // === プリン本体ルート ===
+    puddingRoot = new THREE.Group();
+    plateGroup.add(puddingRoot);
+
+    // === 逆さまプラスチックカップ＋プッチンツメ ===
+    cupGroup = new THREE.Group();
+    plateGroup.add(cupGroup);
+
+    handGroup = buildHand();
+    cupGroup.add(handGroup);
+
+    // === 大惨事スプラッター用 破片＆カラメルプール ===
+    const chunkMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.25 });
+    const caramMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.1 });
+    for (let i = 0; i < 34; i++) {
+      const isCaram = i >= 22;
+      const geo = isCaram ? new THREE.SphereGeometry(0.075 + Math.random() * 0.06, 8, 8) : new THREE.DodecahedronGeometry(0.09 + Math.random() * 0.09, 0);
+      const m = new THREE.Mesh(geo, isCaram ? caramMat : chunkMat);
+      m.visible = false; m.castShadow = true;
+      m.userData = { vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, isCaram, landed: false };
+      scene.add(m);
+      splatChunks.push(m);
+    }
+
+    // S+キラキラ星
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+    for (let i = 0; i < 16; i++) {
+      const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), starMat);
+      st.visible = false;
+      st.userData = { ang: (i / 16) * Math.PI * 2, r: 0.8 + Math.random() * 0.4, speed: 1.4 + Math.random() * 1.2, y0: 0.35 + Math.random() * 0.6 };
+      plateGroup.add(st);
+      sparkleStars.push(st);
+    }
+  }
+
+  function rebuildPuddingAndCup(tr) {
+    while (puddingRoot.children.length) puddingRoot.remove(puddingRoot.children[0]);
+    puddingUnits = [];
+
+    // 1段 or 3段タワー構築
+    const custardMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.18, metalness: 0.04 });
+    const caramelMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.08, metalness: 0.15 });
+
+    const count = tr.tiers;
+    let curY = 0;
+    for (let i = 0; i < count; i++) {
+      const scale = count === 1 ? 1 : (1 - i * 0.18);
+      const h = (tr.height / count) * (count === 1 ? 1 : 0.98);
+      const rb = tr.radBot * scale;
+      const rt = tr.radTop * scale;
+
+      const unit = new THREE.Group();
+      unit.position.set(0, curY, 0);
+
+      // カスタード本体（下78%）
+      const bodyH = h * 0.78;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(rt + (rb - rt) * 0.22, rb, bodyH, 32, 6), custardMat);
+      body.position.set(0, bodyH * 0.5, 0);
+      body.castShadow = true; body.receiveShadow = true;
+      unit.add(body);
+
+      // 上部カラメルキャップ（上22%）
+      const capH = h * 0.22;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(rt, rt + (rb - rt) * 0.22, capH, 32, 2), caramelMat);
+      cap.position.set(0, bodyH + capH * 0.5, 0);
+      cap.castShadow = true;
+      unit.add(cap);
+
+      // トロッと垂れるカラメル筋（側面に密着）
+      const slopeAng = Math.atan2(rb - rt, h);
+      for (let d = 0; d < 6; d++) {
+        const ang = (d / 6) * Math.PI * 2 + i * 0.4;
+        const dripLen = h * (0.24 + (d % 2) * 0.14);
+        const drip = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.020, dripLen, 4, 6) : new THREE.CylinderGeometry(0.018, 0.012, dripLen, 6), caramelMat);
+        const rMid = rt + (rb - rt) * 0.34;
+        drip.position.set(Math.cos(ang) * rMid, bodyH - dripLen * 0.38, Math.sin(ang) * rMid);
+        drip.rotation.order = 'YXZ';
+        drip.rotation.y = -ang + Math.PI * 0.5;
+        drip.rotation.x = -slopeAng;
+        unit.add(drip);
+      }
+
+      puddingRoot.add(unit);
+      puddingUnits.push({ group: unit, baseY: curY, h, rb, rt });
+      curY += h;
+    }
+
+    // プラスチックカップ再構築（少し余裕を持たせた半透明リブカップ）
+    while (cupGroup.children.length) cupGroup.remove(cupGroup.children[0]);
+    const cupMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.46, roughness: 0.14, metalness: 0.08, side: THREE.DoubleSide
+    });
+    const cupRb = tr.radBot + 0.055;
+    const cupRt = tr.radTop + 0.045;
+    const cupH = tr.height + 0.08;
+
+    const cupShell = new THREE.Mesh(new THREE.CylinderGeometry(cupRt, cupRb, cupH, 20, 1, true), cupMat);
+    cupShell.position.set(0, cupH * 0.5, 0);
+    cupGroup.add(cupShell);
+
+    const cupTopDisk = new THREE.Mesh(new THREE.CircleGeometry(cupRt, 24), cupMat);
+    cupTopDisk.rotation.x = -Math.PI / 2;
+    cupTopDisk.position.set(0, cupH, 0);
+    cupGroup.add(cupTopDisk);
+
+    const cupRim = new THREE.Mesh(new THREE.TorusGeometry(cupRb + 0.03, 0.025, 8, 28), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.28 }));
+    cupRim.rotation.x = Math.PI / 2; cupRim.position.set(0, 0.015, 0);
+    cupGroup.add(cupRim);
+
+    // 縦リブ（プッチンプリンらしさ）
+    const ribMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, transparent: true, opacity: 0.35, roughness: 0.2 });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.024, cupH * 0.88, 0.024), ribMat);
+      const rMid = (cupRb + cupRt) * 0.5 + 0.008;
+      rib.position.set(Math.cos(a) * rMid, cupH * 0.48, Math.sin(a) * rMid);
+      rib.rotation.y = -a;
+      cupGroup.add(rib);
+    }
+
+    // 赤黄の「プッチンツメ」パーツ
+    snapTabGroup = new THREE.Group();
+    snapTabGroup.position.set(0, cupH + 0.02, 0);
+    const tabMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.045, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
+    );
+    tabMesh.position.set(0.08, 0.04, 0);
+    tabMesh.rotation.z = 0.22;
+    tabMesh.castShadow = true;
+    snapTabGroup.add(tabMesh);
+    cupGroup.add(snapTabGroup);
+
+    handGroup.position.set(0, cupH * 0.28, 0);
+    cupGroup.add(handGroup);
+  }
+
+  // =========================================================
+  // GAME LOGIC & STATE TRANSITIONS
+  // =========================================================
+  function startStage(idx) {
+    sim.tierIdx = idx;
+    const tr = TIERS[idx];
+    sim.phase = 'ready';
+    sim.snapped = false;
+    sim.snapAnim = 0;
+    sim.lifting = false;
+    sim.liftSpeedInput = 0;
+    sim.cupY = 0;
+    sim.cupX = 0;
+    sim.cupZ = 0;
+    sim.puddingY = 0;
+    sim.puddingVy = 0;
+    sim.puddingX = 0;
+    sim.puddingZ = 0;
+    sim.suction = 0;
+    sim.released = false;
+    sim.wobbleAmp = 0;
+    sim.wobblePhase = 0;
+    sim.leanX = 0;
+    sim.leanZ = 0;
+    sim.leanVx = 0;
+    sim.caramelSpread = 0;
+    sim.camShake = 0;
+    sim.orbitYaw = 0;
+    sim.damagePct = 0;
+    sim.offsetMm = 0;
+    sim.driftPhase = Math.random() * 6.28;
+    sim.flashAlpha = 0;
+
+    plateGroup.rotation.z = tr.tableTilt;
+    caramelPoolMesh.visible = false;
+    caramelPoolMesh.scale.setScalar(0.01);
+    splatChunks.forEach((c) => { c.visible = false; c.userData.landed = false; });
+    sparkleStars.forEach((s) => { s.visible = false; });
+
+    rebuildPuddingAndCup(tr);
+    puddingRoot.visible = true;
+    puddingRoot.scale.set(1, 1, 1);
+    puddingRoot.position.set(0, 0.082, 0);
+    puddingRoot.rotation.set(0, 0, 0);
+
+    cupGroup.visible = true;
+    cupGroup.position.set(0, 0.082, 0);
+    cupGroup.rotation.set(0, 0, 0);
+
+    // UI reset
+    document.getElementById('resultCard').classList.add('hidden');
+    document.getElementById('actionDock').classList.remove('hidden');
+    document.getElementById('btnSnap').classList.remove('hidden');
+    document.getElementById('btnLift').classList.add('hidden');
+    document.getElementById('hintPill').textContent = 'まず「ツメをパキッ！」をタップ（画面タップ / Space）';
+
+    renderTierButtons();
+    updateHud();
+  }
+
+  function triggerSnap() {
+    if (sim.phase !== 'ready' || sim.snapped) return;
+    Sfx.ensure();
+    Sfx.snap();
+    emitEv('snap');
+    sim.snapped = true;
+    sim.snapAnim = 1.0;
+    sim.phase = 'lifting';
+    sim.camShake = 0.03;
+    document.getElementById('btnSnap').classList.add('hidden');
+    document.getElementById('btnLift').classList.remove('hidden');
+    document.getElementById('hintPill').textContent = '長押し（上ドラッグ）でゆっくり引き上げ！左右で中央合わせ';
+  }
+
+  function triggerSplat(reasonTitle, reasonSub) {
+    if (sim.phase === 'splat' || sim.phase === 'wobble') return;
+    sim.phase = 'splat';
+    sim.lifting = false;
+    sim.camShake = 0.14;
+    sim.flashAlpha = 0.4;
+    Sfx.splat();
+    emitEv('splat');
+
+    // プリン本体がペシャンコに潰れる
+    puddingRoot.scale.set(1.85, 0.11, 1.75);
+    puddingRoot.rotation.set(0.08, 0, 0.22);
+    puddingRoot.position.set(sim.puddingX, 0.085, sim.puddingZ);
+    caramelPoolMesh.visible = true;
+    caramelPoolMesh.position.set(sim.puddingX, 0.084, sim.puddingZ);
+    caramelPoolMesh.scale.setScalar(1.45);
+
+    // 飛び散るプリン塊＆カラメル飛沫
+    splatChunks.forEach((m, idx) => {
+      m.visible = true;
+      m.userData.landed = false;
+      const ang = (idx / splatChunks.length) * Math.PI * 2 + Math.random() * 0.5;
+      const spd = 1.4 + Math.random() * 2.8;
+      m.position.set(sim.puddingX + Math.cos(ang) * 0.15, 0.24 + Math.random() * 0.25, sim.puddingZ + Math.sin(ang) * 0.15);
+      m.userData.vx = Math.cos(ang) * spd;
+      m.userData.vy = 1.8 + Math.random() * 2.9;
+      m.userData.vz = Math.sin(ang) * spd;
+      m.userData.rx = (Math.random() - 0.5) * 14;
+      m.userData.ry = (Math.random() - 0.5) * 14;
+    });
+
+    showResult('F', reasonTitle, reasonSub, true);
+  }
+
+  function triggerLand(dropH) {
+    const tr = TIERS[sim.tierIdx];
+    sim.released = true;
+    sim.puddingX = sim.cupX;
+    sim.puddingZ = sim.cupZ;
+    sim.offsetMm = Math.round(Math.hypot(sim.puddingX, sim.puddingZ) * 28.0 * 100) / 100;
+
+    // 皿から外れたか？
+    if (Math.hypot(sim.puddingX, sim.puddingZ) > 0.96) {
+      sim.puddingY = -0.02;
+      triggerSplat('お皿から転落ベチャァ!!', `中心ズレ ${sim.offsetMm.toFixed(2)} mm でテーブル落下`);
+      return;
+    }
+
+    // 落下高さが高すぎると激突崩壊！
+    if (dropH > tr.safeDropH) {
+      triggerSplat('高所落下でプリン崩壊!!', `高い位置から落としてベチャァ!!（ズレ ${sim.offsetMm.toFixed(2)} mm）`);
+      return;
+    }
+
+    // 3段タワーでバランスが悪いと倒壊！
+    if (tr.tiers >= 3 && Math.abs(sim.leanX) > 0.34) {
+      triggerSplat('3段タワー横倒し崩壊!!', `バランスを崩して全段ベチャァ!!`);
+      return;
+    }
+
+    // 成功着地！！
+    sim.phase = 'wobble';
+    sim.lifting = false;
+    sim.puddingY = 0;
+    const impact = Math.min(1.3, 0.55 + dropH * 1.4);
+    sim.wobbleAmp = impact * (0.28 + tr.wobbleForce * 0.12);
+    sim.wobblePhase = 0;
+    sim.caramelSpread = 0.05;
+    caramelPoolMesh.visible = true;
+    caramelPoolMesh.position.set(sim.puddingX, 0.084, sim.puddingZ);
+    Sfx.wobbleLand(impact);
+    emitEv('land');
+
+    // ランク判定
+    const mm = sim.offsetMm;
+    let rank = 'C', title = '着地成功！', god = false;
+    if (mm <= 0.65 && dropH <= 0.25) {
+      rank = 'S+'; title = '神業プッチン!! (0.00mm級)'; god = true;
+      Sfx.sparkle();
+      sparkleStars.forEach((s) => { s.visible = true; });
+    } else if (mm <= 2.2) {
+      rank = 'S'; title = '極上プルプル着地!!'; Sfx.sparkle();
+    } else if (mm <= 5.5) {
+      rank = 'A'; title = 'ナイス着地！';
+    } else if (mm <= 10.5) {
+      rank = 'B'; title = 'お皿ギリギリセーフ！';
+    } else {
+      rank = 'C'; title = 'だいぶズレたけどセーフｗ';
+    }
+    showResult(rank, title, `中心ズレ ${mm.toFixed(2)} mm ／ プルプル完璧！`, false, god);
+  }
+
+  function showResult(rank, title, sub, isFail, isGod = false) {
+    sim.resRank = rank;
+    sim.resTitle = title;
+    sim.resSub = sub;
+
+    saveStats(!isFail, sim.offsetMm, rank);
+
+    document.getElementById('actionDock').classList.add('hidden');
+    document.getElementById('hintPill').textContent = isFail ? 'もう1回リベンジしよう！' : 'プルプル着地完了！';
+    const card = document.getElementById('resultCard');
+    card.classList.remove('hidden');
+    document.getElementById('resTitle').textContent = title;
+    document.getElementById('resSub').textContent = sub;
+    const rEl = document.getElementById('resRank');
+    rEl.textContent = rank;
+    rEl.className = 'res-rank' + (isFail ? ' fail' : '') + (isGod ? ' god' : '');
+  }
+
+  // =========================================================
+  // STEP FRAME & PHYSICS
+  // =========================================================
+  function stepFrame(dt, t) {
+    const tr = TIERS[sim.tierIdx];
+    sim.camShake = Math.max(0, sim.camShake - dt * 0.45);
+    sim.flashAlpha = Math.max(0, sim.flashAlpha - dt * 1.4);
+
+    if (sim.snapAnim > 0) {
+      sim.snapAnim = Math.max(0, sim.snapAnim - dt * 2.5);
+      if (snapTabGroup) {
+        snapTabGroup.position.y += dt * 2.4;
+        snapTabGroup.position.x += dt * 1.6;
+        snapTabGroup.rotation.z += dt * 14;
+        if (sim.snapAnim <= 0.02) snapTabGroup.visible = false;
+      }
+    }
+
+    if (sim.phase === 'lifting') {
+      // 引き上げ速度計算
+      const activeLift = sim.lifting ? Math.max(0.45, sim.liftSpeedInput) : 0;
+      if (activeLift > 0) {
+        const liftRate = activeLift * 0.48;
+        sim.cupY += liftRate * dt;
+
+        // 真空ストレス蓄積（速く引くほど急上昇）
+        const stressGain = (activeLift * tr.suctionSpeed * 0.62 - 0.12) * dt;
+        sim.suction = Math.max(0, sim.suction + stressGain);
+        if (sim.suction > 0.35) Sfx.suctionTick(sim.suction);
+
+        // 手ブレ・傾きドリフト
+        sim.driftPhase += dt * (2.6 + tr.wobbleForce * 1.4);
+        const drift = Math.sin(sim.driftPhase) * 0.18 * tr.wobbleForce;
+        sim.cupX = Math.max(-1.35, Math.min(1.35, sim.cupX + drift * dt));
+        sim.leanX += (drift * 0.65 - sim.leanX * 1.5) * dt;
+
+        // ストレス100%超え → 真空破裂ベチャァ!!
+        if (sim.suction >= 1.0) {
+          sim.puddingX = sim.cupX;
+          triggerSplat('ブチッ!! 真空破裂ベチャァ!!', '勢いよく引きすぎてプリンが飛び散った！');
+        }
+        // カップが一定高さ以上に達すると空気入り＆プリン落下着地！
+        else if (sim.cupY >= tr.releaseH) {
+          Sfx.airRelease();
+          sim.cupY = tr.releaseH + 0.35;
+          sim.puddingY = Math.max(0, sim.cupY - tr.releaseH * 0.65);
+          triggerLand(sim.puddingY);
+        }
+      } else {
+        // 手を止めると空気が少しずつ入ってストレス回復
+        sim.suction = Math.max(0, sim.suction - dt * 0.48);
+      }
+
+      // プリンもカップ内の負圧に少し引っ張られて浮きかける表現
+      const cling = sim.suction * 0.14;
+      sim.puddingY = Math.min(sim.cupY * 0.42, cling);
+      sim.puddingX = sim.cupX;
+      sim.offsetMm = Math.round(Math.hypot(sim.puddingX, sim.puddingZ) * 28.0 * 100) / 100;
+
+      cupGroup.position.set(sim.cupX, 0.082 + sim.cupY, sim.cupZ);
+      cupGroup.rotation.z = -sim.cupX * 0.12 + (Math.random() - 0.5) * sim.suction * 0.06;
+      puddingRoot.position.set(sim.puddingX, 0.082 + sim.puddingY, sim.puddingZ);
+      puddingRoot.scale.set(1 - sim.suction * 0.06, 1 + sim.suction * 0.12, 1 - sim.suction * 0.06);
+    }
+    else if (sim.phase === 'wobble') {
+      // カップが上へ抜けて消えていく
+      sim.cupY += (2.4 - sim.cupY) * Math.min(1, dt * 4.5);
+      cupGroup.position.set(sim.cupX, 0.082 + sim.cupY, sim.cupZ);
+      if (sim.cupY > 2.15) cupGroup.visible = false;
+
+      // プリンのリアルタイム・プルプル振動物理!!
+      sim.wobblePhase += dt * 16.5;
+      sim.wobbleAmp *= Math.exp(-dt * 1.45);
+      const sq = Math.sin(sim.wobblePhase) * sim.wobbleAmp;
+      const sy = 1 - sq;
+      const sxz = 1 / Math.sqrt(Math.max(0.45, sy));
+      puddingRoot.scale.set(sxz, sy, sxz);
+      puddingRoot.position.set(sim.puddingX, 0.082, sim.puddingZ);
+
+      // 上段ほど大きく左右に揺れる（3段タワー対応！）
+      puddingUnits.forEach((u, idx) => {
+        const tierFactor = 1 + idx * 0.9;
+        u.group.rotation.z = Math.cos(sim.wobblePhase * 0.8 + idx * 0.7) * sim.wobbleAmp * 0.38 * tierFactor;
+        u.group.rotation.x = Math.sin(sim.wobblePhase * 0.7 + idx * 0.5) * sim.wobbleAmp * 0.25 * tierFactor;
+      });
+
+      // カラメルがじわっと皿に広がる
+      sim.caramelSpread = Math.min(1.0, sim.caramelSpread + dt * 0.9);
+      caramelPoolMesh.scale.setScalar(0.35 + sim.caramelSpread * 0.68);
+
+      // キラキラ星回転
+      sparkleStars.forEach((s) => {
+        if (!s.visible) return;
+        s.userData.ang += dt * s.userData.speed;
+        s.position.set(
+          sim.puddingX + Math.cos(s.userData.ang) * s.userData.r,
+          s.userData.y0 + Math.sin(t * 4 + s.userData.ang) * 0.14,
+          sim.puddingZ + Math.sin(s.userData.ang) * s.userData.r
+        );
+        s.rotation.y += dt * 3;
+      });
+    }
+    else if (sim.phase === 'splat') {
+      sim.cupY += (2.5 - sim.cupY) * Math.min(1, dt * 6.0);
+      cupGroup.position.set(sim.cupX, 0.082 + sim.cupY, sim.cupZ);
+      if (sim.cupY > 2.2) cupGroup.visible = false;
+
+      // 飛散チャンク物理
+      splatChunks.forEach((m) => {
+        if (!m.visible || m.userData.landed) return;
+        m.userData.vy -= 11.0 * dt;
+        m.position.x += m.userData.vx * dt;
+        m.position.y += m.userData.vy * dt;
+        m.position.z += m.userData.vz * dt;
+        m.rotation.x += m.userData.rx * dt;
+        m.rotation.y += m.userData.ry * dt;
+        const floorY = Math.hypot(m.position.x, m.position.z) < 1.15 ? 0.095 : 0.02;
+        if (m.position.y <= floorY) {
+          m.position.y = floorY;
+          m.userData.vy *= -0.18;
+          m.userData.vx *= 0.45;
+          m.userData.vz *= 0.45;
+          if (m.userData.isCaram) m.scale.set(1.6, 0.25, 1.6);
+          if (Math.abs(m.userData.vy) < 0.25) m.userData.landed = true;
+        }
+      });
+    }
+
+    // カメラ位置（スマホ縦画面対応）
+    const sx = (Math.random() - 0.5) * sim.camShake;
+    const sy = (Math.random() - 0.5) * sim.camShake;
+    const isPort = viewW < viewH;
+    const pull = isPort ? Math.min(1.6, (viewH / Math.max(300, viewW) - 1) * 1.45) : 0;
+    if (sim.phase === 'wobble' || sim.phase === 'splat') {
+      sim.orbitYaw += dt * 0.24;
+      const dist = 3.1 + pull * 0.8;
+      camera.position.set(Math.sin(sim.orbitYaw) * dist + sx, 1.85 + pull * 0.35 + sy, Math.cos(sim.orbitYaw) * dist);
+      camera.lookAt(sim.puddingX * 0.5, 0.38, 0);
+    } else {
+      camera.position.set(sx, 2.25 + pull * 0.42 + sy, 3.65 + pull * 0.9);
+      camera.lookAt(0, 0.42, 0);
+    }
+
+    renderer.render(scene, camera);
+    drawOverlayMeter();
+    updateHud();
+  }
+
+  function drawOverlayMeter() {
+    fxCtx.clearRect(0, 0, viewW, viewH);
+    if (sim.flashAlpha > 0.01) {
+      fxCtx.fillStyle = `rgba(255,255,255,${sim.flashAlpha})`;
+      fxCtx.fillRect(0, 0, viewW, viewH);
+    }
+    if (sim.phase !== 'lifting') return;
+
+    // 右端に極細の真空ストレスゲージ（危険ライン赤）
+    const barW = 10, barH = Math.min(190, viewH * 0.30);
+    const x = viewW - 22, y = viewH * 0.5 - barH * 0.5;
+    fxCtx.fillStyle = 'rgba(28, 25, 23, 0.18)';
+    fxCtx.fillRect(x, y, barW, barH);
+    fxCtx.fillStyle = 'rgba(220, 38, 38, 0.65)';
+    fxCtx.fillRect(x, y, barW, barH * 0.25);
+
+    const fillH = Math.min(1, sim.suction) * barH;
+    fxCtx.fillStyle = sim.suction > 0.72 ? '#dc2626' : (sim.suction > 0.42 ? '#f59e0b' : '#16a34a');
+    fxCtx.fillRect(x, y + barH - fillH, barW, fillH);
+  }
+
+  function updateHud() {
+    const tr = TIERS[sim.tierIdx];
+    const offEl = document.getElementById('offsetVal');
+    offEl.textContent = `${sim.offsetMm.toFixed(2)} mm`;
+    offEl.className = 'metric-val ' + (sim.offsetMm <= 1.0 ? 'good' : (sim.offsetMm > 8.0 ? 'danger' : 'accent'));
+
+    const stPct = Math.round(sim.suction * 100);
+    const stEl = document.getElementById('stressVal');
+    stEl.textContent = `${stPct}%`;
+    stEl.className = 'metric-val ' + (stPct >= 75 ? 'danger' : '');
+
+    const liftPct = Math.min(100, Math.round((sim.cupY / tr.releaseH) * 100));
+    document.getElementById('liftVal').textContent = `${liftPct}%`;
+  }
+
+  function tick(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (!window.__manualStep) stepFrame(dt, ts * 0.001);
+    requestAnimationFrame(tick);
+  }
+
+  // =========================================================
+  // SHORTS DEMO API
+  // =========================================================
+  window.__stepFrame = (dt) => {
+    shortsClock += dt;
+    stepFrame(dt, shortsClock);
+  };
+  window.__shortsDemo = {
+    startTier(idx) { startStage(idx); },
+    snap() { triggerSnap(); },
+    setLift(on, speed = 0.85, cupX = null) {
+      sim.lifting = !!on;
+      sim.liftSpeedInput = speed;
+      if (cupX !== null) sim.cupX = cupX;
+    },
+    forceLand(offsetMm = 0.12) {
+      const tr = TIERS[sim.tierIdx];
+      sim.phase = 'lifting';
+      sim.cupX = offsetMm / 28.0;
+      sim.cupY = tr.releaseH + 0.1;
+      Sfx.airRelease();
+      triggerLand(0.06);
+    },
+    forceSplat(title = 'ブチッ!! 真空破裂ベチャァ!!', sub = '引きすぎてプリン爆発ｗ') {
+      sim.puddingX = sim.cupX;
+      triggerSplat(title, sub);
+    }
+  };
+
+  // =========================================================
+  // INPUTS (1本指ドラッグ・ボタン長押し・キーボード完全対応)
+  // =========================================================
+  let dragId = null, lastY = 0, lastX = 0;
+  glCanvas.addEventListener('pointerdown', (e) => {
+    Sfx.ensure();
+    if (sim.phase === 'ready') { triggerSnap(); return; }
+    dragId = e.pointerId; lastY = e.clientY; lastX = e.clientX;
+    glCanvas.setPointerCapture(e.pointerId);
+  });
+  glCanvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== dragId) return;
+    const dy = e.clientY - lastY, dx = e.clientX - lastX;
+    lastY = e.clientY; lastX = e.clientX;
+    if (sim.phase === 'lifting') {
+      if (dy < -0.5) {
+        sim.lifting = true;
+        sim.liftSpeedInput = Math.min(2.2, Math.abs(dy) * 0.085);
+      } else {
+        sim.lifting = false;
+      }
+      sim.cupX = Math.max(-1.35, Math.min(1.35, sim.cupX + dx * 0.0045));
+    } else if (sim.phase === 'wobble' || sim.phase === 'splat') {
+      sim.orbitYaw -= dx * 0.01;
+    }
+  });
+  function endPtr(e) {
+    if (e.pointerId === dragId) { dragId = null; sim.lifting = false; sim.liftSpeedInput = 0; }
+  }
+  glCanvas.addEventListener('pointerup', endPtr);
+  glCanvas.addEventListener('pointercancel', endPtr);
+
+  document.getElementById('btnSnap').addEventListener('click', () => triggerSnap());
+  const btnLift = document.getElementById('btnLift');
+  btnLift.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); Sfx.ensure();
+    if (sim.phase === 'lifting') { sim.lifting = true; sim.liftSpeedInput = 0.85; btnLift.classList.add('held'); }
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+    btnLift.addEventListener(ev, () => { sim.lifting = false; sim.liftSpeedInput = 0; btnLift.classList.remove('held'); });
+  });
+
+  document.getElementById('btnAgain').addEventListener('click', () => startStage(sim.tierIdx));
+  document.getElementById('btnRetry').addEventListener('click', () => startStage(sim.tierIdx));
+  document.getElementById('btnSound').addEventListener('click', (e) => { e.currentTarget.textContent = Sfx.toggle() ? '音 ON' : '音 OFF'; });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      if (sim.phase === 'ready') triggerSnap();
+      else if (sim.phase === 'wobble' || sim.phase === 'splat') startStage(sim.tierIdx);
+    }
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      if (sim.phase === 'ready') triggerSnap();
+      else if (sim.phase === 'lifting') { sim.lifting = true; sim.liftSpeedInput = 0.9; btnLift.classList.add('held'); }
+    }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') sim.cupX = Math.max(-1.35, sim.cupX - 0.06);
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') sim.cupX = Math.min(1.35, sim.cupX + 0.06);
+    if (e.code === 'KeyR') startStage(sim.tierIdx);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') { sim.lifting = false; sim.liftSpeedInput = 0; btnLift.classList.remove('held'); }
+  });
+
+  // =========================================================
+  // TIERS & LOCAL STATS
+  // =========================================================
+  function renderTierButtons() {
+    const g = document.getElementById('tierGroup');
+    g.innerHTML = '';
+    TIERS.forEach((tr, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab-btn' + (sim.tierIdx === i ? (tr.hard ? ' active hard' : ' active') : '');
+      b.textContent = tr.name;
+      b.onclick = () => startStage(i);
+      g.appendChild(b);
+    });
+  }
+
+  const LS_STATS = 'putchin_3d_v1_stats';
+  function loadStats() {
+    try { return Object.assign({ plays: 0, bestMm: null, streak: 0, bestStreak: 0, logs: [] }, JSON.parse(localStorage.getItem(LS_STATS) || '{}')); }
+    catch (_) { return { plays: 0, bestMm: null, streak: 0, bestStreak: 0, logs: [] }; }
+  }
+  let stats = loadStats();
+
+  function saveStats(ok, mm, rank) {
+    stats.plays++;
+    if (ok) {
+      if (stats.bestMm === null || mm < stats.bestMm) stats.bestMm = mm;
+      stats.streak++;
+      stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+      stats.logs.push({ tier: TIERS[sim.tierIdx].name, mm, rank });
+      stats.logs.sort((a, b) => a.mm - b.mm);
+      stats.logs = stats.logs.slice(0, 15);
+    } else {
+      stats.streak = 0;
+    }
+    try { localStorage.setItem(LS_STATS, JSON.stringify(stats)); } catch (_) {}
+  }
+
+  document.getElementById('btnRank').onclick = () => {
+    document.getElementById('rankModal').classList.remove('hidden');
+    document.getElementById('stPlays').textContent = `${stats.plays}回`;
+    document.getElementById('stBest').textContent = stats.bestMm === null ? '--' : `${stats.bestMm.toFixed(2)} mm`;
+    document.getElementById('stStreak').textContent = `${stats.bestStreak}回`;
+    const body = document.getElementById('rankBody');
+    body.innerHTML = stats.logs.length
+      ? stats.logs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.tier}</td><td><b>${r.mm.toFixed(2)} mm</b></td><td>${r.rank}</td></tr>`).join('')
+      : '<tr><td colspan="4" style="text-align:center;color:#78716c;padding:16px;">まだ成功記録がありません</td></tr>';
+  };
+  document.getElementById('btnRankClose').onclick = () => document.getElementById('rankModal').classList.add('hidden');
+  document.getElementById('rankModal').addEventListener('click', (e) => { if (e.target.id === 'rankModal') e.currentTarget.classList.add('hidden'); });
+
+  document.getElementById('btnSavePng').onclick = () => {
+    const a = document.createElement('a');
+    a.download = `putchin_${Date.now()}.png`;
+    a.href = glCanvas.toDataURL('image/png');
+    a.click();
+  };
+  document.getElementById('btnShareX').onclick = () => {
+    const txt = `PUTCHIN MASTER 3D（${TIERS[sim.tierIdx].name}）\n結果：${sim.resTitle}（${sim.resSub}）\n#PUTCHINMASTER3D #個人開発`;
+    window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  };
+
+  function resize() {
+    viewW = window.innerWidth; viewH = window.innerHeight;
+    renderer.setSize(viewW, viewH, false);
+    camera.aspect = viewW / viewH; camera.updateProjectionMatrix();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(viewW * dpr); fxCanvas.height = Math.floor(viewH * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  if (new URLSearchParams(location.search).get('shorts') === '1') document.body.classList.add('shorts-mode');
+
+  initThree();
+  resize();
+  startStage(1);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
