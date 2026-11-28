@@ -136,6 +136,7 @@ def main():
     parser.add_argument("--post-comment", action="store_true", help="Post comment after upload (requires unlisted/public & force-ssl scope)")
     parser.add_argument("--comment-only", action="store_true", help="Only post comment to --video-id without uploading a video")
     parser.add_argument("--update-metadata", action="store_true", help="Update title/description/tags of --video-id without uploading")
+    parser.add_argument("--check-comments", action="store_true", help="List comments and moderation status for --video-id")
     parser.add_argument("--tags", default="Shorts,ミニゲーム,ブラウザゲーム,個人開発", help="Comma-separated tags")
     parser.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     args = parser.parse_args()
@@ -160,6 +161,29 @@ def main():
         desc = Path(args.description_file).read_text(encoding="utf-8")
 
     youtube = get_youtube_service()
+
+    if args.check_comments:
+        if not args.video_id:
+            raise ValueError("--video-id is required with --check-comments")
+        vinfo = youtube.videos().list(part="status,statistics", id=args.video_id).execute()
+        print("Video info:", vinfo.get("items", []))
+        threads = youtube.commentThreads().list(part="snippet", videoId=args.video_id, maxResults=20).execute()
+        print("Public commentThreads count:", len(threads.get("items", [])))
+        for item in threads.get("items", []):
+            sn = item["snippet"]["topLevelComment"]["snippet"]
+            print(" - Thread:", item["id"], "| text:", repr(sn.get("textDisplay", "")[:80]))
+        for status_filter in ("heldForReview", "published", "likelySpam"):
+            try:
+                ct = youtube.commentThreads().list(
+                    part="snippet", videoId=args.video_id, moderationStatus=status_filter, maxResults=20
+                ).execute()
+                print(f"Moderation [{status_filter}]:", len(ct.get("items", [])))
+                for item in ct.get("items", []):
+                    sn = item["snippet"]["topLevelComment"]["snippet"]
+                    print("   -", item["id"], repr(sn.get("textDisplay", "")[:80]))
+            except Exception as e:
+                print(f"Moderation [{status_filter}] err:", e)
+        return
 
     if args.update_metadata:
         if not args.video_id:

@@ -29,6 +29,11 @@ on:
         required: false
         default: false
         type: boolean
+      check_comments:
+        description: "When video_id is set, inspect comments and moderation status"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   render-and-upload:
@@ -103,7 +108,7 @@ jobs:
             $EXTRA_FLAG
 
       - name: Post comment only to existing video ${{ inputs.video_id }}
-        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && !inputs.update_metadata
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && !inputs.update_metadata && !inputs.check_comments
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -133,3 +138,14 @@ jobs:
             --update-metadata \
             --video-id "${{ inputs.video_id }}" \
             --metadata-file "$META_FILE"
+
+      - name: Check comments on existing video ${{ inputs.video_id }}
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && inputs.check_comments
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/upload_youtube.py \
+            --check-comments \
+            --video-id "${{ inputs.video_id }}"
