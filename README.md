@@ -11,7 +11,9 @@
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
 ## Day 15: FIZZ MASTER 3D（極限・振った炭酸ペットボトル限界開栓）
-- ゲーム本体（3ステップ実践チュートリアル・全5種ドリンク搭載）: [games/day15-fizz-3d/index.html](games/day15-fizz-3d/index.html)
+- ゲーム本体（エンドレス自動昇格・3ステップ実践チュートリアル・5大ドーパミン要素搭載）: [games/day15-fizz-3d/index.html](games/day15-fizz-3d/index.html)
+- Shorts 生成スクリプト（60fps・12.0s）: [shorts/day15/generate_shorts.py](shorts/day15/generate_shorts.py)
+- YouTube メタデータ: [shorts/day15/youtube_metadata.txt](shorts/day15/youtube_metadata.txt)
 
 ## Day 14: PUTCHIN MASTER 3D（極限・一人称3D プリンのプッチン着地）
 - ゲーム本体: [games/day14-pudding-3d/index.html](games/day14-pudding-3d/index.html)
