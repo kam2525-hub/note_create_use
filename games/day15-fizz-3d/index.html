@@ -193,12 +193,23 @@
     border-color: #fde047;
   }
   .level-pill.overdrive .lv-num { background: #fde047; color: #7f1d1d; }
+  .level-pill.rare {
+    background: linear-gradient(135deg, #b45309, #eab308, #ca8a04);
+    border-color: #fef08a; color: #ffffff;
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.72);
+  }
+  .level-pill.rare .lv-num { background: #ffffff; color: #92400e; }
   .level-pill.tut {
     background: linear-gradient(135deg, #0369a1, #0284c7);
     border-color: #bae6fd;
   }
   .level-pill.tut .lv-num { background: #fef08a; color: #0f172a; }
-  .level-pill .lv-best { font-size: 10.5px; color: #94a3b8; font-weight: 700; margin-left: 2px; }
+  .level-pill .lv-best { font-size: 10.5px; color: #cbd5e1; font-weight: 700; margin-left: 2px; }
+  .hint-pill.fever {
+    background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6, #0ea5e9);
+    color: #ffffff; font-weight: 900; transform: scale(1.08);
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.75);
+  }
 
   body.shorts-mode .back-link, body.shorts-mode .nav-row, body.shorts-mode .hint-pill, body.shorts-mode .action-dock, body.shorts-mode .result-card, body.shorts-mode .tut-card { display: none !important; }
   body.shorts-mode #ui { padding-top: 205px !important; }
@@ -486,17 +497,71 @@
       o.start(t); o.stop(t + 0.065);
     }
 
-    function godStop() {
+    function godStop(combo = 1) {
       const c = ensure(); if (!c) return;
       const t = c.currentTime;
-      [880, 1318.5, 1760].forEach((freq, i) => {
+      // Ascending pentatonic pitch per combo! (C5 -> D5 -> E5 -> G5 -> A5 -> C6 -> D6 -> E6)
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+      const base = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
+      [base, base * 1.25, base * 1.5, base * 2.0].forEach((freq, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = i === 3 ? 'sine' : 'triangle';
+        const st = t + i * 0.032;
+        o.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.30);
+        o.connect(g).connect(master);
+        o.start(st); o.stop(st + 0.32);
+      });
+    }
+
+    let lastHeart = 0;
+    function heartbeat() {
+      const c = ensure(); if (!c) return;
+      const now = performance.now();
+      if (now - lastHeart < 290) return;
+      lastHeart = now;
+      const t = c.currentTime;
+      [0, 0.10].forEach((off, idx) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(idx === 0 ? 92 : 76, t + off);
+        o.frequency.exponentialRampToValueAtTime(34, t + off + 0.085);
+        g.gain.setValueAtTime(idx === 0 ? 0.52 : 0.36, t + off);
+        g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.095);
+        o.connect(g).connect(master);
+        o.start(t + off); o.stop(t + off + 0.1);
+      });
+    }
+
+    function feverStart() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((f, i) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = 'triangle';
-        o.frequency.setValueAtTime(freq, t + i * 0.04);
-        g.gain.setValueAtTime(0.20, t + i * 0.04);
-        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.24);
+        const st = t + i * 0.038;
+        o.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.35);
         o.connect(g).connect(master);
-        o.start(t + i * 0.04); o.stop(t + i * 0.04 + 0.26);
+        o.start(st); o.stop(st + 0.38);
+      });
+      playNoiseBurst(0.35, 3800, 7500, 1.0, 0.32, 'highpass');
+    }
+
+    function rareAppear() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        const st = t + i * 0.055;
+        o.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
+        o.connect(g).connect(master);
+        o.start(st); o.stop(st + 0.45);
       });
     }
 
@@ -521,27 +586,48 @@
       // Hollow bottle "ポォンッ!!"
       const pop = c.createOscillator(), pg = c.createGain();
       pop.type = 'sine';
-      pop.frequency.setValueAtTime(240, t);
-      pop.frequency.exponentialRampToValueAtTime(720, t + 0.075);
-      pg.gain.setValueAtTime(0.65, t);
-      pg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      pop.frequency.setValueAtTime(isGod ? 210 : 240, t);
+      pop.frequency.exponentialRampToValueAtTime(isGod ? 920 : 720, t + 0.085);
+      pg.gain.setValueAtTime(isGod ? 0.80 : 0.65, t);
+      pg.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
       pop.connect(pg).connect(master);
-      pop.start(t); pop.stop(t + 0.15);
+      pop.start(t); pop.stop(t + 0.17);
+
+      // Stratosphere rocket cap whoosh on S+!
+      if (isGod) {
+        const sub = c.createOscillator(), sg = c.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(140, t);
+        sub.frequency.exponentialRampToValueAtTime(38, t + 0.22);
+        sg.gain.setValueAtTime(0.55, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        sub.connect(sg).connect(master);
+        sub.start(t); sub.stop(t + 0.25);
+
+        const whoosh = c.createOscillator(), wg = c.createGain();
+        whoosh.type = 'sine';
+        whoosh.frequency.setValueAtTime(480, t + 0.04);
+        whoosh.frequency.exponentialRampToValueAtTime(2400, t + 0.34);
+        wg.gain.setValueAtTime(0.14, t + 0.04);
+        wg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        whoosh.connect(wg).connect(master);
+        whoosh.start(t + 0.04); whoosh.stop(t + 0.40);
+      }
 
       // Refreshing misty release "シュワァァ..."
-      playNoiseBurst(0.55, 5200, 1800, 0.8, 0.34, 'highpass');
+      playNoiseBurst(isGod ? 0.72 : 0.55, 5800, 1800, 0.8, isGod ? 0.44 : 0.34, 'highpass');
 
       // Sparkling chime fanfare
-      const notes = isGod ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0] : [523.25, 659.25, 783.99, 1046.5];
+      const notes = isGod ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 2093.0] : [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((f, idx) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = 'triangle';
-        const st = t + 0.07 + idx * 0.055;
+        const st = t + 0.07 + idx * 0.05;
         o.frequency.setValueAtTime(f, st);
-        g.gain.setValueAtTime(0.22, st);
-        g.gain.exponentialRampToValueAtTime(0.001, st + 0.36);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.38);
         o.connect(g).connect(master);
-        o.start(st); o.stop(st + 0.38);
+        o.start(st); o.stop(st + 0.40);
       });
     }
 
@@ -593,7 +679,23 @@
       return on;
     }
 
-    return { ensure, setHiss, shakeSlosh, capTwistOpen, capClose, dangerPulse, godStop, tutStepOk, popSuccess, explodeSpray, timeoutFail, toggle };
+    return { ensure, setHiss, shakeSlosh, capTwistOpen, capClose, dangerPulse, godStop, heartbeat, feverStart, rareAppear, tutStepOk, popSuccess, explodeSpray, timeoutFail, toggle };
+  })();
+
+  // Mobile tactile vibration feedback (safely no-ops on unsupported devices)
+  const Haptic = (() => {
+    let lastPulse = 0;
+    function vibe(pat) {
+      try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pat); } catch (_) {}
+    }
+    function fizzPulse(danger) {
+      const now = performance.now();
+      const gap = danger ? 95 : 135;
+      if (now - lastPulse < gap) return;
+      lastPulse = now;
+      vibe(danger ? 22 : 10);
+    }
+    return { vibe, fizzPulse };
   })();
 
   // =========================================================
@@ -627,12 +729,33 @@
     }
   ];
 
-  // Infinite escalating level generator (LV.1 -> LV.2 -> ... -> Overdrive LV.6+)
-  function getLevelConfig(level) {
+  const GOLDEN_BOTTLE = {
+    id: 'golden', name: 'ゴールデンシャンパン', btnClass: 'rare', labelTitle: 'GOLDEN', labelSub: 'CHAMPAGNE',
+    liquidHex: 0xf59e0b, foamHex: 0xfef9c3, labelBg: '#92400e', labelAccent: '#fef08a', capHex: 0xfacc15,
+    splatRgba: 'rgba(245,158,11,0.86)', scale: 1.08, timeLimit: 10.2, ventRate: 26, riseAccel: 2.85,
+    fallRate: 0.62, inertiaDrag: 2.45, surgeAmp: 0.30, shakeDur: 0.90, hard: false, rare: true, bonusLevels: 2
+  };
+
+  // Infinite escalating level generator (LV.1 -> LV.2 -> ... -> Overdrive LV.6+) + Rare Golden Champagne!
+  function getLevelConfig(level, forceRare = false) {
     const lv = Math.max(1, Math.floor(level));
+    if (forceRare) {
+      const od = Math.max(0, lv - 3);
+      return Object.assign({}, GOLDEN_BOTTLE, {
+        level: lv,
+        displayName: '✨ゴールデンシャンパン',
+        overdrive: lv >= 6,
+        rare: true,
+        bonusLevels: 2,
+        timeLimit: Math.max(7.6, GOLDEN_BOTTLE.timeLimit - od * 0.22),
+        riseAccel: Math.min(5.2, GOLDEN_BOTTLE.riseAccel + od * 0.25),
+        inertiaDrag: Math.max(1.70, GOLDEN_BOTTLE.inertiaDrag - od * 0.08),
+        surgeAmp: Math.min(0.85, GOLDEN_BOTTLE.surgeAmp + od * 0.08)
+      });
+    }
     const base = TIERS[(lv - 1) % TIERS.length];
     if (lv <= TIERS.length) {
-      return Object.assign({}, base, { level: lv, displayName: base.name, overdrive: false });
+      return Object.assign({}, base, { level: lv, displayName: base.name, overdrive: false, rare: false, bonusLevels: 1 });
     }
     const od = lv - TIERS.length; // 1, 2, 3...
     const prefix = od <= 3 ? '超振った' : (od <= 6 ? '極限' : '神域');
@@ -641,6 +764,8 @@
       displayName: `${prefix}${base.name.replace('振った', '').replace('(鬼)', '')}`,
       labelSub: `LV.${lv} OVERDRIVE`,
       overdrive: true,
+      rare: false,
+      bonusLevels: 1,
       hard: true,
       scale: Math.min(1.26, base.scale + (od >= 4 ? 0.08 : 0.04)),
       timeLimit: Math.max(6.8, base.timeLimit - od * 0.35),
@@ -663,7 +788,7 @@
 
   let renderer, scene, camera;
   let bottleRoot, bottleShakePivot, capGroup, liquidMesh, foamColMesh, foamHeadGroup, limitRingMesh, godBandMesh;
-  let innerBubbles = [], mistParts = [], jetParts = [], confettiParts = [];
+  let innerBubbles = [], mistParts = [], jetParts = [], confettiParts = [], shockRings = [];
   let labelMesh, glassMat, liquidMat, foamMat, capMat;
 
   // Bottle vertical geometry constants (in local units)
@@ -676,11 +801,19 @@
     const c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = tr.labelBg;
+    if (tr.rare) {
+      const grad = g.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0, '#78350f');
+      grad.addColorStop(0.5, '#d97706');
+      grad.addColorStop(1, '#78350f');
+      g.fillStyle = grad;
+    } else {
+      g.fillStyle = tr.labelBg;
+    }
     g.fillRect(0, 0, 512, 256);
 
     // Dynamic diagonal stripes
-    g.fillStyle = 'rgba(255,255,255,0.12)';
+    g.fillStyle = tr.rare ? 'rgba(254,240,138,0.24)' : 'rgba(255,255,255,0.12)';
     for (let x = -256; x < 768; x += 48) {
       g.beginPath();
       g.moveTo(x, 0); g.lineTo(x + 22, 0); g.lineTo(x - 68, 256); g.lineTo(x - 90, 256);
@@ -709,8 +842,14 @@
     g.font = '800 30px "Hiragino Kaku Gothic ProN", sans-serif';
     g.fillText(tr.labelSub, 256, 168);
 
-    // Warning tag for magnum or overdrive LV.6+
-    if (tr.id === 'magnum' || tr.overdrive) {
+    // Special banner for Rare Champagne / Magnum / Overdrive LV.6+
+    if (tr.rare) {
+      g.fillStyle = '#fef08a';
+      g.fillRect(106, 194, 300, 30);
+      g.fillStyle = '#78350f';
+      g.font = '900 18px sans-serif';
+      g.fillText('★ RARE!! クリアで +2 LV 昇格 ★', 256, 209);
+    } else if (tr.id === 'magnum' || tr.overdrive) {
       g.fillStyle = '#fde047';
       g.fillRect(116, 194, 280, 28);
       g.fillStyle = '#7f1d1d';
@@ -1035,10 +1174,10 @@
       jetParts.push(j);
     }
 
-    // Victory Sparkle Confetti
-    const confGeo = new THREE.OctahedronGeometry(0.065, 0);
-    const confCols = [0xfacc15, 0x38bdf8, 0x4ade80, 0xf472b6, 0xffffff];
-    for (let i = 0; i < 48; i++) {
+    // Victory Sparkle Confetti (extra dense for S+ & Golden Champagne!)
+    const confGeo = new THREE.OctahedronGeometry(0.068, 0);
+    const confCols = [0xfacc15, 0x38bdf8, 0x4ade80, 0xf472b6, 0xffffff, 0xfef08a];
+    for (let i = 0; i < 88; i++) {
       const cf = new THREE.Mesh(
         confGeo,
         new THREE.MeshBasicMaterial({ color: confCols[i % confCols.length] })
@@ -1048,12 +1187,46 @@
       scene.add(cf);
       confettiParts.push(cf);
     }
+
+    // 3D Shockwave Rings (for God Stop, FEVER burst, and S+ Stratosphere Pop!)
+    for (let i = 0; i < 3; i++) {
+      const sr = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.032, 10, 44),
+        new THREE.MeshBasicMaterial({ color: i === 1 ? 0x38bdf8 : 0xfacc15, transparent: true, opacity: 0.0, depthWrite: false })
+      );
+      sr.rotation.x = Math.PI / 2;
+      sr.visible = false;
+      sr.userData = { active: false, age: 0, dur: 0.55, maxScale: 5.5, delay: 0 };
+      scene.add(sr);
+      shockRings.push(sr);
+    }
+  }
+
+  function triggerShockwave(colorHex = 0xfacc15, doubleRing = false) {
+    shockRings.forEach((sr, idx) => {
+      if (!doubleRing && idx > 0) return;
+      if (idx > (doubleRing ? 2 : 0)) return;
+      sr.visible = true;
+      sr.position.set(0, MOUTH_RIM_Y * sim.curScale + 0.08, 0);
+      sr.scale.setScalar(0.8);
+      sr.material.color.setHex(idx === 1 ? 0x38bdf8 : colorHex);
+      sr.material.opacity = 0.95;
+      sr.userData = { active: true, age: 0, dur: 0.52 + idx * 0.14, maxScale: 4.8 + idx * 2.2, delay: idx * 0.07 };
+    });
   }
 
   function applyTierVisuals(tr) {
     liquidMat.color.setHex(tr.liquidHex);
+    liquidMat.metalness = tr.rare ? 0.55 : 0.05;
+    liquidMat.roughness = tr.rare ? 0.14 : 0.18;
+    liquidMat.emissive.setHex(tr.rare ? 0x78350f : 0x000000);
+    liquidMat.emissiveIntensity = tr.rare ? 0.25 : 0.0;
+
     foamMat.color.setHex(tr.foamHex);
     capMat.color.setHex(tr.capHex);
+    capMat.metalness = tr.rare ? 0.72 : 0.06;
+    capMat.roughness = tr.rare ? 0.16 : 0.32;
+
     if (labelMesh.material.map) labelMesh.material.map.dispose();
     labelMesh.material.map = makeLabelTexture(tr);
     labelMesh.material.needsUpdate = true;
@@ -1065,7 +1238,7 @@
   }
 
   // =========================================================
-  // 2D FX OVERLAY (Lens Splatters, Dripping Drops, Popups, Rim Gauge)
+  // 2D FX OVERLAY (Slow-Mo Vignette, FEVER Frame, Flash, Speedlines, Splatters, Popups)
   // =========================================================
   let splats = [];
   let popups = [];
@@ -1088,12 +1261,93 @@
     }
   }
 
-  function addPopup(text, color = '#facc15', sub = '', yRatio = 0.36) {
+  function addPopup(text, color = '#facc15', sub = '', yRatio = 0.36, replace = true) {
+    if (replace) popups = [];
     popups.push({ text, color, sub, yRatio, age: 0, dur: 1.15 });
   }
 
   function drawFx(dt) {
     fxCtx.clearRect(0, 0, viewW, viewH);
+
+    // 0A. Slow-Motion Bullet-Time Dramatic Vignette (0.00mm tension!)
+    if (sim.slowMoIntensity > 0.02) {
+      fxCtx.save();
+      const grad = fxCtx.createRadialGradient(
+        viewW * 0.5, viewH * 0.42, Math.min(viewW, viewH) * 0.18,
+        viewW * 0.5, viewH * 0.42, Math.max(viewW, viewH) * 0.72
+      );
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0)');
+      grad.addColorStop(1, `rgba(127, 29, 29, ${(0.58 * sim.slowMoIntensity).toFixed(3)})`);
+      fxCtx.fillStyle = grad;
+      fxCtx.fillRect(0, 0, viewW, viewH);
+
+      // Dramatic "止まれ…!!" tension text at top center
+      fxCtx.globalAlpha = Math.min(1, sim.slowMoIntensity * 1.4);
+      fxCtx.textAlign = 'center';
+      fxCtx.font = '900 22px "Hiragino Kaku Gothic ProN", sans-serif';
+      fxCtx.lineWidth = 5;
+      fxCtx.strokeStyle = 'rgba(15,23,42,0.9)';
+      fxCtx.strokeText('⏱ 止まれ……!!', viewW / 2, viewH * 0.23);
+      fxCtx.fillStyle = '#fde047';
+      fxCtx.fillText('⏱ 止まれ……!!', viewW / 2, viewH * 0.23);
+      fxCtx.restore();
+    }
+
+    // 0B. FIZZ FEVER Rainbow/Gold Invincible Glow Frame & Timer Bar
+    if (sim.feverTimer > 0 && sim.phase === 'playing') {
+      fxCtx.save();
+      const pulse = 0.55 + 0.45 * Math.sin(sim.t * 22);
+      const borderGrad = fxCtx.createLinearGradient(0, 0, viewW, viewH);
+      borderGrad.addColorStop(0, '#facc15');
+      borderGrad.addColorStop(0.35, '#f472b6');
+      borderGrad.addColorStop(0.7, '#38bdf8');
+      borderGrad.addColorStop(1, '#facc15');
+      fxCtx.strokeStyle = borderGrad;
+      fxCtx.lineWidth = 14 + pulse * 6;
+      fxCtx.globalAlpha = 0.78;
+      fxCtx.strokeRect(4, 4, viewW - 8, viewH - 8);
+
+      // Compact FEVER gauge banner
+      const bw = Math.min(270, viewW - 40);
+      const bx = (viewW - bw) / 2;
+      const by = Math.max(152, viewH * 0.185);
+      fxCtx.globalAlpha = 0.94;
+      fxCtx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      roundRect(fxCtx, bx, by, bw, 36, 12);
+      fxCtx.fill();
+      fxCtx.strokeStyle = '#facc15';
+      fxCtx.lineWidth = 2;
+      fxCtx.stroke();
+
+      const ratio = Math.max(0, Math.min(1, sim.feverTimer / 1.9));
+      fxCtx.fillStyle = borderGrad;
+      roundRect(fxCtx, bx + 8, by + 23, (bw - 16) * ratio, 7, 4);
+      fxCtx.fill();
+
+      fxCtx.fillStyle = '#fef08a';
+      fxCtx.textAlign = 'center';
+      fxCtx.font = '900 13px "Hiragino Kaku Gothic ProN", sans-serif';
+      fxCtx.fillText('🔥 FIZZ FEVER!! 無敵ガス抜き!!', viewW / 2, by + 16);
+      fxCtx.restore();
+    }
+
+    // 0C. Radial Anime Speed Lines & Impact Flash (on God Stop / FEVER / S+ Stratosphere Pop!)
+    if (sim.sparkLines > 0.02) {
+      fxCtx.save();
+      const cx = viewW * 0.5, cy = viewH * 0.36;
+      const maxR = Math.hypot(viewW, viewH) * 0.75;
+      fxCtx.strokeStyle = `rgba(254, 240, 138, ${(sim.sparkLines * 0.85).toFixed(3)})`;
+      for (let i = 0; i < 28; i++) {
+        const a = (i / 28) * Math.PI * 2 + sim.t * 0.8;
+        const r0 = 70 + (i % 3) * 35;
+        fxCtx.lineWidth = (i % 2 === 0 ? 4.5 : 2.0) * sim.sparkLines;
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        fxCtx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
 
     // 1. Live Rim Distance Zoom Indicator next to bottle mouth (during play!)
     if (sim.phase === 'playing' || sim.phase === 'shaking') {
@@ -1113,7 +1367,7 @@
 
       fxCtx.save();
       // Pointer line to exact 0.00mm rim
-      fxCtx.strokeStyle = inDanger ? '#ef4444' : 'rgba(15,23,42,0.55)';
+      fxCtx.strokeStyle = sim.feverTimer > 0 ? '#facc15' : (inDanger ? '#ef4444' : 'rgba(15,23,42,0.55)');
       fxCtx.lineWidth = 2;
       fxCtx.setLineDash([4, 3]);
       fxCtx.beginPath();
@@ -1133,31 +1387,39 @@
 
       // Foam fill
       const fillH = Math.max(2, Math.min(barH - 4, sim.foam * (barH - 4)));
-      fxCtx.fillStyle = inDanger ? '#ef4444' : (sim.foam > 0.72 ? '#f59e0b' : '#38bdf8');
+      fxCtx.fillStyle = sim.feverTimer > 0 ? '#facc15' : (inDanger ? '#ef4444' : (sim.foam > 0.72 ? '#f59e0b' : '#38bdf8'));
       roundRect(fxCtx, barX + 2, barTop + barH - 2 - fillH, 10, fillH, 5);
       fxCtx.fill();
 
       // Label pill
       const pillX = barX + 20;
       const pillY = barTop - 10;
-      fxCtx.fillStyle = inGod ? '#dc2626' : (inDanger ? '#ea580c' : 'rgba(15,23,42,0.86)');
+      fxCtx.fillStyle = sim.feverTimer > 0 ? '#b45309' : (inGod ? '#dc2626' : (inDanger ? '#ea580c' : 'rgba(15,23,42,0.86)'));
       roundRect(fxCtx, pillX, pillY, 92, 36, 9);
       fxCtx.fill();
 
       fxCtx.fillStyle = '#fde047';
       fxCtx.font = '800 10px "Hiragino Kaku Gothic ProN", sans-serif';
       fxCtx.textAlign = 'left';
-      fxCtx.fillText(inGod ? '⚡ 神ギリギリ!!' : '0.00mm 限界', pillX + 7, pillY + 13);
+      fxCtx.fillText(sim.feverTimer > 0 ? '🔥 FEVER無敵' : (inGod ? '⚡ 神ギリギリ!!' : '0.00mm 限界'), pillX + 7, pillY + 13);
 
       fxCtx.fillStyle = '#ffffff';
       fxCtx.font = '900 14px "Hiragino Kaku Gothic ProN", sans-serif';
       fxCtx.fillText(`${gapMm.toFixed(2)} mm`, pillX + 7, pillY + 30);
 
-      // Boost badge if venting in danger zone
-      if (sim.opening && gapMm < 8.5 && sim.phase === 'playing') {
+      // Boost / Combo badge below pill
+      if (sim.feverTimer > 0) {
+        fxCtx.fillStyle = '#facc15';
+        fxCtx.font = '900 12px "Hiragino Kaku Gothic ProN", sans-serif';
+        fxCtx.fillText('🔥 爆速ガス抜き!!', pillX + 2, pillY + 52);
+      } else if (sim.opening && gapMm < 8.5 && sim.phase === 'playing') {
         fxCtx.fillStyle = '#facc15';
         fxCtx.font = '900 12px "Hiragino Kaku Gothic ProN", sans-serif';
         fxCtx.fillText('⚡ ガス抜き2倍!', pillX + 2, pillY + 52);
+      } else if (sim.godCombo > 0 && sim.phase === 'playing') {
+        fxCtx.fillStyle = '#38bdf8';
+        fxCtx.font = '900 11.5px "Hiragino Kaku Gothic ProN", sans-serif';
+        fxCtx.fillText(`⚡ 神止め ${sim.godCombo}COMBO`, pillX + 2, pillY + 52);
       }
       fxCtx.restore();
     }
@@ -1210,23 +1472,32 @@
       const py = viewH * p.yRatio - prog * 44;
 
       fxCtx.save();
+      const maxW = Math.max(200, viewW - 28);
       fxCtx.globalAlpha = Math.max(0, alpha);
       fxCtx.translate(viewW / 2, py);
       fxCtx.scale(scale, scale);
       fxCtx.textAlign = 'center';
-      fxCtx.font = '900 30px "Hiragino Kaku Gothic ProN", sans-serif';
+      fxCtx.font = '900 28px "Hiragino Kaku Gothic ProN", sans-serif';
       fxCtx.lineWidth = 7;
       fxCtx.strokeStyle = 'rgba(15,23,42,0.88)';
-      fxCtx.strokeText(p.text, 0, 0);
+      fxCtx.strokeText(p.text, 0, 0, maxW);
       fxCtx.fillStyle = p.color;
-      fxCtx.fillText(p.text, 0, 0);
+      fxCtx.fillText(p.text, 0, 0, maxW);
       if (p.sub) {
         fxCtx.font = '800 15px "Hiragino Kaku Gothic ProN", sans-serif';
         fxCtx.lineWidth = 4;
-        fxCtx.strokeText(p.sub, 0, 26);
+        fxCtx.strokeText(p.sub, 0, 26, maxW);
         fxCtx.fillStyle = '#ffffff';
-        fxCtx.fillText(p.sub, 0, 26);
+        fxCtx.fillText(p.sub, 0, 26, maxW);
       }
+      fxCtx.restore();
+    }
+
+    // 4. White-Gold Screen Impact Flash Overlay
+    if (sim.flashAlpha > 0.005) {
+      fxCtx.save();
+      fxCtx.fillStyle = `rgba(255, 251, 235, ${Math.min(0.85, sim.flashAlpha).toFixed(3)})`;
+      fxCtx.fillRect(0, 0, viewW, viewH);
       fxCtx.restore();
     }
   }
@@ -1253,6 +1524,9 @@
     curScale: 1.0,
     runCleared: 0,
     runBestMm: 42.0,
+    nextLevelNum: 2,
+    nextIsRare: false,
+    bottlesSinceRare: 0,
     phase: 'shaking', // 'shaking' | 'playing' | 'clear' | 'explode' | 'timeout'
     t: 0,
     shakeTimer: 0,
@@ -1267,6 +1541,7 @@
     capFlyVy: 0,
     capFlyVx: 0,
     capFlySpin: 0,
+    isGodPop: false,
     timeLeft: 13.5,
     elapsed: 0,
     minGapMm: 42.0,
@@ -1277,6 +1552,13 @@
     orbitYaw: 0,
     resTitle: '',
     resSub: '',
+    // Dopamine Juice State
+    godCombo: 0,
+    feverTimer: 0,
+    slowMoIntensity: 0,
+    hitStop: 0,
+    flashAlpha: 0,
+    sparkLines: 0,
     // Interactive Tutorial State
     tutActive: false,
     tutStep: 0, // 0: hold to vent, 1: release to stop foam, 2: vent to 0% to pop! 3: completed
@@ -1322,8 +1604,9 @@
       return;
     }
     const cfg = sim.curCfg;
-    els.levelPill.className = 'level-pill' + (cfg.overdrive || cfg.hard ? ' overdrive' : '');
-    els.lvBadge.textContent = `LV.${sim.level}`;
+    const modeCls = cfg.rare ? ' rare' : ((cfg.overdrive || cfg.hard) ? ' overdrive' : '');
+    els.levelPill.className = 'level-pill' + modeCls;
+    els.lvBadge.textContent = cfg.rare ? `★LV.${sim.level}` : `LV.${sim.level}`;
     els.lvName.textContent = cfg.displayName;
     els.lvBestTop.textContent = stats.maxLv > 1 ? `BEST LV.${stats.maxLv}` : '';
   }
@@ -1365,7 +1648,7 @@
     } else {
       els.tutStepBadge.textContent = 'COMPLETE!!';
       els.tutTitle.textContent = '🎉 チュートリアル完了！完璧な開栓です！';
-      els.tutDesc.innerHTML = '本番は<b>LV.1からスタートしてクリアごとに難易度がどんどん上昇</b>！何本連続で開栓できるか挑戦しよう！';
+      els.tutDesc.innerHTML = '本番は<b>LV.1からスタートしてクリアごとに難易度がどんどん上昇</b>！神止め連続で無敵の<b>FIZZ FEVER</b>も発動します！';
       els.btnTutDone.classList.remove('hidden');
     }
   }
@@ -1375,7 +1658,7 @@
     sim.tutStep = 0;
     sim.tutOpenedOnce = false;
     sim.tutReleasedSafe = false;
-    startLevel(1, true); // Use refreshing LV.1 cider for tutorial
+    startLevel(1, true, false); // Use refreshing LV.1 cider for tutorial
     sim.pressure = 72;   // Shorter, super snappy tutorial!
     sim.phase = 'playing'; // Skip long shake in tutorial so user can act immediately
     sim.shakeTimer = 0;
@@ -1392,17 +1675,23 @@
     startRun(1);
   }
 
-  function startRun(startLv = 1) {
+  function startRun(startLv = 1, forceRare = false) {
     sim.runCleared = Math.max(0, startLv - 1);
     sim.runBestMm = 42.0;
-    startLevel(startLv, false);
+    sim.godCombo = 0;
+    sim.bottlesSinceRare = 0;
+    sim.nextLevelNum = startLv + 1;
+    sim.nextIsRare = false;
+    startLevel(startLv, false, forceRare);
   }
 
-  function startLevel(lv, isTut = false) {
+  function startLevel(lv, isTut = false, forceRare = false) {
     sim.level = Math.max(1, Math.floor(lv));
-    const tr = getLevelConfig(sim.level);
+    const tr = getLevelConfig(sim.level, forceRare);
     sim.curCfg = tr;
     sim.curScale = tr.scale;
+    if (tr.rare) sim.bottlesSinceRare = 0;
+    else if (!isTut) sim.bottlesSinceRare++;
     if (!isTut) sim.tutActive = false;
     updateTutUI();
 
@@ -1424,6 +1713,7 @@
     sim.capFlyVy = 0;
     sim.capFlyVx = 0;
     sim.capFlySpin = 0;
+    sim.isGodPop = false;
     sim.timeLeft = tr.timeLimit;
     sim.elapsed = 0;
     sim.minGapMm = 42.0;
@@ -1431,12 +1721,18 @@
     sim.surgeTimer = 1.4 + Math.random() * 1.4;
     sim.camShake = 0;
     sim.orbitYaw = 0;
+    sim.feverTimer = 0;
+    sim.slowMoIntensity = 0;
+    sim.hitStop = 0;
+    sim.flashAlpha = 0;
+    sim.sparkLines = 0;
 
     splats = [];
     popups = [];
     mistParts.forEach((m) => { m.visible = false; m.userData.life = 0; });
     jetParts.forEach((j) => { j.visible = false; j.userData.active = false; });
     confettiParts.forEach((c) => { c.visible = false; c.userData.active = false; });
+    shockRings.forEach((sr) => { sr.visible = false; sr.userData.active = false; });
     capGroup.position.set(0, MOUTH_RIM_Y + 0.02, 0);
     capGroup.rotation.set(0, 0, 0);
     bottleShakePivot.position.set(0, 0, 0);
@@ -1450,13 +1746,36 @@
     els.stageLabel.textContent = '残ガスゲージ';
     els.bestStopLabel.textContent = sim.runCleared > 0 ? `${sim.runCleared}本連続中!` : '最高：--';
     els.hintPill.className = 'hint-pill';
-    els.hintPill.textContent = tr.overdrive
-      ? `⚡ LV.${sim.level} 限界突破シェイク!! 覚悟しろ!!`
-      : `LV.${sim.level} ${tr.displayName} 激シェイク中!!`;
-    if (!isTut && sim.level >= 2) {
-      addPopup(`LV.${sim.level} ${tr.displayName}`, tr.overdrive ? '#facc15' : '#38bdf8', tr.overdrive ? '⚡ 限界突破ゾーン!!' : 'さらに難化!!', 0.34);
+
+    if (tr.rare) {
+      els.hintPill.className = 'hint-pill boost';
+      els.hintPill.textContent = '✨ RARE!! ゴールデンシャンパン出現!! クリアで +2 LV!!';
+      Sfx.rareAppear();
+      Haptic.vibe([30, 40, 60]);
+      sim.flashAlpha = 0.45;
+      addPopup('✨ RARE!! ゴールデンシャンパン', '#facc15', 'クリアで一気に +2 LV 昇格!!', 0.32);
+    } else {
+      els.hintPill.textContent = tr.overdrive
+        ? `⚡ LV.${sim.level} 限界突破シェイク!! 覚悟しろ!!`
+        : `LV.${sim.level} ${tr.displayName} 激シェイク中!!`;
+      if (!isTut && sim.level >= 2) {
+        addPopup(`LV.${sim.level} ${tr.displayName}`, tr.overdrive ? '#facc15' : '#38bdf8', tr.overdrive ? '⚡ 限界突破ゾーン!!' : 'さらに難化!!', 0.34);
+      }
     }
     updateHUD();
+  }
+
+  function triggerFever(reasonSub = '泡ストップ＆爆速ガス抜き!!') {
+    sim.feverTimer = 1.9;
+    sim.flashAlpha = 0.65;
+    sim.sparkLines = 1.0;
+    sim.hitStop = 0.06;
+    sim.foam = Math.min(sim.foam, 0.84);
+    sim.foamVel = 0;
+    triggerShockwave(0xfacc15, true);
+    Sfx.feverStart();
+    Haptic.vibe([30, 20, 30, 20, 65]);
+    addPopup('🔥 FIZZ FEVER!!', '#fde047', reasonSub, 0.30);
   }
 
   function setOpening(on) {
@@ -1464,9 +1783,11 @@
     if (on && !sim.opening) {
       Sfx.ensure();
       Sfx.capTwistOpen();
+      Haptic.vibe(14);
       sim.peakFoamThisBurst = sim.foam;
     } else if (!on && sim.opening) {
       Sfx.capClose();
+      Haptic.vibe(18);
       // Tutorial step 1 -> 2 progression when user releases!
       if (sim.tutActive && sim.tutStep === 1) {
         sim.tutStep = 2;
@@ -1479,19 +1800,26 @@
     els.btnOpen.classList.toggle('held', sim.opening);
   }
 
-  function spawnMistParticle() {
+  function spawnMistParticle(customPos = null) {
     for (const m of mistParts) {
       if (!m.visible) {
         const ang = Math.random() * Math.PI * 2;
         const r = 0.29 * sim.curScale;
-        m.position.set(
-          Math.cos(ang) * r,
-          (MOUTH_RIM_Y + 0.04) * sim.curScale + 0.06,
-          Math.sin(ang) * r
-        );
-        m.userData.vx = Math.cos(ang) * (1.2 + Math.random() * 1.4);
-        m.userData.vy = 0.8 + Math.random() * 1.5;
-        m.userData.vz = Math.sin(ang) * (1.2 + Math.random() * 1.4);
+        if (customPos) {
+          m.position.set(customPos.x, customPos.y, customPos.z);
+          m.userData.vx = (Math.random() - 0.5) * 0.9;
+          m.userData.vy = -0.5 + Math.random() * 0.4;
+          m.userData.vz = (Math.random() - 0.5) * 0.9;
+        } else {
+          m.position.set(
+            Math.cos(ang) * r,
+            (MOUTH_RIM_Y + 0.04) * sim.curScale + 0.06,
+            Math.sin(ang) * r
+          );
+          m.userData.vx = Math.cos(ang) * (1.2 + Math.random() * 1.4);
+          m.userData.vy = 0.8 + Math.random() * 1.5;
+          m.userData.vz = Math.sin(ang) * (1.2 + Math.random() * 1.4);
+        }
         m.userData.life = 0;
         m.userData.maxLife = 0.25 + Math.random() * 0.25;
         m.scale.setScalar(0.55 + Math.random() * 0.7);
@@ -1504,38 +1832,68 @@
   function triggerClear() {
     sim.phase = 'clear';
     sim.opening = false;
+    sim.feverTimer = 0;
+    sim.slowMoIntensity = 0;
     els.btnOpen.classList.remove('held');
     sim.pressure = 0;
-    sim.capFlyVy = 8.5;
-    sim.capFlyVx = (Math.random() - 0.5) * 2.2;
-    sim.capFlySpin = 16;
 
-    // Launch victory sparkles + refreshing cold mist!
-    for (let i = 0; i < 18; i++) spawnMistParticle();
-    confettiParts.forEach((c) => {
+    const gap = sim.minGapMm;
+    const isRare = !!sim.curCfg.rare;
+    const isGod = gap <= 1.60 || isRare;
+    sim.isGodPop = isGod;
+
+    // S+ / Rare Stratosphere Rocket Cap Launch + Hitstop Flash + Double Shockwave!
+    sim.capFlyVy = isGod ? 21.5 : 9.2;
+    sim.capFlyVx = (Math.random() - 0.5) * (isGod ? 1.4 : 2.2);
+    sim.capFlySpin = isGod ? 36 : 16;
+
+    if (isGod) {
+      sim.hitStop = 0.085;
+      sim.flashAlpha = 0.82;
+      sim.sparkLines = 1.0;
+      sim.camShake = 0.35;
+      triggerShockwave(0xfacc15, true);
+      Haptic.vibe([45, 25, 85]);
+    } else {
+      sim.flashAlpha = 0.32;
+      triggerShockwave(0x38bdf8, false);
+      Haptic.vibe([30, 20, 40]);
+    }
+
+    // Launch victory sparkles + refreshing cold mist! (full 88 confetti for S+/Rare, 46 for normal)
+    for (let i = 0; i < (isGod ? 28 : 16); i++) spawnMistParticle();
+    const confLimit = isGod ? confettiParts.length : 46;
+    confettiParts.forEach((c, idx) => {
+      if (idx >= confLimit) { c.visible = false; return; }
       c.visible = true;
       c.position.set(0, MOUTH_RIM_Y * sim.curScale + 0.15, 0);
       const a = Math.random() * Math.PI * 2;
-      const spd = 1.4 + Math.random() * 3.0;
+      const spd = (isGod ? 1.9 : 1.4) + Math.random() * (isGod ? 3.8 : 2.8);
+      if (isRare) c.material.color.setHex(idx % 2 === 0 ? 0xfacc15 : 0xfef08a);
       c.userData = {
         active: true,
         vx: Math.cos(a) * spd,
-        vy: 3.4 + Math.random() * 3.8,
+        vy: (isGod ? 4.4 : 3.4) + Math.random() * 4.0,
         vz: Math.sin(a) * spd,
-        rx: (Math.random() - 0.5) * 10,
-        ry: (Math.random() - 0.5) * 10,
+        rx: (Math.random() - 0.5) * 12,
+        ry: (Math.random() - 0.5) * 12,
         life: 0
       };
     });
 
-    const gap = sim.minGapMm;
     let rank = 'B', title = `LV.${sim.level} クリア!! ポォンッ!!`;
-    if (gap <= 1.60) { rank = 'S+'; title = `LV.${sim.level} 神開栓!! ポォンッ!!`; }
+    if (gap <= 1.60) { rank = 'S+'; title = `LV.${sim.level} 🚀成層圏神開栓!!`; }
     else if (gap <= 3.80) { rank = 'S'; title = `LV.${sim.level} 達人開栓!! ポォンッ!!`; }
     else if (gap <= 8.00) { rank = 'A'; title = `LV.${sim.level} ナイス開栓!!`; }
+    if (isRare) title = `✨ ゴールデン開栓!! +2 LV 昇格!!`;
 
-    Sfx.popSuccess(rank === 'S+');
-    addPopup(`LV.${sim.level} 開栓成功!!`, rank === 'S+' ? '#facc15' : '#38bdf8', `最高ギリギリ ${gap.toFixed(2)} mm`, 0.34);
+    Sfx.popSuccess(isGod);
+    addPopup(
+      isRare ? '✨ +2 LV 飛び級昇格!!' : (rank === 'S+' ? '🚀 成層圏ポォンッ!!' : `LV.${sim.level} 開栓成功!!`),
+      isGod ? '#facc15' : '#38bdf8',
+      `最高ギリギリ ${gap.toFixed(2)} mm`,
+      0.34
+    );
 
     if (sim.tutActive) {
       sim.tutStep = 3;
@@ -1547,30 +1905,42 @@
       return;
     }
 
+    const lvGain = sim.curCfg.bonusLevels || 1;
     sim.runCleared++;
     if (gap < sim.runBestMm) sim.runBestMm = gap;
-    recordProgressStats(sim.level, gap);
+    sim.nextLevelNum = sim.level + lvGain;
+    // Roll Rare Golden Champagne for next bottle (starting LV.3+, never back-to-back)
+    sim.nextIsRare = (sim.nextLevelNum >= 3 && !isRare && (sim.bottlesSinceRare >= 3 || Math.random() < 0.28));
+
+    recordProgressStats(sim.nextLevelNum - 1, gap);
     updateLevelBadge();
 
-    const nextCfg = getLevelConfig(sim.level + 1);
-    els.btnNextLevel.textContent = `LV.${nextCfg.level}（${nextCfg.displayName}）へ進む →`;
+    const nextCfg = getLevelConfig(sim.nextLevelNum, sim.nextIsRare);
+    els.btnNextLevel.textContent = sim.nextIsRare
+      ? `✨ RARE出現!! LV.${nextCfg.level} ゴールデンへ →`
+      : `LV.${nextCfg.level}（${nextCfg.displayName}）へ進む →`;
 
     sim.resTitle = title;
-    sim.resSub = `${sim.runCleared}本連続成功! / ギリギリ ${gap.toFixed(2)} mm（次：難易度UP!!）`;
+    sim.resSub = `${sim.runCleared}本連続成功! / ギリギリ ${gap.toFixed(2)} mm` + (isRare ? '（ボーナス+2LV!!）' : '（次：難易度UP!!）');
     showResult(true, rank, sim.resTitle, sim.resSub);
   }
 
   function triggerExplode(customTitle = '', customSub = '') {
     sim.phase = 'explode';
     sim.opening = false;
+    sim.feverTimer = 0;
+    sim.slowMoIntensity = 0;
+    sim.godCombo = 0;
     els.btnOpen.classList.remove('held');
-    sim.camShake = 0.55;
-    sim.capFlyVy = 14.5;
+    sim.camShake = 0.62;
+    sim.flashAlpha = 0.40;
+    sim.capFlyVy = 15.5;
     sim.capFlyVx = (Math.random() - 0.5) * 3.5;
     sim.capFlySpin = 28;
 
     const tr = sim.curCfg;
     Sfx.explodeSpray();
+    Haptic.vibe([90, 35, 130, 35, 80]);
     spawnLensSplatter(tr.splatRgba, '#' + tr.foamHex.toString(16).padStart(6, '0'));
     addPopup('ブシュワァァァ!!', '#ef4444', `LV.${sim.level} で大噴射!!`, 0.36);
 
@@ -1601,9 +1971,13 @@
   function triggerTimeout() {
     sim.phase = 'timeout';
     sim.opening = false;
+    sim.feverTimer = 0;
+    sim.slowMoIntensity = 0;
+    sim.godCombo = 0;
     els.btnOpen.classList.remove('held');
     const tr = sim.curCfg;
     Sfx.timeoutFail();
+    Haptic.vibe([60, 40, 60]);
     addPopup('TIME UP!!', '#f59e0b', `LV.${sim.level} で時間切れｗ`, 0.36);
     const bestTxt = sim.runBestMm < 41.5 ? ` / 最高 ${sim.runBestMm.toFixed(2)} mm` : '';
     sim.resTitle = `LV.${sim.level}（${tr.displayName}）で時間切れ!!`;
@@ -1654,11 +2028,23 @@
   }
 
   // =========================================================
-  // SIMULATION STEP (60fps + Deterministic Shorts Hook)
+  // SIMULATION STEP (60fps + Slow-Mo Bullet-Time + FEVER + Deterministic Shorts Hook)
   // =========================================================
   function stepFrame(dt, nowSec) {
     const tr = sim.curCfg;
     sim.t += dt;
+
+    // Decay flash & anime speedlines smoothly even during hitstop
+    sim.flashAlpha = Math.max(0, sim.flashAlpha - dt * 2.4);
+    sim.sparkLines = Math.max(0, sim.sparkLines - dt * 1.9);
+
+    // Hitstop freeze for juicy S+ / God Stop impact!
+    if (sim.hitStop > 0) {
+      sim.hitStop -= dt;
+      renderer.render(scene, camera);
+      drawFx(dt);
+      return;
+    }
 
     // 1. Shake Phase
     if (sim.phase === 'shaking') {
@@ -1678,15 +2064,31 @@
         bottleShakePivot.position.set(0, 0, 0);
         bottleShakePivot.rotation.set(0, 0, 0);
         els.stageLabel.textContent = '残ガスゲージ';
+        els.hintPill.className = 'hint-pill';
         els.hintPill.textContent = '長押しで「プシュッ！」/ フチ 0.00mm 手前で離して止めろ！';
       }
     }
 
-    // 2. Playing Phase (Gas Venting + Foam Momentum Physics)
+    // 2. Playing Phase (Gas Venting + Bullet-Time Slow-Mo + FIZZ FEVER!)
     else if (sim.phase === 'playing') {
-      sim.elapsed += dt;
-      if (!sim.tutActive) {
-        sim.timeLeft -= dt;
+      const gapMmPre = (1 - sim.foam) * 42.0;
+
+      // Bullet-Time Slow-Motion when released foam is coasting within 3.2mm of the 0.00mm rim!!
+      const inBulletTime = (!sim.tutActive && sim.feverTimer <= 0 && !sim.opening && sim.foamVel > 0.02 && gapMmPre <= 3.2 && gapMmPre > 0);
+      const timeScale = inBulletTime ? 0.28 : 1.0;
+      const physDt = dt * timeScale;
+
+      if (inBulletTime) {
+        sim.slowMoIntensity = Math.min(1, sim.slowMoIntensity + dt * 7.5);
+        Sfx.heartbeat();
+        Haptic.fizzPulse(true);
+      } else {
+        sim.slowMoIntensity = Math.max(0, sim.slowMoIntensity - dt * 5.5);
+      }
+
+      sim.elapsed += physDt;
+      if (!sim.tutActive && sim.feverTimer <= 0) {
+        sim.timeLeft -= physDt;
         if (sim.timeLeft <= 0) {
           sim.timeLeft = 0;
           triggerTimeout();
@@ -1694,41 +2096,61 @@
       }
 
       const pNorm = Math.max(0.15, sim.pressure / 100);
-      const gapMmBefore = (1 - sim.foam) * 42.0;
 
-      if (sim.opening) {
+      // FIZZ FEVER INVINCIBLE AUTO-VENT MODE!!
+      if (sim.feverTimer > 0) {
+        sim.feverTimer = Math.max(0, sim.feverTimer - dt);
+        const feverVentSpd = tr.ventRate * 2.85;
+        sim.pressure = Math.max(0, sim.pressure - feverVentSpd * dt);
+        // Foam stays thrillingly high yet safely locked under golden barrier!
+        sim.foam += (0.82 - sim.foam) * Math.min(1, dt * 8);
+        sim.foamVel = 0;
+        sim.capAngle += dt * 15;
+        sim.capLift = 0.16;
+        spawnMistParticle();
+        if (Math.random() < 0.7) spawnMistParticle();
+        bottleShakePivot.position.x = (Math.random() - 0.5) * 0.03;
+        bottleShakePivot.rotation.z = (Math.random() - 0.5) * 0.025;
+        els.hintPill.className = 'hint-pill fever';
+        els.hintPill.textContent = '🔥 FIZZ FEVER!! 無敵＆爆速ガス抜き中!!';
+        Sfx.setHiss(true, 0.95, 1.0);
+        Haptic.fizzPulse(false);
+      } else if (sim.opening) {
         // Vent gas faster when daringly close to the 0.00mm rim! (Risk & Reward!)
-        const edgeBoost = gapMmBefore < 8.5 ? (1.45 + (1 - Math.max(0, gapMmBefore) / 8.5) * 0.85) : 1.0;
+        const edgeBoost = gapMmPre < 8.5 ? (1.45 + (1 - Math.max(0, gapMmPre) / 8.5) * 0.85) : 1.0;
         const ventSpd = (sim.tutActive ? 26 : tr.ventRate) * edgeBoost;
-        sim.pressure = Math.max(0, sim.pressure - ventSpd * dt);
+        sim.pressure = Math.max(0, sim.pressure - ventSpd * physDt);
 
         // Foam rises sharply under pressure + random turbulent carbonation surges
         const tutFactor = sim.tutActive ? 0.72 : 1.0;
         const surge = Math.sin(sim.t * 17.3) * tr.surgeAmp * (sim.tutActive ? 0.2 : 1.0);
         const accel = tr.riseAccel * tutFactor * (0.48 + 0.72 * pNorm) + Math.max(0, surge);
-        sim.foamVel += accel * dt;
+        sim.foamVel += accel * physDt;
         sim.foamVel = Math.min(sim.foamVel, sim.tutActive ? 0.90 : 1.95);
 
         // Cap visually twists open & rises slightly
-        sim.capAngle += dt * 7.2;
-        sim.capLift = Math.min(0.14, sim.capLift + dt * 0.9);
+        sim.capAngle += physDt * 7.2;
+        sim.capLift = Math.min(0.14, sim.capLift + physDt * 0.9);
         if (Math.random() < 0.85) spawnMistParticle();
 
         // Bottle micro-vibration from pressurized fizz
         bottleShakePivot.position.x = (Math.random() - 0.5) * 0.022 * (0.4 + sim.foam);
         bottleShakePivot.rotation.z = (Math.random() - 0.5) * 0.018 * (0.4 + sim.foam);
 
-        // Hint pill feedback
-        if (gapMmBefore < 4.5) {
+        // Hint pill + tactile feedback
+        if (gapMmPre < 4.5) {
           els.hintPill.className = 'hint-pill danger';
           els.hintPill.textContent = 'ヤバい!! 離して閉めろ!!';
           Sfx.dangerPulse();
-        } else if (gapMmBefore < 9.5) {
+          Haptic.fizzPulse(true);
+        } else if (gapMmPre < 9.5) {
           els.hintPill.className = 'hint-pill boost';
           els.hintPill.textContent = '⚡ 限界攻め!! ガス抜き2倍!!';
+          Haptic.fizzPulse(false);
         } else {
           els.hintPill.className = 'hint-pill';
           els.hintPill.textContent = 'プシュワァァ!! 泡を見てフチ手前で離せ！';
+          Haptic.fizzPulse(false);
         }
 
         // Tutorial STEP 0 -> STEP 1 trigger once foam rises clearly
@@ -1739,39 +2161,63 @@
         }
       } else {
         // Cap closes tight! Foam has slight upward inertia before settling back down
-        sim.capLift = Math.max(0, sim.capLift - dt * 1.4);
+        sim.capLift = Math.max(0, sim.capLift - dt * 1.6);
         const drag = sim.tutActive ? 5.2 : tr.inertiaDrag;
         if (sim.foamVel > 0) {
-          sim.foamVel = Math.max(-0.15, sim.foamVel - drag * dt);
+          sim.foamVel = Math.max(-0.15, sim.foamVel - drag * physDt);
         } else {
           const targetFall = -(sim.tutActive ? 0.78 : tr.fallRate);
-          sim.foamVel += (targetFall - sim.foamVel) * Math.min(1, dt * 6);
+          sim.foamVel += (targetFall - sim.foamVel) * Math.min(1, physDt * 6);
         }
         bottleShakePivot.position.x *= 0.82;
         bottleShakePivot.rotation.z *= 0.82;
         els.hintPill.className = 'hint-pill';
-        els.hintPill.textContent = sim.tutActive && sim.tutStep === 0
-          ? '下のボタン（または画面）を長押ししてみよう！'
-          : 'キュッ！泡が落ち着いたらもう一度長押し！';
+        els.hintPill.textContent = inBulletTime
+          ? '⏱ 止まれ……!! 0.00mm ギリギリ!!'
+          : (sim.tutActive && sim.tutStep === 0
+            ? '下のボタン（または画面）を長押ししてみよう！'
+            : 'キュッ！泡が落ち着いたらもう一度長押し！');
       }
 
-      const prevVel = sim.foamVel;
-      sim.foam += sim.foamVel * dt;
+      if (sim.feverTimer <= 0) {
+        const prevVel = sim.foamVel;
+        sim.foam += sim.foamVel * physDt;
 
-      // Track closest safe stop peak! (Moment velocity turns from + to <= 0 while closed)
-      if (sim.foam > sim.peakFoamThisBurst) sim.peakFoamThisBurst = sim.foam;
-      if (!sim.opening && prevVel >= 0 && sim.foamVel <= 0 && sim.peakFoamThisBurst > 0.45 && sim.foam < 1.0) {
-        const stopGap = Math.max(0.01, (1 - sim.peakFoamThisBurst) * 42.0);
-        if (stopGap < sim.minGapMm) {
-          sim.minGapMm = stopGap;
-          if (stopGap <= 3.0) {
-            Sfx.godStop();
-            addPopup(`⚡ 神止め!! ${stopGap.toFixed(2)} mm`, '#facc15', 'ギリギリすぎる!!', 0.36);
+        // Track closest safe stop peak! (Moment velocity turns from + to <= 0 while closed)
+        if (sim.foam > sim.peakFoamThisBurst) sim.peakFoamThisBurst = sim.foam;
+        if (!sim.opening && prevVel >= 0 && sim.foamVel <= 0 && sim.peakFoamThisBurst > 0.45 && sim.foam < 1.0) {
+          const stopGap = Math.max(0.01, (1 - sim.peakFoamThisBurst) * 42.0);
+          if (stopGap < sim.minGapMm) sim.minGapMm = stopGap;
+
+          if (!sim.tutActive && stopGap <= 3.5) {
+            sim.godCombo++;
+            Sfx.godStop(sim.godCombo);
+            Haptic.vibe([20, 25, 45]);
+            sim.flashAlpha = Math.max(sim.flashAlpha, stopGap <= 1.2 ? 0.72 : 0.42);
+            sim.sparkLines = Math.max(sim.sparkLines, stopGap <= 1.5 ? 1.0 : 0.65);
+            triggerShockwave(0xfacc15, stopGap <= 1.2);
+            if (stopGap <= 1.2) sim.hitStop = 0.06;
+
+            const isMiracle = stopGap <= 1.15;
+            addPopup(
+              isMiracle ? `💎 奇跡の神止め!! ${stopGap.toFixed(2)} mm` : `⚡ 神止め ${sim.godCombo}COMBO!! ${stopGap.toFixed(2)} mm`,
+              isMiracle ? '#fef08a' : '#facc15',
+              isMiracle ? '1発FEVER発動!!' : (sim.godCombo >= 2 ? 'コンボ達成!! FEVER!!' : 'もう1回でFEVER発動!!'),
+              0.36
+            );
+
+            // Trigger FIZZ FEVER on 2 consecutive god stops OR 1 miracle stop (<= 1.15mm)!
+            if (sim.godCombo >= 2 || isMiracle) {
+              sim.godCombo = 0;
+              triggerFever(isMiracle ? `奇跡の ${stopGap.toFixed(2)}mm で1発FEVER!!` : '神止めコンボで無敵FEVER!!');
+            }
           } else if (stopGap <= 7.0) {
             addPopup(`ナイス止め ${stopGap.toFixed(2)} mm`, '#38bdf8', '', 0.38);
+          } else {
+            sim.godCombo = 0;
           }
+          sim.peakFoamThisBurst = 0;
         }
-        sim.peakFoamThisBurst = 0;
       }
 
       // Tutorial safety guard so learners never get frustrated!
@@ -1792,10 +2238,12 @@
       }
 
       // Audio continuous fizz
-      Sfx.setHiss(sim.opening && sim.phase === 'playing', Math.min(1, sim.foam), pNorm);
+      if (sim.feverTimer <= 0) {
+        Sfx.setHiss(sim.opening && sim.phase === 'playing', Math.min(1, sim.foam), pNorm);
+      }
 
       // Check Explosion (> 1.00 = passed 0.00mm rim!)
-      if (!sim.tutActive && sim.foam >= 1.0) {
+      if (!sim.tutActive && sim.feverTimer <= 0 && sim.foam >= 1.0) {
         sim.foam = 1.04;
         triggerExplode();
       }
@@ -1810,15 +2258,25 @@
 
     // 3. Post-Clear / Post-Explode Animations
     else if (sim.phase === 'clear' || sim.phase === 'explode') {
-      sim.capFlyVy -= 18 * dt;
+      sim.capFlyVy -= (sim.isGodPop ? 14 : 18) * dt;
       sim.capFlyY += sim.capFlyVy * dt;
       capGroup.position.y = MOUTH_RIM_Y + 0.02 + sim.capFlyY;
       capGroup.position.x += sim.capFlyVx * dt;
       capGroup.rotation.x += sim.capFlySpin * dt;
       capGroup.rotation.z += sim.capFlySpin * 0.7 * dt;
 
+      // Rocket smoke trail behind S+ stratosphere cap!
+      if (sim.phase === 'clear' && sim.isGodPop && sim.capFlyY > 0 && sim.capFlyY < 8.0) {
+        spawnMistParticle({
+          x: capGroup.position.x * sim.curScale,
+          y: capGroup.position.y * sim.curScale + 0.06,
+          z: 0
+        });
+      }
+
       if (sim.phase === 'clear') {
         sim.foam = Math.max(0.10, sim.foam - dt * 0.45);
+        sim.camShake = Math.max(0, sim.camShake - dt * 1.4);
         bottleShakePivot.position.x *= 0.85;
         bottleShakePivot.rotation.z *= 0.85;
         bottleShakePivot.rotation.y = sim.orbitYaw;
@@ -1831,7 +2289,7 @@
     }
 
     // =========================================================
-    // UPDATE 3D BOTTLE FOAM, CAP, BUBBLES & PARTICLES
+    // UPDATE 3D BOTTLE FOAM, CAP, BUBBLES, SHOCKWAVES & PARTICLES
     // =========================================================
     const foamVis = Math.max(0.03, Math.min(1.06, sim.foam));
     const foamTopY = LIQUID_TOP_Y + foamVis * FOAM_SPAN_Y;
@@ -1843,7 +2301,7 @@
     const crownRadiusScale = 1.0 - neckT * 0.52;
     foamHeadGroup.children.forEach((m) => {
       const u = m.userData;
-      const pulse = 1 + Math.sin(sim.t * (sim.opening ? 22 : 8) + u.phase) * (sim.opening ? 0.22 : 0.08);
+      const pulse = 1 + Math.sin(sim.t * (sim.opening || sim.feverTimer > 0 ? 22 : 8) + u.phase) * (sim.opening || sim.feverTimer > 0 ? 0.22 : 0.08);
       m.position.set(
         Math.cos(u.ang) * u.rad * crownRadiusScale,
         Math.sin(sim.t * 14 + u.phase) * 0.025,
@@ -1858,13 +2316,14 @@
       capGroup.rotation.set(0, sim.capAngle, 0);
     }
 
-    // Pulse red limit ring when foam is close!
+    // Pulse limit ring (gold during FEVER, red during danger!)
     const dangerRatio = Math.max(0, (sim.foam - 0.72) / 0.28);
-    limitRingMesh.scale.setScalar(1 + Math.sin(sim.t * 24) * 0.08 * dangerRatio);
-    godBandMesh.material.opacity = 0.22 + dangerRatio * 0.42;
+    limitRingMesh.material.color.setHex(sim.feverTimer > 0 ? 0xfacc15 : 0xef4444);
+    limitRingMesh.scale.setScalar(1 + Math.sin(sim.t * 24) * 0.08 * (sim.feverTimer > 0 ? 1.4 : dangerRatio));
+    godBandMesh.material.opacity = sim.feverTimer > 0 ? 0.75 : (0.22 + dangerRatio * 0.42);
 
     // Rising internal bubbles
-    const bubBoost = (sim.phase === 'shaking' || sim.opening) ? 3.2 : (0.7 + (sim.pressure / 100) * 0.9);
+    const bubBoost = (sim.phase === 'shaking' || sim.opening || sim.feverTimer > 0) ? 3.6 : (0.7 + (sim.pressure / 100) * 0.9);
     for (const b of innerBubbles) {
       const u = b.userData;
       u.y += u.spd * bubBoost * dt;
@@ -1872,6 +2331,19 @@
       const maxR = u.y > LIQUID_TOP_Y ? (0.62 - ((u.y - LIQUID_TOP_Y) / FOAM_SPAN_Y) * 0.39) : 0.64;
       const r = Math.min(u.rad, maxR);
       b.position.set(Math.cos(u.ang + sim.t * 0.7) * r, u.y, Math.sin(u.ang + sim.t * 0.7) * r);
+    }
+
+    // Expanding 3D Shockwave Rings
+    for (const sr of shockRings) {
+      if (!sr.visible || !sr.userData.active) continue;
+      const u = sr.userData;
+      if (u.delay > 0) { u.delay -= dt; continue; }
+      u.age += dt;
+      if (u.age >= u.dur) { sr.visible = false; u.active = false; continue; }
+      const k = u.age / u.dur;
+      const easeOut = 1 - Math.pow(1 - k, 3);
+      sr.scale.setScalar(0.8 + easeOut * u.maxScale);
+      sr.material.opacity = (1 - k) * 0.92;
     }
 
     // White Fizz Mist Particles
@@ -1900,7 +2372,6 @@
       j.position.z += u.vz * dt;
       if (j.position.y < -0.5 || u.life > 1.8) {
         if (sim.phase === 'explode' && sim.t < 4.5) {
-          // Keep gushing continuously for dramatic effect!
           j.position.set(0, MOUTH_RIM_Y * sim.curScale + 0.05, 0);
           u.vx = (Math.random() - 0.5) * 2.6;
           u.vy = 4.5 + Math.random() * 5.2;
@@ -1925,19 +2396,19 @@
       if (c.position.y < -1) c.visible = false;
     }
 
-    // Camera subtle dynamic framing (keeps entire bottle + cap + 0.00mm rim cleanly framed between HUD and buttons!)
+    // Camera dynamic framing + Bullet-Time dramatic zoom into the 0.00mm mouth!
     const isPortrait = viewW < viewH;
-    const zoomIn = sim.phase === 'playing' ? Math.max(0, (sim.foam - 0.45) * 0.85) : 0;
+    const zoomIn = (sim.phase === 'playing' ? Math.max(0, (sim.foam - 0.45) * 0.85) : 0) + sim.slowMoIntensity * 1.15;
     const tutPull = (sim.tutActive && isPortrait) ? 0.65 : 0;
     const baseZ = (isPortrait ? 8.45 : 6.15) + tutPull;
-    const targetZ = (baseZ - zoomIn * 0.85) * (0.82 + sim.curScale * 0.18);
-    const targetY = (2.35 + zoomIn * 0.40) * (0.85 + sim.curScale * 0.15);
-    const lookY = ((sim.tutActive && isPortrait ? 1.48 : 1.78) + zoomIn * 0.45) * sim.curScale;
+    const targetZ = (baseZ - zoomIn * 0.92) * (0.82 + sim.curScale * 0.18);
+    const targetY = (2.35 + zoomIn * 0.44) * (0.85 + sim.curScale * 0.15);
+    const lookY = ((sim.tutActive && isPortrait ? 1.48 : 1.78) + zoomIn * 0.52) * sim.curScale;
     const sx = (Math.random() - 0.5) * sim.camShake * 0.55;
     const sy = (Math.random() - 0.5) * sim.camShake * 0.55;
     camera.position.x += (sx - camera.position.x) * Math.min(1, dt * 12);
-    camera.position.y += (targetY + sy - camera.position.y) * Math.min(1, dt * 6);
-    camera.position.z += (targetZ - camera.position.z) * Math.min(1, dt * 6);
+    camera.position.y += (targetY + sy - camera.position.y) * Math.min(1, dt * 7);
+    camera.position.z += (targetZ - camera.position.z) * Math.min(1, dt * 7);
     camera.lookAt(0, lookY, 0);
 
     updateHUD();
@@ -1964,8 +2435,8 @@
     stepFrame(dt, shortsClock);
   };
   window.__shortsDemo = {
-    startLevel(lv, skipShake = true) {
-      startRun(lv);
+    startLevel(lv, skipShake = true, forceRare = false) {
+      startRun(lv, forceRare);
       if (skipShake) {
         sim.phase = 'playing';
         sim.shakeTimer = 0;
@@ -1976,9 +2447,10 @@
       }
     },
     startTier(idx, skipShake = true) {
-      this.startLevel(idx + 1, skipShake);
+      this.startLevel(idx + 1, skipShake, false);
     },
     setOpen(on) { setOpening(!!on); },
+    triggerFever() { triggerFever('神止めコンボで無敵FEVER!!'); },
     forceExplode() {
       sim.foam = 1.04;
       triggerExplode();
@@ -1990,7 +2462,7 @@
       triggerClear();
     },
     getState() {
-      return { level: sim.level, runCleared: sim.runCleared, phase: sim.phase, foam: sim.foam, pressure: sim.pressure, minGapMm: sim.minGapMm };
+      return { level: sim.level, rare: !!sim.curCfg.rare, feverTimer: sim.feverTimer, slowMo: sim.slowMoIntensity, godCombo: sim.godCombo, runCleared: sim.runCleared, phase: sim.phase, foam: sim.foam, pressure: sim.pressure, minGapMm: sim.minGapMm };
     }
   };
 
@@ -2041,7 +2513,7 @@
       else if (sim.phase === 'playing') setOpening(true);
       else if (sim.phase === 'clear') {
         if (sim.tutActive && sim.tutStep === 3) finishTutorialToGame();
-        else startLevel(sim.level + 1, false);
+        else startLevel(sim.nextLevelNum, false, sim.nextIsRare);
       } else if (sim.phase === 'explode' || sim.phase === 'timeout') {
         startRun(1);
       }
@@ -2056,7 +2528,7 @@
   document.getElementById('btnTut').addEventListener('click', () => { Sfx.ensure(); startTutorial(); });
   document.getElementById('btnTutSkip').addEventListener('click', () => { Sfx.ensure(); finishTutorialToGame(); });
   document.getElementById('btnTutDone').addEventListener('click', () => { Sfx.ensure(); finishTutorialToGame(); });
-  document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(sim.level + 1, false));
+  document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(sim.nextLevelNum, false, sim.nextIsRare));
   document.getElementById('btnRestart').addEventListener('click', () => startRun(1));
   document.getElementById('btnRetry').addEventListener('click', () => sim.tutActive ? startTutorial() : startRun(1));
   document.getElementById('btnSound').addEventListener('click', (e) => { e.currentTarget.textContent = Sfx.toggle() ? '音 ON' : '音 OFF'; });
