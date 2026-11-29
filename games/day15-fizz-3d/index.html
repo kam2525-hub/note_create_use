@@ -177,6 +177,29 @@
   .rank-table th { text-align: left; color: #64748b; font-size: 11px; padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
   .rank-table td { padding: 7px 4px; border-bottom: 1px solid #f1f5f9; font-variant-numeric: tabular-nums; }
 
+  .level-pill {
+    pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #0f172a, #1e293b); color: #ffffff;
+    padding: 5px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.45);
+    box-shadow: 0 3px 12px rgba(15,23,42,0.18); font-size: 12.5px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .level-pill .lv-num {
+    background: #f59e0b; color: #0f172a; padding: 2px 7px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 0.04em;
+  }
+  .level-pill.overdrive {
+    background: linear-gradient(135deg, #7f1d1d, #991b1b);
+    border-color: #fde047;
+  }
+  .level-pill.overdrive .lv-num { background: #fde047; color: #7f1d1d; }
+  .level-pill.tut {
+    background: linear-gradient(135deg, #0369a1, #0284c7);
+    border-color: #bae6fd;
+  }
+  .level-pill.tut .lv-num { background: #fef08a; color: #0f172a; }
+  .level-pill .lv-best { font-size: 10.5px; color: #94a3b8; font-weight: 700; margin-left: 2px; }
+
   body.shorts-mode .back-link, body.shorts-mode .nav-row, body.shorts-mode .hint-pill, body.shorts-mode .action-dock, body.shorts-mode .result-card, body.shorts-mode .tut-card { display: none !important; }
   body.shorts-mode #ui { padding-top: 205px !important; }
 
@@ -198,13 +221,17 @@
   <div id="ui">
     <div class="top-bar">
       <div class="nav-row">
-        <div class="pill-group" id="tierGroup"></div>
+        <div class="level-pill" id="levelPill">
+          <span class="lv-num" id="lvBadge">LV.1</span>
+          <span id="lvName">サイダー</span>
+          <span class="lv-best" id="lvBestTop"></span>
+        </div>
         <div class="pill-group">
           <a class="tab-btn back-link" href="../../index.html">← 一覧</a>
           <button class="tab-btn tut-btn" id="btnTut" type="button">チュートリアル</button>
           <button class="tab-btn" id="btnRank" type="button">ベスト記録</button>
           <button class="tab-btn" id="btnSound" type="button">音 ON</button>
-          <button class="tab-btn" id="btnRetry" type="button">やり直す</button>
+          <button class="tab-btn" id="btnRetry" type="button">最初から</button>
         </div>
       </div>
 
@@ -220,13 +247,13 @@
           </div>
           <div class="metric">
             <span class="metric-label">時間</span>
-            <span class="metric-val" id="timeVal">12.0s</span>
+            <span class="metric-val" id="timeVal">13.5s</span>
           </div>
         </div>
 
         <div class="pressure-wrap">
           <div class="pressure-head">
-            <span id="stageLabel">振ったコーラ</span>
+            <span id="stageLabel">LV.1 サイダー</span>
             <span id="bestStopLabel">最高：--</span>
           </div>
           <div class="pressure-track">
@@ -248,12 +275,12 @@
               <span class="tut-dot" id="tdot2"></span>
             </div>
           </div>
-          <button class="tut-skip" id="btnTutSkip" type="button">スキップして本番へ →</button>
+          <button class="tut-skip" id="btnTutSkip" type="button">スキップしてLV.1へ →</button>
         </div>
         <div class="tut-title" id="tutTitle">まずは「ひねって開ける」を長押ししてみよう！</div>
         <div class="tut-desc" id="tutDesc">下の青いボタン（または画面）を<b>長押し</b>するとキャップが緩み、「プシュッ！」とガスが抜けて泡が上がってきます。</div>
         <div class="tut-alert hidden" id="tutAlert"></div>
-        <button class="tut-done-btn hidden" id="btnTutDone" type="button">準備OK！本番（振ったコーラ）に挑戦する！</button>
+        <button class="tut-done-btn hidden" id="btnTutDone" type="button">準備OK！LV.1 から本番スタート！</button>
       </div>
 
       <div class="hint-pill" id="hintPill">長押しで「プシュッ！」と開栓 / 離すと「キュッ！」と閉まる（Space対応）</div>
@@ -268,14 +295,14 @@
       <div class="result-card hidden" id="resultCard">
         <div class="res-head">
           <div>
-            <div class="res-title" id="resTitle">完璧開栓!! ポォンッ!!</div>
+            <div class="res-title" id="resTitle">LV.1 開栓成功!! ポォンッ!!</div>
             <div class="res-sub" id="resSub">最高ギリギリ 0.64 mm / タイム 5.42秒</div>
           </div>
           <div class="res-rank" id="resRank">S+</div>
         </div>
         <div class="res-btns">
-          <button class="res-btn primary" id="btnAgain" type="button">もう1本開ける</button>
-          <button class="res-btn next hidden" id="btnNextTier" type="button">次の炭酸へ →</button>
+          <button class="res-btn next hidden" id="btnNextLevel" type="button">次のレベルへ →</button>
+          <button class="res-btn primary" id="btnRestart" type="button">LV.1 から再挑戦</button>
           <button class="res-btn" id="btnSavePng" type="button">写真保存</button>
           <button class="res-btn" id="btnShareX" type="button">Xで共有</button>
         </div>
@@ -287,16 +314,16 @@
   <div id="rankModal" class="modal-bg hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div style="font-size:16px;font-weight:900;">限界開栓ベスト記録</div>
+        <div style="font-size:16px;font-weight:900;">連続開栓ベスト記録</div>
         <button class="tab-btn" id="btnRankClose" type="button">閉じる</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;background:#e0f2fe;padding:10px;border-radius:10px;font-size:12px;">
-        <div><div style="color:#475569;font-size:10px;">挑戦回数</div><b id="stPlays">0回</b></div>
+        <div><div style="color:#475569;font-size:10px;">最高到達LV</div><b id="stMaxLv">LV.1</b></div>
         <div><div style="color:#475569;font-size:10px;">極限ギリギリ</div><b id="stBest">--</b></div>
-        <div><div style="color:#475569;font-size:10px;">最高連勝</div><b id="stStreak">0回</b></div>
+        <div><div style="color:#475569;font-size:10px;">挑戦回数</div><b id="stPlays">0回</b></div>
       </div>
       <table class="rank-table">
-        <thead><tr><th>#</th><th>ドリンク</th><th>ギリギリ</th><th>タイム</th><th>ランク</th></tr></thead>
+        <thead><tr><th>#</th><th>到達LV</th><th>連続開栓</th><th>ギリギリ</th><th>結果</th></tr></thead>
         <tbody id="rankBody"></tbody>
       </table>
     </div>
@@ -600,6 +627,32 @@
     }
   ];
 
+  // Infinite escalating level generator (LV.1 -> LV.2 -> ... -> Overdrive LV.6+)
+  function getLevelConfig(level) {
+    const lv = Math.max(1, Math.floor(level));
+    const base = TIERS[(lv - 1) % TIERS.length];
+    if (lv <= TIERS.length) {
+      return Object.assign({}, base, { level: lv, displayName: base.name, overdrive: false });
+    }
+    const od = lv - TIERS.length; // 1, 2, 3...
+    const prefix = od <= 3 ? '超振った' : (od <= 6 ? '極限' : '神域');
+    return Object.assign({}, base, {
+      level: lv,
+      displayName: `${prefix}${base.name.replace('振った', '').replace('(鬼)', '')}`,
+      labelSub: `LV.${lv} OVERDRIVE`,
+      overdrive: true,
+      hard: true,
+      scale: Math.min(1.26, base.scale + (od >= 4 ? 0.08 : 0.04)),
+      timeLimit: Math.max(6.8, base.timeLimit - od * 0.35),
+      ventRate: Math.max(21, base.ventRate - od * 0.55),
+      riseAccel: Math.min(6.2, base.riseAccel + od * 0.34),
+      fallRate: Math.max(0.46, base.fallRate - od * 0.02),
+      inertiaDrag: Math.max(1.45, base.inertiaDrag - od * 0.12),
+      surgeAmp: Math.min(1.15, base.surgeAmp + od * 0.12),
+      shakeDur: Math.min(1.05, base.shakeDur + 0.08)
+    });
+  }
+
   // =========================================================
   // THREE.JS SCENE & PROCEDURAL 3D PET BOTTLE
   // =========================================================
@@ -656,13 +709,13 @@
     g.font = '800 30px "Hiragino Kaku Gothic ProN", sans-serif';
     g.fillText(tr.labelSub, 256, 168);
 
-    // Warning tag for magnum
-    if (tr.id === 'magnum') {
+    // Warning tag for magnum or overdrive LV.6+
+    if (tr.id === 'magnum' || tr.overdrive) {
       g.fillStyle = '#fde047';
-      g.fillRect(136, 194, 240, 28);
+      g.fillRect(116, 194, 280, 28);
       g.fillStyle = '#7f1d1d';
       g.font = '900 18px sans-serif';
-      g.fillText('⚠ 超高圧シェイク注意 ⚠', 256, 208);
+      g.fillText(tr.overdrive ? `⚡ LV.${tr.level} 限界突破超高圧 ⚡` : '⚠ 超高圧シェイク注意 ⚠', 256, 208);
     }
 
     const tex = new THREE.CanvasTexture(c);
@@ -1192,11 +1245,14 @@
   // GAME STATE & INTERACTIVE TUTORIAL CONTROLLER
   // =========================================================
   const LS_TUT_DONE = 'fizz_3d_v1_tut_done';
-  const LS_STATS = 'fizz_3d_v1_stats';
+  const LS_STATS = 'fizz_3d_v2_run_stats';
 
   const sim = {
-    tierIdx: 1, // Default: 振ったコーラ
+    level: 1,
+    curCfg: getLevelConfig(1),
     curScale: 1.0,
+    runCleared: 0,
+    runBestMm: 42.0,
     phase: 'shaking', // 'shaking' | 'playing' | 'clear' | 'explode' | 'timeout'
     t: 0,
     shakeTimer: 0,
@@ -1211,7 +1267,7 @@
     capFlyVy: 0,
     capFlyVx: 0,
     capFlySpin: 0,
-    timeLeft: 11.5,
+    timeLeft: 13.5,
     elapsed: 0,
     minGapMm: 42.0,
     peakFoamThisBurst: 0,
@@ -1229,6 +1285,10 @@
   };
 
   const els = {
+    levelPill: document.getElementById('levelPill'),
+    lvBadge: document.getElementById('lvBadge'),
+    lvName: document.getElementById('lvName'),
+    lvBestTop: document.getElementById('lvBestTop'),
     gapVal: document.getElementById('gapVal'),
     pressVal: document.getElementById('pressVal'),
     timeVal: document.getElementById('timeVal'),
@@ -1242,7 +1302,8 @@
     resTitle: document.getElementById('resTitle'),
     resSub: document.getElementById('resSub'),
     resRank: document.getElementById('resRank'),
-    btnNextTier: document.getElementById('btnNextTier'),
+    btnNextLevel: document.getElementById('btnNextLevel'),
+    btnRestart: document.getElementById('btnRestart'),
     tutCard: document.getElementById('tutCard'),
     tutStepBadge: document.getElementById('tutStepBadge'),
     tutTitle: document.getElementById('tutTitle'),
@@ -1251,6 +1312,21 @@
     btnTutDone: document.getElementById('btnTutDone'),
     tdots: [document.getElementById('tdot0'), document.getElementById('tdot1'), document.getElementById('tdot2')]
   };
+
+  function updateLevelBadge() {
+    if (sim.tutActive) {
+      els.levelPill.className = 'level-pill tut';
+      els.lvBadge.textContent = '練習';
+      els.lvName.textContent = 'チュートリアル';
+      els.lvBestTop.textContent = '';
+      return;
+    }
+    const cfg = sim.curCfg;
+    els.levelPill.className = 'level-pill' + (cfg.overdrive || cfg.hard ? ' overdrive' : '');
+    els.lvBadge.textContent = `LV.${sim.level}`;
+    els.lvName.textContent = cfg.displayName;
+    els.lvBestTop.textContent = stats.maxLv > 1 ? `BEST LV.${stats.maxLv}` : '';
+  }
 
   function updateTutUI(alertMsg = '') {
     if (!sim.tutActive) {
@@ -1289,7 +1365,7 @@
     } else {
       els.tutStepBadge.textContent = 'COMPLETE!!';
       els.tutTitle.textContent = '🎉 チュートリアル完了！完璧な開栓です！';
-      els.tutDesc.innerHTML = '本番は<b>制限時間あり＆セーフティなし</b>！泡をフチ <b>0.00mm</b> ギリギリで止めるほど高ランク（S+）になります！';
+      els.tutDesc.innerHTML = '本番は<b>LV.1からスタートしてクリアごとに難易度がどんどん上昇</b>！何本連続で開栓できるか挑戦しよう！';
       els.btnTutDone.classList.remove('hidden');
     }
   }
@@ -1299,12 +1375,13 @@
     sim.tutStep = 0;
     sim.tutOpenedOnce = false;
     sim.tutReleasedSafe = false;
-    startStage(0, true); // Use refreshing cider for tutorial
+    startLevel(1, true); // Use refreshing LV.1 cider for tutorial
     sim.pressure = 72;   // Shorter, super snappy tutorial!
     sim.phase = 'playing'; // Skip long shake in tutorial so user can act immediately
     sim.shakeTimer = 0;
     els.stageLabel.textContent = '練習（爆発ガード）';
     els.timeVal.textContent = '∞';
+    updateLevelBadge();
     updateTutUI();
   }
 
@@ -1312,18 +1389,25 @@
     sim.tutActive = false;
     try { localStorage.setItem(LS_TUT_DONE, '1'); } catch (_) {}
     updateTutUI();
-    startStage(1, false); // Jump right into signature Shaken Cola!
+    startRun(1);
   }
 
-  function startStage(idx, isTut = false) {
-    sim.tierIdx = idx;
-    const tr = TIERS[idx];
+  function startRun(startLv = 1) {
+    sim.runCleared = Math.max(0, startLv - 1);
+    sim.runBestMm = 42.0;
+    startLevel(startLv, false);
+  }
+
+  function startLevel(lv, isTut = false) {
+    sim.level = Math.max(1, Math.floor(lv));
+    const tr = getLevelConfig(sim.level);
+    sim.curCfg = tr;
     sim.curScale = tr.scale;
     if (!isTut) sim.tutActive = false;
     updateTutUI();
 
     applyTierVisuals(tr);
-    renderTierButtons();
+    updateLevelBadge();
 
     sim.phase = 'shaking';
     sim.t = 0;
@@ -1363,10 +1447,15 @@
     els.resultCard.classList.add('hidden');
     els.actionDock.classList.remove('hidden');
     els.btnOpen.classList.remove('held');
-    els.stageLabel.textContent = `${tr.name}`;
-    els.bestStopLabel.textContent = '最高：--';
+    els.stageLabel.textContent = '残ガスゲージ';
+    els.bestStopLabel.textContent = sim.runCleared > 0 ? `${sim.runCleared}本連続中!` : '最高：--';
     els.hintPill.className = 'hint-pill';
-    els.hintPill.textContent = '激しくシェイク中!! 内圧MAXになるぞ…';
+    els.hintPill.textContent = tr.overdrive
+      ? `⚡ LV.${sim.level} 限界突破シェイク!! 覚悟しろ!!`
+      : `LV.${sim.level} ${tr.displayName} 激シェイク中!!`;
+    if (!isTut && sim.level >= 2) {
+      addPopup(`LV.${sim.level} ${tr.displayName}`, tr.overdrive ? '#facc15' : '#38bdf8', tr.overdrive ? '⚡ 限界突破ゾーン!!' : 'さらに難化!!', 0.34);
+    }
     updateHUD();
   }
 
@@ -1440,31 +1529,38 @@
     });
 
     const gap = sim.minGapMm;
-    let rank = 'B', title = '安全開栓!! ポォンッ!!';
-    if (gap <= 1.60) { rank = 'S+'; title = '神開栓!! 限界0mmマスター!!'; }
-    else if (gap <= 3.80) { rank = 'S'; title = '達人開栓!! 爽快ポォンッ!!'; }
-    else if (gap <= 8.00) { rank = 'A'; title = 'ナイス開栓!! シュワッと最高!!'; }
+    let rank = 'B', title = `LV.${sim.level} クリア!! ポォンッ!!`;
+    if (gap <= 1.60) { rank = 'S+'; title = `LV.${sim.level} 神開栓!! ポォンッ!!`; }
+    else if (gap <= 3.80) { rank = 'S'; title = `LV.${sim.level} 達人開栓!! ポォンッ!!`; }
+    else if (gap <= 8.00) { rank = 'A'; title = `LV.${sim.level} ナイス開栓!!`; }
 
     Sfx.popSuccess(rank === 'S+');
-    addPopup('ポォンッ!! 開栓成功!!', rank === 'S+' ? '#facc15' : '#38bdf8', `最高ギリギリ ${gap.toFixed(2)} mm`, 0.34);
+    addPopup(`LV.${sim.level} 開栓成功!!`, rank === 'S+' ? '#facc15' : '#38bdf8', `最高ギリギリ ${gap.toFixed(2)} mm`, 0.34);
 
     if (sim.tutActive) {
       sim.tutStep = 3;
       try { localStorage.setItem(LS_TUT_DONE, '1'); } catch (_) {}
       els.actionDock.classList.add('hidden');
-      els.hintPill.textContent = 'チュートリアル完了！上の緑ボタンから本番へ！';
+      els.hintPill.classList.add('hidden');
       updateTutUI();
       updateHUD();
       return;
     }
 
+    sim.runCleared++;
+    if (gap < sim.runBestMm) sim.runBestMm = gap;
+    recordProgressStats(sim.level, gap);
+    updateLevelBadge();
+
+    const nextCfg = getLevelConfig(sim.level + 1);
+    els.btnNextLevel.textContent = `LV.${nextCfg.level}（${nextCfg.displayName}）へ進む →`;
+
     sim.resTitle = title;
-    sim.resSub = `最高ギリギリ ${gap.toFixed(2)} mm / タイム ${sim.elapsed.toFixed(2)}秒`;
+    sim.resSub = `${sim.runCleared}本連続成功! / ギリギリ ${gap.toFixed(2)} mm（次：難易度UP!!）`;
     showResult(true, rank, sim.resTitle, sim.resSub);
-    saveStats(true, gap, sim.elapsed, rank);
   }
 
-  function triggerExplode(customTitle = 'ブシュワァァァ!! 大噴射!!', customSub = '開けすぎて画面が炭酸まみれｗ') {
+  function triggerExplode(customTitle = '', customSub = '') {
     sim.phase = 'explode';
     sim.opening = false;
     els.btnOpen.classList.remove('held');
@@ -1473,10 +1569,10 @@
     sim.capFlyVx = (Math.random() - 0.5) * 3.5;
     sim.capFlySpin = 28;
 
-    const tr = TIERS[sim.tierIdx];
+    const tr = sim.curCfg;
     Sfx.explodeSpray();
     spawnLensSplatter(tr.splatRgba, '#' + tr.foamHex.toString(16).padStart(6, '0'));
-    addPopup('ブシュワァァァ!!', '#ef4444', '大噴射でびしょ濡れ!!', 0.36);
+    addPopup('ブシュワァァァ!!', '#ef4444', `LV.${sim.level} で大噴射!!`, 0.36);
 
     // Activate high-pressure 3D soda jet fountain toward camera & sky!
     jetParts.forEach((j, idx) => {
@@ -1494,22 +1590,27 @@
       j.scale.setScalar(0.75 + Math.random() * 1.15);
     });
 
-    sim.resTitle = customTitle;
-    sim.resSub = customSub;
-    showResult(false, 'FAIL', sim.resTitle, sim.resSub);
-    saveStats(false, 99, sim.elapsed, 'FAIL');
+    const bestTxt = sim.runBestMm < 41.5 ? ` / 最高 ${sim.runBestMm.toFixed(2)} mm` : '';
+    sim.resTitle = customTitle || `LV.${sim.level}（${tr.displayName}）で大噴射!!`;
+    sim.resSub = customSub || `記録：${sim.runCleared}本連続開栓${bestTxt}`;
+    showResult(false, `LV.${sim.level}`, sim.resTitle, sim.resSub);
+    saveRunLog(sim.level, sim.runCleared, sim.runBestMm, '大噴射');
+    updateLevelBadge();
   }
 
   function triggerTimeout() {
     sim.phase = 'timeout';
     sim.opening = false;
     els.btnOpen.classList.remove('held');
+    const tr = sim.curCfg;
     Sfx.timeoutFail();
-    addPopup('TIME UP!!', '#f59e0b', 'ビビりすぎて開けきれずｗ', 0.36);
-    sim.resTitle = '時間切れ!! ビビりすぎｗ';
-    sim.resSub = `残ガス ${Math.ceil(sim.pressure)}% 残ってしまった…（ギリギリ攻めると2倍速！）`;
-    showResult(false, 'TIME', sim.resTitle, sim.resSub);
-    saveStats(false, 99, sim.elapsed, 'TIME');
+    addPopup('TIME UP!!', '#f59e0b', `LV.${sim.level} で時間切れｗ`, 0.36);
+    const bestTxt = sim.runBestMm < 41.5 ? ` / 最高 ${sim.runBestMm.toFixed(2)} mm` : '';
+    sim.resTitle = `LV.${sim.level}（${tr.displayName}）で時間切れ!!`;
+    sim.resSub = `記録：${sim.runCleared}本連続開栓${bestTxt}（残ガス ${Math.ceil(sim.pressure)}%）`;
+    showResult(false, `LV.${sim.level}`, sim.resTitle, sim.resSub);
+    saveRunLog(sim.level, sim.runCleared, sim.runBestMm, '時間切れ');
+    updateLevelBadge();
   }
 
   function showResult(ok, rank, title, sub) {
@@ -1520,8 +1621,13 @@
     els.resSub.textContent = sub;
     els.resRank.textContent = rank;
     els.resRank.className = 'res-rank' + (!ok ? ' fail' : (rank === 'S+' ? ' god' : ''));
-    if (ok && sim.tierIdx < TIERS.length - 1) els.btnNextTier.classList.remove('hidden');
-    else els.btnNextTier.classList.add('hidden');
+    if (ok) {
+      els.btnNextLevel.classList.remove('hidden');
+      els.btnRestart.classList.add('hidden');
+    } else {
+      els.btnNextLevel.classList.add('hidden');
+      els.btnRestart.classList.remove('hidden');
+    }
   }
 
   function updateHUD() {
@@ -1551,7 +1657,7 @@
   // SIMULATION STEP (60fps + Deterministic Shorts Hook)
   // =========================================================
   function stepFrame(dt, nowSec) {
-    const tr = TIERS[sim.tierIdx];
+    const tr = sim.curCfg;
     sim.t += dt;
 
     // 1. Shake Phase
@@ -1571,7 +1677,7 @@
         sim.phase = 'playing';
         bottleShakePivot.position.set(0, 0, 0);
         bottleShakePivot.rotation.set(0, 0, 0);
-        els.stageLabel.textContent = `${tr.name}`;
+        els.stageLabel.textContent = '残ガスゲージ';
         els.hintPill.textContent = '長押しで「プシュッ！」/ フチ 0.00mm 手前で離して止めろ！';
       }
     }
@@ -1858,16 +1964,19 @@
     stepFrame(dt, shortsClock);
   };
   window.__shortsDemo = {
-    startTier(idx, skipShake = true) {
-      startStage(idx, false);
+    startLevel(lv, skipShake = true) {
+      startRun(lv);
       if (skipShake) {
         sim.phase = 'playing';
         sim.shakeTimer = 0;
         bottleShakePivot.position.set(0, 0, 0);
         bottleShakePivot.rotation.set(0, 0, 0);
-        els.stageLabel.textContent = TIERS[idx].name;
+        els.stageLabel.textContent = '残ガスゲージ';
         els.hintPill.textContent = '長押しで「プシュッ！」/ フチ 0.00mm 手前で離して止めろ！';
       }
+    },
+    startTier(idx, skipShake = true) {
+      this.startLevel(idx + 1, skipShake);
     },
     setOpen(on) { setOpening(!!on); },
     forceExplode() {
@@ -1881,7 +1990,7 @@
       triggerClear();
     },
     getState() {
-      return { phase: sim.phase, foam: sim.foam, pressure: sim.pressure, minGapMm: sim.minGapMm };
+      return { level: sim.level, runCleared: sim.runCleared, phase: sim.phase, foam: sim.foam, pressure: sim.pressure, minGapMm: sim.minGapMm };
     }
   };
 
@@ -1926,16 +2035,18 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
       e.preventDefault(); Sfx.ensure();
       if (sim.phase === 'shaking') sim.shakeTimer = Math.min(sim.shakeTimer, 0.05);
       else if (sim.phase === 'playing') setOpening(true);
-      else if (sim.phase === 'clear' || sim.phase === 'explode' || sim.phase === 'timeout') {
+      else if (sim.phase === 'clear') {
         if (sim.tutActive && sim.tutStep === 3) finishTutorialToGame();
-        else startStage(sim.tierIdx, false);
+        else startLevel(sim.level + 1, false);
+      } else if (sim.phase === 'explode' || sim.phase === 'timeout') {
+        startRun(1);
       }
     }
-    if (e.code === 'KeyR') startStage(sim.tierIdx, false);
+    if (e.code === 'KeyR') sim.tutActive ? startTutorial() : startRun(1);
   });
   window.addEventListener('keyup', (e) => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') setOpening(false);
@@ -1945,70 +2056,59 @@
   document.getElementById('btnTut').addEventListener('click', () => { Sfx.ensure(); startTutorial(); });
   document.getElementById('btnTutSkip').addEventListener('click', () => { Sfx.ensure(); finishTutorialToGame(); });
   document.getElementById('btnTutDone').addEventListener('click', () => { Sfx.ensure(); finishTutorialToGame(); });
-  document.getElementById('btnAgain').addEventListener('click', () => startStage(sim.tierIdx, false));
-  document.getElementById('btnNextTier').addEventListener('click', () => startStage(Math.min(TIERS.length - 1, sim.tierIdx + 1), false));
-  document.getElementById('btnRetry').addEventListener('click', () => sim.tutActive ? startTutorial() : startStage(sim.tierIdx, false));
+  document.getElementById('btnNextLevel').addEventListener('click', () => startLevel(sim.level + 1, false));
+  document.getElementById('btnRestart').addEventListener('click', () => startRun(1));
+  document.getElementById('btnRetry').addEventListener('click', () => sim.tutActive ? startTutorial() : startRun(1));
   document.getElementById('btnSound').addEventListener('click', (e) => { e.currentTarget.textContent = Sfx.toggle() ? '音 ON' : '音 OFF'; });
 
   // =========================================================
-  // TIER BUTTONS & LOCAL STATS
+  // LOCAL RUN STATS (最高到達LV / 連続開栓 / 極限ギリギリ)
   // =========================================================
-  function renderTierButtons() {
-    const g = document.getElementById('tierGroup');
-    g.innerHTML = '';
-    TIERS.forEach((tr, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      const activeCls = (!sim.tutActive && sim.tierIdx === i) ? (' active' + (tr.btnClass ? ' ' + tr.btnClass : '')) : '';
-      b.className = 'tab-btn' + activeCls;
-      b.textContent = tr.name;
-      b.onclick = () => startStage(i, false);
-      g.appendChild(b);
-    });
-  }
-
   function loadStats() {
-    try { return Object.assign({ plays: 0, bestMm: null, streak: 0, bestStreak: 0, logs: [] }, JSON.parse(localStorage.getItem(LS_STATS) || '{}')); }
-    catch (_) { return { plays: 0, bestMm: null, streak: 0, bestStreak: 0, logs: [] }; }
+    try { return Object.assign({ plays: 0, maxLv: 1, maxCleared: 0, bestMm: null, logs: [] }, JSON.parse(localStorage.getItem(LS_STATS) || '{}')); }
+    catch (_) { return { plays: 0, maxLv: 1, maxCleared: 0, bestMm: null, logs: [] }; }
   }
   let stats = loadStats();
 
-  function saveStats(ok, mm, sec, rank) {
+  function recordProgressStats(clearedLv, mm) {
+    if (clearedLv + 1 > stats.maxLv) stats.maxLv = clearedLv + 1;
+    if (sim.runCleared > stats.maxCleared) stats.maxCleared = sim.runCleared;
+    if (mm < 41.5 && (stats.bestMm === null || mm < stats.bestMm)) stats.bestMm = mm;
+    try { localStorage.setItem(LS_STATS, JSON.stringify(stats)); } catch (_) {}
+  }
+
+  function saveRunLog(reachedLv, clearedCount, bestMm, reason) {
     stats.plays++;
-    if (ok) {
-      if (stats.bestMm === null || mm < stats.bestMm) stats.bestMm = mm;
-      stats.streak++;
-      stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
-      stats.logs.push({ tier: TIERS[sim.tierIdx].name, mm, sec, rank });
-      stats.logs.sort((a, b) => a.mm - b.mm);
-      stats.logs = stats.logs.slice(0, 15);
-    } else {
-      stats.streak = 0;
-    }
+    if (reachedLv > stats.maxLv) stats.maxLv = reachedLv;
+    if (clearedCount > stats.maxCleared) stats.maxCleared = clearedCount;
+    if (bestMm < 41.5 && (stats.bestMm === null || bestMm < stats.bestMm)) stats.bestMm = bestMm;
+    stats.logs.push({ lv: reachedLv, cleared: clearedCount, mm: bestMm < 41.5 ? bestMm : null, reason });
+    stats.logs.sort((a, b) => (b.cleared - a.cleared) || ((a.mm ?? 99) - (b.mm ?? 99)));
+    stats.logs = stats.logs.slice(0, 15);
     try { localStorage.setItem(LS_STATS, JSON.stringify(stats)); } catch (_) {}
   }
 
   document.getElementById('btnRank').onclick = () => {
     document.getElementById('rankModal').classList.remove('hidden');
-    document.getElementById('stPlays').textContent = `${stats.plays}回`;
+    document.getElementById('stMaxLv').textContent = `LV.${stats.maxLv}`;
     document.getElementById('stBest').textContent = stats.bestMm === null ? '--' : `${stats.bestMm.toFixed(2)} mm`;
-    document.getElementById('stStreak').textContent = `${stats.bestStreak}回`;
+    document.getElementById('stPlays').textContent = `${stats.plays}回`;
     const body = document.getElementById('rankBody');
     body.innerHTML = stats.logs.length
-      ? stats.logs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.tier}</td><td><b>${r.mm.toFixed(2)} mm</b></td><td>${r.sec.toFixed(2)}s</td><td>${r.rank}</td></tr>`).join('')
-      : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">まだ開栓成功記録がありません</td></tr>';
+      ? stats.logs.map((r, i) => `<tr><td>${i + 1}</td><td><b>LV.${r.lv}</b></td><td>${r.cleared}本</td><td>${r.mm === null ? '--' : r.mm.toFixed(2) + ' mm'}</td><td>${r.reason}</td></tr>`).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px;">まだチャレンジ記録がありません</td></tr>';
   };
   document.getElementById('btnRankClose').onclick = () => document.getElementById('rankModal').classList.add('hidden');
   document.getElementById('rankModal').addEventListener('click', (e) => { if (e.target.id === 'rankModal') e.currentTarget.classList.add('hidden'); });
 
   document.getElementById('btnSavePng').onclick = () => {
     const a = document.createElement('a');
-    a.download = `fizz_master_${Date.now()}.png`;
+    a.download = `fizz_master_lv${sim.level}_${Date.now()}.png`;
     a.href = glCanvas.toDataURL('image/png');
     a.click();
   };
   document.getElementById('btnShareX').onclick = () => {
-    const txt = `FIZZ MASTER 3D（${TIERS[sim.tierIdx].name}）\n結果：${sim.resTitle}（${sim.resSub}）\n#FIZZMASTER3D #個人開発`;
+    const txt = `FIZZ MASTER 3D｜到達LV.${sim.level}（${sim.runCleared}本連続開栓！）\n結果：${sim.resTitle}（${sim.resSub}）\n#FIZZMASTER3D #個人開発`;
     window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   };
 
@@ -2034,7 +2134,7 @@
   if (!isShorts && !tutDone) {
     startTutorial();
   } else {
-    startStage(1, false);
+    startRun(1);
   }
 
   requestAnimationFrame(tick);
