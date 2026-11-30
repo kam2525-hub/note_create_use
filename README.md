@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 16: FLIP MASTER 3D（極限・フライパン限界返し）
+- ゲーム本体（エンドレス自動昇格・3ステップ実践チュートリアル・5大ドーパミン要素搭載）: [games/day16-flip-3d/index.html](games/day16-flip-3d/index.html)
+- Shorts 生成スクリプト（60fps・13.5s）: [shorts/day16/generate_shorts.py](shorts/day16/generate_shorts.py)
+- YouTube メタデータ: [shorts/day16/youtube_metadata.txt](shorts/day16/youtube_metadata.txt)
+
 ## Day 15: FIZZ MASTER 3D（極限・振った炭酸ペットボトル限界開栓）
 - ゲーム本体（エンドレス自動昇格・3ステップ実践チュートリアル・5大ドーパミン要素搭載）: [games/day15-fizz-3d/index.html](games/day15-fizz-3d/index.html)
 - Shorts 生成スクリプト（60fps・12.0s）: [shorts/day15/generate_shorts.py](shorts/day15/generate_shorts.py)

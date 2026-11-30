@@ -1,0 +1,3332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fef3c7" />
+<title>FLIP MASTER 3D｜極限・フライパン限界返し</title>
+<meta name="description" content="焦げる0.05秒前の黄金焼き色まで攻め、フライパンで空中多回転フリップ＆0.00mm神キャッチを狙う一人称3D物理ゲーム！高く飛ばしすぎると天井にベチャッ張り付き＆顔面直撃大惨事！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #f3e4c8; color: #1c1917; font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; touch-action: none; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 2; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  #ui {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  /* ===== NEW DINER ARCADE POP UI (COMPLETELY DIFFERENT FROM DAY 15) ===== */
+  .top-bar { display: flex; flex-direction: column; gap: 7px; }
+  .nav-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+
+  /* Diner Order Ticket Header */
+  .level-pill {
+    pointer-events: auto; display: flex; flex-direction: column; gap: 3px;
+    background: #fffdf5; color: #1c1917;
+    padding: 6px 11px 7px; border-radius: 6px 6px 12px 12px;
+    border: 3px solid #1c1917; border-top: 7px solid #dc2626;
+    box-shadow: 0 4px 0 #1c1917;
+    font-size: 12.5px; font-weight: 900; min-width: 170px; max-width: 245px;
+  }
+  .ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .level-pill .lv-num {
+    background: #1c1917; color: #fde047; padding: 1px 7px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.06em;
+  }
+  .level-pill .lv-best { font-size: 10px; color: #b45309; font-weight: 900; }
+  .ticket-dish { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 900; white-space: nowrap; }
+  .level-pill.overdrive { border-top-color: #991b1b; background: #fef2f2; }
+  .level-pill.overdrive .lv-num { background: #dc2626; color: #ffffff; }
+  .level-pill.rare { border-top-color: #eab308; background: linear-gradient(180deg, #fef9c3, #fde047); box-shadow: 0 4px 0 #854d0e, 0 0 18px rgba(250,204,21,0.75); }
+  .level-pill.rare .lv-num { background: #92400e; color: #fef08a; }
+  .level-pill.tut { border-top-color: #0284c7; background: #f0f9ff; }
+  .level-pill.tut .lv-num { background: #0284c7; color: #ffffff; }
+
+  /* Circular Arcade Icon Toolbar */
+  .icon-bar {
+    pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .ico-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2.5px solid #1c1917; background: #fffdf5; color: #1c1917;
+    box-shadow: 0 3px 0 #1c1917; font-size: 15px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; text-decoration: none; transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .ico-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
+  .ico-btn.tut-ico { background: #fde047; color: #1c1917; }
+  .ico-btn.rank-ico { background: #fed7aa; }
+  .ico-btn.muted { background: #e7e5e4; color: #78716c; }
+
+  /* Iron Grill LED Console & Sear Thermometer */
+  .console-strip {
+    display: flex; align-items: stretch; gap: 8px; width: 100%; max-width: 470px;
+  }
+  .led-score {
+    background: #1c1917; color: #fde047; border: 2.5px solid #1c1917;
+    border-radius: 10px; padding: 5px 10px; box-shadow: 0 3px 0 rgba(28,25,23,0.45);
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .led-cell { display: flex; flex-direction: column; }
+  .led-k { font-size: 8.5px; font-weight: 800; color: #a8a29e; letter-spacing: 0.08em; }
+  .led-v { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; color: #fde047; }
+  .led-v.combo-hot { color: #fb7185; }
+  .led-v.spin-v { color: #38bdf8; }
+
+  .thermo-box {
+    flex: 1; min-width: 135px; background: #fffdf5; border: 2.5px solid #1c1917;
+    border-radius: 10px; padding: 5px 9px; box-shadow: 0 3px 0 #1c1917;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .sear-head { display: flex; justify-content: space-between; font-size: 10px; font-weight: 900; color: #1c1917; }
+  .sear-track {
+    height: 12px; border-radius: 4px; background: #292524; border: 1.5px solid #1c1917;
+    overflow: hidden; position: relative;
+  }
+  .sear-zone-gold {
+    position: absolute; top: 0; bottom: 0; left: 80%; width: 14%;
+    background: rgba(250,204,21,0.42); border-left: 2px dashed #fde047; z-index: 3;
+  }
+  .sear-zone-god {
+    position: absolute; top: 0; bottom: 0; left: 94%; width: 6%;
+    background: rgba(239,68,68,0.58); border-left: 2px solid #f87171; z-index: 3;
+  }
+  .sear-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #fde68a, #f59e0b 75%, #f97316 92%, #ef4444 100%);
+    transition: width 0.03s linear; position: relative; z-index: 2;
+  }
+
+  /* Flip Star Stamps on Order Ticket */
+  .flips-dots { display: flex; gap: 3px; align-items: center; }
+  .flip-dot {
+    width: 13px; height: 13px; border-radius: 3px; transform: rotate(45deg) scale(0.85);
+    background: #e7e5e4; border: 2px solid #78716c; transition: transform 0.16s, background 0.16s;
+  }
+  .flip-dot.done { background: #f59e0b; border-color: #1c1917; transform: rotate(45deg) scale(1.0); }
+  .flip-dot.god { background: #facc15; border-color: #dc2626; transform: rotate(45deg) scale(1.12); box-shadow: 0 0 8px rgba(250,204,21,0.9); }
+
+  /* Slim 1-Line Chef Tutorial Bar (Zero frying pan occlusion!) */
+  .tut-card {
+    pointer-events: auto; width: 100%; max-width: 470px;
+    background: rgba(255, 253, 245, 0.95); color: #1c1917;
+    border: 2.5px solid #1c1917; border-radius: 10px; padding: 5px 9px;
+    box-shadow: 0 3px 0 #1c1917;
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+  }
+  .tut-card.warn { background: #fee2e2; border-color: #dc2626; }
+  .tut-card.done { background: #dcfce7; border-color: #16a34a; }
+  .tut-badge {
+    display: inline-flex; align-items: center;
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap;
+    background: #dc2626; color: #ffffff; padding: 2px 7px; border-radius: 6px;
+    border: 1.5px solid #1c1917; flex-shrink: 0;
+  }
+  .tut-title { font-size: 11.5px; font-weight: 900; color: #1c1917; line-height: 1.25; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tut-skip {
+    border: 1.5px solid #1c1917; background: #fef3c7; color: #1c1917; white-space: nowrap; flex-shrink: 0;
+    font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .tut-done-btn {
+    border: 2px solid #1c1917; border-radius: 999px; padding: 3px 10px; white-space: nowrap; flex-shrink: 0;
+    background: #22c55e; color: #ffffff; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+  .tut-dots, .tut-desc, .tut-alert { display: none !important; }
+
+  /* Bottom Arcade Cockpit: Fever Meter + Round 3D Push Button + Status */
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  .hint-pill {
+    background: #1c1917; color: #fef3c7; font-size: 11.5px; font-weight: 900;
+    padding: 5px 13px; border-radius: 6px; border: 2px solid #fde047;
+    box-shadow: 0 3px 0 rgba(28,25,23,0.45); text-align: center;
+    transition: transform 0.12s, background 0.14s;
+  }
+  .hint-pill.gold { background: #d97706; color: #ffffff; border-color: #1c1917; transform: scale(1.04); }
+  .hint-pill.danger { background: #dc2626; color: #ffffff; border-color: #fde047; transform: scale(1.06); }
+  .hint-pill.catch { background: #059669; color: #ffffff; border-color: #a7f3d0; transform: scale(1.08); }
+  .hint-pill.fever {
+    background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6, #06b6d4);
+    color: #ffffff; border-color: #ffffff; transform: scale(1.08);
+  }
+
+  .action-dock {
+    pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 14px;
+    width: 100%; max-width: 420px; padding-bottom: 2px;
+  }
+  .side-pod {
+    flex: 1; max-width: 120px; background: #fffdf5; border: 2.5px solid #1c1917;
+    border-radius: 12px; padding: 6px 8px; box-shadow: 0 3px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .fever-pill {
+    font-size: 10px; font-weight: 900; color: #1c1917; white-space: nowrap;
+  }
+  .fever-pill.active { color: #db2777; }
+  .fever-track {
+    width: 100%; height: 9px; border-radius: 999px; background: #292524;
+    border: 1.5px solid #1c1917; overflow: hidden;
+  }
+  .fever-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+    transition: width 0.08s linear;
+  }
+
+  /* Round 3D Arcade Button with Circular Power Ring */
+  .arcade-wrap {
+    position: relative; width: 108px; height: 108px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .power-svg {
+    position: absolute; inset: 0; width: 108px; height: 108px; transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .power-ring-bg { fill: none; stroke: rgba(28,25,23,0.22); stroke-width: 8; }
+  .power-ring-fg {
+    fill: none; stroke: #22c55e; stroke-width: 8; stroke-linecap: round;
+    stroke-dasharray: 295; stroke-dashoffset: 295; transition: stroke 0.08s;
+  }
+  .act-pad {
+    width: 86px; height: 86px; border-radius: 50%;
+    border: 3.5px solid #1c1917;
+    background: radial-gradient(circle at 35% 30%, #fbbf24, #ea580c);
+    color: #ffffff; font-size: 13px; font-weight: 900; line-height: 1.15;
+    cursor: pointer; text-align: center;
+    box-shadow: 0 6px 0 #1c1917, inset 0 3px 6px rgba(255,255,255,0.45);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    transition: transform 0.06s, box-shadow 0.06s, background 0.1s; touch-action: none;
+  }
+  .act-pad small { display: block; font-size: 9.5px; font-weight: 800; color: #fef3c7; }
+  .act-pad.held {
+    transform: translateY(5px) scale(0.96);
+    box-shadow: 0 1px 0 #1c1917, 0 0 22px rgba(239,68,68,0.65);
+    background: radial-gradient(circle at 35% 30%, #fb923c, #dc2626);
+  }
+  .act-pad.catch-mode {
+    background: radial-gradient(circle at 35% 30%, #34d399, #059669);
+    box-shadow: 0 6px 0 #1c1917, 0 0 22px rgba(16,185,129,0.72);
+    animation: catchBounce 0.36s infinite alternate ease-in-out;
+  }
+  @keyframes catchBounce {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.07); }
+  }
+  .act-pad.pulse { animation: btnPulse 1.2s infinite ease-in-out; }
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 6px 0 #1c1917, 0 0 0 0 rgba(245,158,11,0.55); }
+    50% { box-shadow: 0 6px 0 #1c1917, 0 0 0 12px rgba(245,158,11,0); }
+  }
+
+  /* Diner Result Polaroid Stamp Card */
+  .result-card {
+    pointer-events: auto; width: 100%; max-width: 400px;
+    background: #fffdf5; border: 3px solid #1c1917;
+    border-radius: 16px; padding: 12px 14px; box-shadow: 0 6px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .res-polaroid {
+    background: #ffffff; border: 2.5px solid #1c1917; border-radius: 10px;
+    padding: 6px 6px 8px; box-shadow: 0 4px 0 #1c1917;
+    transform: rotate(-1.2deg); display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .res-polaroid img {
+    width: 100%; max-height: 175px; aspect-ratio: 4 / 3; object-fit: cover;
+    border-radius: 6px; border: 1.5px solid #e7e5e4; background: #f3e4c8; display: block;
+  }
+  .res-polaroid-cap {
+    font-size: 11px; font-weight: 900; color: #b45309; letter-spacing: 0.04em;
+  }
+  .res-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .res-rank {
+    font-size: 28px; font-weight: 900; line-height: 1; color: #d97706;
+    border: 3px solid #d97706; border-radius: 10px; padding: 4px 10px; transform: rotate(-6deg);
+  }
+  .res-rank.fail { color: #dc2626; border-color: #dc2626; }
+  .res-rank.god { color: #b45309; border-color: #eab308; background: #fef9c3; }
+  .res-title { font-size: 15px; font-weight: 900; color: #1c1917; }
+  .res-sub { font-size: 11.5px; color: #57534e; margin-top: 2px; font-weight: 800; }
+  .res-btns { display: flex; gap: 8px; }
+  .res-btn {
+    flex: 1; border: 2.5px solid #1c1917; border-radius: 10px; padding: 9px 10px;
+    background: #fffdf5; color: #1c1917; font-size: 13px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #1c1917;
+  }
+  .res-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
+  .res-btn.primary { background: #dc2626; color: #ffffff; }
+  .res-btn.next { background: #f59e0b; color: #1c1917; }
+
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90; background: rgba(28, 25, 23, 0.56); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 14px; touch-action: auto;
+  }
+  .modal-box {
+    width: 100%; max-width: 420px; max-height: 84dvh; overflow-y: auto; touch-action: pan-y;
+    background: #fffdf5; color: #1c1917; border: 3px solid #1c1917; border-radius: 16px; padding: 16px;
+    box-shadow: 0 8px 0 #1c1917; display: flex; flex-direction: column; gap: 12px;
+  }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-box { background: #fef3c7; border: 2px solid #1c1917; border-radius: 10px; padding: 9px; }
+  .stat-k { font-size: 10.5px; color: #78716c; font-weight: 800; }
+  .stat-v { font-size: 19px; font-weight: 900; color: #1c1917; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  body.shorts-mode .back-link, body.shorts-mode .nav-row, body.shorts-mode .hint-pill, body.shorts-mode .action-dock, body.shorts-mode .result-card, body.shorts-mode .tut-card { display: none !important; }
+  body.shorts-mode #ui { padding-top: 210px !important; }
+
+  @media (max-width: 440px) {
+    .level-pill { min-width: 150px; padding: 5px 9px; }
+    .ico-btn { width: 33px; height: 33px; font-size: 14px; }
+    .side-pod { max-width: 98px; padding: 5px 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="ui">
+    <div class="top-bar">
+      <div class="nav-row">
+        <!-- Diner Order Ticket -->
+        <div class="level-pill" id="levelPill">
+          <div class="ticket-top">
+            <span class="lv-num" id="lvBadge">LV.1</span>
+            <span class="lv-best" id="lvBestTop"></span>
+          </div>
+          <div class="ticket-dish">
+            <span id="lvName">ふわふわホットケーキ</span>
+            <div class="flips-dots" id="flipDots"></div>
+          </div>
+        </div>
+
+        <!-- Circular Arcade Icon Toolbar -->
+        <div class="icon-bar">
+          <a class="ico-btn back-link" href="../../index.html" title="一覧へ">←</a>
+          <button class="ico-btn tut-ico" id="btnTut" type="button" title="チュートリアル">?</button>
+          <button class="ico-btn rank-ico" id="btnRank" type="button" title="ベスト記録">🏆</button>
+          <button class="ico-btn" id="btnSound" type="button" title="サウンド">🔊</button>
+          <button class="ico-btn" id="btnRetry" type="button" title="最初から">↺</button>
+        </div>
+      </div>
+
+      <!-- Iron Grill LED Console + Thermometer -->
+      <div class="console-strip">
+        <div class="led-score">
+          <div class="led-cell">
+            <span class="led-k">SCORE</span>
+            <span class="led-v" id="valScore">0</span>
+          </div>
+          <div class="led-cell">
+            <span class="led-k">COMBO</span>
+            <span class="led-v combo-hot" id="valCombo">0</span>
+          </div>
+          <div class="led-cell">
+            <span class="led-k">SPINS</span>
+            <span class="led-v spin-v" id="valSpins">0回</span>
+          </div>
+        </div>
+
+        <div class="thermo-box">
+          <div class="sear-head">
+            <span id="searLabel">🔥 オモテ面</span>
+            <span id="searPct">0.0%</span>
+          </div>
+          <div class="sear-track">
+            <div class="sear-zone-gold"></div>
+            <div class="sear-zone-god"></div>
+            <div class="sear-fill" id="searFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slim 1-Line Chef Tutorial Bar -->
+      <div class="tut-card hidden" id="tutCard">
+        <span class="tut-badge" id="tutBadge">👨‍🍳 1/3</span>
+        <span class="tut-title" id="tutTitle">焼き色80%〜99%で長押し→離して返そう！</span>
+        <span class="tut-dots"><span id="td0"></span><span id="td1"></span><span id="td2"></span></span>
+        <span class="tut-desc" id="tutDesc"></span>
+        <span class="tut-alert hidden" id="tutAlert"></span>
+        <button class="tut-done-btn hidden" id="btnTutDone" type="button">🔥 LV.1 開始!</button>
+        <button class="tut-skip" id="btnTutSkip" type="button">スキップ</button>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="hint-pill" id="hintPill">黄金焼き色（80%〜99%）まで待って長押し→離そう！</div>
+
+      <!-- Arcade Cockpit: FEVER Pod + Round 3D Push Button + Swipe Hint -->
+      <div class="action-dock" id="actionDock">
+        <div class="side-pod">
+          <span class="fever-pill" id="feverPill">🔥 FEVER</span>
+          <div class="fever-track"><div class="fever-fill" id="feverFill"></div></div>
+        </div>
+
+        <div class="arcade-wrap">
+          <svg class="power-svg" viewBox="0 0 108 108">
+            <circle class="power-ring-bg" cx="54" cy="54" r="47" />
+            <circle class="power-ring-fg" id="powerRingFg" cx="54" cy="54" r="47" />
+          </svg>
+          <button class="act-pad pulse" id="actPad" type="button">
+            <span id="padMain">🔥 FLIP!</span>
+            <small id="padSub">長押し→離す</small>
+          </button>
+        </div>
+
+        <div class="side-pod">
+          <span style="font-size:10px;font-weight:900;color:#1c1917;" id="sideTipTop">上スワイプOK</span>
+          <span style="font-size:9.5px;font-weight:800;color:#b45309;text-align:center;" id="sideTipSub">赤は天井激突!</span>
+        </div>
+      </div>
+
+      <div class="result-card hidden" id="resultCard">
+        <div class="res-polaroid hidden" id="resPhotoBox">
+          <img id="resPhoto" alt="完成した料理の写真" />
+          <div class="res-polaroid-cap" id="resPhotoCap">📸 完成写真!!</div>
+        </div>
+        <div class="res-head">
+          <div>
+            <div class="res-title" id="resTitle">3つ星パンケーキ完成!!</div>
+            <div class="res-sub" id="resSub">誤差 0.42mm / スコア 4,820</div>
+          </div>
+          <div class="res-rank" id="resRank">S+</div>
+        </div>
+        <div class="res-btns">
+          <button class="res-btn next" id="btnNext" type="button">🔥 次のLVへ！</button>
+          <button class="res-btn primary" id="btnAgain" type="button">もう1回挑戦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ベスト記録モーダル -->
+<div class="modal-bg hidden" id="rankModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:17px;font-weight:900;">🏆 あなたのベスト記録</h2>
+      <button class="tab-btn" id="btnCloseRank" type="button" style="background:#f5f5f4;color:#1c1917;">閉じる</button>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-k">最高到達レベル</div><div class="stat-v" id="stBestLv">LV.1</div></div>
+      <div class="stat-box"><div class="stat-k">ハイスコア</div><div class="stat-v" id="stBestScore">0</div></div>
+      <div class="stat-box"><div class="stat-k">最大連続コンボ</div><div class="stat-v" id="stBestCombo">0</div></div>
+      <div class="stat-box"><div class="stat-k">最高空中回転</div><div class="stat-v" id="stMaxSpins">0回転</div></div>
+      <div class="stat-box"><div class="stat-k">最小キャッチ誤差</div><div class="stat-v" id="stMinErr">-- mm</div></div>
+      <div class="stat-box"><div class="stat-k">⚡ GOD CATCH累計</div><div class="stat-v" id="stGodCount">0回</div></div>
+    </div>
+    <p style="font-size:11.5px;color:#78716c;line-height:1.5;">
+      💡 <b>高得点のコツ：</b>焼き色 <b>94%〜99.5%（GOD SEAR）</b> で弾き、天井ギリギリ（<b>SKY LIMIT</b>）の多回転から落下瞬間にタップで <b>⚡ GOD CATCH（0.00mm）</b> を決めると即 <b>FLIP FEVER</b> 突入!!
+    </p>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const params = new URLSearchParams(location.search);
+  const SHORTS_MODE = params.get('shorts') === '1';
+  if (SHORTS_MODE) document.body.classList.add('shorts-mode');
+
+  // =========================================================
+  // STORAGE & STATS
+  // =========================================================
+  const SAVE_KEY = 'flip_master_3d_v1';
+  const defaultSave = { bestLv: 1, bestScore: 0, bestCombo: 0, maxSpins: 0, minErrMm: null, godCatchCount: 0, tutDone: false };
+  let saveData = Object.assign({}, defaultSave);
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) saveData = Object.assign({}, defaultSave, JSON.parse(raw));
+  } catch (_) {}
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {}
+  }
+
+  // =========================================================
+  // WEB AUDIO ASMR SIZZLE + FLIP + CATCH + FAIL SYNTH
+  // =========================================================
+  const SFX = (() => {
+    let ctx = null, master = null, muted = false;
+    let sizzleSrc = null, sizzleFilter = null, sizzleGain = null;
+    let noiseBuf = null;
+
+    function ensure() {
+      if (muted || SHORTS_MODE) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.72;
+        master.connect(ctx.destination);
+        // Pink-ish noise buffer (2s)
+        const len = ctx.sampleRate * 2;
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          const crackle = Math.random() < 0.0028 ? (Math.random() * 2 - 1) * 1.4 : 0;
+          d[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.18 + crackle) * 0.65));
+        }
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function setSizzle(active, searNorm, fever) {
+      const c = ensure();
+      if (!c || !noiseBuf) return;
+      if (active) {
+        if (!sizzleSrc) {
+          sizzleSrc = c.createBufferSource();
+          sizzleSrc.buffer = noiseBuf;
+          sizzleSrc.loop = true;
+          sizzleFilter = c.createBiquadFilter();
+          sizzleFilter.type = 'bandpass';
+          sizzleFilter.frequency.value = 2600;
+          sizzleFilter.Q.value = 0.85;
+          sizzleGain = c.createGain();
+          sizzleGain.gain.value = 0.001;
+          sizzleSrc.connect(sizzleFilter).connect(sizzleGain).connect(master);
+          sizzleSrc.start();
+        }
+        const now = c.currentTime;
+        const freq = 2200 + searNorm * 2800 + (fever ? 800 : 0);
+        const vol = 0.10 + searNorm * 0.18 + (searNorm > 0.85 ? 0.10 : 0);
+        sizzleFilter.frequency.setTargetAtTime(freq, now, 0.06);
+        sizzleGain.gain.setTargetAtTime(vol, now, 0.05);
+      } else if (sizzleGain && ctx) {
+        sizzleGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+      }
+    }
+
+    function playNoiseBurst(dur, fStart, fEnd, q, vol, type = 'bandpass') {
+      const c = ensure(); if (!c || !noiseBuf) return;
+      const t = c.currentTime;
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = c.createBiquadFilter();
+      flt.type = type;
+      flt.frequency.setValueAtTime(fStart, t);
+      flt.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), t + dur);
+      flt.Q.value = q;
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(flt).connect(g).connect(master);
+      src.start(t); src.stop(t + dur + 0.03);
+    }
+
+    function flipWhoosh(power, isGodSear) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      setSizzle(false, 0, false);
+      // Pan upward swipe whoosh
+      playNoiseBurst(0.24, 900 + power * 900, 3200 + power * 1200, 1.1, 0.42, 'bandpass');
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(170, t);
+      o.frequency.exponentialRampToValueAtTime(480 + power * 360, t + 0.14);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.20);
+      if (isGodSear) {
+        // Golden bell ding!
+        [880, 1318.5, 1760].forEach((f, i) => {
+          const bo = c.createOscillator(), bg = c.createGain();
+          bo.type = 'sine';
+          bo.frequency.setValueAtTime(f, t + i * 0.03);
+          bg.gain.setValueAtTime(0.18, t + i * 0.03);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          bo.connect(bg).connect(master);
+          bo.start(t + i * 0.03); bo.stop(t + 0.36);
+        });
+      }
+    }
+
+    function spinTick(spinIdx, combo) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      const semi = Math.min(14, spinIdx * 2 + combo);
+      const freq = 340 * Math.pow(2, semi / 12);
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.35, t + 0.07);
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.10);
+    }
+
+    function catchHit(isGod, combo) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      // Thump on iron pan
+      const sub = c.createOscillator(), sg = c.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(isGod ? 165 : 135, t);
+      sub.frequency.exponentialRampToValueAtTime(48, t + 0.14);
+      sg.gain.setValueAtTime(isGod ? 0.62 : 0.42, t);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      sub.connect(sg).connect(master);
+      sub.start(t); sub.stop(t + 0.18);
+      // Fresh sizzle burst
+      playNoiseBurst(0.28, 4200, 1900, 0.9, isGod ? 0.34 : 0.22, 'highpass');
+      if (isGod) {
+        const shift = Math.pow(2, Math.min(10, combo) / 12);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle';
+          const st = t + i * 0.032;
+          o.frequency.setValueAtTime(f * shift, st);
+          g.gain.setValueAtTime(0.20, st);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.32);
+          o.connect(g).connect(master);
+          o.start(st); o.stop(st + 0.34);
+        });
+      }
+    }
+
+    function feverStart() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sawtooth';
+        const st = t + i * 0.045;
+        o.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.14, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.38);
+        o.connect(g).connect(master);
+        o.start(st); o.stop(st + 0.40);
+      });
+    }
+
+    function stageClear(isGod) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      setSizzle(false, 0, false);
+      const notes = isGod ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 2093.0] : [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        const st = t + i * 0.055;
+        o.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.24, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
+        o.connect(g).connect(master);
+        o.start(st); o.stop(st + 0.45);
+      });
+    }
+
+    function splatFail(kind) {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      setSizzle(false, 0, false);
+      if (kind === 'burn') {
+        playNoiseBurst(0.95, 1100, 260, 0.5, 0.75, 'lowpass');
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(160, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + 0.45);
+        g.gain.setValueAtTime(0.45, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+        o.connect(g).connect(master);
+        o.start(t); o.stop(t + 0.50);
+      } else {
+        // Wet "ベチャァァッ!!" splat!
+        playNoiseBurst(0.36, 1800, 320, 0.7, 0.72, 'bandpass');
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(240, t);
+        o.frequency.exponentialRampToValueAtTime(58, t + 0.22);
+        g.gain.setValueAtTime(0.50, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        o.connect(g).connect(master);
+        o.start(t); o.stop(t + 0.26);
+      }
+    }
+
+    function bounceBarrier() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(620, t);
+      o.frequency.exponentialRampToValueAtTime(1480, t + 0.14);
+      g.gain.setValueAtTime(0.28, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(master);
+      o.start(t); o.stop(t + 0.20);
+    }
+
+    function towerStack() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [330, 440, 587.33].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        const st = t + i * 0.075;
+        o.frequency.setValueAtTime(f, st);
+        o.frequency.exponentialRampToValueAtTime(f * 1.15, st + 0.08);
+        g.gain.setValueAtTime(0.26, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.11);
+        o.connect(g).connect(master);
+        o.start(st); o.stop(st + 0.12);
+      });
+    }
+
+    function chahanGather() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      playNoiseBurst(0.24, 3400, 1400, 1.0, 0.42, 'bandpass');
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(260, t + 0.04);
+      o.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+      g.gain.setValueAtTime(0.20, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(master);
+      o.start(t + 0.04); o.stop(t + 0.20);
+    }
+
+    function sauceSquirt() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      [0, 0.07, 0.14].forEach((d, i) => {
+        playNoiseBurst(0.06, 1600 + i * 350, 900, 1.2, 0.24, 'bandpass');
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(420 + i * 90, t + d);
+        o.frequency.exponentialRampToValueAtTime(260 + i * 70, t + d + 0.06);
+        g.gain.setValueAtTime(0.14, t + d);
+        g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.07);
+        o.connect(g).connect(master);
+        o.start(t + d); o.stop(t + d + 0.08);
+      });
+    }
+
+    function shutter() {
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime;
+      playNoiseBurst(0.04, 3600, 1200, 1.0, 0.42, 'highpass');
+      const o1 = c.createOscillator(), g1 = c.createGain();
+      o1.type = 'square'; o1.frequency.setValueAtTime(1400, t); o1.frequency.exponentialRampToValueAtTime(620, t + 0.035);
+      g1.gain.setValueAtTime(0.22, t); g1.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      o1.connect(g1).connect(master); o1.start(t); o1.stop(t + 0.045);
+      playNoiseBurst(0.05, 2200, 750, 1.0, 0.30, 'bandpass');
+      const o2 = c.createOscillator(), g2 = c.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(980, t + 0.055); o2.frequency.exponentialRampToValueAtTime(420, t + 0.095);
+      g2.gain.setValueAtTime(0.18, t + 0.055); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
+      o2.connect(g2).connect(master); o2.start(t + 0.055); o2.stop(t + 0.11);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      if (muted && sizzleGain && ctx) sizzleGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
+      return !muted;
+    }
+
+    return { ensure, setSizzle, flipWhoosh, spinTick, catchHit, feverStart, stageClear, splatFail, bounceBarrier, towerStack, chahanGather, sauceSquirt, shutter, toggleMute };
+  })();
+
+  function haptic(pattern) {
+    if (SHORTS_MODE) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+  }
+
+  // =========================================================
+  // DISH TIERS & ENDLESS ESCALATING LEVEL GENERATOR (NO STAGE SKIP!)
+  // =========================================================
+  const DISHES = [
+    {
+      id: 'pancake', name: 'ふわふわホットケーキ', kind: 'pancake',
+      flipsNeeded: 2, searSpeed: 17.5, gravity: 15.2, ceilingY: 5.55,
+      radius: 0.92, height: 0.30, splatColor: 'rgba(245,190,104,0.92)', splatAccent: 'rgba(180,83,9,0.92)',
+      sauceColor: '#b45309', butter: true
+    },
+    {
+      id: 'okonomiyaki', name: '関西風お好み焼き', kind: 'okonomiyaki',
+      flipsNeeded: 2, searSpeed: 20.5, gravity: 16.0, ceilingY: 5.45,
+      radius: 1.02, height: 0.32, splatColor: 'rgba(120,53,15,0.92)', splatAccent: 'rgba(254,240,138,0.92)',
+      sauceColor: '#451a03', butter: false
+    },
+    {
+      id: 'tower', name: '3段タワーパンケーキ', kind: 'tower',
+      flipsNeeded: 3, searSpeed: 22.8, gravity: 16.4, ceilingY: 5.35,
+      radius: 0.86, height: 0.68, splatColor: 'rgba(251,191,36,0.92)', splatAccent: 'rgba(217,119,6,0.92)',
+      sauceColor: '#92400e', butter: true
+    },
+    {
+      id: 'omurice', name: 'とろとろ特大オムライス', kind: 'omurice',
+      flipsNeeded: 3, searSpeed: 25.0, gravity: 16.8, ceilingY: 5.25,
+      radius: 0.96, height: 0.46, splatColor: 'rgba(250,204,21,0.94)', splatAccent: 'rgba(220,38,38,0.94)',
+      sauceColor: '#dc2626', butter: false
+    },
+    {
+      id: 'chahan', name: '爆盛チャーハン山(鬼)', kind: 'chahan',
+      flipsNeeded: 3, searSpeed: 27.5, gravity: 17.4, ceilingY: 5.15,
+      radius: 1.04, height: 0.62, splatColor: 'rgba(234,179,8,0.92)', splatAccent: 'rgba(22,163,74,0.90)',
+      sauceColor: '#ca8a04', butter: false
+    }
+  ];
+
+  function getLevelConfig(lv) {
+    const level = Math.max(1, Math.floor(lv));
+    const base = DISHES[(level - 1) % DISHES.length];
+    if (level <= DISHES.length) {
+      return Object.assign({}, base, { level, displayName: base.name, overdrive: false });
+    }
+    const od = level - DISHES.length;
+    const prefix = od <= 2 ? '強火' : (od <= 5 ? '極限' : '神域');
+    return Object.assign({}, base, {
+      level,
+      displayName: `${prefix}${base.name.replace('(鬼)', '')}`,
+      overdrive: true,
+      flipsNeeded: Math.min(4, base.flipsNeeded + (od >= 3 ? 1 : 0)),
+      searSpeed: Math.min(42, base.searSpeed + od * 2.4),
+      gravity: Math.min(20.5, base.gravity + od * 0.42),
+      ceilingY: Math.max(4.75, base.ceilingY - od * 0.08)
+    });
+  }
+
+  // =========================================================
+  // THREE.JS SCENE & PROCEDURAL KITCHEN + FRYING PAN + DISHES
+  // =========================================================
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let viewW = window.innerWidth, viewH = window.innerHeight;
+
+  let renderer, scene, camera;
+  let panRoot, panPivot, flameGroup, ceilingGroup, ceilingDangerMat, feverBarrierMesh, targetRingMesh, catchGhostRing;
+  let foodGroup, foodMeshTopMat, foodMeshBotMat, foodMeshSideMat, butterCube;
+  let steamParts = [], sparkParts = [], confettiParts = [], shockRings = [], fireParts = [];
+  let splatDrops = []; // 2D lens splatter on fxCanvas
+
+  const PAN_REST_Y = 0.0;
+
+  function makeTileTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 512);
+    bg.addColorStop(0, '#f5e6cc');
+    bg.addColorStop(1, '#ede0c8');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = '#c9b89c';
+    g.lineWidth = 6;
+    const th = 64, tw = 128;
+    for (let row = 0; row < 8; row++) {
+      const y = row * th;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+      const off = (row % 2) * (tw / 2);
+      for (let x = off; x < 512; x += tw) {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + th); g.stroke();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    return tex;
+  }
+
+  function makeDishFaceTexture(kind, searLevel) {
+    // searLevel: 0 (raw) -> 0.85 (golden) -> 1.0+ (burnt black)
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const s = Math.max(0, Math.min(1.15, searLevel));
+
+    function lerpColor(a, b, t) {
+      const tt = Math.max(0, Math.min(1, t));
+      return [
+        Math.round(a[0] + (b[0] - a[0]) * tt),
+        Math.round(a[1] + (b[1] - a[1]) * tt),
+        Math.round(a[2] + (b[2] - a[2]) * tt)
+      ];
+    }
+
+    let rawCol = [248, 212, 130];
+    let goldCol = [176, 86, 16];
+    let darkCol = [40, 18, 10];
+    if (kind === 'okonomiyaki') {
+      rawCol = [226, 200, 142]; goldCol = [156, 82, 26]; darkCol = [32, 18, 10];
+    } else if (kind === 'omurice') {
+      rawCol = [254, 224, 78]; goldCol = [222, 154, 12]; darkCol = [48, 24, 10];
+    } else if (kind === 'chahan') {
+      rawCol = [245, 220, 152]; goldCol = [206, 134, 30]; darkCol = [42, 22, 10];
+    }
+
+    let col;
+    if (s <= 0.86) col = lerpColor(rawCol, goldCol, s / 0.86);
+    else col = lerpColor(goldCol, darkCol, (s - 0.86) / 0.22);
+
+    const grad = g.createRadialGradient(256, 256, 28, 256, 256, 256);
+    grad.addColorStop(0, `rgb(${col[0]},${col[1]},${col[2]})`);
+    grad.addColorStop(0.76, `rgb(${Math.max(0, col[0]-18)},${Math.max(0, col[1]-18)},${Math.max(0, col[2]-12)})`);
+    grad.addColorStop(1, `rgb(${Math.min(255, rawCol[0])},${Math.min(255, rawCol[1]-10)},${Math.min(255, rawCol[2]-14)})`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 512, 512);
+
+    // Rich dish-specific surface details
+    if (kind === 'pancake' || kind === 'tower') {
+      // Kissaten hotcake warm golden mottle & delicate airy pores
+      for (let i = 0; i < 110; i++) {
+        const a = (i * 2.3999) % (Math.PI * 2);
+        const r = Math.sqrt(i / 110) * 218;
+        const x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r;
+        g.fillStyle = s > 0.96 ? 'rgba(15,10,8,0.45)' : 'rgba(130,62,12,0.18)';
+        g.beginPath(); g.arc(x, y, 3.5 + (i % 6), 0, Math.PI * 2); g.fill();
+      }
+      // Subtle kissaten pale rim ring
+      g.strokeStyle = 'rgba(255,244,205,0.45)';
+      g.lineWidth = 18;
+      g.beginPath(); g.arc(256, 256, 236, 0, Math.PI * 2); g.stroke();
+    } else if (kind === 'okonomiyaki') {
+      // Shredded cabbage, tempura bits & crispy batter specks
+      for (let i = 0; i < 160; i++) {
+        const a = i * 1.73, r = ((i * 61) % 225);
+        const x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r;
+        g.fillStyle = i % 7 === 0 ? '#ef4444' : (i % 3 === 0 ? '#a7f3d0' : '#fef9c3');
+        g.save(); g.translate(x, y); g.rotate(a);
+        g.fillRect(-10, -3, 20, 6);
+        g.restore();
+      }
+    } else if (kind === 'omurice') {
+      // Silky buttery folded egg sheen
+      g.strokeStyle = 'rgba(255,252,220,0.42)';
+      g.lineWidth = 14;
+      for (let y = 90; y < 430; y += 46) {
+        g.beginPath(); g.moveTo(48, y); g.quadraticCurveTo(256, y + 22, 464, y); g.stroke();
+      }
+    } else if (kind === 'chahan') {
+      // High-density 420-grain fried rice texture with shaded grains, egg flecks, green negi rings & caramelized chashu!
+      for (let i = 0; i < 420; i++) {
+        const x = ((i * 197 + 31) % 512);
+        const y = ((i * 313 + 67) % 512);
+        const ang = (i * 1.17) % Math.PI;
+        const kindIdx = i % 15;
+        g.save(); g.translate(x, y); g.rotate(ang);
+        if (kindIdx === 0) {
+          // Green negi scallion ring
+          g.fillStyle = '#15803d';
+          g.beginPath(); g.arc(0, 0, 7.5, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#bbf7d0';
+          g.beginPath(); g.arc(0, 0, 3.2, 0, Math.PI * 2); g.fill();
+        } else if (kindIdx === 1) {
+          // Caramelized diced chashu pork
+          g.fillStyle = '#7c2d12';
+          g.fillRect(-8, -6, 16, 12);
+          g.fillStyle = '#c2410c';
+          g.fillRect(-5, -4, 9, 7);
+        } else if (kindIdx <= 4) {
+          // Fluffy scrambled egg pocket
+          g.fillStyle = '#facc15';
+          g.beginPath(); g.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#fef08a';
+          g.beginPath(); g.ellipse(-2, -1, 5, 3, 0, 0, Math.PI * 2); g.fill();
+        } else {
+          // Individual glossy oval rice grain with dark outline & specular highlight!
+          g.fillStyle = 'rgba(120,62,14,0.34)';
+          g.beginPath(); g.ellipse(1.5, 1.5, 9.5, 4.8, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = kindIdx % 2 === 0 ? '#fffbeb' : '#fde68a';
+          g.beginPath(); g.ellipse(0, 0, 9.0, 4.4, 0, 0, Math.PI * 2); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.65)';
+          g.beginPath(); g.ellipse(-2, -1.2, 3.5, 1.4, 0, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
+    }
+
+    // Charred burn blotches near 100%
+    if (s > 0.94) {
+      const aBurn = Math.min(0.88, (s - 0.94) / 0.14);
+      g.fillStyle = `rgba(18,12,10,${aBurn})`;
+      for (let i = 0; i < 28; i++) {
+        const ang = i * 1.37, rad = 52 + ((i * 57) % 165);
+        g.beginPath(); g.arc(256 + Math.cos(ang) * rad, 256 + Math.sin(ang) * rad, 34 + (i % 26), 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    if (kind === 'chahan') {
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 2);
+    }
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function initThree() {
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(SHORTS_MODE ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(viewW, viewH, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf3e4c8);
+    scene.fog = new THREE.Fog(0xf3e4c8, 15, 30);
+
+    camera = new THREE.PerspectiveCamera(56, viewW / viewH, 0.1, 60);
+    camera.position.set(0, 2.72, 7.65);
+    camera.lookAt(0, 1.55, 0);
+
+    // Warm balanced morning cafe kitchen lighting (zero blow-out!)
+    const hemi = new THREE.HemisphereLight(0xfff8eb, 0xb89f82, 0.72);
+    scene.add(hemi);
+
+    const sun = new THREE.DirectionalLight(0xfff5e4, 0.88);
+    sun.position.set(4.2, 9.2, 5.8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 24;
+    sun.shadow.camera.left = -5; sun.shadow.camera.right = 5;
+    sun.shadow.camera.top = 7; sun.shadow.camera.bottom = -3;
+    scene.add(sun);
+
+    const rim = new THREE.PointLight(0xf59e0b, 0.45, 11);
+    rim.position.set(-2.6, 1.5, 2.4);
+    scene.add(rim);
+
+    // Kitchen back wall (warm subway tile)
+    const wall = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, 16),
+      new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.82, metalness: 0.02 })
+    );
+    wall.position.set(0, 4.2, -3.4);
+    scene.add(wall);
+
+    // Cozy wooden wall shelf & cafe props in background for depth
+    const shelf = new THREE.Mesh(
+      new THREE.BoxGeometry(5.8, 0.16, 0.75),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.72 })
+    );
+    shelf.position.set(0, 2.45, -3.0);
+    scene.add(shelf);
+    [[-1.9, 0xdc2626], [-1.35, 0x2563eb], [1.45, 0x16a34a], [2.0, 0xf59e0b]].forEach(([px, col]) => {
+      const jar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.16, 0.46, 14),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.42 })
+      );
+      jar.position.set(px, 2.76, -2.95);
+      scene.add(jar);
+    });
+
+    // Warm wood counter
+    const counter = new THREE.Mesh(
+      new THREE.BoxGeometry(16, 1.6, 7),
+      new THREE.MeshStandardMaterial({ color: 0xc28e5c, roughness: 0.68 })
+    );
+    counter.position.set(0, -1.45, -0.5);
+    counter.receiveShadow = true;
+    scene.add(counter);
+
+    // Gas stove base + cast-iron grate
+    const stove = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 0.34, 4.0),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.45 })
+    );
+    stove.position.set(0, -0.56, 0);
+    scene.add(stove);
+
+    const burnerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.84, 0.08, 10, 28),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.65 })
+    );
+    burnerRing.rotation.x = Math.PI / 2;
+    burnerRing.position.set(0, -0.36, 0);
+    scene.add(burnerRing);
+
+    // Dynamic gas flames ring (tucked neatly UNDER frying pan bottom!)
+    flameGroup = new THREE.Group();
+    flameGroup.position.set(0, -0.44, 0);
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.08, 0.24, 7),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 })
+      );
+      cone.position.set(Math.cos(ang) * 0.92, 0.12, Math.sin(ang) * 0.92);
+      cone.rotation.z = -Math.cos(ang) * 0.36;
+      cone.rotation.x = Math.sin(ang) * 0.36;
+      flameGroup.add(cone);
+    }
+    scene.add(flameGroup);
+
+    // Range hood / brushed steel kitchen ceiling (CLEARLY VISIBLE HAZARD!)
+    ceilingGroup = new THREE.Group();
+    const hoodDuct = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 2.2, 1.8),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.62 })
+    );
+    hoodDuct.position.set(0, 1.45, -0.8);
+    ceilingGroup.add(hoodDuct);
+
+    const hoodMain = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 0.52, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.65 })
+    );
+    hoodMain.position.set(0, 0.26, -0.2);
+    ceilingGroup.add(hoodMain);
+
+    const hoodFilter = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 3.6),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.45, metalness: 0.35 })
+    );
+    hoodFilter.rotation.x = Math.PI / 2;
+    hoodFilter.position.set(0, -0.01, -0.1);
+    ceilingGroup.add(hoodFilter);
+
+    // Glowing red danger trim on ceiling front edge
+    ceilingDangerMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.82 });
+    const trimFront = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.10, 0.12), ceilingDangerMat);
+    trimFront.position.set(0, 0.02, 2.12);
+    ceilingGroup.add(trimFront);
+
+    // Fever rainbow barrier just below ceiling
+    feverBarrierMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.4, 3.8),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+    );
+    feverBarrierMesh.rotation.x = Math.PI / 2;
+    feverBarrierMesh.position.set(0, -0.18, 0);
+    ceilingGroup.add(feverBarrierMesh);
+
+    ceilingGroup.position.set(0, 5.55, 0);
+    scene.add(ceilingGroup);
+
+    // =========================================================
+    // 3D BLACK IRON FRYING PAN (First-Person Foreground)
+    // =========================================================
+    panRoot = new THREE.Group();
+    panPivot = new THREE.Group();
+    panRoot.add(panPivot);
+
+    // Pan bowl via LatheGeometry
+    const panPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(1.18, 0.0),
+      new THREE.Vector2(1.42, 0.26),
+      new THREE.Vector2(1.48, 0.30),
+      new THREE.Vector2(1.40, 0.32),
+      new THREE.Vector2(1.14, 0.07),
+      new THREE.Vector2(0.0, 0.07)
+    ];
+    const panGeo = new THREE.LatheGeometry(panPts, 40);
+    const panMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.34, metalness: 0.78 });
+    const panMesh = new THREE.Mesh(panGeo, panMat);
+    panMesh.castShadow = true;
+    panMesh.receiveShadow = true;
+    panPivot.add(panMesh);
+
+    // Shiny oiled cooking surface
+    const oilDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(1.14, 32),
+      new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.16, metalness: 0.45 })
+    );
+    oilDisc.rotation.x = -Math.PI / 2;
+    oilDisc.position.y = 0.075;
+    oilDisc.receiveShadow = true;
+    panPivot.add(oilDisc);
+
+    // Handle pointing toward camera/right-bottom (POV right hand)
+    const handleBracket = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.10, 0.55),
+      new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.35, metalness: 0.85 })
+    );
+    handleBracket.position.set(0.38, 0.26, 1.56);
+    handleBracket.rotation.y = 0.24;
+    panPivot.add(handleBracket);
+
+    const handleWood = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.14, 2.0, 14),
+      new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.58, metalness: 0.08 })
+    );
+    handleWood.rotation.x = Math.PI / 2 - 0.12;
+    handleWood.rotation.z = -0.24;
+    handleWood.position.set(0.62, 0.36, 2.55);
+    panPivot.add(handleWood);
+
+    // Target catch ring on pan surface (visible during airborne descent)
+    targetRingMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.86, 1.02, 40),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+    );
+    targetRingMesh.rotation.x = -Math.PI / 2;
+    targetRingMesh.position.y = 0.095;
+    panPivot.add(targetRingMesh);
+
+    catchGhostRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.12, 40),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+    );
+    catchGhostRing.rotation.x = -Math.PI / 2;
+    catchGhostRing.position.y = 0.105;
+    panPivot.add(catchGhostRing);
+
+    panRoot.position.set(0, PAN_REST_Y, 0);
+    scene.add(panRoot);
+
+    // Food group container
+    foodGroup = new THREE.Group();
+    scene.add(foodGroup);
+
+    // Particle pools
+    const steamGeo = new THREE.SphereGeometry(0.11, 7, 7);
+    for (let i = 0; i < 36; i++) {
+      const m = new THREE.Mesh(steamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+      m.visible = false;
+      scene.add(m);
+      steamParts.push({ m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, s0: 1 });
+    }
+    const sparkGeo = new THREE.BoxGeometry(0.08, 0.08, 0.08);
+    for (let i = 0; i < 48; i++) {
+      const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 1 }));
+      m.visible = false;
+      scene.add(m);
+      sparkParts.push({ m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1 });
+    }
+    const confGeo = new THREE.PlaneGeometry(0.16, 0.09);
+    const confCols = [0xfacc15, 0xf43f5e, 0x38bdf8, 0x22c55e, 0xa855f7, 0xfb923c];
+    for (let i = 0; i < 65; i++) {
+      const m = new THREE.Mesh(confGeo, new THREE.MeshBasicMaterial({ color: confCols[i % confCols.length], side: THREE.DoubleSide }));
+      m.visible = false;
+      scene.add(m);
+      confettiParts.push({ m, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, life: 0, maxLife: 1 });
+    }
+    const fireGeo = new THREE.ConeGeometry(0.24, 0.65, 8);
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Mesh(fireGeo, new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xf97316 : 0xef4444, transparent: true, opacity: 0.9 }));
+      m.visible = false;
+      scene.add(m);
+      fireParts.push({ m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1 });
+    }
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(0.55, 0.72, 36),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.visible = false;
+      scene.add(m);
+      shockRings.push({ m, life: 0, maxLife: 0.45 });
+    }
+  }
+
+  let dishSubParts = {
+    towerLayers: [], towerCrown: null,
+    chahanDome: null, chahanGrains: [], chahanShrimps: [], chahanGingers: [],
+    omuBody: null, ketBeads: [], parsleyGroup: null,
+    okonomiSauce: null, okonomiMayos: [], okonomiFlakes: []
+  };
+
+  function makeRoundedPancakeLathe(radius, height) {
+    const h = height * 0.5;
+    const pts = [
+      new THREE.Vector2(0.0, -h),
+      new THREE.Vector2(radius * 0.86, -h),
+      new THREE.Vector2(radius * 0.97, -h * 0.80),
+      new THREE.Vector2(radius * 1.02, -h * 0.42),
+      new THREE.Vector2(radius * 1.03, 0.0),
+      new THREE.Vector2(radius * 1.01, h * 0.44),
+      new THREE.Vector2(radius * 0.95, h * 0.82),
+      new THREE.Vector2(radius * 0.84, h),
+      new THREE.Vector2(0.0, h)
+    ];
+    return new THREE.LatheGeometry(pts, 36);
+  }
+
+  function makeChahanHemiLathe(radius, height) {
+    const pts = [new THREE.Vector2(0.0, -height * 0.45), new THREE.Vector2(radius * 0.92, -height * 0.45), new THREE.Vector2(radius, -height * 0.34)];
+    const rings = 12;
+    for (let i = 1; i <= rings; i++) {
+      const t = (i / rings) * (Math.PI * 0.5);
+      pts.push(new THREE.Vector2(Math.cos(t) * radius, -height * 0.34 + Math.sin(t) * height * 0.96));
+    }
+    return new THREE.LatheGeometry(pts, 32);
+  }
+
+  function buildFoodModel(cfg) {
+    while (foodGroup.children.length) {
+      const ch = foodGroup.children.pop();
+      if (ch.geometry) ch.geometry.dispose();
+    }
+    dishSubParts = {
+      towerLayers: [], towerCrown: null,
+      chahanDome: null, chahanGrains: [], chahanShrimps: [], chahanGingers: [],
+      omuBody: null, ketBeads: [], parsleyGroup: null,
+      okonomiSauce: null, okonomiMayos: [], okonomiFlakes: []
+    };
+    foodMeshTopMat = new THREE.MeshStandardMaterial({ map: makeDishFaceTexture(cfg.kind, 0.05), roughness: cfg.kind === 'omurice' ? 0.28 : 0.48 });
+    foodMeshBotMat = new THREE.MeshStandardMaterial({ map: makeDishFaceTexture(cfg.kind, 0.05), roughness: 0.50 });
+    const sideHex = cfg.kind === 'omurice' ? 0xfacc15 : (cfg.kind === 'okonomiyaki' ? 0xd6b87c : 0xfef0b8);
+    foodMeshSideMat = new THREE.MeshStandardMaterial({ color: sideHex, roughness: 0.62 });
+
+    const mapleMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.92 });
+
+    if (cfg.kind === 'tower') {
+      // === LV.3 3-TIER SOUFFLÉ TOWER PANCAKE: Soft rounded layers + maple syrup drips + cream & strawberry! ===
+      const h = cfg.height / 3;
+      const midCrustMat = new THREE.MeshStandardMaterial({ color: 0xc26d24, roughness: 0.50 });
+      for (let i = 0; i < 3; i++) {
+        const layerG = new THREE.Group();
+        const r3 = cfg.radius * (1 - i * 0.05);
+        const body = new THREE.Mesh(makeRoundedPancakeLathe(r3, h * 0.96), foodMeshSideMat);
+        body.castShadow = true;
+        layerG.add(body);
+        const topDisc = new THREE.Mesh(new THREE.CircleGeometry(r3 * 0.85, 32), i === 2 ? foodMeshTopMat : midCrustMat);
+        topDisc.rotation.x = -Math.PI / 2;
+        topDisc.position.y = h * 0.48 + 0.008;
+        layerG.add(topDisc);
+        const botDisc = new THREE.Mesh(new THREE.CircleGeometry(r3 * 0.85, 32), i === 0 ? foodMeshBotMat : midCrustMat);
+        botDisc.rotation.x = Math.PI / 2;
+        botDisc.position.y = -h * 0.48 - 0.008;
+        layerG.add(botDisc);
+        // Snug glossy amber maple drips hugging rounded sides
+        for (let d = 0; d < 4; d++) {
+          const da = d * 1.57 + 0.4 + i * 0.5;
+          const drip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), mapleMat);
+          drip.scale.set(0.75, 1.25 + (d % 2) * 0.35, 0.78);
+          drip.position.set(Math.cos(da) * r3 * 0.985, -0.02, Math.sin(da) * r3 * 0.985);
+          layerG.add(drip);
+        }
+        if (i === 2) {
+          const pool = new THREE.Mesh(new THREE.CircleGeometry(r3 * 0.52, 24), mapleMat);
+          pool.rotation.x = -Math.PI / 2;
+          pool.position.y = h * 0.48 + 0.013;
+          layerG.add(pool);
+        }
+        const baseY = -cfg.height / 2 + h * (i + 0.5);
+        layerG.position.y = baseY;
+        foodGroup.add(layerG);
+        dishSubParts.towerLayers.push({ m: layerG, baseY, idx: i });
+      }
+      // Cafe whipped cream rosette + plump red strawberry with green calyx!
+      const crown = new THREE.Group();
+      const cream = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfffdf5, roughness: 0.55 }));
+      cream.scale.set(1.0, 0.72, 1.0);
+      crown.add(cream);
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.25 }));
+      berry.scale.set(0.95, 1.25, 0.95);
+      berry.position.set(0, 0.13, 0);
+      berry.rotation.z = -0.15;
+      crown.add(berry);
+      const calyx = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.025, 6), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 }));
+      calyx.position.set(0.02, 0.25, 0);
+      crown.add(calyx);
+      crown.position.set(0.24, cfg.height / 2 + 0.08, 0.12);
+      foodGroup.add(crown);
+      dishSubParts.towerCrown = crown;
+    } else if (cfg.kind === 'omurice') {
+      // === LV.4 SILKY OMURICE: Peeking tomato chicken-rice base + glossy tapered egg + smooth beaded 3D ketchup zigzag + parsley! ===
+      const omuRoot = new THREE.Group();
+      const riceBed = new THREE.Mesh(
+        makeChahanHemiLathe(cfg.radius * 0.92, cfg.height * 0.44),
+        new THREE.MeshStandardMaterial({ color: 0xd94e28, roughness: 0.65 })
+      );
+      riceBed.scale.set(1.02, 1, 0.66);
+      riceBed.position.y = -cfg.height * 0.10;
+      omuRoot.add(riceBed);
+
+      const eggGeo = new THREE.SphereGeometry(1, 30, 20);
+      eggGeo.scale(cfg.radius * 1.15, cfg.height * 0.58, cfg.radius * 0.72);
+      const eggMesh = new THREE.Mesh(eggGeo, foodMeshTopMat);
+      eggMesh.position.y = 0.03;
+      eggMesh.castShadow = true;
+      omuRoot.add(eggMesh);
+      [-1, 1].forEach((dir) => {
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), foodMeshTopMat);
+        tip.scale.set(cfg.radius * 0.36, cfg.height * 0.34, cfg.radius * 0.38);
+        tip.position.set(dir * cfg.radius * 0.86, -0.02, 0);
+        tip.rotation.z = -dir * 0.22;
+        omuRoot.add(tip);
+      });
+      foodGroup.add(omuRoot);
+      dishSubParts.omuBody = omuRoot;
+
+      // 15 Smooth glossy rounded 3D ketchup beads tracing a wavy zigzag!
+      const ketMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.16, metalness: 0.08 });
+      const ketGeo = new THREE.SphereGeometry(0.088, 10, 8);
+      for (let k = 0; k < 15; k++) {
+        const u = k / 14;
+        const km = new THREE.Mesh(ketGeo, ketMat);
+        km.scale.set(1.12, 0.52, 1.12);
+        const kx = -0.68 + u * 1.36;
+        const kz = Math.sin(u * Math.PI * 3.5) * 0.24;
+        const archY = Math.cos((u - 0.5) * Math.PI * 0.92) * 0.06;
+        km.position.set(kx, cfg.height * 0.54 + archY, kz);
+        km.visible = true;
+        foodGroup.add(km);
+        dishSubParts.ketBeads.push({ m: km, u });
+      }
+      // Fresh green parsley florette on crown!
+      const parsley = new THREE.Group();
+      const pMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+      for (let p = 0; p < 3; p++) {
+        const pa = p * 2.1 + 0.4;
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), pMat);
+        leaf.scale.set(1.1, 0.58, 0.9);
+        leaf.position.set(Math.cos(pa) * 0.06, 0, Math.sin(pa) * 0.05);
+        parsley.add(leaf);
+      }
+      parsley.position.set(0, cfg.height * 0.64, 0);
+      foodGroup.add(parsley);
+      dishSubParts.parsleyGroup = parsley;
+    } else if (cfg.kind === 'chahan') {
+      // === LV.5 AUTHENTIC MACHI-CHUKA CHAHAN MOUNTAIN ===
+      // Seamless sculpted hemisphere dome + 18 organic rice clusters + 54 oval rice grains + 12 egg + 14 green negi rings + 10 chashu + 3 front-facing pink shrimp + 5 crimson beni-shoga!
+      const domeGroup = new THREE.Group();
+      const domeMesh = new THREE.Mesh(makeChahanHemiLathe(cfg.radius, cfg.height * 1.05), foodMeshTopMat);
+      domeMesh.position.y = -0.02;
+      domeMesh.rotation.y = Math.PI; // Hide UV seam at back!
+      domeMesh.castShadow = true;
+      domeGroup.add(domeMesh);
+
+      const clusterMats = [
+        new THREE.MeshStandardMaterial({ color: 0xf4cf76, roughness: 0.52 }),
+        new THREE.MeshStandardMaterial({ color: 0xfbe5a0, roughness: 0.48 }),
+        new THREE.MeshStandardMaterial({ color: 0xdba44c, roughness: 0.56 })
+      ];
+      const clusterGeo = new THREE.SphereGeometry(0.26, 10, 8);
+      for (let c = 0; c < 18; c++) {
+        const ring = c < 11 ? 0 : 1;
+        const a = (c * 2.39996) + ring * 0.5;
+        const rC = (ring === 0 ? 0.66 : 0.36) * cfg.radius;
+        const yC = (ring === 0 ? -0.02 : 0.24) * cfg.height;
+        const cm = new THREE.Mesh(clusterGeo, clusterMats[c % 3]);
+        cm.scale.set(1.10, 0.74, 0.96);
+        cm.position.set(Math.cos(a) * rC, yC, Math.sin(a) * rC);
+        domeGroup.add(cm);
+      }
+      foodGroup.add(domeGroup);
+      dishSubParts.chahanDome = domeGroup;
+
+      // 54 Elongated Oval 3D Rice Grains + 12 Egg Chunks + 14 Green Negi Discs + 10 Caramelized Chashu Pork Cubes!
+      const riceGeo = new THREE.SphereGeometry(0.058, 8, 6);
+      const negiGeo = new THREE.CylinderGeometry(0.074, 0.074, 0.028, 10);
+      const porkGeo = new THREE.BoxGeometry(0.125, 0.09, 0.11);
+      const riceMats = [
+        new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.34 }),
+        new THREE.MeshStandardMaterial({ color: 0xfde068, roughness: 0.36 }),
+        new THREE.MeshStandardMaterial({ color: 0xdfa948, roughness: 0.42 })
+      ];
+      const eggMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.44 });
+      const negiMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.48 });
+      const porkMat = new THREE.MeshStandardMaterial({ color: 0x8a3a0e, roughness: 0.38 });
+
+      for (let i = 0; i < 90; i++) {
+        let gm, kind;
+        if (i < 54) {
+          gm = new THREE.Mesh(riceGeo, riceMats[i % 3]);
+          gm.scale.set(1.90, 0.92, 1.02);
+          kind = 'rice';
+        } else if (i < 66) {
+          gm = new THREE.Mesh(riceGeo, eggMat);
+          gm.scale.set(2.15, 1.32, 1.65);
+          kind = 'egg';
+        } else if (i < 80) {
+          gm = new THREE.Mesh(negiGeo, negiMat);
+          kind = 'negi';
+        } else {
+          gm = new THREE.Mesh(porkGeo, porkMat);
+          kind = 'pork';
+        }
+        foodGroup.add(gm);
+        dishSubParts.chahanGrains.push({ m: gm, i, kind });
+      }
+
+      // 3 Plump Curled Pink Shrimp (ぷりぷりエビ!) positioned visibly on the front-facing slope & crown!
+      const shPink = new THREE.MeshStandardMaterial({ color: 0xf96648, roughness: 0.26 });
+      const shIvory = new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.28 });
+      const shTail = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.30 });
+      const segGeo = new THREE.SphereGeometry(0.088, 10, 8);
+      for (let s = 0; s < 3; s++) {
+        const sg = new THREE.Group();
+        const s1 = new THREE.Mesh(segGeo, shPink); s1.scale.set(1.24, 0.94, 1.0); s1.position.set(-0.085, 0.02, 0.02); sg.add(s1);
+        const s2 = new THREE.Mesh(segGeo, shIvory); s2.scale.set(1.12, 0.86, 0.94); s2.position.set(0.02, 0.04, -0.02); sg.add(s2);
+        const s3 = new THREE.Mesh(segGeo, shPink); s3.scale.set(0.94, 0.70, 0.82); s3.position.set(0.115, 0.0, 0.02); sg.add(s3);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.026, 0.08), shTail);
+        tail.position.set(0.18, -0.03, 0.06); tail.rotation.y = -0.7; sg.add(tail);
+        sg.scale.set(1.16, 1.16, 1.16);
+        foodGroup.add(sg);
+        dishSubParts.chahanShrimps.push({ m: sg, s });
+      }
+
+      // 5 Bright Crimson Pickled Ginger (紅しょうが) garnish strips tucked on front-right!
+      const gingerMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.34 });
+      const gingerGeo = new THREE.BoxGeometry(0.20, 0.026, 0.038);
+      for (let g = 0; g < 5; g++) {
+        const gm = new THREE.Mesh(gingerGeo, gingerMat);
+        foodGroup.add(gm);
+        dishSubParts.chahanGingers.push({ m: gm, g });
+      }
+    } else if (cfg.kind === 'okonomiyaki') {
+      // === LV.2 OSAKA OKONOMIYAKI: Rounded cabbage pancake + crispy pork belly + glossy Otafuku sauce + fine mayo ribbons + aonori & dancing bonito! ===
+      const body = new THREE.Mesh(makeRoundedPancakeLathe(cfg.radius, cfg.height), foodMeshSideMat);
+      body.castShadow = true;
+      foodGroup.add(body);
+      const topDisc = new THREE.Mesh(new THREE.CircleGeometry(cfg.radius * 0.88, 32), foodMeshTopMat);
+      topDisc.rotation.x = -Math.PI / 2; topDisc.position.y = cfg.height / 2 + 0.008;
+      foodGroup.add(topDisc);
+      const botDisc = new THREE.Mesh(new THREE.CircleGeometry(cfg.radius * 0.88, 32), foodMeshBotMat);
+      botDisc.rotation.x = Math.PI / 2; botDisc.position.y = -cfg.height / 2 - 0.008;
+      foodGroup.add(botDisc);
+
+      // 2 Crispy Seared Pork Belly Strips (豚バラ)
+      const porkStripMat = new THREE.MeshStandardMaterial({ color: 0x9a482c, roughness: 0.42 });
+      [-1, 1].forEach((p) => {
+        const ps = new THREE.Mesh(new THREE.BoxGeometry(cfg.radius * 1.38, 0.034, 0.22), porkStripMat);
+        ps.position.set(0, cfg.height / 2 + 0.015, p * 0.26);
+        ps.rotation.y = 0.08 * p;
+        foodGroup.add(ps);
+      });
+      // Glossy dark-brown Otafuku sauce coat
+      const sauceMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(cfg.radius * 0.88, 32),
+        new THREE.MeshStandardMaterial({ color: 0x3b1806, roughness: 0.14, metalness: 0.10 })
+      );
+      sauceMesh.rotation.x = -Math.PI / 2;
+      sauceMesh.position.y = cfg.height / 2 + 0.035;
+      foodGroup.add(sauceMesh);
+      dishSubParts.okonomiSauce = sauceMesh;
+
+      // 5 Fine parallel creamy-white mayonnaise ribbons!
+      const mayoMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.34 });
+      for (let k = -2; k <= 2; k++) {
+        const span = Math.sqrt(Math.max(0.2, 1 - (k * 0.34) * (k * 0.34))) * cfg.radius * 1.50;
+        const mm = new THREE.Mesh(new THREE.BoxGeometry(span, 0.024, 0.044), mayoMat);
+        mm.position.set(0, cfg.height / 2 + 0.048, k * 0.22);
+        foodGroup.add(mm);
+        dishSubParts.okonomiMayos.push({ m: mm, k });
+      }
+      // Dancing bonito flakes + vivid green aonori + crimson beni-shoga!
+      const fCols = [0xef4444, 0x15803d, 0xd4a373];
+      const fMats = fCols.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65 }));
+      const fGeo = new THREE.BoxGeometry(0.15, 0.022, 0.068);
+      for (let i = 0; i < 16; i++) {
+        const matIdx = i < 3 ? 0 : (i % 3 === 0 ? 1 : 2);
+        const fm = new THREE.Mesh(fGeo, fMats[matIdx]);
+        if (matIdx === 1) fm.scale.x = 0.52;
+        foodGroup.add(fm);
+        dishSubParts.okonomiFlakes.push({ m: fm, i });
+      }
+    } else {
+      // === LV.1 KISSATEN SOUFFLÉ HOTCAKE: Soft rounded pale rim + toasted center crust + amber maple pool & snug side drips! ===
+      const body = new THREE.Mesh(makeRoundedPancakeLathe(cfg.radius, cfg.height), foodMeshSideMat);
+      body.castShadow = true;
+      foodGroup.add(body);
+      const topDisc = new THREE.Mesh(new THREE.CircleGeometry(cfg.radius * 0.85, 32), foodMeshTopMat);
+      topDisc.rotation.x = -Math.PI / 2; topDisc.position.y = cfg.height / 2 + 0.008;
+      foodGroup.add(topDisc);
+      const botDisc = new THREE.Mesh(new THREE.CircleGeometry(cfg.radius * 0.85, 32), foodMeshBotMat);
+      botDisc.rotation.x = Math.PI / 2; botDisc.position.y = -cfg.height / 2 - 0.008;
+      foodGroup.add(botDisc);
+
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(cfg.radius * 0.50, 28), mapleMat);
+      pool.rotation.x = -Math.PI / 2; pool.position.y = cfg.height / 2 + 0.015;
+      foodGroup.add(pool);
+      for (let d = 0; d < 4; d++) {
+        const da = d * 1.57 + 0.5;
+        const drip = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 8), mapleMat);
+        drip.scale.set(0.75, 1.35, 0.78);
+        drip.position.set(Math.cos(da) * cfg.radius * 0.985, -0.02, Math.sin(da) * cfg.radius * 0.985);
+        foodGroup.add(drip);
+      }
+    }
+
+    // Melting pat of butter on pancakes (detaches in mid-air & bounces back on catch!)
+    butterCube = null;
+    if (cfg.butter) {
+      butterCube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.11, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.22, metalness: 0.06 })
+      );
+      butterCube.position.y = cfg.height / 2 + 0.06;
+      foodGroup.add(butterCube);
+    }
+  }
+
+  function updateDishPhysics3D(dt0) {
+    const cfg = state.cfg;
+    state.dishFxT += dt0;
+    if (state.phase === 'airborne') {
+      const hNorm = Math.max(0, Math.min(1, (state.foodY - 0.5) / Math.max(1.5, cfg.ceilingY - 1.2)));
+      state.airSpread += (hNorm - state.airSpread) * Math.min(1, dt0 * 10);
+    } else {
+      state.airSpread = Math.max(0, state.airSpread - dt0 * 6.5);
+    }
+    const sp = state.airSpread;
+
+    // LV.3 3-Tier Tower separation & 3-beat sequential stacking
+    if (dishSubParts.towerLayers.length > 0) {
+      let topLayerLift = 0;
+      for (const L of dishSubParts.towerLayers) {
+        const i = L.idx;
+        let extraY = 0, extraRotX = 0, extraX = 0, localSq = 0;
+        if (state.phase === 'airborne') {
+          extraY = (i - 1) * sp * 0.44;
+          extraRotX = (i - 1) * sp * 0.42;
+          extraX = Math.sin(state.time * 14 + i * 1.9) * sp * 0.10;
+        } else if (state.dishFxT < 0.42) {
+          const dtL = state.dishFxT - i * 0.075;
+          if (dtL < 0) extraY = 0.24 + i * 0.18;
+          else if (dtL < 0.12) {
+            const p = dtL / 0.12;
+            extraY = (1 - p * p) * (0.24 + i * 0.18);
+            localSq = Math.sin(p * Math.PI) * 0.24;
+          }
+        }
+        if (i === 2) topLayerLift = extraY;
+        L.m.position.set(extraX, L.baseY + extraY, 0);
+        L.m.rotation.x = extraRotX;
+        L.m.scale.set(1 + localSq * 0.4, 1 - localSq * 0.4, 1 + localSq * 0.4);
+      }
+      if (dishSubParts.towerCrown) {
+        const cLift = state.phase === 'airborne' ? sp * 0.66 + topLayerLift : (state.dishFxT < 0.30 ? (1 - Math.pow(Math.min(1, state.dishFxT / 0.24), 2)) * 0.50 + topLayerLift : topLayerLift);
+        dishSubParts.towerCrown.position.y = cfg.height / 2 + 0.08 + cLift;
+      }
+    }
+
+    // LV.4 Omurice jiggle & smooth left-to-right 3D ketchup bead ribbon + bouncing parsley
+    if (dishSubParts.omuBody) {
+      const jig = state.phase === 'airborne' ? Math.sin(state.time * 24) * 0.07 : (state.dishFxT < 0.35 ? Math.sin(state.dishFxT * 36) * 0.10 * (1 - state.dishFxT / 0.35) : 0);
+      dishSubParts.omuBody.scale.set(1 + jig, 1 - jig * 0.6, 1);
+      const ketProg = state.flipsDone > 0 ? Math.min(1, state.dishFxT / 0.24) : 1.0;
+      for (const b of dishSubParts.ketBeads) {
+        b.m.visible = b.u <= ketProg;
+      }
+      if (dishSubParts.parsleyGroup) {
+        const pLift = state.phase === 'airborne' ? sp * 0.38 : (state.dishFxT < 0.25 ? Math.sin(state.dishFxT / 0.25 * Math.PI) * 0.12 : 0);
+        dishSubParts.parsleyGroup.position.y = cfg.height * 0.64 + pLift;
+      }
+    }
+
+    // LV.5 Chahan 90-piece rice/egg/negi/pork + 3 front-facing shrimp + 5 ginger scatter & wok-suction gather!
+    if (dishSubParts.chahanDome) {
+      const gFrac = state.phase === 'airborne' ? sp : (state.dishFxT < 0.24 ? (1 - state.dishFxT / 0.24) * 0.85 : 0);
+      const ds = 1 - gFrac * 0.28;
+      dishSubParts.chahanDome.scale.set(ds, ds, ds);
+      for (const g of dishSubParts.chahanGrains) {
+        const i = g.i;
+        const isRice = i < 54;
+        const a = (isRice ? i * 2.39996 : (i - 54) * 2.18 + 0.35) + state.time * (1.3 + (i % 4) * 0.4) * (gFrac > 0.04 ? 1 : 0);
+        const elev = isRice ? (i + 0.5) / 54 : (((i - 54) * 19 + 7) % 36) / 36;
+        const phi = (isRice ? 0.04 : 0.06) + elev * Math.PI * (isRice ? 0.45 : 0.42);
+        const baseR = Math.cos(phi) * cfg.radius * (isRice ? 0.99 : 1.00);
+        const baseY = -cfg.height * 0.25 + Math.sin(phi) * cfg.height * 0.85;
+        const spreadR = baseR + gFrac * (0.44 + (i % 5) * 0.16);
+        const gy = baseY + gFrac * (0.20 + Math.sin(i * 1.8 + state.time * 8.5) * 0.46);
+        g.m.position.set(Math.cos(a) * spreadR, gy, Math.sin(a) * spreadR);
+        g.m.rotation.set(i * 0.8 + state.time * 6.5 * gFrac, a + 0.5, i * 0.35);
+      }
+      const shAngles = [1.55, 1.02, 2.15];
+      const shRadii = [0.18, 0.60, 0.62];
+      const shYs = [0.50, 0.24, 0.22];
+      for (const sh of dishSubParts.chahanShrimps) {
+        const s = sh.s;
+        const sa = shAngles[s] + state.time * 1.4 * (gFrac > 0.04 ? 1 : 0);
+        const sr = shRadii[s] * cfg.radius + gFrac * 0.56;
+        const sy = shYs[s] * cfg.height + gFrac * (0.34 + s * 0.12);
+        sh.m.position.set(Math.cos(sa) * sr, sy, Math.sin(sa) * sr);
+        sh.m.rotation.set(gFrac * state.time * 5, -sa + 1.1, 0.22);
+      }
+      for (const gn of dishSubParts.chahanGingers) {
+        const g = gn.g;
+        const ga = 0.65 + g * 0.12;
+        const gr = 0.72 * cfg.radius + gFrac * (0.46 + g * 0.06);
+        const gy = 0.12 * cfg.height + (g % 2) * 0.03 + gFrac * (0.28 + g * 0.07);
+        gn.m.position.set(Math.cos(ga) * gr, gy, Math.sin(ga) * gr);
+        gn.m.rotation.set(0.25 + gFrac * state.time * 6, ga + 0.7, 0.2);
+      }
+    }
+
+    // LV.2 Okonomiyaki animated sauce, mayo ribbons & dancing bonito/aonori/ginger
+    if (dishSubParts.okonomiSauce) {
+      const sauceP = state.flipsDone > 0 ? Math.min(1, state.dishFxT / 0.22) : 1.0;
+      const sc = Math.max(0.45, sauceP);
+      dishSubParts.okonomiSauce.scale.set(sc, sc, 1);
+      for (const mo of dishSubParts.okonomiMayos) {
+        const lineP = Math.max(0, Math.min(1, sauceP * 4.5 - (mo.k + 2) * 0.55));
+        mo.m.visible = lineP > 0.02;
+        mo.m.scale.x = Math.max(0.01, lineP);
+      }
+    }
+    for (const f of dishSubParts.okonomiFlakes) {
+      const i = f.i;
+      const a = i * 2.1 + state.time * 2.2;
+      const rad = 0.16 + (i % 5) * 0.15 + sp * 0.40;
+      const fy = cfg.height * 0.56 + sp * (0.28 + (i % 4) * 0.16) + Math.sin(state.time * 14 + i) * 0.032;
+      f.m.position.set(Math.cos(a) * rad, fy, Math.sin(a) * rad);
+      f.m.rotation.set(Math.sin(state.time * 12 + i) * 0.55, a, 0);
+    }
+
+    // Floating butter cube detaches in mid-air & bounces back on catch
+    if (butterCube) {
+      let bLift = 0, bRot = 0.25;
+      if (state.phase === 'airborne') {
+        bLift = sp * 0.56;
+        bRot = 0.25 + state.time * 5.5;
+      } else if (state.dishFxT < 0.28) {
+        const bp = Math.min(1, state.dishFxT / 0.22);
+        bLift = (1 - bp * bp) * 0.42 + (bp > 0.7 ? Math.sin((bp - 0.7) / 0.3 * Math.PI) * 0.08 : 0);
+      }
+      const towerExtra = cfg.kind === 'tower' && state.phase === 'airborne' ? sp * 0.44 : 0;
+      butterCube.position.y = cfg.height / 2 + 0.06 + bLift + towerExtra;
+      butterCube.rotation.set(sp * 0.6, bRot, 0);
+    }
+  }
+
+  let lastTexBucketA = -1, lastTexBucketB = -1;
+  function refreshDishSearTextures(force = false) {
+    if (!foodMeshTopMat || !foodMeshBotMat) return;
+    // sideIndex 0 => bottom is faceA (currently searing), sideIndex 1 => bottom is faceB
+    const bA = Math.floor(state.faceSear[0] / 6);
+    const bB = Math.floor(state.faceSear[1] / 6);
+    if (!force && bA === lastTexBucketA && bB === lastTexBucketB) return;
+    lastTexBucketA = bA; lastTexBucketB = bB;
+    const cfg = state.cfg;
+    const texBot = makeDishFaceTexture(cfg.kind, state.faceSear[0] / 100);
+    const texTop = makeDishFaceTexture(cfg.kind, state.faceSear[1] / 100);
+    if (foodMeshBotMat.map) foodMeshBotMat.map.dispose();
+    if (foodMeshTopMat.map) foodMeshTopMat.map.dispose();
+    foodMeshBotMat.map = texBot; foodMeshBotMat.needsUpdate = true;
+    foodMeshTopMat.map = texTop; foodMeshTopMat.needsUpdate = true;
+  }
+
+  // =========================================================
+  // PARTICLE SPAWNERS
+  // =========================================================
+  function spawnSteam(count, dark = false, x = 0, y = 0.25) {
+    let spawned = 0;
+    for (const p of steamParts) {
+      if (p.life <= 0) {
+        p.life = p.maxLife = 0.55 + Math.random() * 0.45;
+        p.m.position.set(x + (Math.random() - 0.5) * 1.4, y, (Math.random() - 0.5) * 1.2);
+        p.vx = (Math.random() - 0.5) * 0.6;
+        p.vy = 1.4 + Math.random() * 1.2;
+        p.vz = (Math.random() - 0.5) * 0.4;
+        p.s0 = dark ? 1.8 : 0.9 + Math.random() * 0.7;
+        p.m.material.color.setHex(dark ? 0x292524 : 0xffffff);
+        p.m.visible = true;
+        if (++spawned >= count) break;
+      }
+    }
+  }
+
+  function spawnSparks(count, colorHex, y = 0.35, speed = 4.2) {
+    let spawned = 0;
+    for (const p of sparkParts) {
+      if (p.life <= 0) {
+        p.life = p.maxLife = 0.36 + Math.random() * 0.34;
+        const a = Math.random() * Math.PI * 2;
+        const r = 0.3 + Math.random() * 0.7;
+        p.m.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+        p.vx = Math.cos(a) * (1.2 + Math.random() * speed);
+        p.vy = 1.8 + Math.random() * speed;
+        p.vz = Math.sin(a) * (1.2 + Math.random() * speed);
+        p.m.material.color.setHex(colorHex);
+        p.m.visible = true;
+        if (++spawned >= count) break;
+      }
+    }
+  }
+
+  function spawnConfetti(count, y = 1.6) {
+    let spawned = 0;
+    for (const p of confettiParts) {
+      if (p.life <= 0) {
+        p.life = p.maxLife = 1.4 + Math.random() * 0.8;
+        p.m.position.set((Math.random() - 0.5) * 1.6, y, (Math.random() - 0.5) * 1.2);
+        p.vx = (Math.random() - 0.5) * 4.8;
+        p.vy = 2.6 + Math.random() * 4.4;
+        p.vz = (Math.random() - 0.5) * 3.8;
+        p.rx = (Math.random() - 0.5) * 12;
+        p.ry = (Math.random() - 0.5) * 12;
+        p.m.visible = true;
+        if (++spawned >= count) break;
+      }
+    }
+  }
+
+  function spawnShockRing(y, colorHex) {
+    for (const r of shockRings) {
+      if (r.life <= 0) {
+        r.life = r.maxLife = 0.42;
+        r.m.position.set(0, y, 0);
+        r.m.scale.set(0.6, 0.6, 1);
+        r.m.material.color.setHex(colorHex);
+        r.m.visible = true;
+        break;
+      }
+    }
+  }
+
+  function spawnBurnFire() {
+    for (const f of fireParts) {
+      f.life = f.maxLife = 1.1 + Math.random() * 0.6;
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * 0.85;
+      f.m.position.set(Math.cos(a) * r, 0.25, Math.sin(a) * r);
+      f.vx = (Math.random() - 0.5) * 1.1;
+      f.vy = 2.4 + Math.random() * 2.8;
+      f.vz = (Math.random() - 0.5) * 1.1;
+      f.m.visible = true;
+    }
+  }
+
+  function triggerLensSplat(cfg) {
+    splatDrops = [];
+    for (let i = 0; i < 34; i++) {
+      const isMain = i < 10;
+      splatDrops.push({
+        x: viewW * (0.14 + Math.random() * 0.72),
+        y: viewH * (0.15 + Math.random() * 0.55),
+        r: isMain ? (42 + Math.random() * 58) : (10 + Math.random() * 28),
+        vy: isMain ? (24 + Math.random() * 42) : (14 + Math.random() * 34),
+        color: i % 3 === 0 ? cfg.splatAccent : cfg.splatColor,
+        drip: 0
+      });
+    }
+  }
+
+  // =========================================================
+  // FLOATING CALLOUTS (2D FX CANVAS)
+  // =========================================================
+  let callouts = [];
+  function pushCallout(text, sub, color, yFrac = 0.40, scale = 1.0) {
+    callouts.length = 0;
+    const safeY = Math.max(SHORTS_MODE ? 0.42 : 0.36, yFrac);
+    callouts.push({ text, sub: sub || '', color, yFrac: safeY, scale, life: 1.05, maxLife: 1.05 });
+  }
+
+  // =========================================================
+  // GAME STATE
+  // =========================================================
+  const state = {
+    mode: 'play', // 'play' | 'tutorial'
+    tutStep: 0,   // 0=sear&flip, 1=ceilingControl, 2=godCatch, 3=done
+    level: 1,
+    cfg: getLevelConfig(1),
+    phase: 'searing', // 'searing' | 'airborne' | 'ceiling_stuck' | 'face_crash' | 'burn_fail' | 'cleared'
+    flipsDone: 0,
+    flipGrades: [],   // 'god' | 'nice'
+    activeSide: 0,    // 0 (faceA bottom) or 1 (faceB bottom)
+    faceSear: [0, 0], // 0..100+
+
+    // Charging & Flip physics
+    charging: false,
+    chargePower: 0,   // 0..1.35 (1.0 = sky limit, >1.06 = ceiling crash!)
+    chargeDir: 1,
+    swipeStartY: null,
+    swipeStartT: 0,
+
+    // Food kinematics
+    foodY: 0.22,
+    foodX: 0,
+    foodZ: 0,
+    foodVy: 0,
+    foodVx: 0,
+    foodVz: 0,
+    foodRotX: 0,
+    foodRotZ: 0,
+    foodOmega: 0,
+    airTime: 0,
+    peakY: 0,
+    targetSpins: 1,
+    countedSpins: 0,
+    skyLimitHit: false,
+    lastSearBonus: 1,
+    catchTapped: false,
+    catchLockTimer: 0,
+
+    // Fail animation timers
+    failTimer: 0,
+    failKind: '',
+
+    // Dopamine & Scoring
+    score: 0,
+    combo: 0,
+    totalSpins: 0,
+    feverGauge: 0,
+    feverActive: false,
+    feverTimer: 0,
+    slowMoTimer: 0,
+    slowMoScale: 1.0,
+    flashAlpha: 0,
+    flashColor: '#ffffff',
+    shakeAmp: 0,
+    panKick: 0,
+    panDrop: 0,
+    panCatchY: 0,
+    panCatchPeak: 0,
+    panCatchT: 0,
+    panCatchDur: 0.36,
+    foodSquash: 0,
+    dishFxT: 99,
+    airSpread: 0,
+    clearTimer: 0,
+    isStratosphere: false,
+    bestErrThisStage: 999,
+    stageGodCount: 0,
+    autoNextTimer: 0,
+    time: 0
+  };
+
+  // =========================================================
+  // UI ELEMENTS
+  // =========================================================
+  const elLevelPill = document.getElementById('levelPill');
+  const elLvBadge = document.getElementById('lvBadge');
+  const elLvName = document.getElementById('lvName');
+  const elLvBestTop = document.getElementById('lvBestTop');
+  const elValScore = document.getElementById('valScore');
+  const elValCombo = document.getElementById('valCombo');
+  const elValSpins = document.getElementById('valSpins');
+  const elSearLabel = document.getElementById('searLabel');
+  const elSearPct = document.getElementById('searPct');
+  const elSearFill = document.getElementById('searFill');
+  const elFeverPill = document.getElementById('feverPill');
+  const elFeverFill = document.getElementById('feverFill');
+  const elFlipDots = document.getElementById('flipDots');
+  const elHintPill = document.getElementById('hintPill');
+  const elActionDock = document.getElementById('actionDock');
+  const elActPad = document.getElementById('actPad');
+  const elPadMain = document.getElementById('padMain');
+  const elPadSub = document.getElementById('padSub');
+  const elPowerRingFg = document.getElementById('powerRingFg');
+  const elSideTipTop = document.getElementById('sideTipTop');
+  const elSideTipSub = document.getElementById('sideTipSub');
+  const elResultCard = document.getElementById('resultCard');
+  const elResPhotoBox = document.getElementById('resPhotoBox');
+  const elResPhoto = document.getElementById('resPhoto');
+  const elResPhotoCap = document.getElementById('resPhotoCap');
+  const elResTitle = document.getElementById('resTitle');
+  const elResSub = document.getElementById('resSub');
+  const elResRank = document.getElementById('resRank');
+  const elBtnNext = document.getElementById('btnNext');
+  const elBtnAgain = document.getElementById('btnAgain');
+
+  const elTutCard = document.getElementById('tutCard');
+  const elTutBadge = document.getElementById('tutBadge');
+  const elTutTitle = document.getElementById('tutTitle');
+  const elTutDesc = document.getElementById('tutDesc');
+  const elTutAlert = document.getElementById('tutAlert');
+  const elBtnTutDone = document.getElementById('btnTutDone');
+  const elTutDots = [document.getElementById('td0'), document.getElementById('td1'), document.getElementById('td2')];
+
+  function updateFlipDots() {
+    const n = state.cfg.flipsNeeded;
+    elFlipDots.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('span');
+      d.className = 'flip-dot';
+      if (i < state.flipsDone) {
+        d.classList.add(state.flipGrades[i] === 'god' ? 'god' : 'done');
+      }
+      elFlipDots.appendChild(d);
+    }
+  }
+
+  function updateLevelHeader() {
+    const cfg = state.cfg;
+    elLevelPill.className = 'level-pill';
+    if (state.mode === 'tutorial') {
+      elLevelPill.classList.add('tut');
+      elLvBadge.textContent = 'TUTORIAL';
+      elLvName.textContent = 'フライパン返し特訓';
+      elLvBestTop.textContent = '';
+    } else {
+      if (cfg.overdrive) elLevelPill.classList.add('overdrive');
+      elLvBadge.textContent = `LV.${cfg.level}`;
+      elLvName.textContent = cfg.displayName;
+      elLvBestTop.textContent = `BEST LV.${saveData.bestLv}`;
+    }
+  }
+
+  function updateTutUI(alertMsg = '') {
+    if (state.mode !== 'tutorial') {
+      elTutCard.classList.add('hidden');
+      return;
+    }
+    elTutCard.classList.remove('hidden');
+    elTutDots.forEach((d, i) => {
+      d.className = 'tut-dot' + (i < state.tutStep ? ' done' : (i === state.tutStep ? ' now' : ''));
+    });
+    elBtnTutDone.classList.toggle('hidden', state.tutStep < 3);
+    if (alertMsg) {
+      elTutAlert.textContent = alertMsg;
+      elTutAlert.classList.remove('hidden');
+    } else {
+      elTutAlert.classList.add('hidden');
+    }
+
+    if (state.tutStep === 0) {
+      elTutBadge.textContent = 'STEP 1/3';
+      elTutTitle.textContent = '黄金焼き色（80%〜99%）まで待って返そう！';
+      elTutDesc.innerHTML = '焼き色が<b>金色ゾーン</b>になったら下ボタン（または画面）を<b>長押し→離す</b>でフリップ！<strong>100%で黒焦げ！</strong>';
+    } else if (state.tutStep === 1) {
+      elTutBadge.textContent = 'STEP 2/3';
+      elTutTitle.textContent = '高く飛ばして多回転！でも天井に注意！';
+      elTutDesc.innerHTML = '長押しパワーで<b>2〜3回転</b>を狙おう！<strong>ゲージMAX超えは天井にベチャッ張り付き!!</strong>';
+    } else if (state.tutStep === 2) {
+      elTutBadge.textContent = 'STEP 3/3';
+      elTutTitle.textContent = '落下瞬間にタップで「⚡ GOD CATCH」!!';
+      elTutDesc.innerHTML = '落ちてきた料理がフライパンに当たる瞬間に<b>1タップ！</b>スローモーション神キャッチを決めよう！';
+    } else {
+      elTutBadge.textContent = 'COMPLETE!!';
+      elTutTitle.textContent = '🎉 完璧マスター！さあ限界レベルへ挑もう！';
+      elTutDesc.innerHTML = '本番はクリアごとに<b>ホットケーキ→お好み焼き→3段タワー→オムライス→爆盛チャーハン</b>へ昇格!!';
+    }
+  }
+
+  function startStage(level, opts = {}) {
+    stageGen++;
+    const isTut = !!opts.tutorial;
+    state.mode = isTut ? 'tutorial' : 'play';
+    if (isTut) {
+      state.tutStep = opts.tutStep || 0;
+      state.cfg = Object.assign({}, DISHES[0], { level: 1, displayName: '特訓ホットケーキ', flipsNeeded: 3, searSpeed: 13.5, ceilingY: 5.7, overdrive: false });
+    } else {
+      state.level = Math.max(1, level);
+      state.cfg = getLevelConfig(state.level);
+    }
+
+    state.phase = 'searing';
+    state.flipsDone = 0;
+    state.flipGrades = [];
+    state.activeSide = 0;
+    state.faceSear = [0, 0];
+    state.charging = false;
+    state.chargePower = 0;
+    state.chargeDir = 1;
+    state.foodX = 0;
+    state.foodZ = 0;
+    state.foodY = state.cfg.height / 2 + 0.08;
+    state.foodVx = 0;
+    state.foodVy = 0;
+    state.foodVz = 0;
+    state.foodRotX = 0;
+    state.foodRotZ = 0;
+    state.foodOmega = 0;
+    state.airTime = 0;
+    state.peakY = 0;
+    state.countedSpins = 0;
+    state.skyLimitHit = false;
+    state.catchTapped = false;
+    state.catchLockTimer = 0;
+    state.failTimer = 0;
+    state.failKind = '';
+    state.panCatchY = 0;
+    state.panCatchPeak = 0;
+    state.panCatchT = 0;
+    state.foodSquash = 0;
+    state.dishFxT = 99;
+    state.airSpread = 0;
+    state.clearTimer = 0;
+    state.isStratosphere = false;
+    state.bestErrThisStage = 999;
+    state.stageGodCount = 0;
+    state.autoNextTimer = 0;
+    splatDrops = [];
+    callouts = [];
+
+    if (opts.resetRun) {
+      state.score = 0;
+      state.combo = 0;
+      state.totalSpins = 0;
+      state.feverGauge = 0;
+      state.feverActive = false;
+      state.feverTimer = 0;
+    }
+
+    ceilingGroup.position.y = state.cfg.ceilingY;
+    buildFoodModel(state.cfg);
+    refreshDishSearTextures(true);
+    foodGroup.scale.set(1, 1, 1);
+    foodGroup.position.set(0, state.foodY, 0);
+    foodGroup.rotation.set(0, 0, 0);
+
+    elResultCard.classList.add('hidden');
+    elActionDock.classList.remove('hidden');
+    elHintPill.classList.remove('hidden');
+    elActPad.className = 'act-pad pulse';
+    elPadMain.textContent = '🔥 FLIP!';
+    elPadSub.textContent = '長押し→離す';
+    elSideTipTop.textContent = '上スワイプOK';
+    elSideTipSub.textContent = '赤は天井激突!';
+    updateLevelHeader();
+    updateFlipDots();
+    updateTutUI();
+  }
+
+  // =========================================================
+  // FLIP LAUNCH & CATCH LOGIC
+  // =========================================================
+  function launchFlip(power) {
+    if (state.phase !== 'searing') return;
+    const cfg = state.cfg;
+    const sear = state.faceSear[state.activeSide];
+    state.charging = false;
+    state.chargePower = 0;
+
+    // Evaluate sear quality
+    let searMult = 1.0;
+    let isGodSear = false;
+    if (sear >= 94 && sear < 100) {
+      searMult = 3.0; isGodSear = true;
+      state.combo++;
+      addFever(32);
+      pushCallout('🔥 GOD SEAR!!', `焦げ寸前 ${sear.toFixed(1)}% (×3.0)`, '#f97316', 0.28, 1.12);
+      spawnSparks(22, 0xf97316, 0.35, 5.2);
+      haptic([20, 20, 35]);
+    } else if (sear >= 80 && sear < 94) {
+      searMult = 2.0;
+      addFever(18);
+      pushCallout('✨ GOLDEN!!', `黄金焼き色 ${sear.toFixed(1)}% (×2.0)`, '#f59e0b', 0.30, 1.0);
+      spawnSparks(12, 0xfacc15, 0.35, 3.6);
+      haptic(18);
+    } else if (sear >= 55) {
+      searMult = 1.2;
+      addFever(8);
+    } else {
+      searMult = 0.6;
+      pushCallout('生焼け…', 'もう少し焼いてから返そう！', '#94a3b8', 0.34, 0.9);
+    }
+    state.lastSearBonus = searMult;
+
+    // Map power (0.18..1.32) to peak height relative to ceiling
+    const p = Math.max(0.22, Math.min(1.36, power));
+    const maxSafeH = cfg.ceilingY - cfg.height * 0.65 - 0.16;
+    // At p=1.00, reaches 97% of ceiling (SKY LIMIT!). At p>=1.08, smashes into ceiling!
+    const targetH = Math.max(1.35, p * maxSafeH * 0.99);
+    const g = cfg.gravity;
+    const vy = Math.sqrt(2 * g * Math.max(0.8, targetH - state.foodY));
+    const flightTime = (vy + Math.sqrt(vy * vy + 2 * g * Math.max(0.05, state.foodY - (cfg.height / 2 + 0.08)))) / g;
+
+    // Number of half-flips (odd half-rotations: 1, 3, 5, 7 -> 0.5, 1.5, 2.5, 3.5 full turns => visual spins 1, 2, 3, 4)
+    const visualSpins = p < 0.45 ? 1 : (p < 0.72 ? 2 : (p < 0.94 ? 3 : 4));
+    const halfTurns = visualSpins * 2 - 1; // 1, 3, 5, 7 half-turns so face flips cleanly!
+    const targetDeltaRot = halfTurns * Math.PI;
+
+    state.phase = 'airborne';
+    state.foodVy = vy;
+    state.foodVx = (Math.random() - 0.5) * 0.14;
+    state.foodVz = 0;
+    state.foodOmega = targetDeltaRot / Math.max(0.45, flightTime);
+    state.airTime = 0;
+    state.peakY = state.foodY;
+    state.targetSpins = visualSpins;
+    state.countedSpins = 0;
+    state.skyLimitHit = false;
+    state.catchTapped = false;
+    state.catchLockTimer = 0.18;
+    state.panKick = 1.0;
+
+    SFX.flipWhoosh(p, isGodSear);
+    spawnSteam(10, false, 0, 0.35);
+
+    if (state.mode === 'tutorial' && state.tutStep === 0 && sear >= 68) {
+      state.tutStep = 1;
+      updateTutUI();
+    }
+
+    elActPad.className = 'act-pad catch-mode';
+    elPadMain.textContent = '⚡ CATCH!';
+    elPadSub.textContent = '着地瞬間タップ';
+    elSideTipTop.textContent = '今だタップ!!';
+    elSideTipSub.textContent = '0.00mm神着地!';
+  }
+
+  function attemptCatch() {
+    if (state.phase !== 'airborne' || state.catchLockTimer > 0) return;
+    const cfg = state.cfg;
+    const restY = cfg.height / 2 + 0.08;
+    const distY = state.foodY - restY;
+
+    // Must be descending or very close to pan
+    if (state.foodVy > 1.8 && distY > 1.4) {
+      state.panCatchPeak = Math.min(1.5, Math.max(0.65, distY * 0.55));
+      state.panCatchT = 0.001; state.panCatchDur = 0.28;
+      triggerFaceCrash('早すぎ!! フライパン空振り!!');
+      return;
+    }
+
+    // Distance error in mm (1 world unit ~ 140mm)
+    const errMm = Math.max(0, Math.abs(distY) * 140);
+    // Tolerance generous enough to feel awesome, strict enough for hype GOD CATCH
+    if (distY > 1.48) {
+      state.panCatchPeak = Math.min(1.5, Math.max(0.65, distY * 0.55));
+      state.panCatchT = 0.001; state.panCatchDur = 0.28;
+      triggerFaceCrash('キャッチ早すぎ!! 顔面直撃!!');
+      return;
+    }
+
+    const isGodCatch = distY <= 0.42;
+    const isNiceCatch = distY <= 1.48;
+    if (!isNiceCatch) {
+      triggerFaceCrash('キャッチ失敗!!');
+      return;
+    }
+
+    // Successful catch — lift frying pan up to meet the pancake at its exact height!
+    const catchLift = Math.max(0.05, Math.min(1.95, distY));
+    state.panCatchPeak = catchLift;
+    state.panCatchY = catchLift * 0.55;
+    state.panCatchT = 0.001;
+    state.panCatchDur = isGodCatch ? 0.40 : 0.36;
+    state.foodSquash = isGodCatch ? 0.34 : 0.24;
+
+    state.catchTapped = true;
+    state.foodY = restY + catchLift;
+    state.foodX = 0;
+    state.foodZ = 0;
+    state.foodVy = 0;
+    state.foodVx = 0;
+    state.foodVz = 0;
+
+    // Flip active side cleanly
+    state.activeSide = 1 - state.activeSide;
+    state.foodRotX = state.activeSide === 1 ? Math.PI : 0;
+    state.foodRotZ = 0;
+    state.panDrop = isGodCatch ? 0.85 : 0.55;
+
+    const spins = Math.max(1, state.targetSpins);
+    state.totalSpins += spins;
+    if (spins > saveData.maxSpins && state.mode === 'play') saveData.maxSpins = spins;
+
+    const shownErr = isGodCatch ? Math.max(0.00, (errMm * 0.08)) : (errMm * 0.22);
+    if (shownErr < state.bestErrThisStage) state.bestErrThisStage = shownErr;
+    if (state.mode === 'play' && (saveData.minErrMm === null || shownErr < saveData.minErrMm)) {
+      saveData.minErrMm = Number(shownErr.toFixed(2));
+    }
+
+    const feverMult = state.feverActive ? 2.0 : 1.0;
+    const skyMult = state.skyLimitHit ? 2.0 : 1.0;
+    const catchMult = isGodCatch ? 2.0 : 1.0;
+    const gained = Math.round(250 * spins * state.lastSearBonus * catchMult * skyMult * feverMult * (1 + state.combo * 0.12));
+    state.score += gained;
+
+    state.flipsDone++;
+    state.flipGrades.push(isGodCatch ? 'god' : 'nice');
+
+    if (isGodCatch) {
+      state.combo++;
+      state.stageGodCount++;
+      if (state.mode === 'play') saveData.godCatchCount = (saveData.godCatchCount || 0) + 1;
+      addFever(36);
+      state.slowMoTimer = 0.26;
+      state.slowMoScale = 0.18;
+      state.flashAlpha = 0.42;
+      state.flashColor = state.feverActive ? '#fde047' : '#ffffff';
+      state.shakeAmp = 0.14;
+      pushCallout(
+        `⚡ GOD CATCH!! ${shownErr.toFixed(2)}mm`,
+        `${spins}回転 ＋${gained.toLocaleString()}pt` + (state.skyLimitHit ? ' [天井ギリ×2!!]' : ''),
+        '#facc15', 0.30, 1.18
+      );
+      spawnShockRing(0.18 + catchLift, 0xfacc15);
+      spawnSparks(28, 0xfacc15, restY + catchLift + 0.08, 5.6);
+      haptic([25, 20, 45]);
+    } else {
+      state.combo++;
+      addFever(16);
+      state.shakeAmp = 0.06;
+      pushCallout(`✨ NICE CATCH!`, `${spins}回転 ＋${gained.toLocaleString()}pt`, '#22c55e', 0.32, 0.98);
+      spawnShockRing(0.18 + catchLift, 0x22c55e);
+      spawnSparks(12, 0x22c55e, restY + catchLift + 0.08, 3.2);
+      haptic(20);
+    }
+
+    if (state.mode === 'play') {
+      if (state.combo > saveData.bestCombo) saveData.bestCombo = state.combo;
+      if (state.score > saveData.bestScore) saveData.bestScore = state.score;
+      persistSave();
+    }
+
+    SFX.catchHit(isGodCatch, state.combo);
+    state.dishFxT = 0;
+    if (cfg.kind === 'tower') SFX.towerStack();
+    else if (cfg.kind === 'chahan') SFX.chahanGather();
+    else if (cfg.kind === 'omurice' || cfg.kind === 'okonomiyaki') SFX.sauceSquirt();
+    updateFlipDots();
+
+    // Tutorial progression
+    if (state.mode === 'tutorial') {
+      state.faceSear[state.activeSide] = 0;
+      if (state.tutStep === 1) {
+        if (spins >= 2) {
+          state.tutStep = 2;
+          updateTutUI();
+        } else {
+          updateTutUI('💡 もう少し長押しして2回転以上させてみよう！');
+        }
+      } else if (state.tutStep === 2) {
+        state.tutStep = 3;
+        saveData.tutDone = true;
+        persistSave();
+        updateTutUI();
+        finishStageClear();
+        return;
+      }
+      state.phase = 'searing';
+      elActPad.className = 'act-pad pulse';
+      elPadMain.textContent = '🔥 FLIP!';
+      elPadSub.textContent = '長押し→離す';
+      return;
+    }
+
+    // Check stage completion
+    if (state.flipsDone >= cfg.flipsNeeded) {
+      finishStageClear();
+    } else {
+      state.phase = 'searing';
+      elActPad.className = 'act-pad pulse';
+      elPadMain.textContent = '🔥 FLIP!';
+      elPadSub.textContent = `あと${cfg.flipsNeeded - state.flipsDone}回!!`;
+      elSideTipTop.textContent = 'ウラ面焼成中';
+      elSideTipSub.textContent = '80%〜99%狙え!';
+    }
+  }
+
+  function addFever(amount) {
+    if (state.feverActive) {
+      state.feverTimer = Math.min(8.5, state.feverTimer + amount * 0.03);
+      return;
+    }
+    state.feverGauge = Math.min(100, state.feverGauge + amount);
+    if (state.feverGauge >= 100) {
+      state.feverActive = true;
+      state.feverTimer = 7.5;
+      state.feverGauge = 100;
+      state.flashAlpha = 0.55;
+      state.flashColor = '#fde047';
+      pushCallout('🔥 FLIP FEVER!!', '無敵天井バリア × スコア2倍!!', '#ec4899', 0.24, 1.24);
+      SFX.feverStart();
+      spawnConfetti(36, 1.8);
+      haptic([30, 25, 30, 25, 60]);
+    }
+  }
+
+  let stageGen = 0;
+  function captureDishPhoto() {
+    if (!renderer || !scene || !camera) return '';
+    try {
+      const cfg = state.cfg;
+      const restY = cfg.height / 2 + 0.08;
+      // Save transforms
+      const svCamPos = camera.position.clone();
+      const svCamFov = camera.fov;
+      const svPanPos = panPivot.position.clone();
+      const svPanRot = panPivot.rotation.clone();
+      const svFoodPos = foodGroup.position.clone();
+      const svFoodRot = foodGroup.rotation.clone();
+      const svFoodScl = foodGroup.scale.clone();
+      const svRingA = targetRingMesh.material.opacity;
+      const svRingB = catchGhostRing.material.opacity;
+
+      // Pose dish cleanly upright & fully assembled (settled grains/shrimp/sauces/butter!) for hero photo!
+      const svAir = state.airSpread, svFx = state.dishFxT, svPhase = state.phase;
+      state.airSpread = 0; state.dishFxT = 1.0; state.phase = 'cleared';
+      updateDishPhysics3D(0);
+      panPivot.position.set(0, 0, 0);
+      panPivot.rotation.set(0, 0, 0);
+      foodGroup.position.set(0, restY, 0);
+      foodGroup.rotation.set(0, 0.14, 0);
+      foodGroup.scale.set(1, 1, 1);
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+      const peakSear = Math.max(state.faceSear[0], state.faceSear[1], 76);
+      const texHero = makeDishFaceTexture(cfg.kind, peakSear / 100);
+      const svTopMap = foodMeshTopMat.map;
+      foodMeshTopMat.map = texHero; foodMeshTopMat.needsUpdate = true;
+
+      const isPortrait = camera.aspect < 1;
+      camera.fov = isPortrait ? 54 : 42;
+      camera.updateProjectionMatrix();
+      camera.position.set(0.35, isPortrait ? 2.45 : 1.95, isPortrait ? 5.15 : 3.55);
+      camera.lookAt(0, restY + 0.04, 0);
+      renderer.render(scene, camera);
+
+      const sw = glCanvas.width, sh = glCanvas.height;
+      const out = document.createElement('canvas');
+      out.width = 400; out.height = 300;
+      const ctx = out.getContext('2d');
+      const targetAspect = 4 / 3;
+      const srcAspect = sw / Math.max(1, sh);
+      let sx = 0, sy = 0, cw = sw, ch = sh;
+      if (srcAspect > targetAspect) {
+        cw = Math.round(sh * targetAspect);
+        sx = Math.round((sw - cw) / 2);
+      } else {
+        ch = Math.round(sw / targetAspect);
+        sy = Math.round((sh - ch) / 2);
+      }
+      ctx.drawImage(glCanvas, sx, sy, cw, ch, 0, 0, 400, 300);
+      const vg = ctx.createRadialGradient(200, 150, 82, 200, 150, 230);
+      vg.addColorStop(0, 'rgba(255,255,255,0)');
+      vg.addColorStop(1, 'rgba(28,25,23,0.22)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, 400, 300);
+      const url = out.toDataURL('image/jpeg', 0.92);
+
+      // Restore scene cleanly
+      state.airSpread = svAir; state.dishFxT = svFx; state.phase = svPhase;
+      updateDishPhysics3D(0);
+      foodMeshTopMat.map = svTopMap; foodMeshTopMat.needsUpdate = true;
+      texHero.dispose();
+      camera.fov = svCamFov;
+      camera.updateProjectionMatrix();
+      camera.position.copy(svCamPos);
+      panPivot.position.copy(svPanPos);
+      panPivot.rotation.copy(svPanRot);
+      foodGroup.position.copy(svFoodPos);
+      foodGroup.rotation.copy(svFoodRot);
+      foodGroup.scale.copy(svFoodScl);
+      targetRingMesh.material.opacity = svRingA;
+      catchGhostRing.material.opacity = svRingB;
+      renderer.render(scene, camera);
+      return url;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function finishStageClear() {
+    stageGen++;
+    const myGen = stageGen;
+    state.phase = 'cleared';
+    state.clearTimer = 0;
+    state.charging = false;
+    state.chargePower = 0;
+    const cfg = state.cfg;
+    const isGodRank = state.stageGodCount >= Math.max(1, cfg.flipsNeeded - 1) || state.feverActive;
+    state.isStratosphere = SHORTS_MODE ? isGodRank : false;
+
+    const clearBonus = Math.round(1000 * cfg.level * (isGodRank ? 1.5 : 1.0));
+    state.score += clearBonus;
+
+    const nextLv = state.level + 1;
+    if (state.mode === 'play') {
+      if (nextLv > saveData.bestLv) saveData.bestLv = nextLv;
+      if (state.score > saveData.bestScore) saveData.bestScore = state.score;
+      persistSave();
+    }
+
+    const photoUrl = (!SHORTS_MODE && state.mode === 'play') ? captureDishPhoto() : '';
+    if (!SHORTS_MODE) {
+      state.flashAlpha = 0.72;
+      state.flashColor = '#ffffff';
+      SFX.shutter();
+    }
+    SFX.stageClear(isGodRank);
+    spawnConfetti(isGodRank ? 65 : 35, 1.4);
+    if (isGodRank) {
+      if (SHORTS_MODE) {
+        state.foodVy = 12.8;
+        state.foodOmega = 16.0;
+      }
+      pushCallout(
+        SHORTS_MODE ? '🚀 S+ 成層圏フリップ!!' : '📸 S+ 3つ星完成!!',
+        `パシャッ!! ＋${clearBonus.toLocaleString()}pt`,
+        '#facc15', 0.26, 1.22
+      );
+      haptic([40, 30, 80]);
+    } else {
+      pushCallout('📸 こんがり完成!!', `パシャッ!! ＋${clearBonus.toLocaleString()}pt`, '#22c55e', 0.28, 1.1);
+      haptic([25, 25, 40]);
+    }
+
+    if (state.mode === 'tutorial') {
+      elActionDock.classList.add('hidden');
+      return;
+    }
+
+    const rankStr = isGodRank ? 'S+' : (state.combo >= 2 ? 'S' : 'A');
+    elResRank.textContent = rankStr;
+    elResRank.className = 'res-rank' + (isGodRank ? ' god' : '');
+    elResTitle.textContent = `🎉 LV.${cfg.level}「${cfg.displayName}」完成!!`;
+    elResSub.textContent = `誤差 ${state.bestErrThisStage < 99 ? state.bestErrThisStage.toFixed(2) + 'mm' : 'NICE'} / 累計 ${state.score.toLocaleString()}pt`;
+    elBtnNext.textContent = `🔥 LV.${nextLv} へ昇格!!`;
+    elBtnNext.classList.remove('hidden');
+    if (photoUrl) {
+      elResPhoto.src = photoUrl;
+      elResPhotoCap.textContent = `📸 LV.${cfg.level}「${cfg.displayName}」完成写真!!`;
+      elResPhotoBox.classList.remove('hidden');
+    } else {
+      elResPhotoBox.classList.add('hidden');
+    }
+    elActionDock.classList.add('hidden');
+    elHintPill.classList.add('hidden');
+    state.autoNextTimer = 0; // Never auto-skip — let player admire their dish photo!
+
+    // Brief 0.80s hero close-up celebration before popping the Polaroid result card!
+    setTimeout(() => {
+      if (stageGen === myGen && state.phase === 'cleared' && state.mode === 'play') {
+        elResultCard.classList.remove('hidden');
+      }
+    }, 800);
+  }
+
+  // =========================================================
+  // HILARIOUS FAIL STATES (0.3s VIRAL HOOKS!)
+  // =========================================================
+  function triggerCeilingFail() {
+    if (state.phase === 'ceiling_stuck') return;
+    state.phase = 'ceiling_stuck';
+    state.failKind = 'ceiling';
+    state.failTimer = 0;
+    state.foodY = state.cfg.ceilingY - 0.10;
+    state.foodVy = 0;
+    state.foodOmega = 0;
+    state.foodRotX = 0;
+    state.shakeAmp = 0.24;
+    state.flashAlpha = 0.35;
+    state.flashColor = '#ef4444';
+    SFX.splatFail('ceiling');
+    haptic([60, 40, 90]);
+    pushCallout('💥 天井ベチャァァ!!', '飛ばしすぎ!! 張り付いた!!', '#ef4444', 0.24, 1.25);
+    spawnSparks(22, 0xfef08a, state.cfg.ceilingY - 0.15, 4.0);
+    onFailEnd('ceiling');
+  }
+
+  function triggerFaceCrash(reasonText) {
+    if (state.phase === 'face_crash') return;
+    state.phase = 'face_crash';
+    state.failKind = 'face';
+    state.failTimer = 0;
+    state.foodVx = (Math.random() - 0.5) * 1.2;
+    state.foodVy = 3.8;
+    state.foodVz = 14.5; // Flies straight into camera lens!
+    state.foodOmega = 14;
+    state.shakeAmp = 0.28;
+    SFX.splatFail('face');
+    haptic([50, 30, 100]);
+    pushCallout('💥 顔面ベチャァァ!!', reasonText || 'キャッチ失敗!! レンズ直撃!!', '#ef4444', 0.26, 1.25);
+    onFailEnd('face');
+  }
+
+  function triggerBurnFail() {
+    if (state.phase === 'burn_fail') return;
+    state.phase = 'burn_fail';
+    state.failKind = 'burn';
+    state.failTimer = 0;
+    state.charging = false;
+    state.faceSear[state.activeSide] = 115;
+    refreshDishSearTextures(true);
+    state.shakeAmp = 0.22;
+    state.flashAlpha = 0.45;
+    state.flashColor = '#dc2626';
+    SFX.splatFail('burn');
+    spawnBurnFire();
+    spawnSteam(24, true, 0, 0.35);
+    haptic([80, 40, 120]);
+    pushCallout('🔥 真っ黒炭化＆炎上!!', '焼きすぎ!! 火災報知器レベル!!', '#dc2626', 0.26, 1.25);
+    onFailEnd('burn');
+  }
+
+  function onFailEnd(kind) {
+    stageGen++;
+    state.combo = 0;
+    state.feverActive = false;
+    state.feverGauge = Math.max(0, state.feverGauge - 40);
+
+    if (state.mode === 'tutorial') {
+      const msg = kind === 'ceiling'
+        ? '💥 天井に張り付いた！パワーゲージが赤になる前に離そう！'
+        : (kind === 'burn'
+          ? '🔥 焦げちゃった！焼き色100%になる前に長押し→離そう！'
+          : '💥 キャッチ失敗！料理がフライパンに当たる瞬間に1タップ！');
+      updateTutUI(msg);
+      setTimeout(() => {
+        if (state.mode === 'tutorial' && (state.phase === 'ceiling_stuck' || state.phase === 'face_crash' || state.phase === 'burn_fail')) {
+          startStage(1, { tutorial: true, tutStep: state.tutStep });
+        }
+      }, 1550);
+      return;
+    }
+
+    elActionDock.classList.add('hidden');
+    elResPhotoBox.classList.add('hidden');
+    elResRank.textContent = 'FAIL';
+    elResRank.className = 'res-rank fail';
+    elResTitle.textContent = kind === 'ceiling'
+      ? '💥 天井ベチャァァ＆顔面落下!!'
+      : (kind === 'burn' ? '🔥 真っ黒炭化＆大炎上!!' : '💥 フライパン激突＆顔面直撃!!');
+    elResSub.textContent = `到達 LV.${state.level}（BEST LV.${saveData.bestLv}）/ スコア ${state.score.toLocaleString()}pt`;
+    elBtnNext.classList.add('hidden');
+    elBtnAgain.textContent = `🔥 LV.${state.level} もう1回！`;
+    elResultCard.classList.remove('hidden');
+  }
+
+  // =========================================================
+  // INPUT HANDLING (TOUCH / MOUSE / KEYBOARD — 1-THUMB PERFECT)
+  // =========================================================
+  function onPressStart(clientY) {
+    SFX.ensure();
+    if (state.phase === 'searing') {
+      state.charging = true;
+      state.chargePower = 0.22;
+      state.chargeDir = 1;
+      state.swipeStartY = clientY;
+      state.swipeStartT = performance.now();
+      elActPad.classList.add('held');
+      elActPad.classList.remove('pulse');
+      elPadMain.textContent = '🚀 離せ!!';
+      elPadSub.textContent = 'チャージ中…';
+    } else if (state.phase === 'airborne') {
+      attemptCatch();
+    }
+  }
+
+  function onPressEnd(clientY) {
+    if (!state.charging) return;
+    elActPad.classList.remove('held');
+    let power = state.chargePower;
+    // Also support quick upward flick swipe!
+    if (state.swipeStartY !== null && clientY !== null) {
+      const dy = state.swipeStartY - clientY;
+      const dtMs = Math.max(25, performance.now() - state.swipeStartT);
+      if (dy > 48 && dtMs < 320) {
+        const flickPower = Math.min(1.26, 0.36 + (dy / dtMs) * 0.42);
+        power = Math.max(power, flickPower);
+      }
+    }
+    state.swipeStartY = null;
+    launchFlip(power);
+  }
+
+  function bindInput(el) {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') && e.target.closest('button') !== elActPad) return;
+      if (e.target.closest('a') || e.target.closest('.result-card') || e.target.closest('.modal-box') || e.target.closest('.tut-card')) return;
+      e.preventDefault();
+      onPressStart(e.clientY);
+    }, { passive: false });
+  }
+  bindInput(glCanvas);
+  elActPad.addEventListener('pointerdown', (e) => { e.preventDefault(); onPressStart(e.clientY); }, { passive: false });
+  window.addEventListener('pointerup', (e) => { onPressEnd(e.clientY); });
+  window.addEventListener('pointercancel', () => { onPressEnd(null); });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      if (state.phase === 'cleared') {
+        startStage(state.level + 1);
+      } else if (state.phase === 'ceiling_stuck' || state.phase === 'face_crash' || state.phase === 'burn_fail') {
+        startStage(state.level, { retry: true });
+      } else {
+        onPressStart(null);
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp') onPressEnd(null);
+  });
+
+  // Buttons
+  elBtnNext.addEventListener('click', () => {
+    SFX.ensure();
+    startStage(state.level + 1);
+  });
+  elBtnAgain.addEventListener('click', () => {
+    SFX.ensure();
+    startStage(state.level, { retry: true });
+  });
+  document.getElementById('btnRetry').addEventListener('click', () => {
+    SFX.ensure();
+    startStage(1, { resetRun: true });
+  });
+  document.getElementById('btnTut').addEventListener('click', () => {
+    SFX.ensure();
+    startStage(1, { tutorial: true, tutStep: 0, resetRun: true });
+  });
+  document.getElementById('btnTutSkip').addEventListener('click', () => {
+    SFX.ensure();
+    saveData.tutDone = true;
+    persistSave();
+    startStage(1, { resetRun: true });
+  });
+  elBtnTutDone.addEventListener('click', () => {
+    SFX.ensure();
+    startStage(1, { resetRun: true });
+  });
+  document.getElementById('btnSound').addEventListener('click', (e) => {
+    const on = SFX.toggleMute();
+    e.currentTarget.textContent = on ? '🔊' : '🔇';
+    e.currentTarget.classList.toggle('muted', !on);
+  });
+  document.getElementById('btnRank').addEventListener('click', () => {
+    document.getElementById('stBestLv').textContent = `LV.${saveData.bestLv}`;
+    document.getElementById('stBestScore').textContent = saveData.bestScore.toLocaleString();
+    document.getElementById('stBestCombo').textContent = `${saveData.bestCombo}コンボ`;
+    document.getElementById('stMaxSpins').textContent = `${saveData.maxSpins}回転`;
+    document.getElementById('stMinErr').textContent = saveData.minErrMm !== null ? `${saveData.minErrMm.toFixed(2)} mm` : '-- mm';
+    document.getElementById('stGodCount').textContent = `${saveData.godCatchCount || 0}回`;
+    document.getElementById('rankModal').classList.remove('hidden');
+  });
+  document.getElementById('btnCloseRank').addEventListener('click', () => {
+    document.getElementById('rankModal').classList.add('hidden');
+  });
+
+  // =========================================================
+  // SIMULATION STEP (DETERMINISTIC FOR SHORTS & PLAY)
+  // =========================================================
+  function stepSim(rawDt) {
+    const dt0 = Math.min(0.05, Math.max(0.0001, rawDt));
+    if (state.slowMoTimer > 0) {
+      state.slowMoTimer = Math.max(0, state.slowMoTimer - dt0);
+      if (state.slowMoTimer === 0) state.slowMoScale = 1.0;
+    }
+    const dt = dt0 * state.slowMoScale;
+    state.time += dt;
+
+    const cfg = state.cfg;
+
+    // Fever countdown
+    if (state.feverActive) {
+      state.feverTimer -= dt0;
+      state.feverGauge = Math.max(0, (state.feverTimer / 7.5) * 100);
+      if (state.feverTimer <= 0) {
+        state.feverActive = false;
+        state.feverGauge = 0;
+      }
+    }
+
+    // Gas flames animation
+    const feverHue = (state.time * 2.2) % 1;
+    flameGroup.children.forEach((f, idx) => {
+      const pulse = 0.85 + Math.sin(state.time * 24 + idx * 1.1) * 0.25;
+      f.scale.y = pulse * (state.feverActive ? 1.85 : (state.phase === 'searing' ? 1.15 : 0.75));
+      if (state.feverActive) {
+        f.material.color.setHSL((feverHue + idx * 0.06) % 1, 0.95, 0.55);
+      } else if (state.faceSear[state.activeSide] > 88) {
+        f.material.color.setHex(0xf97316);
+      } else {
+        f.material.color.setHex(0x38bdf8);
+      }
+    });
+
+    // Ceiling danger pulse + fever barrier
+    ceilingDangerMat.opacity = 0.45 + Math.sin(state.time * 8) * 0.28 + (state.chargePower > 0.96 ? 0.28 : 0);
+    feverBarrierMesh.material.opacity = state.feverActive ? (0.28 + Math.sin(state.time * 14) * 0.10) : 0.0;
+    if (state.feverActive) feverBarrierMesh.material.color.setHSL((state.time * 1.4) % 1, 0.9, 0.62);
+
+    // Phase updates
+    if (state.phase === 'searing') {
+      const searRate = cfg.searSpeed * (state.feverActive ? 0.82 : 1.0);
+      state.faceSear[state.activeSide] += searRate * dt;
+      const curSear = state.faceSear[state.activeSide];
+      refreshDishSearTextures(false);
+      SFX.setSizzle(true, Math.min(1, curSear / 100), state.feverActive);
+
+      // Steam & hot sparks as sear climbs
+      if (Math.random() < (0.14 + (curSear / 100) * 0.45) * (dt / 0.016)) {
+        spawnSteam(1, curSear > 92, 0, 0.30);
+      }
+      if (curSear > 85 && Math.random() < 0.35 * (dt / 0.016)) {
+        spawnSparks(1, curSear > 94 ? 0xef4444 : 0xfacc15, 0.22, 2.2);
+      }
+
+      // Charging power oscillation / build-up
+      if (state.charging) {
+        state.chargePower += 1.08 * dt * state.chargeDir;
+        if (state.chargePower >= 1.28) {
+          state.chargePower = 1.28;
+          state.chargeDir = -1;
+        } else if (state.chargePower <= 0.24) {
+          state.chargePower = 0.24;
+          state.chargeDir = 1;
+        }
+      }
+
+      // Burn check
+      if (curSear >= 100) {
+        triggerBurnFail();
+      }
+
+      // Subtle sizzle wobble + ride smoothly on frying pan during mid-air catch cushion!
+      const restY = cfg.height / 2 + 0.08;
+      const riseHold = state.panCatchT > 0 && state.panCatchT <= 0.14 ? state.panCatchPeak : state.panCatchY;
+      foodGroup.position.set(
+        (Math.random() - 0.5) * 0.015 * (curSear / 100),
+        restY + riseHold + Math.sin(state.time * 32) * 0.008,
+        -Math.max(0, state.panCatchY) * 0.10
+      );
+      foodGroup.rotation.set(state.activeSide === 1 ? Math.PI : 0, 0, 0);
+      const sq = state.foodSquash;
+      foodGroup.scale.set(1 + sq * 0.32, Math.max(0.55, 1 - sq * 0.40), 1 + sq * 0.32);
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+
+    } else if (state.phase === 'airborne') {
+      state.airTime += dt;
+      if (state.catchLockTimer > 0) state.catchLockTimer = Math.max(0, state.catchLockTimer - dt0);
+
+      state.foodVy -= cfg.gravity * dt;
+      state.foodY += state.foodVy * dt;
+      state.foodX += state.foodVx * dt;
+      state.foodRotX += state.foodOmega * dt;
+      if (state.foodY > state.peakY) state.peakY = state.foodY;
+
+      // Spin audio tick each full rotation
+      const doneSpins = Math.floor(Math.abs(state.foodRotX - (state.activeSide === 1 ? Math.PI : 0)) / Math.PI);
+      if (doneSpins > state.countedSpins) {
+        state.countedSpins = doneSpins;
+        SFX.spinTick(doneSpins, state.combo);
+      }
+
+      // Ceiling collision & SKY LIMIT check!
+      const topY = state.foodY + cfg.height * 0.55;
+      if (topY >= cfg.ceilingY - 0.02) {
+        if (state.feverActive) {
+          // Fever rainbow barrier super bounce!
+          state.foodY = cfg.ceilingY - cfg.height * 0.58;
+          state.foodVy = -Math.max(3.2, Math.abs(state.foodVy) * 0.85);
+          state.skyLimitHit = true;
+          state.targetSpins += 1;
+          SFX.bounceBarrier();
+          pushCallout('🌈 FEVER BARRIER!!', '天井反射 ＋1回転!!', '#ec4899', 0.22, 1.12);
+          spawnSparks(22, 0xfacc15, cfg.ceilingY - 0.25, 5.2);
+        } else {
+          triggerCeilingFail();
+        }
+      } else if (!state.skyLimitHit && state.foodVy < 0.8 && topY >= cfg.ceilingY - 0.62) {
+        state.skyLimitHit = true;
+        pushCallout('🔥 SKY LIMIT!!', '天井ギリ攻め ×2 ボーナス!!', '#facc15', 0.20, 1.15);
+        spawnSparks(16, 0xfacc15, state.foodY, 3.8);
+      }
+
+      foodGroup.scale.set(1, 1, 1);
+      foodGroup.position.set(state.foodX, state.foodY, state.foodZ);
+      foodGroup.rotation.set(state.foodRotX, 0, state.foodRotZ);
+
+      // Catch ring telegraph during descent
+      const restY = cfg.height / 2 + 0.08;
+      const distY = Math.max(0, state.foodY - restY);
+      if (state.foodVy < 0.4) {
+        const prox = Math.max(0, 1 - distY / 2.6);
+        targetRingMesh.material.opacity = 0.25 + prox * 0.72;
+        const inGod = distY <= 0.42;
+        targetRingMesh.material.color.setHex(inGod ? 0xfacc15 : 0x10b981);
+        catchGhostRing.material.opacity = 0.75 * prox;
+        const sc = 1 + distY * 0.48;
+        catchGhostRing.scale.set(sc, sc, 1);
+      } else {
+        targetRingMesh.material.opacity = 0;
+        catchGhostRing.material.opacity = 0;
+      }
+
+      // Missed catch — hit pan edge and crash into camera!
+      if (state.foodVy < 0 && state.foodY <= restY - 0.08) {
+        triggerFaceCrash('押し遅れ!! フチ激突→顔面直撃!!');
+      }
+
+    } else if (state.phase === 'ceiling_stuck') {
+      state.failTimer += dt0;
+      if (state.failTimer < 0.82) {
+        // Squashed flat on the ceiling, wobbling before peeling off!
+        const wobble = Math.sin(state.failTimer * 36) * 0.04 * state.failTimer;
+        foodGroup.scale.set(1.26, 0.34, 1.26);
+        foodGroup.position.set(wobble, cfg.ceilingY - 0.08 - state.failTimer * 0.06, 0);
+        foodGroup.rotation.set(0.08 * Math.sin(state.failTimer * 24), 0, 0);
+      } else {
+        // Peels off ceiling and plummets straight into camera lens!
+        const tFall = state.failTimer - 0.82;
+        if (tFall < 0.05 && splatDrops.length === 0) {
+          SFX.splatFail('face');
+        }
+        foodGroup.scale.set(1.08, 0.78, 1.08);
+        foodGroup.position.set(0, Math.max(1.8, cfg.ceilingY - 0.14 - tFall * 8.5), Math.min(5.6, tFall * 15.5));
+        foodGroup.rotation.x += 9 * dt0;
+        if (foodGroup.position.z >= 5.2 && splatDrops.length === 0) {
+          triggerLensSplat(cfg);
+          state.shakeAmp = 0.32;
+          state.flashAlpha = 0.4;
+          state.flashColor = '#f59e0b';
+        }
+      }
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+
+    } else if (state.phase === 'face_crash') {
+      state.failTimer += dt0;
+      state.foodVy -= 10 * dt0;
+      state.foodX += state.foodVx * dt0;
+      state.foodY += state.foodVy * dt0;
+      state.foodZ = Math.min(5.6, state.foodZ + state.foodVz * dt0);
+      state.foodRotX += state.foodOmega * dt0;
+      foodGroup.position.set(state.foodX, state.foodY, state.foodZ);
+      foodGroup.rotation.set(state.foodRotX, 0.4, 0.3);
+      if (state.foodZ >= 5.15 && splatDrops.length === 0) {
+        triggerLensSplat(cfg);
+        state.shakeAmp = 0.35;
+        state.flashAlpha = 0.45;
+        state.flashColor = '#ef4444';
+      }
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+
+    } else if (state.phase === 'burn_fail') {
+      state.failTimer += dt0;
+      if (Math.random() < 0.55) spawnSteam(2, true, 0, 0.35);
+      foodGroup.position.y = cfg.height / 2 + 0.08 + Math.sin(state.failTimer * 40) * 0.015;
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+
+    } else if (state.phase === 'cleared') {
+      state.clearTimer += dt0;
+      if (state.isStratosphere) {
+        // Rocket up through ceiling on S+!
+        state.foodY += state.foodVy * dt0;
+        state.foodRotX += state.foodOmega * dt0;
+        foodGroup.scale.set(1, 1, 1);
+        foodGroup.position.set(0, state.foodY, 0);
+        foodGroup.rotation.set(state.foodRotX, state.clearTimer * 4, 0);
+        if (Math.random() < 0.65) spawnSparks(2, 0xfacc15, Math.min(6.5, state.foodY), 4.0);
+      } else {
+        // Proud upright turntable showcase on pan for finished dish photo appreciation!
+        const bounce = Math.abs(Math.sin(state.clearTimer * 6.0)) * 0.22 * Math.max(0, 1 - state.clearTimer * 0.9);
+        foodGroup.scale.set(1, 1, 1);
+        foodGroup.position.set(0, cfg.height / 2 + 0.08 + state.panCatchY + bounce, -Math.max(0, state.panCatchY) * 0.10);
+        foodGroup.rotation.x = 0;
+        foodGroup.rotation.y += 1.4 * dt0;
+      }
+      targetRingMesh.material.opacity = 0;
+      catchGhostRing.material.opacity = 0;
+    }
+
+    // Dynamic Frying Pan Mid-Air Meet -> Brief Catch Hold -> Smooth Cushion Lower!
+    if (state.panCatchT > 0) {
+      state.panCatchT += dt0;
+      const riseDur = 0.075;
+      const holdDur = 0.065;
+      if (state.panCatchT <= riseDur) {
+        const p = state.panCatchT / riseDur;
+        state.panCatchY = state.panCatchPeak * (0.45 + 0.55 * (1 - Math.pow(1 - p, 3)));
+      } else if (state.panCatchT <= riseDur + holdDur) {
+        state.panCatchY = state.panCatchPeak;
+      } else if (state.panCatchT < state.panCatchDur) {
+        const p = (state.panCatchT - riseDur - holdDur) / Math.max(0.06, state.panCatchDur - riseDur - holdDur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const cushionDip = Math.sin(p * Math.PI) * 0.16;
+        state.panCatchY = state.panCatchPeak * (1 - ease) - cushionDip;
+      } else {
+        state.panCatchT = 0;
+        state.panCatchY = 0;
+      }
+    }
+    state.foodSquash = Math.max(0, state.foodSquash - dt0 * 2.0);
+    updateDishPhysics3D(dt0);
+
+    // Frying pan physical tilt & recoil (rises to exact pancake height on catch!)
+    state.panKick = Math.max(0, state.panKick - dt0 * 4.8);
+    state.panDrop = Math.max(0, state.panDrop - dt0 * 5.2);
+    const chargeTilt = state.charging ? state.chargePower * 0.34 : 0;
+    const kickTilt = -Math.sin(state.panKick * Math.PI) * 0.44;
+    const catchTilt = state.panCatchT > 0 ? -0.18 * Math.min(1, Math.max(0, state.panCatchY) / 1.1) : 0;
+    const dropY = -Math.sin(state.panDrop * Math.PI) * 0.14;
+    panPivot.rotation.x = chargeTilt + kickTilt + catchTilt;
+    panPivot.position.y = state.panCatchY + dropY + (state.charging ? -state.chargePower * 0.16 : 0) + Math.sin(state.panKick * Math.PI) * 0.26;
+    panPivot.position.z = (state.charging ? state.chargePower * 0.22 : 0) - Math.max(0, state.panCatchY) * 0.10;
+
+    // Camera subtle dynamic tracking, hero close-up on clear & shake
+    state.shakeAmp = Math.max(0, state.shakeAmp - dt0 * 0.9);
+    const sx = (Math.random() - 0.5) * state.shakeAmp;
+    const sy = (Math.random() - 0.5) * state.shakeAmp;
+    const trackY = state.phase === 'airborne' ? Math.min(1.85, Math.max(0, (state.foodY - 1.1) * 0.42))
+      : (state.phase === 'ceiling_stuck' && state.failTimer < 0.82 ? 1.65 : 0);
+    const clearZoom = (state.phase === 'cleared' && !state.isStratosphere) ? Math.min(1, state.clearTimer * 2.2) : 0;
+    const zoomZ = state.slowMoTimer > 0 ? -0.68 : (state.charging ? 0.25 * state.chargePower : 0);
+    camera.position.set(sx + clearZoom * 0.22, 2.72 + trackY * 0.28 + sy - clearZoom * 0.72, 7.65 + zoomZ - clearZoom * 3.1);
+    camera.lookAt(0, 1.55 + trackY * 1.12 - clearZoom * 0.88, 0);
+
+    // Update 3D particles
+    for (const p of steamParts) {
+      if (p.life > 0) {
+        p.life -= dt0;
+        p.m.position.x += p.vx * dt0;
+        p.m.position.y += p.vy * dt0;
+        p.m.position.z += p.vz * dt0;
+        const r = Math.max(0, p.life / p.maxLife);
+        p.m.scale.setScalar(p.s0 * (1.8 - r * 0.8));
+        p.m.material.opacity = r * 0.45;
+        if (p.life <= 0) p.m.visible = false;
+      }
+    }
+    for (const p of sparkParts) {
+      if (p.life > 0) {
+        p.life -= dt0;
+        p.vy -= 11 * dt0;
+        p.m.position.x += p.vx * dt0;
+        p.m.position.y += p.vy * dt0;
+        p.m.position.z += p.vz * dt0;
+        p.m.rotation.x += 9 * dt0;
+        p.m.material.opacity = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) p.m.visible = false;
+      }
+    }
+    for (const p of confettiParts) {
+      if (p.life > 0) {
+        p.life -= dt0;
+        p.vy -= 6.5 * dt0;
+        p.m.position.x += p.vx * dt0;
+        p.m.position.y += p.vy * dt0;
+        p.m.position.z += p.vz * dt0;
+        p.m.rotation.x += p.rx * dt0;
+        p.m.rotation.y += p.ry * dt0;
+        if (p.life <= 0) p.m.visible = false;
+      }
+    }
+    for (const f of fireParts) {
+      if (f.life > 0) {
+        f.life -= dt0;
+        f.m.position.x += f.vx * dt0;
+        f.m.position.y += f.vy * dt0;
+        f.m.position.z += f.vz * dt0;
+        const r = Math.max(0, f.life / f.maxLife);
+        f.m.scale.set(1.2 - r * 0.4, 1.4, 1.2 - r * 0.4);
+        f.m.material.opacity = r * 0.9;
+        if (f.life <= 0) f.m.visible = false;
+      }
+    }
+    for (const r of shockRings) {
+      if (r.life > 0) {
+        r.life -= dt0;
+        const p = 1 - Math.max(0, r.life / r.maxLife);
+        const s = 0.7 + p * 3.4;
+        r.m.scale.set(s, s, 1);
+        r.m.material.opacity = (1 - p) * 0.88;
+        if (r.life <= 0) r.m.visible = false;
+      }
+    }
+
+    // 2D lens splatter dripping
+    for (const d of splatDrops) {
+      d.drip += d.vy * dt0;
+    }
+
+    // Floating callouts
+    for (let i = callouts.length - 1; i >= 0; i--) {
+      callouts[i].life -= dt0;
+      if (callouts[i].life <= 0) callouts.splice(i, 1);
+    }
+
+    state.flashAlpha = Math.max(0, state.flashAlpha - dt0 * 1.9);
+
+    // Update HUD
+    updateHUD();
+  }
+
+  function updateHUD() {
+    const curSear = Math.min(100, state.faceSear[state.activeSide]);
+    elValScore.textContent = state.score.toLocaleString();
+    elValCombo.textContent = `${state.combo}`;
+    elValCombo.className = 'led-v combo-hot';
+    elValSpins.textContent = `${state.totalSpins}回`;
+
+    elSearLabel.textContent = state.activeSide === 0 ? '🔥 オモテ面' : '🔥 ウラ面';
+    elSearPct.textContent = `${curSear.toFixed(1)}%`;
+    elSearPct.style.color = curSear >= 94 ? '#dc2626' : (curSear >= 80 ? '#d97706' : '#57534e');
+    elSearFill.style.width = `${curSear}%`;
+
+    elFeverFill.style.width = `${state.feverGauge}%`;
+    elFeverPill.className = 'fever-pill' + (state.feverActive ? ' active' : '');
+    elFeverPill.textContent = state.feverActive ? `🔥 FEVER ${state.feverTimer.toFixed(1)}s` : '🔥 FEVER';
+
+    if (elPowerRingFg) {
+      if (state.phase === 'searing' && state.charging) {
+        const frac = Math.min(1, state.chargePower / 1.28);
+        elPowerRingFg.style.strokeDashoffset = String(295 * (1 - frac));
+        elPowerRingFg.style.stroke = state.chargePower >= 1.05 ? '#ef4444' : (state.chargePower >= 0.90 ? '#facc15' : (state.chargePower >= 0.65 ? '#f59e0b' : '#22c55e'));
+      } else if (state.phase === 'airborne') {
+        elPowerRingFg.style.strokeDashoffset = '0';
+        elPowerRingFg.style.stroke = '#10b981';
+      } else {
+        elPowerRingFg.style.strokeDashoffset = '295';
+      }
+    }
+
+    if (state.phase === 'searing') {
+      if (state.feverActive) {
+        elHintPill.className = 'hint-pill fever';
+        elHintPill.textContent = '🔥 FLIP FEVER発動中!! 天井バリア無敵 × スコア2倍!!';
+      } else if (curSear >= 94) {
+        elHintPill.className = 'hint-pill danger';
+        elHintPill.textContent = '🔥 今だ!! 焦げる 0.05秒前（GOD SEAR ×3.0）!!';
+      } else if (curSear >= 80) {
+        elHintPill.className = 'hint-pill gold';
+        elHintPill.textContent = '✨ 黄金焼き色!! 長押しパワーで2〜3回転を狙え!!';
+      } else {
+        elHintPill.className = 'hint-pill';
+        elHintPill.textContent = '焼き色が金色（80%〜99%）になるまで待って返そう！';
+      }
+    } else if (state.phase === 'airborne') {
+      elHintPill.className = 'hint-pill catch';
+      elHintPill.textContent = `⚡ ${state.targetSpins}回転!! フライパン着地瞬間にタップで神キャッチ!!`;
+    }
+  }
+
+  // =========================================================
+  // 2D OVERLAY FX CANVAS (POWER GAUGE, SPLATTER, CALLOUTS, FLASH)
+  // =========================================================
+  function renderFX() {
+    fxCtx.clearRect(0, 0, viewW, viewH);
+
+    // 1. Vertical Power & Ceiling-Risk Meter (right side during charging!)
+    if (state.phase === 'searing' && state.charging) {
+      const bw = 28;
+      const bh = Math.min(260, viewH * 0.34);
+      const bx = viewW - bw - 18;
+      const by = viewH * 0.34;
+      const maxP = 1.28;
+      const fillFrac = Math.min(1, state.chargePower / maxP);
+
+      fxCtx.save();
+      // Track background
+      fxCtx.fillStyle = 'rgba(28,25,23,0.72)';
+      roundRect(fxCtx, bx - 5, by - 26, bw + 10, bh + 38, 12);
+      fxCtx.fill();
+
+      // Danger ceiling zone top (power > 1.04)
+      const dangerTopH = bh * ((maxP - 1.04) / maxP);
+      fxCtx.fillStyle = 'rgba(239,68,68,0.55)';
+      fxCtx.fillRect(bx, by, bw, dangerTopH);
+
+      // Sky limit sweet zone (0.90..1.04)
+      const skyY = by + dangerTopH;
+      const skyH = bh * ((1.04 - 0.90) / maxP);
+      fxCtx.fillStyle = 'rgba(250,204,21,0.55)';
+      fxCtx.fillRect(bx, skyY, bw, skyH);
+
+      // Current fill
+      const fh = bh * fillFrac;
+      const grad = fxCtx.createLinearGradient(0, by + bh, 0, by);
+      grad.addColorStop(0, '#22c55e');
+      grad.addColorStop(0.65, '#f59e0b');
+      grad.addColorStop(0.84, '#fde047');
+      grad.addColorStop(1, '#ef4444');
+      fxCtx.fillStyle = grad;
+      fxCtx.fillRect(bx, by + bh - fh, bw, fh);
+
+      // Label top
+      fxCtx.fillStyle = state.chargePower >= 1.05 ? '#fca5a5' : '#fde047';
+      fxCtx.font = '900 11px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.fillText(state.chargePower >= 1.05 ? '天井危険' : 'POWER', bx + bw / 2, by - 9);
+
+      // Preview spin count pill beside meter
+      const p = state.chargePower;
+      const label = p >= 1.05
+        ? '💀 天井激突!!'
+        : (p >= 0.92 ? '🔥 4回転(天井ギリ!)' : (p >= 0.72 ? '✨ 3回転!!' : (p >= 0.45 ? '2回転!' : '1回転')));
+      fxCtx.fillStyle = 'rgba(28,25,23,0.88)';
+      roundRect(fxCtx, bx - 134, by + bh - fh - 16, 124, 30, 8);
+      fxCtx.fill();
+      fxCtx.fillStyle = p >= 1.05 ? '#fca5a5' : (p >= 0.92 ? '#fde047' : '#ffffff');
+      fxCtx.font = '900 12.5px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.fillText(label, bx - 72, by + bh - fh + 3);
+      fxCtx.restore();
+    }
+
+    // 2. Ceiling warning label directly near top of viewport when airborne high or charging danger
+    if ((state.charging && state.chargePower > 0.88) || (state.phase === 'airborne' && state.foodY > state.cfg.ceilingY - 1.5)) {
+      fxCtx.save();
+      fxCtx.fillStyle = 'rgba(220,38,38,0.88)';
+      const w = 220, h = 28;
+      const x = (viewW - w) / 2, y = SHORTS_MODE ? 156 : 112;
+      roundRect(fxCtx, x, y, w, h, 999);
+      fxCtx.fill();
+      fxCtx.fillStyle = '#ffffff';
+      fxCtx.font = '900 12.5px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.fillText(state.feverActive ? '🌈 FEVER 天井バリア展開中!!' : '⚠️ 天井ベチャッ注意!!', viewW / 2, y + 18);
+      fxCtx.restore();
+    }
+
+    // 3. Lens splatter & dripping batter/sauce on fail!
+    if (splatDrops.length > 0) {
+      fxCtx.save();
+      for (const d of splatDrops) {
+        fxCtx.fillStyle = d.color;
+        fxCtx.beginPath();
+        fxCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        fxCtx.fill();
+        if (d.drip > 2) {
+          fxCtx.beginPath();
+          fxCtx.moveTo(d.x - d.r * 0.42, d.y);
+          fxCtx.lineTo(d.x + d.r * 0.42, d.y);
+          fxCtx.lineTo(d.x + d.r * 0.24, d.y + d.drip);
+          fxCtx.arc(d.x, d.y + d.drip, d.r * 0.24, 0, Math.PI);
+          fxCtx.closePath();
+          fxCtx.fill();
+        }
+      }
+      fxCtx.restore();
+    }
+
+    // 4. Floating dopamine callouts
+    for (const c of callouts) {
+      const p = 1 - c.life / c.maxLife;
+      const alpha = p < 0.72 ? 1 : Math.max(0, (1 - p) / 0.28);
+      const pop = p < 0.14 ? (0.7 + (p / 0.14) * 0.42) : (1.12 - Math.min(0.12, (p - 0.14) * 0.4));
+      const y = viewH * c.yFrac - p * 44;
+      fxCtx.save();
+      fxCtx.globalAlpha = alpha;
+      fxCtx.translate(viewW / 2, y);
+      fxCtx.scale(pop * c.scale, pop * c.scale);
+      fxCtx.textAlign = 'center';
+      fxCtx.font = '900 30px "Hiragino Kaku Gothic ProN", sans-serif';
+      fxCtx.lineWidth = 7;
+      fxCtx.strokeStyle = 'rgba(28,25,23,0.92)';
+      fxCtx.strokeText(c.text, 0, 0);
+      fxCtx.fillStyle = c.color;
+      fxCtx.fillText(c.text, 0, 0);
+      if (c.sub) {
+        fxCtx.font = '900 15px "Hiragino Kaku Gothic ProN", sans-serif';
+        fxCtx.lineWidth = 4;
+        fxCtx.strokeText(c.sub, 0, 26);
+        fxCtx.fillStyle = '#ffffff';
+        fxCtx.fillText(c.sub, 0, 26);
+      }
+      fxCtx.restore();
+    }
+
+    // 5. Screen flash
+    if (state.flashAlpha > 0.005) {
+      fxCtx.fillStyle = state.flashColor;
+      fxCtx.globalAlpha = state.flashAlpha;
+      fxCtx.fillRect(0, 0, viewW, viewH);
+      fxCtx.globalAlpha = 1;
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  // =========================================================
+  // RESIZE & MAIN LOOP
+  // =========================================================
+  function onResize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    if (renderer && camera) {
+      renderer.setSize(viewW, viewH, false);
+      camera.aspect = viewW / viewH;
+      camera.fov = viewW < viewH ? 56 : 44;
+      camera.updateProjectionMatrix();
+    }
+    fxCanvas.width = viewW;
+    fxCanvas.height = viewH;
+  }
+  window.addEventListener('resize', onResize);
+
+  let lastT = performance.now();
+  function rafLoop(now) {
+    const dt = (now - lastT) / 1000;
+    lastT = now;
+    if (!SHORTS_MODE) {
+      stepSim(dt);
+      renderer.render(scene, camera);
+      renderFX();
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  // =========================================================
+  // SHORTS DETERMINISTIC DEMO HOOK (window.__FLIP_DEMO__)
+  // =========================================================
+  window.__FLIP_DEMO__ = {
+    start(level = 1) {
+      startStage(level, { resetRun: level === 1 });
+      renderer.render(scene, camera);
+      renderFX();
+    },
+    setSear(pct) {
+      state.faceSear[state.activeSide] = pct;
+      refreshDishSearTextures(true);
+    },
+    setCharging(on, power = 0.85) {
+      state.charging = !!on;
+      state.chargePower = power;
+    },
+    launch(power) {
+      launchFlip(power);
+    },
+    catchNow() {
+      attemptCatch();
+    },
+    forceFever() {
+      state.feverGauge = 95;
+      addFever(10);
+    },
+    forceCeilingStuck() {
+      triggerCeilingFail();
+    },
+    forceClearGod() {
+      state.stageGodCount = state.cfg.flipsNeeded;
+      state.flipsDone = state.cfg.flipsNeeded;
+      finishStageClear();
+    },
+    step(dt) {
+      stepSim(dt);
+      renderer.render(scene, camera);
+      renderFX();
+      return {
+        phase: state.phase,
+        foodY: state.foodY,
+        foodVy: state.foodVy,
+        sear: state.faceSear[state.activeSide],
+        flipsDone: state.flipsDone,
+        fever: state.feverActive,
+        score: state.score
+      };
+    }
+  };
+
+  // =========================================================
+  // BOOT
+  // =========================================================
+  initThree();
+  onResize();
+  if (SHORTS_MODE) {
+    startStage(1, { resetRun: true });
+    renderer.render(scene, camera);
+    renderFX();
+  } else if (!saveData.tutDone) {
+    startStage(1, { tutorial: true, tutStep: 0, resetRun: true });
+  } else {
+    startStage(1, { resetRun: true });
+  }
+  requestAnimationFrame(rafLoop);
+})();
+</script>
+</body>
+</html>
