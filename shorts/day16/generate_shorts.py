@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-Day 16 YouTube Shorts (1080x1920, 60fps, 13.5s) — FLIP MASTER 3D
-High-retention 13.5s loop + series identity (DAY 16 / 100) + unobtrusive end sub/comment nudge:
-- 0.00-3.20s: 0.0s Hook! Pancake flipped TOO hard -> 0.55s "💥 天井ベチャァァ!!" stuck on hood -> 1.55s peels off straight into lens!
-- 3.20-8.40s: LV.1 Pancake 96% GOD SEAR -> 4-spin SKY LIMIT -> 5.65s "⚡ GOD CATCH 0.00mm" -> "🔥 FLIP FEVER!!" rainbow barrier!
-- 8.40-13.50s: LV.5 Chahan Mountain wok-toss scatter & gather -> 11.20s "🚀 S+ 成層圏フリップ!!"
+Day 16 YouTube Shorts (1080x1920, 60fps, 14.0s) — FLIP MASTER 3D
+High-retention 7-FLIP rapid-fire showcase across ALL 5 dishes:
+- 0.00-2.35s: FLIP #1 (0.0s Hook!) LV.1 Pancake flipped TOO hard -> ceiling splat & lens drop!
+- 2.35-4.35s: FLIP #2 LV.1 Pancake 96% GOD SEAR -> 4-spin -> pan-meet GOD CATCH!
+- 4.35-6.20s: FLIP #3 LV.2 Osaka Okonomiyaki multi-spin -> sauce & mayo finish!
+- 6.20-8.15s: FLIP #4 LV.3 3-Tier Tower Pancake -> mid-air 3-layer separation -> 3-beat stack + FEVER!
+- 8.15-10.10s: FLIP #5 LV.4 Silky Omurice -> rainbow FEVER ceiling barrier bounce -> 3D ketchup wave!
+- 10.10-14.00s: FLIPS #6 & #7 LV.5 Chahan Mountain double wok-toss (90 grains & shrimp scatter/gather) -> S+ Stratosphere!
 - Output:
     shorts/day16/output/day16_short.mp4
     shorts/day16/output/youtube_metadata.txt
@@ -167,9 +170,9 @@ def start_static_server(directory: Path):
 
 
 NARRATION_CUES = [
-    (0.04, "フライパンでホットケーキ限界返ししたら、天井に張り付いて大惨事になったｗ", "+24%", "+3Hz"),
-    (3.40, "焦げる0.05秒前で4回転！！ 落下瞬間に神キャッチすると無敵フィーバー発動！！", "+22%", "+4Hz"),
-    (8.60, "爆盛チャーハンも空中パラパラからの成層圏フリップ！！ 遊べるリンクはコメント欄へ！", "+22%", "+4Hz"),
+    (0.04, "フライパンで強く返しすぎたら、天井に張り付いて大惨事になったｗ", "+24%", "+3Hz"),
+    (2.45, "焦げ寸前で4回転！ お好み焼きも、3段タワーも空中分離からの神キャッチ！！", "+24%", "+4Hz"),
+    (8.15, "オムライスは天井バリア反射！ さらに爆盛チャーハン2連返しで成層圏フリップ！！ リンクはコメ欄へ！", "+24%", "+4Hz"),
 ]
 
 
@@ -457,7 +460,7 @@ def main():
 
         fps = 60
         dt_sec = 1.0 / fps
-        total_dur = 13.5
+        total_dur = 14.0
         total_frames = int(fps * total_dur)
 
         W_WHITE = (255, 255, 255)
@@ -466,76 +469,129 @@ def main():
         C_CYAN = (34, 211, 238)
 
         segments = [
-            (0.00, 0.55, [("ホットケーキ", C_GOLD), ("強く返しすぎたら…", C_RED)], []),
-            (0.55, 3.20, [("天井ベチャァ!!", C_RED), ("顔面直撃したｗ", W_WHITE)], [
+            (0.00, 0.52, [("強く返しすぎたら…", C_RED)], []),
+            (0.52, 2.35, [("天井ベチャァ!!", C_RED), ("顔面直撃したｗ", W_WHITE)], [
                 [("張り付いてから", W_WHITE), ("落ちてきたｗ", C_RED)],
             ]),
-            (3.20, 5.65, [("焦げ寸前96%", C_GOLD), ("4回転フリップ!!", W_WHITE)], [
-                [("天井ギリ攻め×2", C_GOLD), ("落下瞬間にタップ!!", C_CYAN)],
+            (2.35, 4.45, [("🥞 LV.1 焦げ寸前96%", C_GOLD), ("4回転フリップ!!", W_WHITE)], [
+                [("フライパンが迎えに行って", C_CYAN), ("⚡ 0.00mm神着地!!", C_GOLD)],
             ]),
-            (5.65, 8.40, [("⚡ 神キャッチ!!", C_GOLD), ("🔥 FEVER突入!!", C_RED)], [
-                [("スロー0.00mm着地", C_CYAN), ("無敵バリア展開!!", C_GOLD)],
+            (4.45, 6.30, [("🥬 LV.2 お好み焼き", C_GOLD), ("かつお節舞う3回転!!", W_WHITE)], [
+                [("着地した瞬間に", W_WHITE), ("ソース＆マヨ仕上げ!!", C_GOLD)],
             ]),
-            (8.40, 11.20, [("🍚 LV.5 爆盛チャーハン", C_GOLD), ("空中パラパラ!!", W_WHITE)], [
-                [("エビ＆米粒が舞って", W_WHITE), ("一瞬で鍋に収束!!", C_GOLD)],
+            (6.30, 8.25, [("🥞 LV.3 3段タワー", C_GOLD), ("空中3枚分離!!", C_CYAN)], [
+                [("パ・パ・パン!!", C_GOLD), ("3拍子合体→FEVER!!", C_RED)],
             ]),
-            (11.20, 13.50, [("🚀 成層圏フリップ!!", C_GOLD)], [
-                [("何回転決められる？", C_CYAN), ("登録＆挑戦してね👇", W_WHITE)],
+            (8.25, 9.95, [("🍳 LV.4 特大オムライス", C_GOLD), ("天井バリア反射!!", C_RED)], [
+                [("虹色バリアで跳ね返り", C_CYAN), ("ケチャップ一気描き!!", C_GOLD)],
+            ]),
+            (9.95, 12.85, [("🍚 LV.5 爆盛チャーハン", C_GOLD), ("2連パラパラ返し!!", W_WHITE)], [
+                [("エビ＆米粒が爆散して", W_WHITE), ("一瞬で鍋に収束!!", C_GOLD)],
+            ]),
+            (12.85, 14.00, [("🚀 成層圏フリップ!!", C_GOLD)], [
+                [("何回転決められる？", C_CYAN), ("登録＆コメ欄へ👇", W_WHITE)],
             ]),
         ]
 
-        cut_times = [3.20, 8.40]
-        impact_peaks = [0.55, 1.55, 5.65, 11.20]
+        cut_times = [2.35, 4.45, 6.30, 8.25, 9.95]
+        impact_peaks = [0.55, 1.45, 7.80, 12.88]
         sfx_cues = [
-            (0.05, "whoosh"),
+            (0.02, "whoosh"),
             (0.55, "splat"),
-            (1.55, "splat"),
-            (3.25, "sizzle"),
-            (3.95, "whoosh"),
-            (5.65, "god_catch"),
-            (6.05, "fever"),
-            (8.50, "sizzle"),
-            (9.10, "whoosh"),
-            (11.20, "stratosphere"),
+            (1.45, "splat"),
+            (2.38, "sizzle"),
+            (2.55, "whoosh"),
+            (4.58, "whoosh"),
+            (6.42, "whoosh"),
+            (7.80, "fever"),
+            (8.38, "whoosh"),
+            (10.05, "whoosh"),
         ]
 
         print(f"Capturing {total_frames} frames ({total_dur}s @ {fps}fps)...")
-        caught_s2 = False
-        caught_s3 = False
+        scene_caught = False
+        chahan_flip2_frame = -1
+        chahan_clear_frame = -1
+        last_st = None
+
         for f_idx in range(total_frames):
             t = f_idx * dt_sec
 
             if f_idx == 0:
-                # 0.0s Hook: Too strong flip straight into range hood ceiling!
+                # FLIP #1 (0.0s Hook): Too strong flip straight into range hood ceiling!
                 cdp.eval_js("window.__FLIP_DEMO__.start(1); window.__FLIP_DEMO__.setSear(88); window.__FLIP_DEMO__.launch(1.26);")
-            elif f_idx == int(3.20 * fps):
-                # Scene 2: LV.1 Pancake 96% GOD SEAR -> 4-spin SKY LIMIT -> GOD CATCH -> FEVER!
-                caught_s2 = False
-                cdp.eval_js("window.__FLIP_DEMO__.start(1); window.__FLIP_DEMO__.setSear(95.2); window.__FLIP_DEMO__.setCharging(true, 0.96);")
-            elif f_idx == int(3.95 * fps):
-                cdp.eval_js("window.__FLIP_DEMO__.setSear(96.4); window.__FLIP_DEMO__.launch(0.95);")
-            elif int(3.95 * fps) < f_idx < int(6.20 * fps) and not caught_s2:
-                st = cdp.eval_js("window.__FLIP_DEMO__.step(0.0001)")
-                if st and st["phase"] == "airborne" and st["foodVy"] < 0 and st["foodY"] < 0.36:
-                    caught_s2 = True
-                    cdp.eval_js("window.__FLIP_DEMO__.catchNow();")
-            elif f_idx == int(6.05 * fps):
+            elif f_idx == int(2.35 * fps):
+                # FLIP #2: LV.1 Pancake 96% GOD SEAR -> 4-spin -> pan-meet GOD CATCH!
+                scene_caught = False
+                cdp.eval_js("window.__FLIP_DEMO__.start(1); window.__FLIP_DEMO__.setSear(95.2); window.__FLIP_DEMO__.setCharging(true, 0.94);")
+            elif f_idx == int(2.55 * fps):
+                cdp.eval_js("window.__FLIP_DEMO__.setSear(96.4); window.__FLIP_DEMO__.launch(0.94);")
+            elif f_idx == int(4.45 * fps):
+                # FLIP #3: LV.2 Osaka Okonomiyaki -> 3-spin dancing bonito -> sauce & mayo finish!
+                scene_caught = False
+                cdp.eval_js("window.__FLIP_DEMO__.start(2); window.__FLIP_DEMO__.setSear(91.0); window.__FLIP_DEMO__.setCharging(true, 0.84);")
+            elif f_idx == int(4.58 * fps):
+                cdp.eval_js("window.__FLIP_DEMO__.launch(0.84);")
+            elif f_idx == int(6.30 * fps):
+                # FLIP #4: LV.3 3-Tier Tower Pancake -> 3-layer separation -> 3-beat stack + FEVER!
+                scene_caught = False
+                cdp.eval_js("window.__FLIP_DEMO__.start(3); window.__FLIP_DEMO__.setSear(93.5); window.__FLIP_DEMO__.setCharging(true, 0.90);")
+            elif f_idx == int(6.42 * fps):
+                cdp.eval_js("window.__FLIP_DEMO__.launch(0.90);")
+            elif f_idx == int(7.80 * fps):
                 cdp.eval_js("window.__FLIP_DEMO__.forceFever();")
-            elif f_idx == int(8.40 * fps):
-                # Scene 3: LV.5 Chahan Mountain -> wok-toss scatter & gather -> S+ Stratosphere!
-                caught_s3 = False
-                cdp.eval_js("window.__FLIP_DEMO__.start(5); window.__FLIP_DEMO__.forceFever(); window.__FLIP_DEMO__.setSear(95.0); window.__FLIP_DEMO__.setCharging(true, 0.94);")
-            elif f_idx == int(9.10 * fps):
-                cdp.eval_js("window.__FLIP_DEMO__.launch(0.94);")
-            elif int(9.10 * fps) < f_idx < int(11.15 * fps) and not caught_s3:
-                st = cdp.eval_js("window.__FLIP_DEMO__.step(0.0001)")
-                if st and st["phase"] == "airborne" and st["foodVy"] < 0 and st["foodY"] < 0.56:
-                    caught_s3 = True
-                    cdp.eval_js("window.__FLIP_DEMO__.catchNow();")
-            elif f_idx == int(11.20 * fps):
+            elif f_idx == int(8.25 * fps):
+                # FLIP #5: LV.4 Omurice -> rainbow FEVER ceiling barrier bounce -> 3D ketchup zigzag!
+                scene_caught = False
+                cdp.eval_js("window.__FLIP_DEMO__.start(4); window.__FLIP_DEMO__.forceFever(); window.__FLIP_DEMO__.setSear(94.5); window.__FLIP_DEMO__.setCharging(true, 1.15);")
+            elif f_idx == int(8.38 * fps):
+                cdp.eval_js("window.__FLIP_DEMO__.launch(1.18);")
+            elif f_idx == int(9.95 * fps):
+                # FLIPS #6 & #7: LV.5 Chahan Mountain double rapid-fire wok-toss!
+                scene_caught = False
+                chahan_flip2_frame = -1
+                chahan_clear_frame = -1
+                cdp.eval_js("window.__FLIP_DEMO__.start(5); window.__FLIP_DEMO__.forceFever(); window.__FLIP_DEMO__.setSear(92.0); window.__FLIP_DEMO__.setCharging(true, 0.78);")
+            elif f_idx == int(10.05 * fps):
+                cdp.eval_js("window.__FLIP_DEMO__.launch(0.78);")
+            elif chahan_flip2_frame > 0 and f_idx == chahan_flip2_frame:
+                # FLIP #7: Immediate second high-spin Chahan wok-toss!
+                scene_caught = False
+                cdp.eval_js("window.__FLIP_DEMO__.setSear(96.2); window.__FLIP_DEMO__.launch(0.94);")
+                sfx_cues.append((t, "whoosh"))
+            elif chahan_clear_frame > 0 and f_idx == chahan_clear_frame:
                 cdp.eval_js("window.__FLIP_DEMO__.forceClearGod();")
+                sfx_cues.append((t, "stratosphere"))
+                impact_peaks.append(t)
 
-            cdp.eval_js(f"window.__FLIP_DEMO__.step({dt_sec:.6f});")
+            # Frame-accurate GOD CATCH trigger on descent for Flips #2 through #7!
+            if (
+                f_idx > int(2.60 * fps)
+                and not scene_caught
+                and last_st
+                and last_st.get("phase") == "airborne"
+                and last_st.get("foodVy", 0) < 0
+            ):
+                catch_y = 0.50
+                if t >= 9.95:
+                    catch_y = 0.68
+                elif t >= 8.25:
+                    catch_y = 0.60
+                elif t >= 6.30:
+                    catch_y = 0.72
+                elif t >= 4.45:
+                    catch_y = 0.52
+                if last_st.get("foodY", 9) <= catch_y:
+                    scene_caught = True
+                    cdp.eval_js("window.__FLIP_DEMO__.catchNow();")
+                    sfx_cues.append((t, "god_catch"))
+                    impact_peaks.append(t)
+                    if t >= 9.95 and chahan_flip2_frame < 0:
+                        chahan_flip2_frame = f_idx + int(0.24 * fps)
+                    elif chahan_flip2_frame > 0 and chahan_clear_frame < 0:
+                        chahan_clear_frame = f_idx + int(0.12 * fps)
+
+            last_st = cdp.eval_js(f"window.__FLIP_DEMO__.step({dt_sec:.6f});")
             res = cdp.call("Page.captureScreenshot", {"format": "jpeg", "quality": 93})
             raw_img = Image.open(io.BytesIO(base64.b64decode(res["data"]))).convert("RGB")
 
