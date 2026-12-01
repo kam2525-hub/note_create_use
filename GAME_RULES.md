@@ -33,3 +33,10 @@
 1. ゲーム本体：`games/dayXX-<slug>/index.html`（3Dの場合は `three.min.js` 同梱）
 2. Shorts 生成スクリプト＆メタデータ：`shorts/dayXX/generate_shorts.py`、`shorts/dayXX/youtube_metadata.txt`
 3. カタログ＆ポータル更新：[CATALOG.md](CATALOG.md)、[CATALOG.json](CATALOG.json)、[index.html](index.html)、[README.md](README.md)
+
+## 3. 試遊プレビュー最優先ルール（1ファイル完結HTML）
+
+- 新規ゲーム制作時は、**最初にユーザーがチャット／プレビュー画面で直接試遊できるように、ローカルサーバーを使わず1ファイルで完結する自己完結 `.html` アーティファクト（Three.js 等の依存ライブラリもすべてインライン同梱し、外部CDN・別ファイル参照ゼロ）を必ず作成する**。
+- サーバー起動（`localhost` や `.url.json` プレビュー）は使わず、単一 `.html` を開くだけでそのまま遊べる状態にしてユーザーに試遊してもらう。
+- ユーザーの試遊・調整フィードバックを反映したうえで、本番ファイル反映・コミット／プッシュ・Shorts 書き出しへ進む。
+

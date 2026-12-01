@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 17: CAN CRASH 3D（物理崩壊パズル）
+- ゲーム本体（印＆名称なしの純粋思考パズル・36種立体オブジェクト×全36ステージ昇格・シーソー重心＆反射壁＆スロープ＆¥98,000 NGワイン弁償オチ）: [games/day17-can-crash-3d/index.html](games/day17-can-crash-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.0s）: [shorts/day17/generate_shorts.py](shorts/day17/generate_shorts.py)
+- YouTube メタデータ: [shorts/day17/youtube_metadata.txt](shorts/day17/youtube_metadata.txt)
+
 ## Day 16: FLIP MASTER 3D（極限・フライパン限界返し）
 - ゲーム本体（エンドレス自動昇格・3ステップ実践チュートリアル・5大ドーパミン要素搭載）: [games/day16-flip-3d/index.html](games/day16-flip-3d/index.html)
 - Shorts 生成スクリプト（60fps・13.5s）: [shorts/day16/generate_shorts.py](shorts/day16/generate_shorts.py)
