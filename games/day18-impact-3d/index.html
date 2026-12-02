@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#fef3c7" />
-<title>IMPACT MASTER 3D｜リアル衝撃測定×極限寸止め瓦割り</title>
-<meta name="description" content="スマホをリアルにシェイク＆傾けて狙い、タップの衝撃威力(kgf/G)で3Dタワーを粉砕！一番下の卵・豆腐・100万円の茶碗の0.00mm手前で寸止めせよ！叩きすぎると大惨事！" />
+<meta name="theme-color" content="#1c1410" />
+<title>IMPACT MASTER 3D｜限界威力測定 ＆ 極限0.00mm寸止め瓦割り</title>
+<meta name="description" content="スマホを実際に振り下ろして最大何kgf出るか競う『限界威力測定モード』と、お宝の0.00mm手前でピタッと止める『極限寸止めモード』搭載の本格3D空手物理ゲーム！" />
 <link rel="icon" href="data:," />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
-    background: #f5ebd6; color: #1c1917;
+    background: #1a120d; color: #1c1917;
     font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif;
     touch-action: none;
   }
@@ -20,245 +20,242 @@
   #fx-canvas { z-index: 2; pointer-events: none; }
   .hidden { display: none !important; }
 
+  /* ===== AUTHENTIC 3D DOJO TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute; inset: 0; z-index: 35; pointer-events: auto;
+    background: radial-gradient(circle at 50% 38%, rgba(28,18,12,0.12) 0%, rgba(15,10,7,0.78) 85%);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    color: #fffbeb;
+  }
+  .title-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 8px;
+    position: relative;
+  }
+  .jp-kicker {
+    font-size: 12px; font-weight: 900; letter-spacing: 0.28em; color: #fde047;
+    background: rgba(28,25,23,0.82); border: 1.5px solid rgba(250,204,21,0.65);
+    padding: 4px 14px; border-radius: 999px; margin-bottom: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .game-logo {
+    font-size: clamp(36px, 10.5vw, 54px); font-weight: 900; line-height: 0.96;
+    letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 5px 0 #7f1d1d, 0 9px 24px rgba(0,0,0,0.85), -2px -2px 0 #1c1917, 2px -2px 0 #1c1917, -2px 2px 0 #1c1917, 2px 2px 0 #1c1917;
+  }
+  .game-logo span.accent { color: #facc15; }
+  .game-sub {
+    margin-top: 8px; font-size: 14px; font-weight: 900; letter-spacing: 0.08em;
+    color: #fef3c7; text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+  }
+  .hanko-stamp {
+    position: absolute; right: -10px; top: 22px; transform: rotate(13deg);
+    width: 46px; height: 46px; border: 3px solid #ef4444; border-radius: 8px;
+    color: #ef4444; background: rgba(255,251,235,0.92);
+    font-size: 15px; font-weight: 900; line-height: 1.05;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+
+  .mode-deck {
+    width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .mode-btn {
+    width: 100%; text-align: left; cursor: pointer;
+    border-radius: 18px; padding: 14px 16px;
+    border: 3px solid #1c1917; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mode-btn:active { transform: translateY(3px); }
+  .mode-btn.power {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff; box-shadow: 0 6px 0 #1c1917, 0 10px 24px rgba(0,0,0,0.5);
+    border-color: #fde047;
+  }
+  .mode-btn.stop {
+    background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+    color: #1c1917; box-shadow: 0 6px 0 #1c1917, 0 10px 24px rgba(0,0,0,0.45);
+  }
+  .mb-left { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+  .mb-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 10px; font-weight: 900; letter-spacing: 0.06em;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .mode-btn.power .mb-tag { background: #fde047; color: #1c1917; }
+  .mode-btn.stop .mb-tag { background: #1c1917; color: #fde047; }
+  .mb-title { font-size: 18px; font-weight: 900; line-height: 1.2; }
+  .mb-desc { font-size: 11.5px; font-weight: 800; opacity: 0.92; line-height: 1.3; }
+  .mb-rec {
+    margin-top: 2px; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums;
+  }
+  .mode-btn.power .mb-rec { color: #fef08a; }
+  .mode-btn.stop .mb-rec { color: #b45309; }
+  .mb-arrow {
+    font-size: 26px; font-weight: 900; flex-shrink: 0;
+  }
+
+  .tut-entry-btn {
+    width: 100%; height: 44px; border-radius: 12px; cursor: pointer;
+    background: rgba(28, 25, 23, 0.85); color: #fef3c7;
+    border: 2px solid rgba(254, 243, 199, 0.45);
+    font-size: 13px; font-weight: 900; letter-spacing: 0.04em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tut-entry-btn:active { transform: translateY(2px); }
+
+  /* ===== CLEAN MINIMAL IN-GAME HUD ===== */
   #ui {
     position: absolute; inset: 0; z-index: 10; pointer-events: none;
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
+  .top-hud { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-  /* ===== TOP HUD (DOJO WOODEN PLAQUE & IMPACT CONSOLE) ===== */
-  .top-bar { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; width: 100%; }
-  .nav-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%; }
-
-  .dojo-plaque {
+  .mode-pill {
     pointer-events: auto;
-    background: linear-gradient(180deg, #fffbeb, #fef3c7);
-    color: #1c1917;
-    border: 3px solid #1c1917; border-left: 9px solid #dc2626;
-    border-radius: 6px 14px 14px 6px;
-    padding: 5px 11px 6px 9px;
-    box-shadow: 0 4px 0 #1c1917;
-    min-width: 185px; max-width: 260px;
-    display: flex; flex-direction: column; gap: 2px;
+    background: rgba(255, 253, 245, 0.95); color: #1c1917;
+    border: 2.5px solid #1c1917; border-left: 8px solid #dc2626;
+    border-radius: 8px 12px 12px 8px; padding: 5px 11px;
+    box-shadow: 0 3px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 1px;
   }
-  .dojo-plaque.fever {
-    background: linear-gradient(135deg, #fef08a, #fb923c, #f43f5e);
-    border-left-color: #eab308;
-    box-shadow: 0 4px 0 #1c1917, 0 0 18px rgba(250, 204, 21, 0.85);
-  }
-  .plaque-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .lv-badge {
-    background: #1c1917; color: #fde047;
-    font-size: 10.5px; font-weight: 900; letter-spacing: 0.06em;
-    padding: 1px 7px; border-radius: 4px;
-  }
-  .lv-best { font-size: 10px; font-weight: 900; color: #92400e; }
-  .stage-title { font-size: 12.5px; font-weight: 900; color: #1c1917; display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+  .mode-pill.power-mode { border-left-color: #f59e0b; background: #1c1917; color: #ffffff; }
+  .mp-sub { font-size: 10px; font-weight: 900; color: #b45309; letter-spacing: 0.05em; }
+  .mode-pill.power-mode .mp-sub { color: #fde047; }
+  .mp-main { font-size: 13.5px; font-weight: 900; white-space: nowrap; }
 
-  .icon-bar { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-  .ico-btn {
-    height: 36px; min-width: 36px; padding: 0 9px; border-radius: 10px;
-    border: 2.5px solid #1c1917; background: #fffdf5; color: #1c1917;
-    box-shadow: 0 3px 0 #1c1917; font-size: 13px; font-weight: 900;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    cursor: pointer; transition: transform 0.08s, box-shadow 0.08s;
+  .nav-icons { pointer-events: auto; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .icon-btn {
+    height: 34px; min-width: 34px; padding: 0 7px; border-radius: 9px;
+    border: 2px solid #1c1917; background: rgba(255, 253, 245, 0.95); color: #1c1917;
+    box-shadow: 0 3px 0 #1c1917; font-size: 12px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+    white-space: nowrap;
   }
-  .ico-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
-  .ico-btn.sensor-on { background: #dcfce7; border-color: #15803d; color: #14532d; }
-  .ico-btn.sensor-wait { background: #fef08a; border-color: #b45309; color: #78350f; }
-  .ico-btn.tut-ico { background: #38bdf8; color: #0f172a; }
-  .ico-btn.muted { background: #e7e5e4; color: #78716c; }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
+  .icon-btn.live-sens { background: #dcfce7; border-color: #15803d; color: #14532d; font-size: 11px; }
 
-  /* Real Sensor Telemetry & Impact Target Console */
-  .hud-strip { display: flex; align-items: stretch; gap: 7px; width: 100%; max-width: 480px; }
-  .impact-console {
-    background: #1c1917; color: #ffffff; border: 2.5px solid #1c1917;
-    border-radius: 11px; padding: 5px 10px; box-shadow: 0 3px 0 rgba(28,25,23,0.45);
-    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  /* Single Clean Meter Bar (Adapts cleanly between STOP mode and MAX POWER mode!) */
+  .power-bar-card {
+    background: rgba(28, 25, 23, 0.90); color: #ffffff;
+    border: 2.5px solid #1c1917; border-radius: 14px; padding: 7px 12px;
+    box-shadow: 0 4px 0 rgba(28,25,23,0.35);
+    display: flex; align-items: center; gap: 12px;
   }
-  .ic-cell { display: flex; flex-direction: column; }
-  .ic-k { font-size: 8.5px; font-weight: 800; color: #a8a29e; letter-spacing: 0.06em; }
-  .ic-v { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; color: #fde047; }
-  .ic-v.aura { color: #38bdf8; }
-  .ic-v.aura.hot { color: #f43f5e; }
-
-  .gauge-card {
-    flex: 1; min-width: 145px; background: rgba(255, 253, 245, 0.95);
-    border: 2.5px solid #1c1917; border-radius: 11px; padding: 5px 9px;
-    box-shadow: 0 3px 0 #1c1917; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  .pb-num {
+    font-size: 22px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums;
+    min-width: 96px; line-height: 1;
   }
-  .gauge-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 900; color: #1c1917; }
-  .gauge-track {
-    height: 13px; border-radius: 5px; background: #292524; border: 1.5px solid #1c1917;
-    overflow: hidden; position: relative;
+  .pb-num small { font-size: 11px; color: #cbd5e1; margin-left: 2px; }
+  .pb-right { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .pb-labels { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 900; color: #e7e5e4; }
+  .pb-track {
+    height: 12px; border-radius: 999px; background: #090d16; border: 1.5px solid #44403c;
+    position: relative; overflow: hidden;
   }
   .zone-sweet {
     position: absolute; top: 0; bottom: 0;
-    background: rgba(34, 197, 94, 0.55); border-left: 2px solid #4ade80; border-right: 2px solid #fde047; z-index: 3;
+    background: rgba(34, 197, 94, 0.65); border-left: 2px solid #4ade80; z-index: 3;
   }
   .zone-god {
     position: absolute; top: 0; bottom: 0;
-    background: rgba(250, 204, 21, 0.85); z-index: 4;
+    background: #facc15; z-index: 4;
   }
   .zone-danger {
     position: absolute; top: 0; bottom: 0; right: 0;
-    background: repeating-linear-gradient(45deg, rgba(239,68,68,0.55), rgba(239,68,68,0.55) 5px, rgba(153,27,27,0.7) 5px, rgba(153,27,27,0.7) 10px);
-    border-left: 2px solid #ef4444; z-index: 3;
+    background: repeating-linear-gradient(45deg, rgba(239,68,68,0.65), rgba(239,68,68,0.65) 5px, rgba(127,29,29,0.8) 5px, rgba(127,29,29,0.8) 10px);
+    z-index: 3;
   }
-  .gauge-fill {
+  .pb-fill {
     height: 100%; width: 0%;
-    background: linear-gradient(90deg, #38bdf8 0%, #22c55e 60%, #facc15 82%, #ef4444 95%);
-    position: relative; z-index: 2;
+    background: linear-gradient(90deg, #38bdf8, #22c55e 60%, #facc15 85%, #ef4444 100%);
+    position: relative; z-index: 2; transition: width 0.05s ease-out;
   }
 
-  /* Real-World Reaction Live Oscilloscope + Pills */
-  .scope-bar {
+  /* Interactive Step-by-Step Tutorial Coach Card */
+  #tut-coach {
     pointer-events: auto;
-    display: flex; align-items: center; gap: 7px; width: 100%; max-width: 480px;
-    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
-    border: 2px solid #334155; border-radius: 10px; padding: 4px 8px;
-    box-shadow: 0 3px 0 rgba(15,23,42,0.4);
+    background: #fffbeb; color: #1c1917;
+    border: 3px solid #1c1917; border-top: 7px solid #0284c7;
+    border-radius: 14px; padding: 10px 12px;
+    box-shadow: 0 5px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 5px;
   }
-  .scope-bar.live { border-color: #22c55e; }
-  .scope-status {
-    display: flex; flex-direction: column; gap: 1px; min-width: 112px; flex-shrink: 0;
+  .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tc-step {
+    background: #0284c7; color: #ffffff; font-size: 10.5px; font-weight: 900;
+    padding: 2px 8px; border-radius: 999px;
   }
-  .scope-dot-row { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 900; color: #fde047; }
-  .scope-dot-row.live { color: #4ade80; }
-  .scope-sub { font-size: 9px; font-weight: 800; color: #cbd5e1; font-variant-numeric: tabular-nums; }
-  #scope-canvas {
-    flex: 1; height: 28px; width: 140px; border-radius: 5px;
-    background: #020617; border: 1px solid #1e293b; display: block;
+  .tc-close {
+    background: #e7e5e4; border: 1.5px solid #1c1917; border-radius: 999px;
+    padding: 2px 9px; font-size: 10px; font-weight: 900; cursor: pointer;
   }
-  .sens-btn {
-    background: #1e293b; color: #e2e8f0; border: 1.5px solid #475569;
-    border-radius: 6px; padding: 3px 6px; font-size: 9.5px; font-weight: 900;
-    cursor: pointer; flex-shrink: 0; white-space: nowrap;
-  }
-
-  .sensor-strip {
-    display: flex; align-items: center; gap: 5px; width: 100%; max-width: 480px;
-  }
-  .s-pill {
-    flex: 1; min-width: 0; background: rgba(28, 25, 23, 0.88); color: #f5f5f4;
-    border: 2px solid #44403c; border-radius: 8px; padding: 3px 6px;
-    font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 3px;
-    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
-  }
-  .s-pill.locked { border-color: #22c55e; background: rgba(20, 83, 45, 0.9); color: #bbf7d0; }
-  .s-pill.charged { border-color: #facc15; background: rgba(113, 63, 18, 0.92); color: #fef08a; }
-  .s-pill.warn { border-color: #ef4444; background: rgba(127, 29, 29, 0.92); color: #fecaca; }
-
-  /* Slim Tutorial Bar */
-  .tut-card {
-    pointer-events: auto; width: 100%; max-width: 480px;
-    background: rgba(255, 253, 245, 0.96); color: #1c1917;
-    border: 2.5px solid #1c1917; border-radius: 10px; padding: 5px 9px;
-    box-shadow: 0 3px 0 #1c1917;
-    display: flex; align-items: center; justify-content: space-between; gap: 7px;
-  }
-  .tut-badge {
-    font-size: 10px; font-weight: 900; background: #0284c7; color: #fff;
-    padding: 2px 7px; border-radius: 5px; border: 1.5px solid #1c1917; flex-shrink: 0;
-  }
-  .tut-text { font-size: 11px; font-weight: 900; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tut-skip {
-    border: 1.5px solid #1c1917; background: #fde047; color: #1c1917;
-    font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0;
-  }
+  .tc-body { font-size: 12.5px; font-weight: 900; line-height: 1.38; color: #1c1917; }
 
   /* Center Callout */
   #callout {
-    position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.6);
-    pointer-events: none; z-index: 15; text-align: center; opacity: 0;
-    transition: opacity 0.12s, transform 0.15s cubic-bezier(0.22, 1.35, 0.36, 1);
+    position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%) scale(0.6);
+    pointer-events: none; z-index: 20; text-align: center; opacity: 0;
+    transition: opacity 0.12s, transform 0.16s cubic-bezier(0.22, 1.35, 0.36, 1);
   }
   #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .call-main {
-    display: inline-block; font-size: clamp(23px, 6.6vw, 42px); font-weight: 900;
+    display: inline-block; font-size: clamp(25px, 7.2vw, 44px); font-weight: 900;
     color: #fde047;
     text-shadow: 0 4px 0 #1c1917, -2px -2px 0 #1c1917, 2px -2px 0 #1c1917, -2px 2px 0 #1c1917, 2px 2px 0 #1c1917;
-    letter-spacing: 0.02em; white-space: nowrap;
+    white-space: nowrap;
   }
   .call-main.bad { color: #fb7185; }
   .call-main.god { color: #fef08a; text-shadow: 0 4px 0 #1c1917, 0 0 22px #f59e0b, -2px -2px 0 #1c1917, 2px 2px 0 #1c1917; }
   .call-sub {
-    margin-top: 3px; font-size: 12px; font-weight: 900; color: #ffffff;
-    background: #1c1917; padding: 3px 12px; border-radius: 999px; display: inline-block;
+    margin-top: 4px; font-size: 12.5px; font-weight: 900; color: #ffffff;
+    background: rgba(28,25,23,0.92); padding: 4px 13px; border-radius: 999px; display: inline-block;
     border: 2px solid #fde047;
   }
 
-  /* Bottom Action Dock */
-  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-  .hint-pill {
-    background: rgba(28, 25, 23, 0.92); color: #fef3c7; font-size: 11px; font-weight: 900;
-    padding: 4px 12px; border-radius: 999px; border: 2px solid #fde047;
-    box-shadow: 0 3px 0 rgba(28,25,23,0.45); text-align: center; max-width: 100%;
+  /* Clean Bottom Action Prompt */
+  .bottom-hud {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 100%; max-width: 440px; margin: 0 auto;
   }
-  .hint-pill.danger { background: #dc2626; color: #ffffff; border-color: #fde047; }
-  .hint-pill.sweet { background: #16a34a; color: #ffffff; border-color: #bbf7d0; }
+  .action-prompt {
+    pointer-events: auto; cursor: pointer;
+    width: 100%; padding: 12px 16px; border-radius: 16px;
+    background: rgba(28, 25, 23, 0.88); color: #fef3c7;
+    border: 2.5px solid #fde047;
+    box-shadow: 0 4px 0 #1c1917;
+    text-align: center; font-size: 14px; font-weight: 900;
+    transition: transform 0.08s, background 0.15s;
+  }
+  .action-prompt.ready { background: linear-gradient(180deg, rgba(220,38,38,0.94), rgba(153,27,27,0.95)); color: #ffffff; }
+  .action-prompt sub-hint { display: block; font-size: 10.5px; color: #fde047; margin-top: 2px; font-weight: 800; }
 
-  .control-dock {
-    pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; max-width: 460px;
-  }
-  .shake-btn {
-    height: 60px; padding: 0 12px; border-radius: 15px;
-    border: 3px solid #1c1917; background: linear-gradient(180deg, #38bdf8, #0284c7);
-    color: #ffffff; font-size: 11.5px; font-weight: 900;
-    box-shadow: 0 5px 0 #1c1917; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
-    flex-shrink: 0;
-  }
-  .shake-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c1917; }
-
-  .strike-pad {
-    flex: 1; height: 60px; border-radius: 16px; padding: 0 10px;
-    border: 3.5px solid #1c1917;
-    background: linear-gradient(180deg, #ef4444, #b91c1c);
-    color: #ffffff; font-size: 15.5px; font-weight: 900; letter-spacing: 0.02em;
-    box-shadow: 0 5px 0 #1c1917, inset 0 2px 0 rgba(255,255,255,0.35);
-    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    line-height: 1.18; white-space: nowrap; overflow: hidden;
-  }
-  .strike-pad span.sub { font-size: 9.5px; font-weight: 800; color: #fde047; margin-top: 2px; }
-  .strike-pad:active, .strike-pad.charging {
-    transform: translateY(3px); box-shadow: 0 2px 0 #1c1917;
-    background: linear-gradient(180deg, #f97316, #dc2626);
-  }
-
-  /* Result / Start Modal Overlay */
+  /* Result Sheet Overlay */
   .overlay {
     position: absolute; inset: 0; z-index: 30; pointer-events: auto;
-    background: rgba(28, 25, 23, 0.42);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(15, 10, 7, 0.46);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   }
   .modal-card {
-    width: 100%; max-width: 390px;
+    width: 100%; max-width: 400px;
     background: #fffdf5; color: #1c1917;
-    border: 4px solid #1c1917; border-radius: 20px;
-    box-shadow: 0 10px 0 #1c1917; padding: 18px 18px 16px;
+    border: 3.5px solid #1c1917; border-radius: 22px;
+    box-shadow: 0 10px 0 #1c1917; padding: 16px 18px;
     text-align: center; display: flex; flex-direction: column; gap: 10px;
   }
   .modal-tag {
     align-self: center; background: #dc2626; color: #ffffff;
-    font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
-    border: 2px solid #1c1917; letter-spacing: 0.06em;
+    font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+    border: 2px solid #1c1917; letter-spacing: 0.05em;
   }
-  .modal-title { font-size: 24px; font-weight: 900; line-height: 1.18; letter-spacing: -0.01em; }
-  .modal-desc { font-size: 12.5px; font-weight: 800; color: #44403c; line-height: 1.45; }
-  .feature-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0;
-  }
-  .feat-box {
-    background: #fef3c7; border: 2px solid #1c1917; border-radius: 10px; padding: 7px 4px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-  }
-  .feat-ico { font-size: 18px; }
-  .feat-lbl { font-size: 10px; font-weight: 900; line-height: 1.2; }
-
+  .modal-title { font-size: 23px; font-weight: 900; line-height: 1.2; }
+  .modal-desc { font-size: 12px; font-weight: 800; color: #44403c; line-height: 1.4; }
   .res-metrics {
-    background: #1c1917; color: #ffffff; border-radius: 12px; padding: 10px 12px;
+    background: #1c1917; color: #ffffff; border-radius: 14px; padding: 10px 14px;
     display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left;
   }
   .rm-item { display: flex; flex-direction: column; }
@@ -267,13 +264,19 @@
   .rm-v.god { color: #4ade80; }
   .rm-v.bad { color: #fb7185; }
 
-  .primary-btn {
-    width: 100%; height: 52px; border-radius: 14px;
-    border: 3px solid #1c1917; background: linear-gradient(180deg, #facc15, #eab308);
-    color: #1c1917; font-size: 17px; font-weight: 900;
-    box-shadow: 0 5px 0 #1c1917; cursor: pointer;
+  .btn-row { display: flex; gap: 8px; }
+  .sec-btn {
+    height: 50px; padding: 0 14px; border-radius: 14px;
+    border: 3px solid #1c1917; background: #e7e5e4; color: #1c1917;
+    font-size: 13px; font-weight: 900; box-shadow: 0 4px 0 #1c1917; cursor: pointer;
   }
-  .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c1917; }
+  .primary-btn {
+    flex: 1; height: 50px; border-radius: 14px;
+    border: 3px solid #1c1917; background: linear-gradient(180deg, #facc15, #eab308);
+    color: #1c1917; font-size: 16.5px; font-weight: 900;
+    box-shadow: 0 4px 0 #1c1917; cursor: pointer;
+  }
+  .primary-btn:active, .sec-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c1917; }
 </style>
 </head>
 <body>
@@ -281,129 +284,121 @@
   <canvas id="gl-canvas"></canvas>
   <canvas id="fx-canvas"></canvas>
 
+  <!-- Authentic 3D Dojo Title Screen -->
+  <div id="title-screen">
+    <div class="title-hero">
+      <div class="jp-kicker">極限空手物理 × 実測Gセンサー</div>
+      <h1 class="game-logo">IMPACT<br><span class="accent">MASTER 3D</span></h1>
+      <div class="game-sub">〜リアル振り下ろし瓦割り道場〜</div>
+      <div class="hanko-stamp">押忍<br>実測</div>
+    </div>
+
+    <div class="mode-deck">
+      <button id="btn-mode-power" class="mode-btn power">
+        <div class="mb-left">
+          <span class="mb-tag">🔥 限界フルパワー測定</span>
+          <span class="mb-title">最大威力チャレンジ</span>
+          <span class="mb-desc">思いっきり振り下ろせ！何kgf・何十枚ぶち抜けるか限界記録を測定！</span>
+          <span id="title-best-power" class="mb-rec">👑 最高記録: --- kgf（0枚貫通）</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-stop" class="mode-btn stop">
+        <div class="mb-left">
+          <span class="mb-tag">🎯 精密コントロール</span>
+          <span class="mb-title">0.00mm 寸止め道場</span>
+          <span class="mb-desc">上の瓦だけ全粉砕し、一番下の卵や100万円茶碗の直前でピタッと止めろ！</span>
+          <span id="title-best-stop" class="mb-rec">🏆 到達段位: STAGE 1</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-tut" class="tut-entry-btn">🥋 はじめての道場入門（3ステップ練習）</button>
+    </div>
+  </div>
+
+  <!-- Center Impact Callout -->
   <div id="callout">
     <div id="call-main" class="call-main">⚡ GOD STOP 0.00mm!!</div>
     <br />
-    <div id="call-sub" class="call-sub">衝撃 148.5 kgf ・ 瓦10枚全粉砕！</div>
+    <div id="call-sub" class="call-sub">実測 110.5 kgf</div>
   </div>
 
-  <div id="ui">
-    <div class="top-bar">
-      <div class="nav-row">
-        <div id="plaque" class="dojo-plaque">
-          <div class="plaque-top">
-            <span id="lv-badge" class="lv-badge">STAGE 1</span>
-            <span id="lv-best" class="lv-best">BEST: LV.1</span>
-          </div>
-          <div class="stage-title">
-            <span id="stage-name">いぶし瓦5枚 × うずら卵</span>
-          </div>
+  <!-- Minimal Clean In-Game UI -->
+  <div id="ui" class="hidden">
+    <div class="top-hud">
+      <div class="top-row">
+        <div id="mode-pill" class="mode-pill">
+          <span id="mp-sub" class="mp-sub">STAGE 1 ・ 寸止め道場</span>
+          <span id="mp-main" class="mp-main">いぶし瓦5枚 × 🥚うずら卵</span>
         </div>
-        <div class="icon-bar">
-          <button id="btn-sensor" class="ico-btn sensor-wait" title="スマホのリアル傾き＆衝撃センサーON">📱 センサー連動</button>
-          <button id="btn-tut" class="ico-btn tut-ico" title="遊び方">？</button>
-          <button id="btn-sound" class="ico-btn" title="サウンド切替">🔊</button>
+        <div class="nav-icons">
+          <button id="btn-sens" class="icon-btn" title="振り下ろし感度">感度×1.0</button>
+          <button id="btn-tut" class="icon-btn" title="チュートリアル">？</button>
+          <button id="btn-sound" class="icon-btn" title="音切替">🔊</button>
+          <button id="btn-home" class="icon-btn" title="モード選択へ戻る">🏠</button>
         </div>
       </div>
 
-      <div class="hud-strip">
-        <div class="impact-console">
-          <div class="ic-cell">
-            <span class="ic-k">IMPACT</span>
-            <span id="hud-kgf" class="ic-v">0.0<small style="font-size:10px">kgf</small></span>
+      <div class="power-bar-card">
+        <div id="pb-num" class="pb-num">0.0<small>kgf</small></div>
+        <div class="pb-right">
+          <div class="pb-labels">
+            <span id="pb-left-lbl">適正: 80〜112 kgf</span>
+            <span id="pb-right-lbl">守: 🥚うずら卵</span>
           </div>
-          <div class="ic-cell">
-            <span class="ic-k">気合い倍率</span>
-            <span id="hud-aura" class="ic-v aura">×1.00</span>
-          </div>
-        </div>
-
-        <div class="gauge-card">
-          <div class="gauge-head">
-            <span id="target-range-lbl">適正威力: 85〜115 kgf</span>
-            <span id="protect-lbl" style="color:#dc2626">守: 🥚うずら卵</span>
-          </div>
-          <div class="gauge-track">
-            <div id="zone-sweet" class="zone-sweet" style="left:60%;width:22%"></div>
+          <div class="pb-track">
+            <div id="zone-sweet" class="zone-sweet" style="left:58%;width:24%"></div>
             <div id="zone-god" class="zone-god" style="left:77%;width:5%"></div>
             <div id="zone-danger" class="zone-danger" style="left:82%;width:18%"></div>
-            <div id="gauge-fill" class="gauge-fill"></div>
+            <div id="pb-fill" class="pb-fill"></div>
           </div>
         </div>
       </div>
 
-      <!-- Live 60fps Hardware Sensor Oscilloscope (100% Proof of Real Motion!) -->
-      <div id="scope-bar" class="scope-bar">
-        <div class="scope-status">
-          <div id="scope-dot" class="scope-dot-row">🟡 センサー待機中</div>
-          <div id="scope-sub" class="scope-sub">実測 0.00G / 0°/s</div>
+      <!-- Interactive 3-Step Tutorial Coach -->
+      <div id="tut-coach" class="hidden">
+        <div class="tc-head">
+          <span id="tc-step" class="tc-step">入門 STEP 1 / 3</span>
+          <button id="tc-close" class="tc-close">練習終了 ✕</button>
         </div>
-        <canvas id="scope-canvas" width="180" height="30"></canvas>
-        <button id="btn-sens" class="sens-btn" title="振り下ろし感度の切替">感度 ×1.0</button>
-      </div>
-
-      <div class="sensor-strip">
-        <div id="pill-shake" class="s-pill charged"><span>🙌振り下ろし</span><span id="val-shake">受付中!</span></div>
-        <div id="pill-tilt" class="s-pill locked"><span>📐傾き芯</span><span id="val-tilt">+0.0°🎯</span></div>
-        <div id="pill-tapg" class="s-pill"><span>💥実測ピーク</span><span id="val-tapg">0.00G</span></div>
-      </div>
-
-      <div id="tut-bar" class="tut-card">
-        <span id="tut-badge" class="tut-badge">実測物理</span>
-        <span id="tut-text" class="tut-text">スマホ本体を振り下ろすか、画面を上から下へ鋭くスワイプして寸止め！</span>
-        <button id="tut-skip" class="tut-skip">閉じる</button>
+        <div id="tc-body" class="tc-body">まずはスマホを軽く動かすか、画面を上から下へなぞって「拳が連動する」のを試してみよう！</div>
       </div>
     </div>
 
-    <div class="bottom-area">
-      <div id="hint-pill" class="hint-pill">🙌 スマホ本体を振り下ろす or 👇画面を下へ鋭くスワイプで撃ち込め！</div>
-      <div class="control-dock">
-        <button id="btn-shake" class="shake-btn">
-          <span>🙌 振り下ろし検知</span>
-          <span id="arm-sub" style="font-size:9px;color:#fde047">ON（本体を振るだけ）</span>
-        </button>
-        <button id="btn-strike" class="strike-pad">
-          <span>👇下スワイプ / 👊タップ撃破</span>
-          <span class="sub">自動ゲージ廃止！実測の速さ・衝撃G直結</span>
-        </button>
+    <div class="bottom-hud">
+      <div id="action-prompt" class="action-prompt ready">
+        <span id="prompt-main">🙌 スマホを振り下ろして撃破！</span>
+        <sub-hint id="prompt-sub">（画面を上から下へ鋭くスワイプしても撃ち込めます）</sub-hint>
       </div>
     </div>
   </div>
 
-  <!-- Start Modal -->
-  <div id="start-modal" class="overlay">
-    <div class="modal-card">
-      <span class="modal-tag">DAY 18 ・ 100%実測センサー物理</span>
-      <h1 class="modal-title">IMPACT MASTER 3D<br><span style="font-size:15px;color:#dc2626">〜リアル振り下ろし＆衝撃測定 瓦割り〜</span></h1>
-      <p class="modal-desc">自動ゲージ一切なし！<strong>スマホを実際に振り下ろす速さ（加速度G＋角速度）</strong>や<strong>叩いた衝撃・下フリック初速</strong>がそのまま3Dの拳の威力（kgf）に直結！お宝の <strong>0.00mm 手前</strong>で寸止めせよ！</p>
-      <div class="feature-grid">
-        <div class="feat-box"><span class="feat-ico">🙌</span><span class="feat-lbl">スマホ振り下ろしで<br>そのまま拳が激突！</span></div>
-        <div class="feat-box"><span class="feat-ico">📈</span><span class="feat-lbl">リアルタイムG波形で<br>本物の動きを可視化</span></div>
-        <div class="feat-box"><span class="feat-ico">💥</span><span class="feat-lbl">振りすぎると貫通！<br>0.00mmで寸止め！</span></div>
-      </div>
-      <button id="btn-start" class="primary-btn">📱 リアルGセンサーを許可して開始！</button>
-    </div>
-  </div>
-
-  <!-- Result Modal -->
+  <!-- Result Sheet -->
   <div id="result-modal" class="overlay hidden">
     <div class="modal-card">
-      <span id="res-tag" class="modal-tag">RANK S+ ・ 神寸止め成功！</span>
+      <span id="res-tag" class="modal-tag">RANK S+ ・ 神寸止め達成!!</span>
       <h2 id="res-title" class="modal-title">残り 0.04mm 寸止め！！</h2>
       <p id="res-desc" class="modal-desc">瓦5枚を完全粉砕し、うずら卵を無傷で守り抜いた！</p>
       <div class="res-metrics">
-        <div class="rm-item"><span class="rm-k">実測インパクト威力</span><span id="res-kgf" class="rm-v">112.4 kgf</span></div>
-        <div class="rm-item"><span class="rm-k">お宝までの残り距離</span><span id="res-gap" class="rm-v god">0.04 mm</span></div>
-        <div class="rm-item"><span class="rm-k">破壊枚数 / ノルマ</span><span id="res-broken" class="rm-v">5 / 5 枚</span></div>
-        <div class="rm-item"><span class="rm-k">トータルスコア</span><span id="res-score" class="rm-v">12,400</span></div>
+        <div class="rm-item"><span id="rm-k1" class="rm-k">実測インパクト威力</span><span id="res-kgf" class="rm-v">112.4 kgf</span></div>
+        <div class="rm-item"><span id="rm-k2" class="rm-k">お宝までの残り距離</span><span id="res-gap" class="rm-v god">0.04 mm</span></div>
+        <div class="rm-item"><span id="rm-k3" class="rm-k">粉砕枚数</span><span id="res-broken" class="rm-v">5 / 5 枚</span></div>
+        <div class="rm-item"><span id="rm-k4" class="rm-k">ベスト記録</span><span id="res-score" class="rm-v">STAGE 2</span></div>
       </div>
-      <button id="btn-next" class="primary-btn">次の試練へ進む ▶</button>
+      <div class="btn-row">
+        <button id="btn-res-home" class="sec-btn">モード切替</button>
+        <button id="btn-next" class="primary-btn">次の試練へ ▶</button>
+      </div>
     </div>
   </div>
 </div>
 <script src="./three.min.js"></script>
 <script>
-// ===== WEB AUDIO SYNTHESIZER (GENTLE ASMR VOLUME + MASTER LIMITER) =====
+// ===== DOPAMINE ASMR WEB AUDIO SYNTHESIZER (PENTATONIC KARATE CRACK + TAIKO + LIMITER) =====
+const PENTA_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+
 class SoundEngine {
   constructor() {
     this.ctx = null;
@@ -417,95 +412,120 @@ class SoundEngine {
       if (AC) {
         this.ctx = new AC();
         const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -16;
-        comp.knee.value = 12;
-        comp.ratio.value = 14;
+        comp.threshold.value = -14;
+        comp.knee.value = 10;
+        comp.ratio.value = 12;
         comp.attack.value = 0.002;
-        comp.release.value = 0.12;
+        comp.release.value = 0.10;
         const master = this.ctx.createGain();
-        master.gain.value = 0.22; // Soft, comfortable phone-speaker ceiling!
+        master.gain.value = 0.34;
         comp.connect(master).connect(this.ctx.destination);
         this.out = comp;
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
-  playShake(intensity = 1) {
+  playWhoosh() {
     if (this.muted || !this.ctx || !this.out) return;
     const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
+    const len = Math.floor(this.ctx.sampleRate * 0.11);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(650, t);
+    flt.frequency.exponentialRampToValueAtTime(180, t + 0.11);
+    flt.Q.value = 1.8;
     const g = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(160 + intensity * 60, t);
-    osc.frequency.exponentialRampToValueAtTime(260 + intensity * 90, t + 0.07);
-    g.gain.setValueAtTime(0.035, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-    osc.connect(g).connect(this.out);
-    osc.start(t); osc.stop(t + 0.08);
+    g.gain.setValueAtTime(0.14, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    src.connect(flt).connect(g).connect(this.out);
+    src.start(t);
   }
-  playLockOn() {
+  playStepChime() {
     if (this.muted || !this.ctx || !this.out) return;
     const t = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(740, t);
-    osc.frequency.setValueAtTime(980, t + 0.04);
-    g.gain.setValueAtTime(0.03, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-    osc.connect(g).connect(this.out);
-    osc.start(t); osc.stop(t + 0.1);
+    [659.25, 987.77].forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + i * 0.06);
+      g.gain.setValueAtTime(0.11, t + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.22);
+      o.connect(g).connect(this.out);
+      o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.24);
+    });
   }
   playLayerBreak(idx, total, matType) {
     if (this.muted || !this.ctx || !this.out) return;
     const nowMs = performance.now();
-    if (nowMs - this.lastBreakMs < 44) return; // Prevent simultaneous stacking!
+    if (nowMs - this.lastBreakMs < 34) return;
     this.lastBreakMs = nowMs;
 
     const t = this.ctx.currentTime;
-    const pitch = 1.0 + (idx / Math.max(1, total)) * 0.45;
-    // Soft crisp ASMR tap-click (no harsh loud white noise)
-    const bufLen = Math.floor(this.ctx.sampleRate * 0.035);
-    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buf;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    const baseFreq = matType === 'ice' ? 1650 : matType === 'wood' ? 580 : matType === 'choco' ? 760 : 920;
-    filter.frequency.setValueAtTime(baseFreq * pitch, t);
-    filter.Q.value = 3.0;
-    const ng = this.ctx.createGain();
-    ng.gain.setValueAtTime(0.08, t);
-    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.038);
-    noise.connect(filter).connect(ng).connect(this.out);
-    noise.start(t);
+    // 1) Crisp tactile ceramic/wood knock body ("パキッ / カァン！")
+    const knock = this.ctx.createOscillator();
+    const kg = this.ctx.createGain();
+    knock.type = 'triangle';
+    const startF = matType === 'ice' ? 820 : matType === 'wood' ? 460 : 560;
+    knock.frequency.setValueAtTime(startF * (1 + Math.min(0.8, idx * 0.035)), t);
+    knock.frequency.exponentialRampToValueAtTime(115, t + 0.048);
+    kg.gain.setValueAtTime(0.22, t);
+    kg.gain.exponentialRampToValueAtTime(0.001, t + 0.052);
+    knock.connect(kg).connect(this.out);
+    knock.start(t); knock.stop(t + 0.055);
 
-    const osc = this.ctx.createOscillator();
-    const og = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime((matType === 'ice' ? 920 : 230) * pitch, t);
-    osc.frequency.exponentialRampToValueAtTime(85, t + 0.045);
-    og.gain.setValueAtTime(0.075, t);
-    og.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
-    osc.connect(og).connect(this.out);
-    osc.start(t); osc.stop(t + 0.05);
+    // 2) Ascending Pentatonic Crystal Chime (pure brain-juice progression!)
+    const noteHz = PENTA_HZ[idx % PENTA_HZ.length] * (idx >= PENTA_HZ.length ? 1.5 : 1.0);
+    const ping = this.ctx.createOscillator();
+    const pg = this.ctx.createGain();
+    ping.type = 'sine';
+    ping.frequency.setValueAtTime(noteHz, t);
+    pg.gain.setValueAtTime(0.12, t);
+    pg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    ping.connect(pg).connect(this.out);
+    ping.start(t); ping.stop(t + 0.14);
+
+    // 3) Tiny crisp snap transient (14ms)
+    const sLen = Math.floor(this.ctx.sampleRate * 0.014);
+    const buf = this.ctx.createBuffer(1, sLen, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < sLen; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / sLen);
+    const snap = this.ctx.createBufferSource();
+    snap.buffer = buf;
+    const sg = this.ctx.createGain();
+    sg.gain.setValueAtTime(0.11, t);
+    snap.connect(sg).connect(this.out);
+    snap.start(t);
   }
   playGodStop(isGod) {
     if (this.muted || !this.ctx || !this.out) return;
     const t = this.ctx.currentTime;
-    const notes = isGod ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+    // Deep Taiko Stop + Shimmering Chord!
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(130, t);
+    sub.frequency.exponentialRampToValueAtTime(42, t + 0.28);
+    sg.gain.setValueAtTime(0.24, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+    sub.connect(sg).connect(this.out);
+    sub.start(t); sub.stop(t + 0.31);
+
+    const notes = isGod ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] : [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((f, i) => {
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(f, t + i * 0.055);
-      g.gain.setValueAtTime(0.06, t + i * 0.055);
-      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.32);
+      osc.frequency.setValueAtTime(f, t + i * 0.045);
+      g.gain.setValueAtTime(0.11, t + i * 0.045);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.42);
       osc.connect(g).connect(this.out);
-      osc.start(t + i * 0.055);
-      osc.stop(t + i * 0.055 + 0.34);
+      osc.start(t + i * 0.045);
+      osc.stop(t + i * 0.045 + 0.44);
     });
   }
   playWeakBounce() {
@@ -514,42 +534,41 @@ class SoundEngine {
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(190, t);
-    osc.frequency.linearRampToValueAtTime(105, t + 0.22);
-    g.gain.setValueAtTime(0.07, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(95, t + 0.24);
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
     osc.connect(g).connect(this.out);
-    osc.start(t); osc.stop(t + 0.25);
+    osc.start(t); osc.stop(t + 0.26);
   }
   playDisaster(kind) {
     if (this.muted || !this.ctx || !this.out) return;
     const t = this.ctx.currentTime;
-    const bufLen = Math.floor(this.ctx.sampleRate * 0.28);
+    const bufLen = Math.floor(this.ctx.sampleRate * 0.24);
     const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.25));
-    }
+    for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.24));
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     const flt = this.ctx.createBiquadFilter();
-    flt.type = 'lowpass';
-    flt.frequency.setValueAtTime((kind === 'ceramic' || kind === 'fishbowl') ? 1800 : 750, t);
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime((kind === 'ceramic' || kind === 'fishbowl') ? 1600 : 600, t);
+    flt.Q.value = 1.2;
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.11, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
     src.connect(flt).connect(g).connect(this.out);
     src.start(t);
 
     const boom = this.ctx.createOscillator();
     const bg = this.ctx.createGain();
     boom.type = 'sine';
-    boom.frequency.setValueAtTime(115, t);
-    boom.frequency.exponentialRampToValueAtTime(42, t + 0.26);
-    bg.gain.setValueAtTime(0.12, t);
-    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    boom.frequency.setValueAtTime(120, t);
+    boom.frequency.exponentialRampToValueAtTime(36, t + 0.28);
+    bg.gain.setValueAtTime(0.20, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
     boom.connect(bg).connect(this.out);
-    boom.start(t); boom.stop(t + 0.29);
+    boom.start(t); boom.stop(t + 0.31);
   }
 }
 
@@ -996,48 +1015,46 @@ function createKarateFist() {
   return root;
 }
 
-// ===== MAIN 3D ENGINE: 100% REAL PHONE SWING CHOP, TAP G-SHOCKWAVE, SWIPE VELOCITY & LIVE OSCILLOSCOPE =====
+// ===== MAIN 3D ENGINE V3: TITLE DOJO, MAX POWER RECORD MODE, 0.00mm STOP MODE & 3-STEP TUTORIAL =====
 (() => {
   const sfx = new SoundEngine();
   const glCanvas = document.getElementById('gl-canvas');
   const fxCanvas = document.getElementById('fx-canvas');
   const fxCtx = fxCanvas.getContext('2d');
-  const scopeCanvas = document.getElementById('scope-canvas');
-  const scopeCtx = scopeCanvas.getContext('2d');
 
-  // --- Three.js Scene Setup ---
+  // --- Three.js Scene ---
   const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf5e8cc);
-  scene.fog = new THREE.Fog(0xf5e8cc, 9, 24);
+  scene.background = new THREE.Color(0xf4e6c8);
+  scene.fog = new THREE.Fog(0xf4e6c8, 10, 28);
 
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 50);
+  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
   const baseCamPos = new THREE.Vector3(0, 3.6, 7.5);
   const baseLookAt = new THREE.Vector3(0, 1.6, 0);
   camera.position.copy(baseCamPos);
   camera.lookAt(baseLookAt);
 
-  scene.add(new THREE.AmbientLight(0xfff5e0, 0.78));
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
-  dirLight.position.set(3.5, 7.5, 4.5);
+  scene.add(new THREE.AmbientLight(0xfff5e0, 0.80));
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.96);
+  dirLight.position.set(3.8, 8.5, 4.8);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.set(1024, 1024);
   scene.add(dirLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.28);
-  rimLight.position.set(-4, 4, -3);
+  const rimLight = new THREE.DirectionalLight(0xfde047, 0.30);
+  rimLight.position.set(-4, 5, -3);
   scene.add(rimLight);
 
-  // --- Traditional Dojo Environment ---
+  // --- Dojo Environment ---
   const dojoGroup = new THREE.Group();
   scene.add(dojoGroup);
 
   const tatamiFloor = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 18),
+    new THREE.PlaneGeometry(22, 22),
     new THREE.MeshStandardMaterial({ map: getTatamiTex(), roughness: 0.85 })
   );
   tatamiFloor.rotation.x = -Math.PI / 2;
@@ -1045,89 +1062,104 @@ function createKarateFist() {
   dojoGroup.add(tatamiFloor);
 
   const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 9),
+    new THREE.PlaneGeometry(20, 12),
     new THREE.MeshStandardMaterial({ color: 0xfbf5e6, roughness: 0.9 })
   );
-  wall.position.set(0, 4.5, -3.6);
+  wall.position.set(0, 6.0, -3.8);
   dojoGroup.add(wall);
 
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.75 });
-  [-3.2, 0, 3.2].forEach((px) => {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, 9, 0.24), pillarMat);
-    p.position.set(px, 4.5, -3.5);
+  [-3.4, 0, 3.4].forEach((px) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.26, 12, 0.26), pillarMat);
+    p.position.set(px, 6.0, -3.7);
     dojoGroup.add(p);
   });
-  [-1.2, 1.8, 3.8].forEach((py) => {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(16, 0.14, 0.18), pillarMat);
-    beam.position.set(0, py + 1.5, -3.5);
+  [0.3, 3.3, 6.3].forEach((py) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(20, 0.15, 0.18), pillarMat);
+    beam.position.set(0, py, -3.7);
     dojoGroup.add(beam);
   });
 
-  // Hanging Dojo Red Lanterns — swing physically with real device acceleration!
+  // Hanging Red Dojo Lanterns
   const lanterns = [];
-  [-1.95, 1.95].forEach((lx) => {
+  [-2.05, 2.05].forEach((lx) => {
     const pivot = new THREE.Group();
-    pivot.position.set(lx, 4.55, -1.35);
+    pivot.position.set(lx, 4.85, -1.4);
     const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.65, 6), pillarMat);
     cord.position.y = -0.32;
     pivot.add(cord);
     const body = new THREE.Mesh(
-      new THREE.SphereGeometry(0.34, 18, 14),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55, emissive: 0x991b1b, emissiveIntensity: 0.28 })
+      new THREE.SphereGeometry(0.35, 18, 14),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.52, emissive: 0x991b1b, emissiveIntensity: 0.32 })
     );
-    body.scale.set(0.88, 1.25, 0.88);
-    body.position.y = -0.82;
+    body.scale.set(0.88, 1.26, 0.88);
+    body.position.y = -0.84;
     pivot.add(body);
     const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.08, 14),
       new THREE.MeshStandardMaterial({ color: 0x1c1917 }));
-    capTop.position.y = -0.42; pivot.add(capTop);
-    const capBot = capTop.clone(); capBot.position.y = -1.22; pivot.add(capBot);
+    capTop.position.y = -0.43; pivot.add(capTop);
+    const capBot = capTop.clone(); capBot.position.y = -1.25; pivot.add(capBot);
     dojoGroup.add(pivot);
     lanterns.push({ pivot, ang: 0, vel: 0 });
   });
 
+  // Drifting Sakura Petals (for atmospheric authentic Dojo feel!)
+  const petals = [];
+  const petalGeo = new THREE.PlaneGeometry(0.11, 0.075);
+  const petalMat = new THREE.MeshBasicMaterial({ color: 0xfbcfe8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+  for (let i = 0; i < 28; i++) {
+    const pm = new THREE.Mesh(petalGeo, petalMat);
+    pm.position.set((Math.random() - 0.5) * 8, Math.random() * 6 + 0.5, (Math.random() - 0.5) * 5);
+    scene.add(pm);
+    petals.push({
+      mesh: pm,
+      vx: -0.35 - Math.random() * 0.35,
+      vy: -0.45 - Math.random() * 0.35,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  // Wooden Support Stands
   const standMat = new THREE.MeshStandardMaterial({ map: getWoodTex(), roughness: 0.72 });
   const standH = 0.82;
-  [-1.12, 1.12].forEach((sx) => {
-    const block = new THREE.Mesh(new THREE.BoxGeometry(0.56, standH, 1.44), standMat);
-    block.position.set(sx, standH * 0.5, 0);
-    block.castShadow = true; block.receiveShadow = true;
-    dojoGroup.add(block);
-  });
-
-  const guideLine = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.018, 0.018, 4.2, 8),
-    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35 })
-  );
-  guideLine.position.set(0, 2.2, 0.68);
-  scene.add(guideLine);
+  const leftStand = new THREE.Mesh(new THREE.BoxGeometry(0.56, standH, 1.44), standMat);
+  const rightStand = new THREE.Mesh(new THREE.BoxGeometry(0.56, standH, 1.44), standMat);
+  leftStand.position.set(-1.12, standH * 0.5, 0);
+  rightStand.position.set(1.12, standH * 0.5, 0);
+  leftStand.castShadow = rightStand.castShadow = true;
+  leftStand.receiveShadow = rightStand.receiveShadow = true;
+  dojoGroup.add(leftStand, rightStand);
 
   const stageGroup = new THREE.Group();
   scene.add(stageGroup);
   const debrisList = [];
-  const sparkList = [];
   const shockRings = [];
 
   const fist = createKarateFist();
   scene.add(fist);
 
-  // --- Sensitivity Presets ---
-  const SENS_STEPS = [1.0, 1.45, 2.0, 0.7];
-  let sensIdx = 0;
+  // --- Saved Records ---
+  let bestStopLv = Number(localStorage.getItem('day18_best_lv') || 1);
+  let bestPowerKgf = Number(localStorage.getItem('day18_best_kgf') || 0);
+  let bestPowerTiles = Number(localStorage.getItem('day18_best_tiles') || 0);
 
-  // --- Game & Real Hardware Sensor State ---
-  let bestLv = Number(localStorage.getItem('day18_best_lv') || 1);
-  const waveHistory = new Array(90).fill(0).map(() => ({ g: 0, rot: 0 }));
+  const SENS_STEPS = [1.0, 1.4, 1.9, 0.7];
+  let sensIdx = 0;
+  let modalTimer = null;
 
   const state = {
+    mode: 'stop',          // 'power' | 'stop' | 'tutorial'
+    tutStep: 1,            // 1: move feel, 2: full smash, 3: 0.00mm stop
+    tutMoveAccum: 0,
     lv: 1,
-    score: 0,
     streak: 0,
     fever: false,
-    // 'start' | 'aim' | 'swing_capture' | 'tap_capture' | 'striking' | 'result'
-    phase: 'start',
+    // STRICT SINGLE-TRANSITION PHASES:
+    // 'title' | 'aim' | 'swing_capture' | 'tap_capture' | 'striking' | 'resolving' | 'result'
+    phase: 'title',
     stageReadyAt: 0,
-    handsFreeSwing: true,
+    calmAccumMs: 0,
+    swingArmed: false,     // Requires calm settle before a new phone swing can fire!
     sensitivity: 1.0,
     cfg: null,
     tiles: [],
@@ -1135,42 +1167,38 @@ function createKarateFist() {
     towerTopY: 2.0,
     fistRestY: 2.5,
 
-    // Real Hardware Telemetry
-    sensorPackets: 0,
+    // Hardware Sensor State
     sensorConnected: false,
-    sensorBlockedChecked: false,
+    sensorPackets: 0,
     gravLP: { x: 0, y: 0, z: 0, init: false },
     liveG: 0,
-    liveSignedY: 0,      // vertical / forward lift vs chop sign
-    liveRotDegS: 0,      // pitch/chop angular velocity deg/s
-    pitchLift: 0,        // -0.4 .. +0.85 world lift from phone pitch (beta)!
-    tiltDeg: 0,          // -25 .. +25 roll (gamma)
-    auraMult: 1.0,       // 1.00 .. 2.20 from pre-shake
-    peakMeasuredG: 0,
-    peakMeasuredRot: 0,
+    liveRotDegS: 0,
+    pitchLift: 0,
+    tiltDeg: 0,
 
-    // Active Swing Capture Window (175ms real chop integration)
+    // Capture Window
     swingStartMs: 0,
     swingPeakG: 0,
     swingPeakRot: 0,
 
-    // Active Pointer / Swipe Downward Chop / Real Tap Shockwave
+    // Pointer / Swipe
     ptrActive: false,
     ptrStartY: 0,
     ptrLastY: 0,
-    ptrStartT: 0,
     ptrLastT: 0,
-    ptrPeakVelPxMs: 0,   // real downward swipe velocity in px/ms!
+    ptrPeakVelPxMs: 0,
     ptrMaxDy: 0,
     ptrTouchForce: 0.35,
 
     // Strike Execution
     strikeKgf: 0,
-    strikeSourceLbl: '',
+    strikePeakG: 0,
     targetStopY: 2.0,
-    strikeOutcome: null,
+    strikeOutcome: null,   // 'power_done' | 'god' | 'clear' | 'weak' | 'overkill'
     brokenTarget: 0,
+    brokenActual: 0,
     gapMm: 0,
+    isNewRecord: false,
     slowMoTimer: 0,
     camShake: 0,
     splats: [],
@@ -1178,55 +1206,67 @@ function createKarateFist() {
     penaltyText: ''
   };
 
-  // --- UI Elements ---
+  // --- UI References ---
   const el = {
-    plaque: document.getElementById('plaque'),
-    lvBadge: document.getElementById('lv-badge'),
-    lvBest: document.getElementById('lv-best'),
-    stageName: document.getElementById('stage-name'),
-    btnSensor: document.getElementById('btn-sensor'),
+    titleScreen: document.getElementById('title-screen'),
+    btnModePower: document.getElementById('btn-mode-power'),
+    btnModeStop: document.getElementById('btn-mode-stop'),
+    btnModeTut: document.getElementById('btn-mode-tut'),
+    titleBestPower: document.getElementById('title-best-power'),
+    titleBestStop: document.getElementById('title-best-stop'),
+
+    ui: document.getElementById('ui'),
+    modePill: document.getElementById('mode-pill'),
+    mpSub: document.getElementById('mp-sub'),
+    mpMain: document.getElementById('mp-main'),
+    btnSens: document.getElementById('btn-sens'),
     btnTut: document.getElementById('btn-tut'),
     btnSound: document.getElementById('btn-sound'),
-    hudKgf: document.getElementById('hud-kgf'),
-    hudAura: document.getElementById('hud-aura'),
-    targetRange: document.getElementById('target-range-lbl'),
-    protectLbl: document.getElementById('protect-lbl'),
+    btnHome: document.getElementById('btn-home'),
+
+    pbNum: document.getElementById('pb-num'),
+    pbLeftLbl: document.getElementById('pb-left-lbl'),
+    pbRightLbl: document.getElementById('pb-right-lbl'),
     zoneSweet: document.getElementById('zone-sweet'),
     zoneGod: document.getElementById('zone-god'),
     zoneDanger: document.getElementById('zone-danger'),
-    gaugeFill: document.getElementById('gauge-fill'),
-    scopeBar: document.getElementById('scope-bar'),
-    scopeDot: document.getElementById('scope-dot'),
-    scopeSub: document.getElementById('scope-sub'),
-    btnSens: document.getElementById('btn-sens'),
-    pillShake: document.getElementById('pill-shake'),
-    valShake: document.getElementById('val-shake'),
-    pillTilt: document.getElementById('pill-tilt'),
-    valTilt: document.getElementById('val-tilt'),
-    pillTapG: document.getElementById('pill-tapg'),
-    valTapG: document.getElementById('val-tapg'),
-    tutBar: document.getElementById('tut-bar'),
-    tutText: document.getElementById('tut-text'),
-    tutSkip: document.getElementById('tut-skip'),
-    hintPill: document.getElementById('hint-pill'),
-    btnShake: document.getElementById('btn-shake'),
-    armSub: document.getElementById('arm-sub'),
-    btnStrike: document.getElementById('btn-strike'),
+    pbFill: document.getElementById('pb-fill'),
+
+    tutCoach: document.getElementById('tut-coach'),
+    tcStep: document.getElementById('tc-step'),
+    tcClose: document.getElementById('tc-close'),
+    tcBody: document.getElementById('tc-body'),
+
+    actionPrompt: document.getElementById('action-prompt'),
+    promptMain: document.getElementById('prompt-main'),
+    promptSub: document.getElementById('prompt-sub'),
+
     callout: document.getElementById('callout'),
     callMain: document.getElementById('call-main'),
     callSub: document.getElementById('call-sub'),
-    startModal: document.getElementById('start-modal'),
-    btnStart: document.getElementById('btn-start'),
+
     resModal: document.getElementById('result-modal'),
     resTag: document.getElementById('res-tag'),
     resTitle: document.getElementById('res-title'),
     resDesc: document.getElementById('res-desc'),
+    rmK1: document.getElementById('rm-k1'),
+    rmK2: document.getElementById('rm-k2'),
+    rmK3: document.getElementById('rm-k3'),
+    rmK4: document.getElementById('rm-k4'),
     resKgf: document.getElementById('res-kgf'),
     resGap: document.getElementById('res-gap'),
     resBroken: document.getElementById('res-broken'),
     resScore: document.getElementById('res-score'),
+    btnResHome: document.getElementById('btn-res-home'),
     btnNext: document.getElementById('btn-next')
   };
+
+  function refreshTitleRecords() {
+    el.titleBestPower.textContent = bestPowerKgf > 0
+      ? `👑 最高記録: ${bestPowerKgf.toFixed(1)} kgf（${bestPowerTiles}枚貫通）`
+      : '👑 最高記録: 未計測（フルスイングで挑戦！）';
+    el.titleBestStop.textContent = `🏆 到達段位: STAGE ${bestStopLv}`;
+  }
 
   function showCallout(mainTxt, subTxt, style = '') {
     el.callMain.textContent = mainTxt;
@@ -1234,55 +1274,161 @@ function createKarateFist() {
     el.callSub.textContent = subTxt;
     el.callout.classList.add('show');
     clearTimeout(showCallout._t);
-    showCallout._t = setTimeout(() => el.callout.classList.remove('show'), 1750);
+    showCallout._t = setTimeout(() => el.callout.classList.remove('show'), 1800);
   }
 
-  function loadStage(lv) {
-    state.lv = lv;
-    state.cfg = getStageConfig(lv);
-    state.phase = el.startModal.classList.contains('hidden') ? 'aim' : 'start';
-    state.stageReadyAt = performance.now() + 620; // prevents accidental button-tap carry-over
-    state.strikeKgf = 0;
+  function getPowerRankTitle(kgf) {
+    if (kgf >= 900) return '⚡ 拳神 (GOD)';
+    if (kgf >= 650) return '👹 鬼神 (SSS)';
+    if (kgf >= 450) return '🔥 人間凶器 (SS)';
+    if (kgf >= 280) return '🥋 師範代 (S)';
+    if (kgf >= 150) return '💥 黒帯 (A)';
+    return '🌱 見習い (B)';
+  }
+
+  // --- Build Stage for Any Mode ('power' | 'stop' | 'tutorial') ---
+  function setupBoard() {
+    clearTimeout(modalTimer);
+    el.resModal.classList.add('hidden');
+    el.callout.classList.remove('show');
     state.splats = [];
     state.screenCracks = [];
     state.penaltyText = '';
     state.ptrActive = false;
+    state.strikeKgf = 0;
+    state.brokenActual = 0;
+    state.swingArmed = false;
+    state.calmAccumMs = 0;
+    state.stageReadyAt = performance.now() + 750;
     fist.userData.bumpGroup.visible = false;
     fist.rotation.set(0, 0, 0);
 
     while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
     debrisList.length = 0;
+    state.tiles = [];
+    state.treasure = null;
 
+    if (state.mode === 'power') {
+      // MAX POWER CHALLENGE: 40-Layer Rainbow Mega Stack, NO fragile treasure!
+      const mats = ['kawara', 'wood', 'choco', 'ice', 'brick', 'obsidian'];
+      const count = 40;
+      const tileH = 0.145;
+      state.cfg = {
+        name: '無限40段メガ瓦タワー',
+        count, tileH,
+        minKgf: 0, maxKgf: 1000, ceilKgf: 1000
+      };
+      const baseY = standH + 0.05;
+      for (let i = 0; i < count; i++) {
+        const mType = mats[Math.floor((count - 1 - i) / 7) % mats.length];
+        const y = baseY + i * (tileH + 0.016) + tileH * 0.5;
+        const tile = createBreakableTile(mType, tileH);
+        tile.position.set(0, y, 0);
+        tile.userData.baseY = y;
+        stageGroup.add(tile);
+        state.tiles.push(tile);
+      }
+      state.towerTopY = baseY + count * (tileH + 0.016);
+      state.fistRestY = state.towerTopY + 0.48;
+
+      el.modePill.className = 'mode-pill power-mode';
+      el.mpSub.textContent = '🔥 最大威力チャレンジ';
+      el.mpMain.textContent = bestPowerKgf > 0 ? `自己ベスト: ${bestPowerKgf.toFixed(1)} kgf` : '全力で振り下ろせ！';
+      el.pbLeftLbl.textContent = 'フルパワー上限なし！';
+      el.pbRightLbl.textContent = '全40段タワー';
+      el.zoneSweet.classList.add('hidden');
+      el.zoneGod.classList.add('hidden');
+      el.zoneDanger.classList.add('hidden');
+      el.tutCoach.classList.add('hidden');
+      el.promptMain.textContent = '🔥 思いっきりスマホを振り下ろせ！！';
+      el.promptSub.textContent = '（または画面を上から下へ最速フリック！）';
+    } else if (state.mode === 'tutorial') {
+      el.modePill.className = 'mode-pill';
+      el.tutCoach.classList.remove('hidden');
+
+      if (state.tutStep === 1 || state.tutStep === 2) {
+        // Safe 5-tile practice stack (no fragile egg yet!)
+        const count = 5, tileH = 0.20;
+        state.cfg = {
+          name: '練習用・安全瓦5枚', tileType: 'kawara', count, tileH,
+          minKgf: 70, maxKgf: 9999, ceilKgf: 220
+        };
+        const baseY = standH + 0.06;
+        for (let i = 0; i < count; i++) {
+          const y = baseY + i * (tileH + 0.022) + tileH * 0.5;
+          const tile = createBreakableTile('kawara', tileH);
+          tile.position.set(0, y, 0);
+          tile.userData.baseY = y;
+          stageGroup.add(tile);
+          state.tiles.push(tile);
+        }
+        state.towerTopY = baseY + count * (tileH + 0.022);
+        state.fistRestY = state.towerTopY + 0.44;
+        el.zoneSweet.classList.add('hidden');
+        el.zoneGod.classList.add('hidden');
+        el.zoneDanger.classList.add('hidden');
+        el.mpSub.textContent = `🥋 道場入門 STEP ${state.tutStep}/3`;
+        el.mpMain.textContent = state.tutStep === 1 ? '拳のリアル連動チェック' : '思いっきり5枚割ってみよう！';
+        el.pbLeftLbl.textContent = state.tutStep === 1 ? 'スマホを少し動かしてみよう' : '70 kgf以上で5枚全粉砕！';
+        el.pbRightLbl.textContent = '安全練習台';
+        el.tcStep.textContent = `入門 STEP ${state.tutStep} / 3`;
+        el.tcBody.textContent = state.tutStep === 1
+          ? 'スマホを上下・左右に少し傾けるか、画面を軽く上下になぞってみよう！3Dの拳がリアルタイムに連動します。'
+          : 'いい感じ！次はスマホを鋭く振り下ろす（または画面を下へ素早くスワイプ）して、瓦5枚を一気に割ってみよう！';
+        el.promptMain.textContent = state.tutStep === 1 ? '👋 スマホを少し動かしてみよう' : '🙌 鋭く振り下ろして瓦5枚を粉砕！';
+        el.promptSub.textContent = '（画面の上から下へのスワイプでもOK）';
+      } else {
+        // Tutorial Step 3: Real 0.00mm Stop Practice with Quail Egg!
+        buildStopTower(1);
+        el.mpSub.textContent = '🥋 道場入門 STEP 3/3（仕上げ）';
+        el.tcStep.textContent = '入門 STEP 3 / 3';
+        el.tcBody.textContent = '最後は下に「🥚うずら卵」があります！強すぎると卵まで割れるので、緑〜黄色の適正ゾーン（80〜112 kgf）の強さで寸止めしよう！';
+      }
+    } else {
+      // STOP MASTER MODE (Stage 1..N)
+      el.tutCoach.classList.add('hidden');
+      buildStopTower(state.lv);
+    }
+
+    fist.position.set(0, state.fistRestY, 0);
+    frameTowerCamera();
+    el.pbNum.innerHTML = `0.0<small>kgf</small>`;
+    el.pbFill.style.width = '0%';
+    if (state.phase !== 'title') state.phase = 'aim';
+  }
+
+  function buildStopTower(lv) {
+    state.cfg = getStageConfig(lv);
     const tr = createTreasureObject(state.cfg.treasureType);
     tr.position.set(0, 0, 0);
     stageGroup.add(tr);
     state.treasure = tr;
 
-    state.tiles = [];
     const baseY = Math.max(standH + 0.04, tr.userData.topY + 0.14);
     for (let i = 0; i < state.cfg.count; i++) {
       const y = baseY + i * (state.cfg.tileH + 0.022) + state.cfg.tileH * 0.5;
       const tile = createBreakableTile(state.cfg.tileType, state.cfg.tileH);
       tile.position.set(0, y, 0);
-      tile.userData.index = i;
       tile.userData.baseY = y;
       stageGroup.add(tile);
       state.tiles.push(tile);
     }
     state.towerTopY = baseY + state.cfg.count * (state.cfg.tileH + 0.022);
     state.fistRestY = state.towerTopY + 0.44;
-    fist.position.set(0, state.fistRestY, 0);
 
-    camera.fov = 48;
-    camera.updateProjectionMatrix();
-    const totalH = state.fistRestY + 1.18;
-    baseCamPos.set(0, totalH * 0.66 + 1.05, Math.max(7.2, 5.4 + totalH * 0.92));
-    baseLookAt.set(0, totalH * 0.44 + 0.15, 0);
+    el.modePill.className = 'mode-pill';
+    el.mpSub.textContent = state.fever ? `🔥 FEVER ・ STAGE ${lv}` : `STAGE ${lv} ・ 寸止め道場`;
+    el.mpMain.textContent = state.cfg.name;
+    el.pbLeftLbl.textContent = `適正: ${state.cfg.minKgf}〜${state.cfg.maxKgf} kgf`;
+    el.pbRightLbl.textContent = `守: ${state.cfg.treasureLabel}`;
 
     const sweetLeft = (state.cfg.minKgf / state.cfg.ceilKgf) * 100;
     const dangerLeft = (state.cfg.maxKgf / state.cfg.ceilKgf) * 100;
     const sweetW = Math.max(4, dangerLeft - sweetLeft);
-    const godW = Math.max(2.5, sweetW * 0.24);
+    const godW = Math.max(2.5, sweetW * 0.25);
+    el.zoneSweet.classList.remove('hidden');
+    el.zoneGod.classList.remove('hidden');
+    el.zoneDanger.classList.remove('hidden');
     el.zoneSweet.style.left = sweetLeft.toFixed(1) + '%';
     el.zoneSweet.style.width = sweetW.toFixed(1) + '%';
     el.zoneGod.style.left = (dangerLeft - godW).toFixed(1) + '%';
@@ -1290,42 +1436,43 @@ function createKarateFist() {
     el.zoneDanger.style.left = dangerLeft.toFixed(1) + '%';
     el.zoneDanger.style.width = (100 - dangerLeft).toFixed(1) + '%';
 
-    el.lvBadge.textContent = state.fever ? `🔥 FEVER LV.${lv}` : `STAGE ${lv}`;
-    el.lvBest.textContent = `BEST: LV.${bestLv}`;
-    el.stageName.textContent = state.cfg.name;
-    el.plaque.classList.toggle('fever', state.fever);
-    el.targetRange.textContent = `適正: ${state.cfg.minKgf}〜${state.cfg.maxKgf} kgf`;
-    el.protectLbl.textContent = `守: ${state.cfg.treasureLabel}`;
-    el.gaugeFill.style.width = '0%';
-    el.hudKgf.innerHTML = `0.0<small style="font-size:10px">kgf</small>`;
+    el.promptMain.textContent = '🎯 緑〜金の強さで振り下ろして寸止め！';
+    el.promptSub.textContent = '（強すぎると下のお宝が粉砕！画面下スワイプでもOK）';
   }
 
-  // --- Convert Normalized Human Physical Effort (1.0 == Sweet Spot Center!) to Stage Kgf ---
-  function effortToStageKgf(effortNorm) {
+  function frameTowerCamera() {
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    if (state.mode === 'power') {
+      // Frame upper portion of the 40-layer mega tower; camera will dive down with the fist!
+      baseCamPos.set(0, state.fistRestY + 0.55, 8.2);
+      baseLookAt.set(0, state.fistRestY - 1.55, 0);
+    } else {
+      const totalH = state.fistRestY + 1.15;
+      baseCamPos.set(0, totalH * 0.66 + 1.05, Math.max(7.2, 5.4 + totalH * 0.92));
+      baseLookAt.set(0, totalH * 0.44 + 0.15, 0);
+    }
+  }
+
+  // --- Convert Physical Effort (1.0 = normal crisp chop) into Kgf ---
+  function computeKgfFromEffort(effortNorm) {
+    const scaled = effortNorm * state.sensitivity;
+    if (state.mode === 'power') {
+      // Non-linear explosive curve so hard swings can reach 300..1,200+ kgf!
+      const raw = Math.pow(Math.max(0.1, scaled), 1.38) * 195;
+      return Math.max(15, Math.round(raw * 10) / 10);
+    }
     const cfg = state.cfg;
-    const sweetCenter = (cfg.minKgf + cfg.maxKgf) * 0.5;
-    const alignMult = Math.abs(state.tiltDeg) <= 6.0 ? 1.06 : (Math.abs(state.tiltDeg) > 15 ? 0.80 : 1.0);
-    let kgf = effortNorm * sweetCenter * state.sensitivity * state.auraMult * alignMult;
-    if (state.fever && kgf >= cfg.minKgf * 0.78 && kgf <= cfg.maxKgf * 1.22) {
+    const sweetMid = (cfg.minKgf + cfg.maxKgf) * 0.5;
+    const targetRef = state.mode === 'tutorial' && state.tutStep === 2 ? 115 : sweetMid;
+    let kgf = scaled * targetRef;
+    if (state.fever && state.mode === 'stop' && kgf >= cfg.minKgf * 0.78 && kgf <= cfg.maxKgf * 1.2) {
       kgf = cfg.maxKgf - (cfg.maxKgf - cfg.minKgf) * 0.08;
     }
-    return Math.max(8, Math.round(kgf * 10) / 10);
+    return Math.max(10, Math.round(kgf * 10) / 10);
   }
 
-  function addAuraSpark(multBoost) {
-    state.auraMult = Math.min(2.2, state.auraMult + multBoost);
-    lanterns.forEach((l, idx) => { l.vel += (idx === 0 ? 1 : -1) * 0.09; });
-    const sp = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.065, 0),
-      new THREE.MeshBasicMaterial({ color: state.auraMult >= 1.5 ? 0xfacc15 : 0x38bdf8 })
-    );
-    const a = Math.random() * Math.PI * 2;
-    sp.position.set(fist.position.x + Math.cos(a) * 0.45, fist.position.y + 0.18, Math.sin(a) * 0.45);
-    scene.add(sp);
-    sparkList.push({ mesh: sp, vy: 2.0 + Math.random() * 1.4, life: 0.4 });
-  }
-
-  // --- REAL HARDWARE ACCELEROMETER + GYRO ENGINE ---
+  // --- Real Hardware Accelerometer & Gyroscope ---
   let listenersAttached = false;
   function attachSensorListeners() {
     if (listenersAttached) return;
@@ -1338,7 +1485,6 @@ function createKarateFist() {
         ly = ev.acceleration.y || 0;
         lz = ev.acceleration.z || 0;
       } else if (ev.accelerationIncludingGravity) {
-        // High-pass filter subtracting gravity so devices without pure `ev.acceleration` work 100%!
         const gx = ev.accelerationIncludingGravity.x || 0;
         const gy = ev.accelerationIncludingGravity.y || 0;
         const gz = ev.accelerationIncludingGravity.z || 0;
@@ -1363,65 +1509,48 @@ function createKarateFist() {
       state.sensorPackets++;
       if (!state.sensorConnected && (gForce > 0.02 || rotMag > 0.5 || state.sensorPackets > 3)) {
         state.sensorConnected = true;
-        el.btnSensor.textContent = '🟢 Gセンサー稼働中';
-        el.btnSensor.className = 'ico-btn sensor-on';
-        el.scopeBar.classList.add('live');
-        el.scopeDot.textContent = '🟢 実機Gセンサー直結!';
-        el.scopeDot.className = 'scope-dot-row live';
+        el.btnSens.classList.add('live-sens');
+        el.btnSens.textContent = `🟢感度×${state.sensitivity.toFixed(1)}`;
       }
 
       state.liveG = gForce;
-      state.liveSignedY = (ly - lz * 0.5) / 9.81;
       state.liveRotDegS = rotMag;
-      waveHistory.push({ g: Math.min(5.0, gForce), rot: Math.min(900, rotMag) });
-      if (waveHistory.length > 90) waveHistory.shift();
 
-      // Swing Dojo lanterns whenever phone physically accelerates!
       if (gForce > 0.35) {
-        lanterns.forEach((l, i) => { l.vel += (i ? -1 : 1) * Math.min(0.12, gForce * 0.022); });
+        lanterns.forEach((l, i) => { l.vel += (i ? -1 : 1) * Math.min(0.10, gForce * 0.02); });
       }
 
-      const now = performance.now();
+      // Tutorial Step 1: check gentle movement sync!
+      if (state.phase === 'aim' && state.mode === 'tutorial' && state.tutStep === 1) {
+        if (gForce > 0.25 || rotMag > 35) {
+          state.tutMoveAccum += gForce + rotMag / 120;
+          if (state.tutMoveAccum >= 2.2) advanceTutorialStep1();
+        }
+        return;
+      }
 
-      // 1) HANDS-FREE REAL PHONE DOWNWARD SWING CHOP!
-      if (state.phase === 'aim' && state.handsFreeSwing && now > state.stageReadyAt) {
-        // Light shakes (< 1.15G) build aura; real chop (> 1.22G or fast wrist snap > 210 deg/s + 0.85G) triggers real swing capture!
-        const isChopOnset = (gForce >= 1.22) || (rotMag >= 210 && gForce >= 0.82);
+      // Real Phone Downward Chop Trigger (ONLY when phase === 'aim' AND swingArmed === true!)
+      if (state.phase === 'aim' && state.swingArmed) {
+        const isChopOnset = (gForce >= 1.25) || (rotMag >= 220 && gForce >= 0.85);
         if (isChopOnset) {
           sfx.init();
           state.phase = 'swing_capture';
-          state.swingStartMs = now;
+          state.swingArmed = false;
+          state.swingStartMs = performance.now();
           state.swingPeakG = gForce;
           state.swingPeakRot = rotMag;
-          el.valShake.textContent = '振り検知!!';
-        } else if (gForce >= 0.52) {
-          addAuraSpark(0.025);
         }
-      } else if (state.phase === 'swing_capture') {
-        state.swingPeakG = Math.max(state.swingPeakG, gForce);
-        state.swingPeakRot = Math.max(state.swingPeakRot, rotMag);
-      } else if (state.phase === 'tap_capture') {
+      } else if (state.phase === 'swing_capture' || state.phase === 'tap_capture') {
         state.swingPeakG = Math.max(state.swingPeakG, gForce);
         state.swingPeakRot = Math.max(state.swingPeakRot, rotMag);
       }
     }, { passive: true });
 
     window.addEventListener('deviceorientation', (ev) => {
-      if (ev.gamma == null && ev.beta == null) return;
-      if (!state.sensorConnected) {
-        state.sensorConnected = true;
-        el.btnSensor.textContent = '🟢 Gセンサー稼働中';
-        el.btnSensor.className = 'ico-btn sensor-on';
-        el.scopeBar.classList.add('live');
-        el.scopeDot.textContent = '🟢 実機ジャイロ直結!';
-        el.scopeDot.className = 'scope-dot-row live';
-      }
       if (ev.gamma != null) {
-        const clampedRoll = Math.max(-25, Math.min(25, ev.gamma));
-        state.tiltDeg = state.tiltDeg * 0.65 + clampedRoll * 0.35;
+        state.tiltDeg = state.tiltDeg * 0.65 + Math.max(-22, Math.min(22, ev.gamma)) * 0.35;
       }
       if (ev.beta != null) {
-        // Phone upright (~65-90°) = cocked high! Phone tilted flat/down (~15-40°) = lowered!
         const normPitch = Math.max(-0.35, Math.min(0.85, (ev.beta - 45) / 55));
         state.pitchLift = state.pitchLift * 0.65 + normPitch * 0.35;
       }
@@ -1432,150 +1561,162 @@ function createKarateFist() {
     sfx.init();
     try {
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-        const p1 = await DeviceMotionEvent.requestPermission();
-        if (p1 === 'granted') {
-          el.scopeDot.textContent = '🟢 iOSモーション許可済';
-          el.scopeDot.className = 'scope-dot-row live';
-        }
+        await DeviceMotionEvent.requestPermission();
       }
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         await DeviceOrientationEvent.requestPermission();
       }
-    } catch (_) { /* ignore on desktop or iframe restriction */ }
+    } catch (_) { /* ignore on desktop / restricted iframe */ }
     attachSensorListeners();
-
-    // Honest diagnostic check after 1.1s: tell user clearly if iframe/device is blocking hardware G-sensor!
-    setTimeout(() => {
-      if (!state.sensorConnected) {
-        el.scopeDot.textContent = '🟠 枠内センサー制限中';
-        el.scopeSub.textContent = '👇画面の下スワイプ速度で実測中!';
-        el.btnSensor.textContent = '👇 スワイプ実測中';
-        el.tutText.textContent = 'プレビュー枠ではブラウザ制限のため「👇画面を上から下へ振るスワイプ速度」を100%実測反映中！（本番URL直開きで本体Gセンサー完全解禁）';
-      }
-    }, 1100);
   }
 
-  // --- REAL SCREEN DOWNWARD SWIPE VELOCITY & REAL TAP G-SHOCKWAVE (ZERO FAKE TIMERS!) ---
-  function onPointerDownStrike(e) {
+  function advanceTutorialStep1() {
+    if (state.tutStep !== 1) return;
+    state.tutStep = 2;
+    sfx.playStepChime();
+    showCallout('👏 ナイス連動！', 'STEP 2：次は鋭く振り下ろして瓦5枚を割ろう！');
+    setupBoard();
+  }
+
+  // --- Screen Downward Swipe & Tap Gesture ---
+  function onPointerDownStage(e) {
     if (state.phase !== 'aim') return;
     sfx.init();
     state.ptrActive = true;
     state.ptrStartY = e.clientY;
     state.ptrLastY = e.clientY;
-    state.ptrStartT = performance.now();
-    state.ptrLastT = state.ptrStartT;
+    state.ptrLastT = performance.now();
     state.ptrPeakVelPxMs = 0;
     state.ptrMaxDy = 0;
-
-    let f = 0.32;
+    state.swingPeakG = state.liveG;
+    state.swingPeakRot = state.liveRotDegS;
+    let f = 0.35;
     if (e.pressure && e.pressure > 0 && e.pressure !== 0.5) f = e.pressure;
     if (e.width && e.width > 16) f = Math.max(f, Math.min(1.0, e.width / 44));
     state.ptrTouchForce = f;
-    state.swingPeakG = state.liveG;
-    state.swingPeakRot = state.liveRotDegS;
-    el.btnStrike.classList.add('charging');
   }
 
   window.addEventListener('pointermove', (e) => {
-    const now = performance.now();
-    if (!state.sensorConnected && state.phase === 'aim' && !state.ptrActive) {
-      const normX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      state.tiltDeg = normX * 12;
-    }
     if (!state.ptrActive || state.phase !== 'aim') return;
-
+    const now = performance.now();
     const dt = Math.max(4, now - state.ptrLastT);
     const dyStep = e.clientY - state.ptrLastY;
     const totalDy = e.clientY - state.ptrStartY;
     state.ptrLastY = e.clientY;
     state.ptrLastT = now;
 
+    if (state.mode === 'tutorial' && state.tutStep === 1) {
+      state.pitchLift = Math.max(-0.35, Math.min(0.75, -totalDy / 140));
+      state.tutMoveAccum += Math.abs(dyStep) / 28;
+      if (state.tutMoveAccum >= 2.2) advanceTutorialStep1();
+      return;
+    }
+
     if (totalDy < 0) {
-      // Cocking finger UPWARD lifts the 3D Fist 1:1!
       state.pitchLift = Math.min(0.85, Math.abs(totalDy) / 140);
     } else {
       state.ptrMaxDy = Math.max(state.ptrMaxDy, totalDy);
-      const instVel = Math.max(0, dyStep / dt); // px/ms downward!
+      const instVel = Math.max(0, dyStep / dt);
       state.ptrPeakVelPxMs = Math.max(state.ptrPeakVelPxMs, instVel);
-
-      // Push real finger velocity into oscilloscope & live preview bar!
-      waveHistory.push({ g: Math.min(5.0, instVel * 1.25), rot: Math.min(900, instVel * 260) });
-      if (waveHistory.length > 90) waveHistory.shift();
-
-      // Move 3D fist downward 1:1 with finger before impact!
       state.pitchLift = Math.max(-0.35, -totalDy / 220);
-      const liveEffort = (state.ptrPeakVelPxMs / 1.85) + (state.liveG * 0.25);
-      const liveKgf = effortToStageKgf(liveEffort);
-      el.hudKgf.innerHTML = `${liveKgf.toFixed(1)}<small style="font-size:10px">kgf</small>`;
-      el.gaugeFill.style.width = Math.min(100, (liveKgf / state.cfg.ceilKgf) * 100).toFixed(1) + '%';
+
+      const liveEffort = (state.ptrPeakVelPxMs / 1.75) + (state.liveG * 0.22);
+      const liveKgf = computeKgfFromEffort(liveEffort);
+      el.pbNum.innerHTML = `${liveKgf.toFixed(1)}<small>kgf</small>`;
+      el.pbFill.style.width = Math.min(100, (liveKgf / state.cfg.ceilKgf) * 100).toFixed(1) + '%';
     }
   }, { passive: true });
 
-  function finishPointerGesture() {
+  function onPointerUpStage() {
     if (!state.ptrActive) return;
     state.ptrActive = false;
-    el.btnStrike.classList.remove('charging');
     if (state.phase !== 'aim') return;
+    if (state.mode === 'tutorial' && state.tutStep === 1) return;
 
     if (state.ptrMaxDy >= 22) {
-      // Real Downward Swipe Chop! Velocity (px/ms) + any real hardware G!
-      // ~1.75 px/ms == crisp medium flick (1.0 sweet spot), <1.1 == weak, >2.3 == overkill!
-      const velEffort = state.ptrPeakVelPxMs / 1.75 + state.swingPeakG * 0.22;
-      state.peakMeasuredG = Math.max(state.swingPeakG, state.ptrPeakVelPxMs * 1.35);
-      state.strikeSourceLbl = `下スワイプ速度 ${state.ptrPeakVelPxMs.toFixed(2)}px/ms`;
-      executeStrike(effortToStageKgf(velEffort));
-    } else {
-      // Pure Screen Tap! Capture 80ms post-tap hardware accelerometer shockwave G + touch radius/force!
+      const velEffort = (state.ptrPeakVelPxMs / 1.75) + (state.swingPeakG * 0.22);
+      state.strikePeakG = Math.max(state.swingPeakG, state.ptrPeakVelPxMs * 1.3);
+      executeStrike(computeKgfFromEffort(velEffort));
+    } else if ( performance.now() > state.stageReadyAt ) {
       state.phase = 'tap_capture';
       state.swingStartMs = performance.now();
     }
   }
+  window.addEventListener('pointerup', onPointerUpStage);
+  window.addEventListener('pointercancel', onPointerUpStage);
 
-  window.addEventListener('pointerup', finishPointerGesture);
-  window.addEventListener('pointercancel', finishPointerGesture);
-
-  // --- Strike Physics & Shatter Resolution ---
+  // --- Execute Strike (Single Lock Guaranteed!) ---
   function executeStrike(kgf) {
+    if (state.phase === 'striking' || state.phase === 'resolving' || state.phase === 'result') return;
     state.phase = 'striking';
+    state.swingArmed = false;
     state.strikeKgf = kgf;
     state.pitchLift = 0;
-    el.tutBar.classList.add('hidden');
+    sfx.playWhoosh();
 
     const cfg = state.cfg;
-    const treasureTop = state.treasure.userData.topY;
-    const bottomTileBottomY = state.tiles[0].userData.baseY - cfg.tileH * 0.5;
-    const safeGapWorld = bottomTileBottomY - treasureTop;
 
-    if (kgf < cfg.minKgf) {
-      const frac = Math.max(0, (kgf - cfg.minKgf * 0.20) / (cfg.minKgf * 0.80));
-      const breakCount = Math.min(cfg.count - 1, Math.floor(frac * cfg.count));
-      const stopTileIdx = cfg.count - 1 - breakCount;
-      state.targetStopY = state.tiles[stopTileIdx].userData.baseY + cfg.tileH * 0.52;
-      state.strikeOutcome = 'weak';
-      state.brokenTarget = breakCount;
-    } else if (kgf <= cfg.maxKgf) {
-      const zoneProgress = (kgf - cfg.minKgf) / Math.max(1, cfg.maxKgf - cfg.minKgf);
-      const mmRemaining = Math.max(0.00, (1 - zoneProgress) * 12.5);
-      state.gapMm = Math.round(mmRemaining * 100) / 100;
-      state.targetStopY = treasureTop + 0.02 + (1 - zoneProgress) * safeGapWorld;
-      state.strikeOutcome = state.gapMm <= 2.20 ? 'god' : 'clear';
-      state.brokenTarget = cfg.count;
+    if (state.mode === 'power') {
+      // Break 1 to 40 tiles proportional to kgf (40 tiles @ ~880+ kgf!)
+      const bCount = Math.max(1, Math.min(cfg.count, Math.floor(kgf / 22)));
+      state.brokenTarget = bCount;
+      state.strikeOutcome = 'power_done';
+      if (bCount >= cfg.count) {
+        state.targetStopY = standH + 0.08;
+      } else {
+        const stopIdx = cfg.count - 1 - bCount;
+        state.targetStopY = state.tiles[stopIdx].userData.baseY + cfg.tileH * 0.52;
+      }
+    } else if (state.mode === 'tutorial' && state.tutStep === 2) {
+      if (kgf >= cfg.minKgf) {
+        state.brokenTarget = cfg.count;
+        state.targetStopY = standH + 0.12;
+        state.strikeOutcome = 'clear';
+        state.gapMm = 0;
+      } else {
+        const bCount = Math.max(1, Math.floor((kgf / cfg.minKgf) * (cfg.count - 1)));
+        state.brokenTarget = bCount;
+        state.targetStopY = state.tiles[cfg.count - 1 - bCount].userData.baseY + cfg.tileH * 0.52;
+        state.strikeOutcome = 'weak';
+      }
     } else {
-      state.gapMm = 0;
-      state.targetStopY = 0.08;
-      state.strikeOutcome = 'overkill';
-      state.brokenTarget = cfg.count;
+      // STOP MASTER (or Tutorial Step 3)
+      const treasureTop = state.treasure.userData.topY;
+      const bottomTileBottomY = state.tiles[0].userData.baseY - cfg.tileH * 0.5;
+      const safeGapWorld = bottomTileBottomY - treasureTop;
+
+      if (kgf < cfg.minKgf) {
+        const frac = Math.max(0, (kgf - cfg.minKgf * 0.20) / (cfg.minKgf * 0.80));
+        const bCount = Math.min(cfg.count - 1, Math.floor(frac * cfg.count));
+        const stopIdx = cfg.count - 1 - bCount;
+        state.targetStopY = state.tiles[stopIdx].userData.baseY + cfg.tileH * 0.52;
+        state.strikeOutcome = 'weak';
+        state.brokenTarget = bCount;
+      } else if (kgf <= cfg.maxKgf) {
+        const zoneProgress = (kgf - cfg.minKgf) / Math.max(1, cfg.maxKgf - cfg.minKgf);
+        const mmRemaining = Math.max(0.00, (1 - zoneProgress) * 12.5);
+        state.gapMm = Math.round(mmRemaining * 100) / 100;
+        state.targetStopY = treasureTop + 0.02 + (1 - zoneProgress) * safeGapWorld;
+        state.strikeOutcome = state.gapMm <= 2.20 ? 'god' : 'clear';
+        state.brokenTarget = cfg.count;
+      } else {
+        state.gapMm = 0;
+        state.targetStopY = 0.08;
+        state.strikeOutcome = 'overkill';
+        state.brokenTarget = cfg.count;
+      }
     }
 
-    el.hudKgf.innerHTML = `${kgf.toFixed(1)}<small style="font-size:10px">kgf</small>`;
-    el.gaugeFill.style.width = Math.min(100, (kgf / cfg.ceilKgf) * 100).toFixed(1) + '%';
+    el.pbNum.innerHTML = `${kgf.toFixed(1)}<small>kgf</small>`;
+    el.pbFill.style.width = Math.min(100, (kgf / cfg.ceilKgf) * 100).toFixed(1) + '%';
   }
 
   function breakTileMesh(tile, orderIdx) {
     if (tile.userData.broken) return;
     tile.userData.broken = true;
+    state.brokenActual++;
     sfx.playLayerBreak(orderIdx, state.cfg.count, tile.userData.type);
-    state.camShake = Math.min(0.24, state.camShake + 0.045);
+    state.camShake = Math.min(0.22, state.camShake + 0.035);
 
     ['left', 'right'].forEach((k, idx) => {
       const half = tile.userData[k];
@@ -1586,8 +1727,8 @@ function createKarateFist() {
       half.position.copy(worldPos);
       debrisList.push({
         mesh: half,
-        vx: dir * (2.6 + Math.random() * 2.2),
-        vy: 1.6 + Math.random() * 2.0,
+        vx: dir * (2.8 + Math.random() * 2.4),
+        vy: 1.5 + Math.random() * 2.2,
         vz: (Math.random() - 0.5) * 2.2,
         rx: (Math.random() - 0.5) * 8,
         rz: -dir * (4.5 + Math.random() * 5)
@@ -1599,8 +1740,8 @@ function createKarateFist() {
     const cfg = state.cfg;
     sfx.playDisaster(cfg.treasureType);
     if (navigator.vibrate) navigator.vibrate([70, 30, 120]);
-    state.camShake = 0.55;
-    state.treasure.visible = false;
+    state.camShake = 0.52;
+    if (state.treasure) state.treasure.visible = false;
 
     for (let i = 0; i < 22; i++) {
       const sh = new THREE.Mesh(
@@ -1613,11 +1754,8 @@ function createKarateFist() {
       const spd = 2.5 + Math.random() * 5.5;
       debrisList.push({
         mesh: sh,
-        vx: Math.cos(a) * spd,
-        vy: 2.2 + Math.random() * 4.8,
-        vz: Math.sin(a) * spd + 1.8,
-        rx: Math.random() * 12,
-        rz: Math.random() * 12
+        vx: Math.cos(a) * spd, vy: 2.2 + Math.random() * 4.8, vz: Math.sin(a) * spd + 1.8,
+        rx: Math.random() * 12, rz: Math.random() * 12
       });
     }
 
@@ -1636,15 +1774,14 @@ function createKarateFist() {
       });
     }
     const cx = w * 0.5, cy = h * 0.48;
-    for (let c = 0; c < 9; c++) {
-      const baseA = (c / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+    for (let c = 0; c < 8; c++) {
+      const baseA = (c / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
       const pts = [{ x: cx, y: cy }];
       let px = cx, py = cy;
       for (let s = 1; s <= 5; s++) {
         const len = (35 + Math.random() * 55) * (w / 420);
         const a = baseA + (Math.random() - 0.5) * 0.42;
-        px += Math.cos(a) * len;
-        py += Math.sin(a) * len;
+        px += Math.cos(a) * len; py += Math.sin(a) * len;
         pts.push({ x: px, y: py });
       }
       state.screenCracks.push(pts);
@@ -1652,16 +1789,72 @@ function createKarateFist() {
     state.penaltyText = cfg.penaltyBill || '';
   }
 
+  // --- Finish Strike (STRICTLY EXECUTES ONCE PER STRIKE!) ---
   function finishStrike() {
+    if (state.phase !== 'striking') return;
+    state.phase = 'resolving'; // <-- Locks out duplicate calls 100%!
+    clearTimeout(modalTimer);
+
     const out = state.strikeOutcome;
     const cfg = state.cfg;
-    const srcNote = state.strikeSourceLbl ? ` [${state.strikeSourceLbl}]` : '';
 
+    // Tutorial Step 2 Transition
+    if (state.mode === 'tutorial' && state.tutStep === 2) {
+      if (out === 'clear') {
+        sfx.playGodStop(true);
+        showCallout(`💥 ${state.strikeKgf.toFixed(1)} kgf 粉砕!!`, 'STEP 3：最後は卵の手前で寸止めしてみよう！', 'god');
+        modalTimer = setTimeout(() => {
+          state.tutStep = 3;
+          setupBoard();
+        }, 1450);
+      } else {
+        sfx.playWeakBounce();
+        fist.userData.bumpGroup.visible = true;
+        showCallout('もう少し鋭く振ろう！', `${state.strikeKgf.toFixed(1)} kgf（70 kgf以上で突破！）`, 'bad');
+        modalTimer = setTimeout(() => setupBoard(), 1300);
+      }
+      return;
+    }
+
+    // MAX POWER CHALLENGE RESOLUTION
+    if (state.mode === 'power') {
+      const isNew = state.strikeKgf > bestPowerKgf;
+      state.isNewRecord = isNew;
+      if (isNew) {
+        bestPowerKgf = state.strikeKgf;
+        bestPowerTiles = Math.max(bestPowerTiles, state.brokenTarget);
+        localStorage.setItem('day18_best_kgf', String(bestPowerKgf));
+        localStorage.setItem('day18_best_tiles', String(bestPowerTiles));
+        refreshTitleRecords();
+      }
+      sfx.playGodStop(state.strikeKgf >= 300 || isNew);
+      if (navigator.vibrate) navigator.vibrate([40, 30, 80]);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.22, 0.45, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, state.targetStopY, 0);
+      stageGroup.add(ring);
+      shockRings.push({ mesh: ring, scale: 1, alpha: 0.95 });
+
+      const rankLbl = getPowerRankTitle(state.strikeKgf);
+      showCallout(
+        isNew ? `👑 NEW RECORD ${state.strikeKgf.toFixed(1)}kgf!!` : `🔥 威力 ${state.strikeKgf.toFixed(1)} kgf!!`,
+        `${state.brokenTarget}枚ぶち抜き！ ランク：${rankLbl}`,
+        'god'
+      );
+      modalTimer = setTimeout(() => openPowerResultModal(), 1250);
+      return;
+    }
+
+    // STOP MASTER & TUTORIAL STEP 3 RESOLUTION
     if (out === 'god' || out === 'clear') {
       const isGod = out === 'god';
       sfx.playGodStop(isGod);
       if (navigator.vibrate) navigator.vibrate(isGod ? [30, 40, 60] : 35);
-      state.slowMoTimer = isGod ? 0.55 : 0.22;
+      state.slowMoTimer = isGod ? 0.52 : 0.20;
 
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(0.18, 0.34, 32),
@@ -1672,128 +1865,180 @@ function createKarateFist() {
       stageGroup.add(ring);
       shockRings.push({ mesh: ring, scale: 1, alpha: 0.95 });
 
-      state.streak++;
-      if (state.streak >= 2) state.fever = true;
-
-      const pts = Math.round((isGod ? 3000 : 1200) * state.auraMult + (15 - state.gapMm) * 180);
-      state.score += pts;
-      if (state.lv >= bestLv) {
-        bestLv = state.lv + 1;
-        localStorage.setItem('day18_best_lv', String(bestLv));
+      if (state.mode === 'stop') {
+        state.streak++;
+        if (state.streak >= 2) state.fever = true;
+        if (state.lv >= bestStopLv) {
+          bestStopLv = state.lv + 1;
+          localStorage.setItem('day18_best_lv', String(bestStopLv));
+          refreshTitleRecords();
+        }
       }
 
       showCallout(
         isGod ? `⚡ GOD STOP ${state.gapMm.toFixed(2)}mm!!` : `✨ 寸止め成功 ${state.gapMm.toFixed(2)}mm!`,
-        `実測 ${state.strikeKgf.toFixed(1)} kgf${srcNote}`,
+        `実測 ${state.strikeKgf.toFixed(1)} kgf ・ ${cfg.count}枚全粉砕！`,
         isGod ? 'god' : ''
       );
       baseCamPos.set(0, state.targetStopY + 0.85, 3.85);
       baseLookAt.set(0, state.targetStopY - 0.10, 0);
 
-      setTimeout(() => openResultModal(true, isGod), isGod ? 1450 : 1150);
+      modalTimer = setTimeout(() => openStopResultModal(true, isGod), isGod ? 1400 : 1150);
     } else if (out === 'weak') {
       sfx.playWeakBounce();
       state.streak = 0; state.fever = false;
       fist.userData.bumpGroup.visible = true;
-      showCallout(
-        '💥 威力不足！拳ジンジン…!!',
-        `実測 ${state.strikeKgf.toFixed(1)} kgf（${state.brokenTarget}/${cfg.count}枚）${srcNote}`,
-        'bad'
-      );
-      setTimeout(() => openResultModal(false, false), 1300);
+      showCallout('💥 威力不足！拳ジンジン…!!', `${state.strikeKgf.toFixed(1)} kgf（${state.brokenTarget}/${cfg.count}枚）`, 'bad');
+      modalTimer = setTimeout(() => openStopResultModal(false, false), 1250);
     } else {
       triggerDisasterFX();
       state.streak = 0; state.fever = false;
-      showCallout(
-        '💀 振りすぎ大惨事!!',
-        `${cfg.failMsg} (${state.strikeKgf.toFixed(1)} kgf)`,
-        'bad'
-      );
-      setTimeout(() => openResultModal(false, false), 1600);
+      showCallout('💀 振りすぎ大惨事!!', cfg.failMsg, 'bad');
+      modalTimer = setTimeout(() => openStopResultModal(false, false), 1500);
     }
   }
 
-  function openResultModal(cleared, isGod) {
+  function openPowerResultModal() {
+    state.phase = 'result';
+    el.resModal.classList.remove('hidden');
+    const rankLbl = getPowerRankTitle(state.strikeKgf);
+    el.resTag.textContent = state.isNewRecord ? '👑 自己ベスト更新!!' : `測定完了 ・ ${rankLbl}`;
+    el.resTag.style.background = state.isNewRecord ? '#eab308' : '#dc2626';
+    el.resTitle.textContent = `${state.strikeKgf.toFixed(1)} kgf 記録!!`;
+    el.resDesc.textContent = `40段メガ瓦のうち ${state.brokenTarget} 枚を一撃貫通！さらに速く鋭く振り抜いて記録更新を狙え！`;
+
+    el.rmK1.textContent = '今回の最大威力';
+    el.resKgf.textContent = `${state.strikeKgf.toFixed(1)} kgf`;
+    el.rmK2.textContent = '戦闘力ランク';
+    el.resGap.textContent = rankLbl;
+    el.resGap.className = 'rm-v god';
+    el.rmK3.textContent = 'ぶち抜き枚数';
+    el.resBroken.textContent = `${state.brokenTarget} / 40 枚`;
+    el.rmK4.textContent = '歴代最高記録';
+    el.resScore.textContent = `${bestPowerKgf.toFixed(1)} kgf`;
+
+    el.btnNext.textContent = '🔥 もう一発フルスイング計測 ↻';
+    el.btnNext.onclick = () => setupBoard();
+  }
+
+  function openStopResultModal(cleared, isGod) {
     state.phase = 'result';
     const cfg = state.cfg;
     el.resModal.classList.remove('hidden');
+
+    el.rmK1.textContent = '実測インパクト威力';
     el.resKgf.textContent = `${state.strikeKgf.toFixed(1)} kgf`;
+    el.rmK2.textContent = 'お宝までの残り距離';
+    el.rmK3.textContent = '破壊枚数';
     el.resBroken.textContent = `${state.brokenTarget} / ${cfg.count} 枚`;
-    el.resScore.textContent = state.score.toLocaleString();
+    el.rmK4.textContent = '最高到達段位';
+    el.resScore.textContent = `STAGE ${bestStopLv}`;
+
+    if (state.mode === 'tutorial') {
+      if (cleared) {
+        el.resTag.textContent = '🎉 道場入門クリア・免許皆伝!!';
+        el.resTag.style.background = '#16a34a';
+        el.resTitle.textContent = `見事！残り ${state.gapMm.toFixed(2)}mm 寸止め！`;
+        el.resDesc.textContent = '感覚はバッチリ！ここからは「最大威力測定」か「寸止め道場」の本番に挑もう！';
+        el.resGap.textContent = `${state.gapMm.toFixed(2)} mm`;
+        el.resGap.className = 'rm-v god';
+        el.btnNext.textContent = '🎯 寸止め道場 STAGE 1 本番へ ▶';
+        el.btnNext.onclick = () => startMode('stop', 1);
+      } else {
+        el.resTag.textContent = '🥋 もう一回だけ練習しよう！';
+        el.resTag.style.background = '#0284c7';
+        el.resTitle.textContent = state.strikeOutcome === 'overkill' ? '強すぎて卵が割れた！' : 'もう少し強く振ろう！';
+        el.resDesc.textContent = `適正は ${cfg.minKgf}〜${cfg.maxKgf} kgf（今回 ${state.strikeKgf.toFixed(1)} kgf）です！`;
+        el.resGap.textContent = state.strikeOutcome === 'overkill' ? '貫通失敗' : '威力不足';
+        el.resGap.className = 'rm-v bad';
+        el.btnNext.textContent = 'STEP 3 を再トライ ↻';
+        el.btnNext.onclick = () => setupBoard();
+      }
+      return;
+    }
 
     if (cleared) {
+      const nextLv = state.lv + 1; // Explicit exact +1 increment!
       el.resTag.textContent = isGod ? 'RANK S+ ・ 神寸止め達成!!' : 'RANK A ・ 寸止めクリア！';
       el.resTag.style.background = isGod ? '#eab308' : '#16a34a';
       el.resTitle.textContent = `残り ${state.gapMm.toFixed(2)}mm 寸止め!!`;
-      el.resDesc.textContent = `${state.strikeSourceLbl || 'リアル衝撃'}で完全粉砕し、${cfg.treasureLabel}を守り抜いた！`;
+      el.resDesc.textContent = `${cfg.name.split('×')[0]}を完全粉砕し、${cfg.treasureLabel}を無傷で守り抜いた！`;
       el.resGap.textContent = `${state.gapMm.toFixed(2)} mm`;
       el.resGap.className = 'rm-v god';
-      el.btnNext.textContent = `STAGE ${state.lv + 1} へ昇格 ▶`;
+      el.btnNext.textContent = `STAGE ${nextLv} へ進む ▶`;
       el.btnNext.onclick = () => {
-        el.resModal.classList.add('hidden');
-        state.auraMult = 1.0;
-        loadStage(state.lv + 1);
+        state.lv = nextLv;
+        setupBoard();
       };
     } else {
       const isOver = state.strikeOutcome === 'overkill';
-      el.resTag.textContent = isOver ? 'OVERKILL ・ 振りすぎ大惨事!!' : 'WEAK ・ 振り方が弱すぎた!!';
+      el.resTag.textContent = isOver ? 'OVERKILL ・ 振りすぎ大惨事!!' : 'WEAK ・ 威力不足!!';
       el.resTag.style.background = '#dc2626';
-      el.resTitle.textContent = isOver ? cfg.failMsg : '威力が足りず拳が真っ赤に腫れた!!';
+      el.resTitle.textContent = isOver ? cfg.failMsg : '硬すぎて拳が真っ赤に腫れた!!';
       el.resDesc.textContent = isOver
-        ? `適正 ${cfg.minKgf}〜${cfg.maxKgf} kgf に対し ${state.strikeKgf.toFixed(1)} kgf（${state.strikeSourceLbl}）で貫通爆散！もう少し抑えて寸止めしよう！`
-        : `全粉砕には ${cfg.minKgf} kgf 必要（実測 ${state.strikeKgf.toFixed(1)} kgf）。もう少し鋭く振り下ろすか右上の感度を上げよう！`;
+        ? `上限 ${cfg.maxKgf} kgf に対し ${state.strikeKgf.toFixed(1)} kgf を叩き込み貫通爆散！`
+        : `全粉砕には ${cfg.minKgf} kgf 必要（今回 ${state.strikeKgf.toFixed(1)} kgf）。右上の感度調整も使えます！`;
       el.resGap.textContent = isOver ? '粉砕大惨事' : '未到達';
       el.resGap.className = 'rm-v bad';
       el.btnNext.textContent = `STAGE ${state.lv} に再挑戦 ↻`;
-      el.btnNext.onclick = () => {
-        el.resModal.classList.add('hidden');
-        loadStage(state.lv);
-      };
+      el.btnNext.onclick = () => setupBoard();
     }
   }
 
-  // --- UI Button Bindings ---
-  el.btnStart.addEventListener('click', async () => {
+  // --- Mode & Navigation Starters ---
+  async function startMode(mode, lv = 1) {
     await requestSensors();
-    el.startModal.classList.add('hidden');
-    state.stageReadyAt = performance.now() + 650;
+    state.mode = mode;
+    if (mode === 'stop') state.lv = lv;
+    if (mode === 'tutorial') {
+      state.tutStep = 1;
+      state.tutMoveAccum = 0;
+    }
+    el.titleScreen.classList.add('hidden');
+    el.ui.classList.remove('hidden');
     state.phase = 'aim';
-  });
+    setupBoard();
+  }
 
-  el.btnSensor.addEventListener('click', requestSensors);
+  function goToTitle() {
+    clearTimeout(modalTimer);
+    el.resModal.classList.add('hidden');
+    el.ui.classList.add('hidden');
+    el.titleScreen.classList.remove('hidden');
+    refreshTitleRecords();
+    state.mode = 'stop';
+    state.lv = 1;
+    state.phase = 'title';
+    setupBoard();
+    state.phase = 'title';
+  }
+
+  el.btnModePower.addEventListener('click', () => startMode('power'));
+  el.btnModeStop.addEventListener('click', () => startMode('stop', 1));
+  el.btnModeTut.addEventListener('click', () => startMode('tutorial'));
+
+  el.btnHome.addEventListener('click', goToTitle);
+  el.btnResHome.addEventListener('click', goToTitle);
+  el.btnTut.addEventListener('click', () => startMode('tutorial'));
+  el.tcClose.addEventListener('click', () => startMode('stop', state.lv || 1));
 
   el.btnSens.addEventListener('click', () => {
     sensIdx = (sensIdx + 1) % SENS_STEPS.length;
     state.sensitivity = SENS_STEPS[sensIdx];
-    el.btnSens.textContent = `感度 ×${state.sensitivity.toFixed(1)}`;
-  });
-
-  el.btnShake.addEventListener('click', () => {
-    sfx.init();
-    state.handsFreeSwing = !state.handsFreeSwing;
-    el.armSub.textContent = state.handsFreeSwing ? 'ON（本体を振るだけ）' : 'OFF（画面操作のみ）';
-    el.armSub.style.color = state.handsFreeSwing ? '#fde047' : '#cbd5e1';
-    el.valShake.textContent = state.handsFreeSwing ? '受付中!' : 'OFF';
-    el.pillShake.classList.toggle('charged', state.handsFreeSwing);
+    el.btnSens.textContent = `${state.sensorConnected ? '🟢' : ''}感度×${state.sensitivity.toFixed(1)}`;
   });
 
   el.btnSound.addEventListener('click', () => {
     sfx.init();
     sfx.muted = !sfx.muted;
     el.btnSound.textContent = sfx.muted ? '🔇' : '🔊';
-    el.btnSound.classList.toggle('muted', sfx.muted);
   });
 
-  el.btnTut.addEventListener('click', () => el.tutBar.classList.toggle('hidden'));
-  el.tutSkip.addEventListener('click', () => el.tutBar.classList.add('hidden'));
-
-  el.btnStrike.addEventListener('pointerdown', (e) => {
+  el.actionPrompt.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    onPointerDownStrike(e);
+    onPointerDownStage(e);
   });
-  glCanvas.addEventListener('pointerdown', (e) => {
-    onPointerDownStrike(e);
-  });
+  glCanvas.addEventListener('pointerdown', onPointerDownStage);
 
   function onResize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -1805,47 +2050,6 @@ function createKarateFist() {
   }
   window.addEventListener('resize', onResize);
   onResize();
-
-  // --- Draw Live 60fps Oscilloscope Waveform ---
-  function renderOscilloscope() {
-    const w = scopeCanvas.width, h = scopeCanvas.height;
-    scopeCtx.fillStyle = '#020617';
-    scopeCtx.fillRect(0, 0, w, h);
-
-    // Threshold line for hands-free swing onset (1.22G)
-    const threshY = h - (1.22 / 4.5) * h;
-    scopeCtx.strokeStyle = 'rgba(250, 204, 21, 0.32)';
-    scopeCtx.lineWidth = 1;
-    scopeCtx.beginPath();
-    scopeCtx.moveTo(0, threshY); scopeCtx.lineTo(w, threshY);
-    scopeCtx.stroke();
-
-    // Cyan trace = angular chop / swipe speed
-    scopeCtx.strokeStyle = '#38bdf8';
-    scopeCtx.lineWidth = 1.4;
-    scopeCtx.beginPath();
-    waveHistory.forEach((pt, i) => {
-      const x = (i / (waveHistory.length - 1)) * w;
-      const y = h - 2 - (pt.rot / 900) * (h - 4);
-      i === 0 ? scopeCtx.moveTo(x, y) : scopeCtx.lineTo(x, y);
-    });
-    scopeCtx.stroke();
-
-    // Bright Green trace = Real G-force!
-    scopeCtx.strokeStyle = '#4ade80';
-    scopeCtx.lineWidth = 2.0;
-    scopeCtx.beginPath();
-    waveHistory.forEach((pt, i) => {
-      const x = (i / (waveHistory.length - 1)) * w;
-      const y = h - 2 - (pt.g / 4.5) * (h - 4);
-      i === 0 ? scopeCtx.moveTo(x, y) : scopeCtx.lineTo(x, y);
-    });
-    scopeCtx.stroke();
-
-    if (state.sensorConnected) {
-      el.scopeSub.textContent = `実測 ${state.liveG.toFixed(2)}G / ${Math.round(state.liveRotDegS)}°/s`;
-    }
-  }
 
   // --- Main 60fps Loop ---
   let prevTime = performance.now();
@@ -1859,95 +2063,102 @@ function createKarateFist() {
       rawDt *= 0.22;
     }
 
-    // Idle decay & push baseline into oscilloscope when no events fired this frame
-    if (state.phase === 'aim' && !state.ptrActive) {
-      state.liveG *= 0.88;
-      state.liveRotDegS *= 0.88;
-      if (!state.sensorConnected) {
-        waveHistory.push({ g: 0, rot: 0 });
-        if (waveHistory.length > 90) waveHistory.shift();
+    // Calm-settle re-arming logic (prevents accidental double-firing between stages!)
+    if (state.phase === 'aim' && !state.swingArmed && now > state.stageReadyAt) {
+      if (state.liveG < 0.48) {
+        state.calmAccumMs += rawDt * 1000;
+        if (state.calmAccumMs >= 200) state.swingArmed = true;
+      } else {
+        state.calmAccumMs = 0;
       }
-      // 1:1 LIVE 3D FIST MIRRORING! Phone pitch/lift & roll move the 3D Fist directly!
-      const liveOffsetY = state.pitchLift * 0.68 + state.liveSignedY * 0.22;
-      fist.position.y = state.fistRestY + liveOffsetY + Math.sin(now * 0.004) * 0.03;
-      const tiltRad = THREE.MathUtils.degToRad(state.tiltDeg);
-      fist.position.x = Math.sin(tiltRad) * 0.65;
-      fist.rotation.z = -tiltRad * 0.85;
-    } else if (state.phase === 'aim' && state.ptrActive) {
-      fist.position.y = state.fistRestY + state.pitchLift * 0.72;
     }
 
-    // Resolve 175ms Real Hardware Swing Chop Capture Window!
+    // Title Screen Cinematic Dojo Camera Orbit
+    if (state.phase === 'title') {
+      const ang = Math.sin(now * 0.00055) * 0.48;
+      camera.position.set(Math.sin(ang) * 6.8, 3.05 + Math.sin(now * 0.001) * 0.15, Math.cos(ang) * 6.8);
+      camera.lookAt(0, 1.55, 0);
+      fist.position.y = state.fistRestY + Math.sin(now * 0.0035) * 0.10;
+      fist.userData.auraRing.material.opacity = 0.55;
+      fist.userData.auraRing.material.color.setHex(0xfacc15);
+    } else if (state.phase === 'aim') {
+      state.liveG *= 0.88;
+      fist.position.y = state.fistRestY + state.pitchLift * 0.72 + Math.sin(now * 0.004) * 0.03;
+      const tiltRad = THREE.MathUtils.degToRad(state.tiltDeg);
+      fist.position.x = Math.sin(tiltRad) * 0.55;
+      fist.rotation.z = -tiltRad * 0.75;
+      fist.userData.auraRing.material.opacity = state.mode === 'power' ? 0.65 : 0.35;
+      fist.userData.auraRing.material.color.setHex(state.mode === 'power' ? 0xfacc15 : 0x38bdf8);
+    }
+
+    // 175ms Real Phone Swing Capture Window
     if (state.phase === 'swing_capture') {
       const elapsed = now - state.swingStartMs;
-      // Visually start plunging fist during the real swing window!
       fist.position.y = state.fistRestY - Math.min(0.45, (elapsed / 175) * 0.45);
       if (elapsed >= 175) {
-        // Map real hardware peakG (1.22G..4.2G) + peakRot (deg/s) -> effortNorm (1.0 == ~2.35G & 360°/s)
         const effortNorm = (state.swingPeakG * 0.28) + (state.swingPeakRot / 1150);
-        state.peakMeasuredG = state.swingPeakG;
-        state.strikeSourceLbl = `本体振り下ろし ${state.swingPeakG.toFixed(2)}G・${Math.round(state.swingPeakRot)}°/s`;
-        el.valShake.textContent = `${state.swingPeakG.toFixed(2)}G発射!`;
-        executeStrike(effortToStageKgf(effortNorm));
+        state.strikePeakG = state.swingPeakG;
+        executeStrike(computeKgfFromEffort(effortNorm));
       }
     }
 
-    // Resolve 85ms Real Screen Tap Shockwave Window!
+    // 85ms Tap Shockwave Capture Window
     if (state.phase === 'tap_capture') {
       if (now - state.swingStartMs >= 85) {
         if (state.sensorConnected && state.swingPeakG > 0.14) {
-          // Real accelerometer shockwave from hitting the phone screen + touch area!
           const tapEffort = 0.42 + state.swingPeakG * 0.58 + state.ptrTouchForce * 0.35;
-          state.peakMeasuredG = state.swingPeakG;
-          state.strikeSourceLbl = `タップ衝撃 ${state.swingPeakG.toFixed(2)}G`;
-          executeStrike(effortToStageKgf(tapEffort));
+          state.strikePeakG = state.swingPeakG;
+          executeStrike(computeKgfFromEffort(tapEffort));
         } else {
-          // No hardware sensor (iframe/PC) & user only clicked without swiping down -> gentle weak tap + clear hint!
-          const tapEffort = 0.45 + state.ptrTouchForce * 0.32;
-          state.strikeSourceLbl = '軽タップ（下スワイプで強さ自在！）';
-          el.hintPill.textContent = '💡 強さを出すには画面を「上から下へ鋭くスワイプ」して振り下ろそう！';
-          el.hintPill.className = 'hint-pill sweet';
-          executeStrike(effortToStageKgf(tapEffort));
+          const tapEffort = 0.52 + state.ptrTouchForce * 0.32;
+          executeStrike(computeKgfFromEffort(tapEffort));
         }
       }
     }
 
-    // Striking downward descent & tile shatter
+    // Striking Plunge + Camera Follow in MAX POWER Mode!
     if (state.phase === 'striking') {
-      const descendSpd = 13.5;
+      const descendSpd = state.mode === 'power' ? 18.5 : 13.5;
       fist.position.y = Math.max(state.targetStopY, fist.position.y - descendSpd * rawDt);
+
+      if (state.mode === 'power') {
+        baseCamPos.y = Math.max(2.2, fist.position.y + 0.75);
+        baseLookAt.y = Math.max(0.9, fist.position.y - 1.1);
+      }
+
       let brokenSoFar = 0;
       for (let i = state.tiles.length - 1; i >= 0; i--) {
         const t = state.tiles[i];
         if (!t.userData.broken && fist.position.y <= t.userData.baseY + state.cfg.tileH * 0.32) {
-          if (state.strikeOutcome !== 'weak' || brokenSoFar < state.brokenTarget) {
+          if (brokenSoFar < state.brokenTarget || state.strikeOutcome === 'overkill') {
             breakTileMesh(t, state.tiles.length - 1 - i);
           }
         }
         if (t.userData.broken) brokenSoFar++;
       }
+
       if (fist.position.y <= state.targetStopY + 0.001) {
         finishStrike();
       }
     }
 
-    if (state.phase === 'result' && state.strikeOutcome === 'weak') {
+    if ((state.phase === 'resolving' || state.phase === 'result') && state.strikeOutcome === 'weak') {
       fist.position.y = state.targetStopY + 0.35 + Math.sin(now * 0.04) * 0.04;
       fist.rotation.z = Math.sin(now * 0.05) * 0.14;
     }
 
-    // Fist Aura Ring
-    const auraRing = fist.userData.auraRing;
-    if (state.auraMult > 1.04 || state.fever || state.handsFreeSwing) {
-      auraRing.material.opacity = state.fever ? 0.85 : Math.min(0.75, 0.22 + (state.auraMult - 1.0) * 0.7);
-      auraRing.material.color.setHex((state.auraMult >= 1.4 || state.fever) ? 0xfacc15 : 0x38bdf8);
-      const s = 1 + Math.sin(now * 0.012) * 0.09;
-      auraRing.scale.set(s, s, 1);
-    } else {
-      auraRing.material.opacity = 0;
-    }
+    // Drifting Sakura Petals
+    petals.forEach((p) => {
+      p.mesh.position.x += p.vx * rawDt;
+      p.mesh.position.y += p.vy * rawDt;
+      p.mesh.rotation.x += 1.8 * rawDt;
+      p.mesh.rotation.y += 1.4 * rawDt;
+      if (p.mesh.position.y < 0.1 || p.mesh.position.x < -5) {
+        p.mesh.position.set(4.5 + Math.random() * 2, 5.5 + Math.random() * 2, (Math.random() - 0.5) * 5);
+      }
+    });
 
-    // Swimming Goldfish
+    // Goldfish & Lanterns
     if (state.treasure && state.treasure.visible && state.treasure.userData.fish) {
       const f = state.treasure.userData.fish;
       const t = now * 0.0028;
@@ -1955,8 +2166,6 @@ function createKarateFist() {
       f.position.z = Math.sin(t) * 0.11;
       f.rotation.y = -t + Math.PI * 0.5;
     }
-
-    // Swinging Lanterns
     lanterns.forEach((l) => {
       l.vel += -9.5 * l.ang * rawDt;
       l.vel *= Math.pow(0.92, rawDt * 60);
@@ -1964,7 +2173,7 @@ function createKarateFist() {
       l.pivot.rotation.z = l.ang;
     });
 
-    // Debris, Sparks, Shockwave Rings
+    // Debris & Shockwave Rings
     for (let i = debrisList.length - 1; i >= 0; i--) {
       const d = debrisList[i];
       d.vy -= 13.5 * rawDt;
@@ -1978,13 +2187,6 @@ function createKarateFist() {
         d.vy *= -0.32; d.vx *= 0.72; d.vz *= 0.72;
       }
     }
-    for (let i = sparkList.length - 1; i >= 0; i--) {
-      const sp = sparkList[i];
-      sp.life -= rawDt;
-      sp.mesh.position.y += sp.vy * rawDt;
-      sp.mesh.scale.setScalar(Math.max(0.01, sp.life * 2));
-      if (sp.life <= 0) { scene.remove(sp.mesh); sparkList.splice(i, 1); }
-    }
     for (let i = shockRings.length - 1; i >= 0; i--) {
       const r = shockRings[i];
       r.scale += rawDt * 8.5;
@@ -1994,28 +2196,18 @@ function createKarateFist() {
       if (r.alpha <= 0) { stageGroup.remove(r.mesh); shockRings.splice(i, 1); }
     }
 
-    const tiltShiftX = (state.tiltDeg / 25) * 0.75;
-    state.camShake = Math.max(0, state.camShake - rawDt * 1.6);
-    const sx = (Math.random() - 0.5) * state.camShake;
-    const sy = (Math.random() - 0.5) * state.camShake;
-    camera.position.set(baseCamPos.x + tiltShiftX + sx, baseCamPos.y + sy, baseCamPos.z);
-    camera.lookAt(baseLookAt.x, baseLookAt.y, baseLookAt.z);
+    if (state.phase !== 'title') {
+      const tiltShiftX = (state.tiltDeg / 25) * 0.65;
+      state.camShake = Math.max(0, state.camShake - rawDt * 1.6);
+      const sx = (Math.random() - 0.5) * state.camShake;
+      const sy = (Math.random() - 0.5) * state.camShake;
+      camera.position.set(baseCamPos.x + tiltShiftX + sx, baseCamPos.y + sy, baseCamPos.z);
+      camera.lookAt(baseLookAt.x, baseLookAt.y, baseLookAt.z);
+    }
 
-    // Live Telemetry UI
-    el.hudAura.textContent = `×${state.auraMult.toFixed(2)}`;
-    const locked = Math.abs(state.tiltDeg) <= 6.0;
-    el.valTilt.textContent = `${state.tiltDeg >= 0 ? '+' : ''}${state.tiltDeg.toFixed(1)}°${locked ? '🎯' : '⚠️'}`;
-    el.pillTilt.className = 's-pill ' + (locked ? 'locked' : 'warn');
-    guideLine.material.color.setHex(locked ? 0x22c55e : 0xef4444);
-
-    const shownPeak = Math.max(state.liveG, state.peakMeasuredG);
-    el.valTapG.textContent = `${shownPeak.toFixed(2)}G`;
-    el.pillTapG.classList.toggle('charged', shownPeak > 0.6);
-
-    renderOscilloscope();
     renderer.render(scene, camera);
 
-    // 2D FX Splatter & Cracks
+    // 2D FX Overlay
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     if (state.screenCracks.length) {
       fxCtx.save();
@@ -2058,11 +2250,11 @@ function createKarateFist() {
       });
       fxCtx.restore();
     }
-    if (state.penaltyText && state.phase !== 'aim') {
+    if (state.penaltyText && (state.phase === 'resolving' || state.phase === 'result')) {
       fxCtx.save();
-      fxCtx.translate(fxCanvas.width * 0.5, fxCanvas.height * 0.54);
-      fxCtx.rotate(-0.14);
-      fxCtx.fillStyle = 'rgba(220, 38, 38, 0.94)';
+      fxCtx.translate(fxCanvas.width * 0.5, fxCanvas.height * 0.46);
+      fxCtx.rotate(-0.12);
+      fxCtx.fillStyle = 'rgba(220, 38, 38, 0.95)';
       fxCtx.strokeStyle = '#ffffff';
       fxCtx.lineWidth = 4;
       fxCtx.beginPath();
@@ -2077,39 +2269,28 @@ function createKarateFist() {
     }
   }
 
+  // Deterministic Hooks for Verification & Shorts Generator
   window.__IMPACT_GAME__ = {
-    startImmediate(lv = 1) {
-      el.startModal.classList.add('hidden');
-      el.resModal.classList.add('hidden');
-      el.tutBar.classList.add('hidden');
-      loadStage(lv);
+    startMode(mode, lv = 1) {
+      state.mode = mode;
+      state.lv = lv;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
       state.phase = 'aim';
-    },
-    simulateRealSwing(gVal, degSVal) {
-      state.sensorConnected = true;
-      el.scopeBar.classList.add('live');
-      el.scopeDot.textContent = '🟢 実機Gセンサー直結!';
-      el.scopeDot.className = 'scope-dot-row live';
-      for (let i = 0; i < 12; i++) {
-        const ratio = Math.sin((i / 11) * Math.PI);
-        waveHistory.push({ g: gVal * ratio, rot: degSVal * ratio });
-        waveHistory.shift();
-      }
-      state.peakMeasuredG = gVal;
-      state.strikeSourceLbl = `本体振り下ろし ${gVal.toFixed(2)}G・${Math.round(degSVal)}°/s`;
-      const effortNorm = (gVal * 0.28) + (degSVal / 1150);
-      executeStrike(effortToStageKgf(effortNorm));
+      setupBoard();
     },
     fireExactKgf(kgf) {
-      el.startModal.classList.add('hidden');
-      el.resModal.classList.add('hidden');
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
       state.phase = 'aim';
       executeStrike(kgf);
     },
     getState() { return state; }
   };
 
-  loadStage(1);
+  refreshTitleRecords();
+  setupBoard();
+  state.phase = 'title';
   requestAnimationFrame(animate);
 })();
 
