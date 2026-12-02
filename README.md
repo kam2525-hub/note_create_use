@@ -10,6 +10,9 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 18: IMPACT MASTER 3D（リアル振り下ろし＆衝撃測定 瓦割り）
+- ゲーム本体（自動ゲージ廃止・スマホ実測振り下ろしG＆ジャイロ傾き＆60fps波形モニター・全6種タワー×お宝0.00mm寸止め＆貫通弁償オチ）: [games/day18-impact-3d/index.html](games/day18-impact-3d/index.html)
+
 ## Day 17: CAN CRASH 3D（物理崩壊パズル）
 - ゲーム本体（印＆名称なしの純粋思考パズル・36種立体オブジェクト×全36ステージ昇格・シーソー重心＆反射壁＆スロープ＆¥98,000 NGワイン弁償オチ）: [games/day17-can-crash-3d/index.html](games/day17-can-crash-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.0s）: [shorts/day17/generate_shorts.py](shorts/day17/generate_shorts.py)

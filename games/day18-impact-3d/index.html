@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fef3c7" />
+<title>IMPACT MASTER 3D｜リアル衝撃測定×極限寸止め瓦割り</title>
+<meta name="description" content="スマホをリアルにシェイク＆傾けて狙い、タップの衝撃威力(kgf/G)で3Dタワーを粉砕！一番下の卵・豆腐・100万円の茶碗の0.00mm手前で寸止めせよ！叩きすぎると大惨事！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #f5ebd6; color: #1c1917;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 2; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  #ui {
+    position: absolute; inset: 0; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  /* ===== TOP HUD (DOJO WOODEN PLAQUE & IMPACT CONSOLE) ===== */
+  .top-bar { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; width: 100%; }
+  .nav-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%; }
+
+  .dojo-plaque {
+    pointer-events: auto;
+    background: linear-gradient(180deg, #fffbeb, #fef3c7);
+    color: #1c1917;
+    border: 3px solid #1c1917; border-left: 9px solid #dc2626;
+    border-radius: 6px 14px 14px 6px;
+    padding: 5px 11px 6px 9px;
+    box-shadow: 0 4px 0 #1c1917;
+    min-width: 185px; max-width: 260px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .dojo-plaque.fever {
+    background: linear-gradient(135deg, #fef08a, #fb923c, #f43f5e);
+    border-left-color: #eab308;
+    box-shadow: 0 4px 0 #1c1917, 0 0 18px rgba(250, 204, 21, 0.85);
+  }
+  .plaque-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .lv-badge {
+    background: #1c1917; color: #fde047;
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.06em;
+    padding: 1px 7px; border-radius: 4px;
+  }
+  .lv-best { font-size: 10px; font-weight: 900; color: #92400e; }
+  .stage-title { font-size: 12.5px; font-weight: 900; color: #1c1917; display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; }
+
+  .icon-bar { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .ico-btn {
+    height: 36px; min-width: 36px; padding: 0 9px; border-radius: 10px;
+    border: 2.5px solid #1c1917; background: #fffdf5; color: #1c1917;
+    box-shadow: 0 3px 0 #1c1917; font-size: 13px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .ico-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
+  .ico-btn.sensor-on { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .ico-btn.sensor-wait { background: #fef08a; border-color: #b45309; color: #78350f; }
+  .ico-btn.tut-ico { background: #38bdf8; color: #0f172a; }
+  .ico-btn.muted { background: #e7e5e4; color: #78716c; }
+
+  /* Real Sensor Telemetry & Impact Target Console */
+  .hud-strip { display: flex; align-items: stretch; gap: 7px; width: 100%; max-width: 480px; }
+  .impact-console {
+    background: #1c1917; color: #ffffff; border: 2.5px solid #1c1917;
+    border-radius: 11px; padding: 5px 10px; box-shadow: 0 3px 0 rgba(28,25,23,0.45);
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .ic-cell { display: flex; flex-direction: column; }
+  .ic-k { font-size: 8.5px; font-weight: 800; color: #a8a29e; letter-spacing: 0.06em; }
+  .ic-v { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; color: #fde047; }
+  .ic-v.aura { color: #38bdf8; }
+  .ic-v.aura.hot { color: #f43f5e; }
+
+  .gauge-card {
+    flex: 1; min-width: 145px; background: rgba(255, 253, 245, 0.95);
+    border: 2.5px solid #1c1917; border-radius: 11px; padding: 5px 9px;
+    box-shadow: 0 3px 0 #1c1917; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .gauge-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; font-weight: 900; color: #1c1917; }
+  .gauge-track {
+    height: 13px; border-radius: 5px; background: #292524; border: 1.5px solid #1c1917;
+    overflow: hidden; position: relative;
+  }
+  .zone-sweet {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(34, 197, 94, 0.55); border-left: 2px solid #4ade80; border-right: 2px solid #fde047; z-index: 3;
+  }
+  .zone-god {
+    position: absolute; top: 0; bottom: 0;
+    background: rgba(250, 204, 21, 0.85); z-index: 4;
+  }
+  .zone-danger {
+    position: absolute; top: 0; bottom: 0; right: 0;
+    background: repeating-linear-gradient(45deg, rgba(239,68,68,0.55), rgba(239,68,68,0.55) 5px, rgba(153,27,27,0.7) 5px, rgba(153,27,27,0.7) 10px);
+    border-left: 2px solid #ef4444; z-index: 3;
+  }
+  .gauge-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #22c55e 60%, #facc15 82%, #ef4444 95%);
+    position: relative; z-index: 2;
+  }
+
+  /* Real-World Reaction Live Oscilloscope + Pills */
+  .scope-bar {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 7px; width: 100%; max-width: 480px;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    border: 2px solid #334155; border-radius: 10px; padding: 4px 8px;
+    box-shadow: 0 3px 0 rgba(15,23,42,0.4);
+  }
+  .scope-bar.live { border-color: #22c55e; }
+  .scope-status {
+    display: flex; flex-direction: column; gap: 1px; min-width: 112px; flex-shrink: 0;
+  }
+  .scope-dot-row { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 900; color: #fde047; }
+  .scope-dot-row.live { color: #4ade80; }
+  .scope-sub { font-size: 9px; font-weight: 800; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  #scope-canvas {
+    flex: 1; height: 28px; width: 140px; border-radius: 5px;
+    background: #020617; border: 1px solid #1e293b; display: block;
+  }
+  .sens-btn {
+    background: #1e293b; color: #e2e8f0; border: 1.5px solid #475569;
+    border-radius: 6px; padding: 3px 6px; font-size: 9.5px; font-weight: 900;
+    cursor: pointer; flex-shrink: 0; white-space: nowrap;
+  }
+
+  .sensor-strip {
+    display: flex; align-items: center; gap: 5px; width: 100%; max-width: 480px;
+  }
+  .s-pill {
+    flex: 1; min-width: 0; background: rgba(28, 25, 23, 0.88); color: #f5f5f4;
+    border: 2px solid #44403c; border-radius: 8px; padding: 3px 6px;
+    font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 3px;
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
+  }
+  .s-pill.locked { border-color: #22c55e; background: rgba(20, 83, 45, 0.9); color: #bbf7d0; }
+  .s-pill.charged { border-color: #facc15; background: rgba(113, 63, 18, 0.92); color: #fef08a; }
+  .s-pill.warn { border-color: #ef4444; background: rgba(127, 29, 29, 0.92); color: #fecaca; }
+
+  /* Slim Tutorial Bar */
+  .tut-card {
+    pointer-events: auto; width: 100%; max-width: 480px;
+    background: rgba(255, 253, 245, 0.96); color: #1c1917;
+    border: 2.5px solid #1c1917; border-radius: 10px; padding: 5px 9px;
+    box-shadow: 0 3px 0 #1c1917;
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+  }
+  .tut-badge {
+    font-size: 10px; font-weight: 900; background: #0284c7; color: #fff;
+    padding: 2px 7px; border-radius: 5px; border: 1.5px solid #1c1917; flex-shrink: 0;
+  }
+  .tut-text { font-size: 11px; font-weight: 900; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tut-skip {
+    border: 1.5px solid #1c1917; background: #fde047; color: #1c1917;
+    font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* Center Callout */
+  #callout {
+    position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(0.6);
+    pointer-events: none; z-index: 15; text-align: center; opacity: 0;
+    transition: opacity 0.12s, transform 0.15s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .call-main {
+    display: inline-block; font-size: clamp(23px, 6.6vw, 42px); font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 4px 0 #1c1917, -2px -2px 0 #1c1917, 2px -2px 0 #1c1917, -2px 2px 0 #1c1917, 2px 2px 0 #1c1917;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .call-main.bad { color: #fb7185; }
+  .call-main.god { color: #fef08a; text-shadow: 0 4px 0 #1c1917, 0 0 22px #f59e0b, -2px -2px 0 #1c1917, 2px 2px 0 #1c1917; }
+  .call-sub {
+    margin-top: 3px; font-size: 12px; font-weight: 900; color: #ffffff;
+    background: #1c1917; padding: 3px 12px; border-radius: 999px; display: inline-block;
+    border: 2px solid #fde047;
+  }
+
+  /* Bottom Action Dock */
+  .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  .hint-pill {
+    background: rgba(28, 25, 23, 0.92); color: #fef3c7; font-size: 11px; font-weight: 900;
+    padding: 4px 12px; border-radius: 999px; border: 2px solid #fde047;
+    box-shadow: 0 3px 0 rgba(28,25,23,0.45); text-align: center; max-width: 100%;
+  }
+  .hint-pill.danger { background: #dc2626; color: #ffffff; border-color: #fde047; }
+  .hint-pill.sweet { background: #16a34a; color: #ffffff; border-color: #bbf7d0; }
+
+  .control-dock {
+    pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; max-width: 460px;
+  }
+  .shake-btn {
+    height: 60px; padding: 0 12px; border-radius: 15px;
+    border: 3px solid #1c1917; background: linear-gradient(180deg, #38bdf8, #0284c7);
+    color: #ffffff; font-size: 11.5px; font-weight: 900;
+    box-shadow: 0 5px 0 #1c1917; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .shake-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c1917; }
+
+  .strike-pad {
+    flex: 1; height: 60px; border-radius: 16px; padding: 0 10px;
+    border: 3.5px solid #1c1917;
+    background: linear-gradient(180deg, #ef4444, #b91c1c);
+    color: #ffffff; font-size: 15.5px; font-weight: 900; letter-spacing: 0.02em;
+    box-shadow: 0 5px 0 #1c1917, inset 0 2px 0 rgba(255,255,255,0.35);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    line-height: 1.18; white-space: nowrap; overflow: hidden;
+  }
+  .strike-pad span.sub { font-size: 9.5px; font-weight: 800; color: #fde047; margin-top: 2px; }
+  .strike-pad:active, .strike-pad.charging {
+    transform: translateY(3px); box-shadow: 0 2px 0 #1c1917;
+    background: linear-gradient(180deg, #f97316, #dc2626);
+  }
+
+  /* Result / Start Modal Overlay */
+  .overlay {
+    position: absolute; inset: 0; z-index: 30; pointer-events: auto;
+    background: rgba(28, 25, 23, 0.42);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    width: 100%; max-width: 390px;
+    background: #fffdf5; color: #1c1917;
+    border: 4px solid #1c1917; border-radius: 20px;
+    box-shadow: 0 10px 0 #1c1917; padding: 18px 18px 16px;
+    text-align: center; display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal-tag {
+    align-self: center; background: #dc2626; color: #ffffff;
+    font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+    border: 2px solid #1c1917; letter-spacing: 0.06em;
+  }
+  .modal-title { font-size: 24px; font-weight: 900; line-height: 1.18; letter-spacing: -0.01em; }
+  .modal-desc { font-size: 12.5px; font-weight: 800; color: #44403c; line-height: 1.45; }
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0;
+  }
+  .feat-box {
+    background: #fef3c7; border: 2px solid #1c1917; border-radius: 10px; padding: 7px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .feat-ico { font-size: 18px; }
+  .feat-lbl { font-size: 10px; font-weight: 900; line-height: 1.2; }
+
+  .res-metrics {
+    background: #1c1917; color: #ffffff; border-radius: 12px; padding: 10px 12px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left;
+  }
+  .rm-item { display: flex; flex-direction: column; }
+  .rm-k { font-size: 9.5px; font-weight: 800; color: #a8a29e; }
+  .rm-v { font-size: 18px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+  .rm-v.god { color: #4ade80; }
+  .rm-v.bad { color: #fb7185; }
+
+  .primary-btn {
+    width: 100%; height: 52px; border-radius: 14px;
+    border: 3px solid #1c1917; background: linear-gradient(180deg, #facc15, #eab308);
+    color: #1c1917; font-size: 17px; font-weight: 900;
+    box-shadow: 0 5px 0 #1c1917; cursor: pointer;
+  }
+  .primary-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1c1917; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <div id="callout">
+    <div id="call-main" class="call-main">⚡ GOD STOP 0.00mm!!</div>
+    <br />
+    <div id="call-sub" class="call-sub">衝撃 148.5 kgf ・ 瓦10枚全粉砕！</div>
+  </div>
+
+  <div id="ui">
+    <div class="top-bar">
+      <div class="nav-row">
+        <div id="plaque" class="dojo-plaque">
+          <div class="plaque-top">
+            <span id="lv-badge" class="lv-badge">STAGE 1</span>
+            <span id="lv-best" class="lv-best">BEST: LV.1</span>
+          </div>
+          <div class="stage-title">
+            <span id="stage-name">いぶし瓦5枚 × うずら卵</span>
+          </div>
+        </div>
+        <div class="icon-bar">
+          <button id="btn-sensor" class="ico-btn sensor-wait" title="スマホのリアル傾き＆衝撃センサーON">📱 センサー連動</button>
+          <button id="btn-tut" class="ico-btn tut-ico" title="遊び方">？</button>
+          <button id="btn-sound" class="ico-btn" title="サウンド切替">🔊</button>
+        </div>
+      </div>
+
+      <div class="hud-strip">
+        <div class="impact-console">
+          <div class="ic-cell">
+            <span class="ic-k">IMPACT</span>
+            <span id="hud-kgf" class="ic-v">0.0<small style="font-size:10px">kgf</small></span>
+          </div>
+          <div class="ic-cell">
+            <span class="ic-k">気合い倍率</span>
+            <span id="hud-aura" class="ic-v aura">×1.00</span>
+          </div>
+        </div>
+
+        <div class="gauge-card">
+          <div class="gauge-head">
+            <span id="target-range-lbl">適正威力: 85〜115 kgf</span>
+            <span id="protect-lbl" style="color:#dc2626">守: 🥚うずら卵</span>
+          </div>
+          <div class="gauge-track">
+            <div id="zone-sweet" class="zone-sweet" style="left:60%;width:22%"></div>
+            <div id="zone-god" class="zone-god" style="left:77%;width:5%"></div>
+            <div id="zone-danger" class="zone-danger" style="left:82%;width:18%"></div>
+            <div id="gauge-fill" class="gauge-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live 60fps Hardware Sensor Oscilloscope (100% Proof of Real Motion!) -->
+      <div id="scope-bar" class="scope-bar">
+        <div class="scope-status">
+          <div id="scope-dot" class="scope-dot-row">🟡 センサー待機中</div>
+          <div id="scope-sub" class="scope-sub">実測 0.00G / 0°/s</div>
+        </div>
+        <canvas id="scope-canvas" width="180" height="30"></canvas>
+        <button id="btn-sens" class="sens-btn" title="振り下ろし感度の切替">感度 ×1.0</button>
+      </div>
+
+      <div class="sensor-strip">
+        <div id="pill-shake" class="s-pill charged"><span>🙌振り下ろし</span><span id="val-shake">受付中!</span></div>
+        <div id="pill-tilt" class="s-pill locked"><span>📐傾き芯</span><span id="val-tilt">+0.0°🎯</span></div>
+        <div id="pill-tapg" class="s-pill"><span>💥実測ピーク</span><span id="val-tapg">0.00G</span></div>
+      </div>
+
+      <div id="tut-bar" class="tut-card">
+        <span id="tut-badge" class="tut-badge">実測物理</span>
+        <span id="tut-text" class="tut-text">スマホ本体を振り下ろすか、画面を上から下へ鋭くスワイプして寸止め！</span>
+        <button id="tut-skip" class="tut-skip">閉じる</button>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div id="hint-pill" class="hint-pill">🙌 スマホ本体を振り下ろす or 👇画面を下へ鋭くスワイプで撃ち込め！</div>
+      <div class="control-dock">
+        <button id="btn-shake" class="shake-btn">
+          <span>🙌 振り下ろし検知</span>
+          <span id="arm-sub" style="font-size:9px;color:#fde047">ON（本体を振るだけ）</span>
+        </button>
+        <button id="btn-strike" class="strike-pad">
+          <span>👇下スワイプ / 👊タップ撃破</span>
+          <span class="sub">自動ゲージ廃止！実測の速さ・衝撃G直結</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Modal -->
+  <div id="start-modal" class="overlay">
+    <div class="modal-card">
+      <span class="modal-tag">DAY 18 ・ 100%実測センサー物理</span>
+      <h1 class="modal-title">IMPACT MASTER 3D<br><span style="font-size:15px;color:#dc2626">〜リアル振り下ろし＆衝撃測定 瓦割り〜</span></h1>
+      <p class="modal-desc">自動ゲージ一切なし！<strong>スマホを実際に振り下ろす速さ（加速度G＋角速度）</strong>や<strong>叩いた衝撃・下フリック初速</strong>がそのまま3Dの拳の威力（kgf）に直結！お宝の <strong>0.00mm 手前</strong>で寸止めせよ！</p>
+      <div class="feature-grid">
+        <div class="feat-box"><span class="feat-ico">🙌</span><span class="feat-lbl">スマホ振り下ろしで<br>そのまま拳が激突！</span></div>
+        <div class="feat-box"><span class="feat-ico">📈</span><span class="feat-lbl">リアルタイムG波形で<br>本物の動きを可視化</span></div>
+        <div class="feat-box"><span class="feat-ico">💥</span><span class="feat-lbl">振りすぎると貫通！<br>0.00mmで寸止め！</span></div>
+      </div>
+      <button id="btn-start" class="primary-btn">📱 リアルGセンサーを許可して開始！</button>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="overlay hidden">
+    <div class="modal-card">
+      <span id="res-tag" class="modal-tag">RANK S+ ・ 神寸止め成功！</span>
+      <h2 id="res-title" class="modal-title">残り 0.04mm 寸止め！！</h2>
+      <p id="res-desc" class="modal-desc">瓦5枚を完全粉砕し、うずら卵を無傷で守り抜いた！</p>
+      <div class="res-metrics">
+        <div class="rm-item"><span class="rm-k">実測インパクト威力</span><span id="res-kgf" class="rm-v">112.4 kgf</span></div>
+        <div class="rm-item"><span class="rm-k">お宝までの残り距離</span><span id="res-gap" class="rm-v god">0.04 mm</span></div>
+        <div class="rm-item"><span class="rm-k">破壊枚数 / ノルマ</span><span id="res-broken" class="rm-v">5 / 5 枚</span></div>
+        <div class="rm-item"><span class="rm-k">トータルスコア</span><span id="res-score" class="rm-v">12,400</span></div>
+      </div>
+      <button id="btn-next" class="primary-btn">次の試練へ進む ▶</button>
+    </div>
+  </div>
+</div>
+<script src="./three.min.js"></script>
+<script>
+// ===== WEB AUDIO SYNTHESIZER (GENTLE ASMR VOLUME + MASTER LIMITER) =====
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.out = null;
+    this.muted = false;
+    this.lastBreakMs = 0;
+  }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        this.ctx = new AC();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 12;
+        comp.ratio.value = 14;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+        const master = this.ctx.createGain();
+        master.gain.value = 0.22; // Soft, comfortable phone-speaker ceiling!
+        comp.connect(master).connect(this.ctx.destination);
+        this.out = comp;
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playShake(intensity = 1) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160 + intensity * 60, t);
+    osc.frequency.exponentialRampToValueAtTime(260 + intensity * 90, t + 0.07);
+    g.gain.setValueAtTime(0.035, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.connect(g).connect(this.out);
+    osc.start(t); osc.stop(t + 0.08);
+  }
+  playLockOn() {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(740, t);
+    osc.frequency.setValueAtTime(980, t + 0.04);
+    g.gain.setValueAtTime(0.03, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(g).connect(this.out);
+    osc.start(t); osc.stop(t + 0.1);
+  }
+  playLayerBreak(idx, total, matType) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastBreakMs < 44) return; // Prevent simultaneous stacking!
+    this.lastBreakMs = nowMs;
+
+    const t = this.ctx.currentTime;
+    const pitch = 1.0 + (idx / Math.max(1, total)) * 0.45;
+    // Soft crisp ASMR tap-click (no harsh loud white noise)
+    const bufLen = Math.floor(this.ctx.sampleRate * 0.035);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    const baseFreq = matType === 'ice' ? 1650 : matType === 'wood' ? 580 : matType === 'choco' ? 760 : 920;
+    filter.frequency.setValueAtTime(baseFreq * pitch, t);
+    filter.Q.value = 3.0;
+    const ng = this.ctx.createGain();
+    ng.gain.setValueAtTime(0.08, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.038);
+    noise.connect(filter).connect(ng).connect(this.out);
+    noise.start(t);
+
+    const osc = this.ctx.createOscillator();
+    const og = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime((matType === 'ice' ? 920 : 230) * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(85, t + 0.045);
+    og.gain.setValueAtTime(0.075, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.048);
+    osc.connect(og).connect(this.out);
+    osc.start(t); osc.stop(t + 0.05);
+  }
+  playGodStop(isGod) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const notes = isGod ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+    notes.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + i * 0.055);
+      g.gain.setValueAtTime(0.06, t + i * 0.055);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.32);
+      osc.connect(g).connect(this.out);
+      osc.start(t + i * 0.055);
+      osc.stop(t + i * 0.055 + 0.34);
+    });
+  }
+  playWeakBounce() {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(190, t);
+    osc.frequency.linearRampToValueAtTime(105, t + 0.22);
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    osc.connect(g).connect(this.out);
+    osc.start(t); osc.stop(t + 0.25);
+  }
+  playDisaster(kind) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const bufLen = Math.floor(this.ctx.sampleRate * 0.28);
+    const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.25));
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime((kind === 'ceramic' || kind === 'fishbowl') ? 1800 : 750, t);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.11, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    src.connect(flt).connect(g).connect(this.out);
+    src.start(t);
+
+    const boom = this.ctx.createOscillator();
+    const bg = this.ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(115, t);
+    boom.frequency.exponentialRampToValueAtTime(42, t + 0.26);
+    bg.gain.setValueAtTime(0.12, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    boom.connect(bg).connect(this.out);
+    boom.start(t); boom.stop(t + 0.29);
+  }
+}
+
+// ===== STAGE DEFINITIONS (ESCALATING ENDLESS PROGRESSION) =====
+const STAGE_DEFS = [
+  {
+    name: 'いぶし和瓦5枚 × うずら卵',
+    tileType: 'kawara', count: 5, tileH: 0.20,
+    treasureType: 'egg', treasureLabel: '🥚うずら卵',
+    minKgf: 80, maxKgf: 112, failMsg: 'うずら卵がグシャァァ!! 画面に黄身直撃!!',
+    splatColor: '#facc15', splatSub: '#fef9c3'
+  },
+  {
+    name: '板チョコ7枚 × 極上プリン',
+    tileType: 'choco', count: 7, tileH: 0.17,
+    treasureType: 'pudding', treasureLabel: '🍮極上プリン',
+    minKgf: 115, maxKgf: 150, failMsg: '極上プリン大爆散!! カラメルまみれ!!',
+    splatColor: '#fde047', splatSub: '#78350f'
+  },
+  {
+    name: '氷ブロック8層 × 絹ごし冷奴',
+    tileType: 'ice', count: 8, tileH: 0.18,
+    treasureType: 'tofu', treasureLabel: '🧊絹ごし豆腐',
+    minKgf: 155, maxKgf: 192, failMsg: '絹ごし豆腐が木っ端微塵!! ネギ醤油飛散!!',
+    splatColor: '#f8fafc', splatSub: '#4ade80'
+  },
+  {
+    name: '檜の酒枡9段 × 出目金の金魚鉢',
+    tileType: 'wood', count: 9, tileH: 0.18,
+    treasureType: 'fishbowl', treasureLabel: '🐠金魚鉢',
+    minKgf: 195, maxKgf: 235, failMsg: '金魚鉢パァン!! 水しぶき大惨事（※金魚は救出済）',
+    splatColor: '#38bdf8', splatSub: '#ef4444'
+  },
+  {
+    name: '赤レンガ11枚 × 古伊万里茶碗',
+    tileType: 'brick', count: 11, tileH: 0.16,
+    treasureType: 'ceramic', treasureLabel: '🍵100万円茶碗',
+    minKgf: 245, maxKgf: 286, failMsg: '国宝級の茶碗が粉々!! 弁償 ¥1,000,000!!',
+    splatColor: '#e2e8f0', splatSub: '#1d4ed8', penaltyBill: '弁償 ¥1,000,000!!'
+  },
+  {
+    name: '黒曜石13層 × 社長の純金時計',
+    tileType: 'obsidian', count: 13, tileH: 0.15,
+    treasureType: 'watch', treasureLabel: '⌚社長の金時計',
+    minKgf: 300, maxKgf: 342, failMsg: '社長の純金時計がバラバラ!! 減給100年確定!!',
+    splatColor: '#facc15', splatSub: '#cbd5e1', penaltyBill: '弁償 ¥4,800,000!!'
+  }
+];
+
+function getStageConfig(lv) {
+  const base = STAGE_DEFS[(lv - 1) % STAGE_DEFS.length];
+  const cycle = Math.floor((lv - 1) / STAGE_DEFS.length);
+  const extraCount = cycle * 2;
+  const scale = 1 + cycle * 0.28;
+  const minKgf = Math.round(base.minKgf * scale);
+  const span = Math.max(16, Math.round((base.maxKgf - base.minKgf) * Math.max(0.62, 1 - cycle * 0.1)));
+  return {
+    ...base,
+    lv,
+    count: Math.min(20, base.count + extraCount),
+    minKgf,
+    maxKgf: minKgf + span,
+    ceilKgf: Math.round((minKgf + span) * 1.24)
+  };
+}
+
+// ===== PROCEDURAL TEXTURES & ANIME-80% QUALITY 3D MODELS =====
+const TEX_CACHE = {};
+function makeCanvasTex(key, w, h, drawFn) {
+  if (TEX_CACHE[key]) return TEX_CACHE[key];
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  drawFn(c.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  TEX_CACHE[key] = tex;
+  return tex;
+}
+
+function getTatamiTex() {
+  return makeCanvasTex('tatami', 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d9cf9c'; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = (y % 8 === 0) ? 'rgba(163,152,98,0.38)' : 'rgba(244,238,198,0.35)';
+      ctx.fillRect(0, y, w, 2);
+    }
+    ctx.fillStyle = '#1e3a2f';
+    ctx.fillRect(0, 0, 18, h);
+    ctx.fillRect(w - 18, 0, 18, h);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(4, 0, 10, h);
+    ctx.strokeRect(w - 14, 0, 10, h);
+  });
+}
+
+function getWoodTex() {
+  return makeCanvasTex('wood', 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#d6a86e'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 42; i++) {
+      ctx.strokeStyle = i % 2 ? 'rgba(138,88,38,0.22)' : 'rgba(255,235,200,0.2)';
+      ctx.lineWidth = 2 + (i % 4);
+      ctx.beginPath();
+      const y = (i / 42) * h;
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(w * 0.33, y + Math.sin(i) * 8, w * 0.66, y - Math.cos(i) * 8, w, y);
+      ctx.stroke();
+    }
+  });
+}
+
+function getQuailTex() {
+  return makeCanvasTex('quail', 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#f5efe0'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#4a3525';
+    const spots = [[22,30,9],[60,22,12],[98,40,8],[35,74,13],[80,68,11],[110,95,9],[48,108,10],[16,96,7],[74,44,6]];
+    spots.forEach(([x, y, r]) => {
+      ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.72, x * 0.1, 0, Math.PI * 2); ctx.fill();
+    });
+  });
+}
+
+function getCeramicTex() {
+  return makeCanvasTex('ceramic', 256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 5;
+    ctx.strokeRect(0, 10, w, h - 20);
+    for (let x = 20; x < w; x += 48) {
+      ctx.fillStyle = '#1e40af';
+      ctx.beginPath(); ctx.arc(x, h * 0.52, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#93c5fd';
+      ctx.beginPath(); ctx.arc(x, h * 0.52, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    // Gold kintsugi vein
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(86, 55); ctx.lineTo(76, 128); ctx.stroke();
+  });
+}
+
+function getWatchDialTex() {
+  return makeCanvasTex('watch', 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(64, 64, 56, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(64 + Math.cos(a) * 44 - 2, 64 + Math.sin(a) * 44 - 2, 4, 4);
+    }
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(64, 32); ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(64, 64); ctx.lineTo(90, 64); ctx.stroke();
+  });
+}
+
+// Create Breakable Tile Layer (Split into Left & Right Halves for Dramatic Shatter!)
+function createBreakableTile(type, h) {
+  const group = new THREE.Group();
+  const w = 2.05, d = 1.28;
+  const makeHalf = (side) => {
+    const hg = new THREE.Group();
+    const sx = side * (w * 0.255);
+    if (type === 'kawara') {
+      // Curved traditional Japanese smoked silver-black roof tile!
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3b4048, roughness: 0.42, metalness: 0.35 });
+      const innerMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.85 });
+      for (let i = 0; i < 3; i++) {
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(w * 0.165, h * 0.72, d), mat);
+        const lx = (i - 1) * (w * 0.16);
+        seg.position.set(sx + lx, Math.sin((sx + lx) * 2.8) * (h * 0.22), 0);
+        seg.rotation.z = Math.cos((sx + lx) * 2.8) * 0.18;
+        seg.castShadow = true; seg.receiveShadow = true;
+        hg.add(seg);
+      }
+      // Lip ridge on edge
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(h * 0.38, h * 0.38, d, 10), mat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(side * (w * 0.48), h * 0.14, 0);
+      hg.add(rim);
+      hg.userData.innerMat = innerMat;
+    } else if (type === 'choco') {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x4a2511, roughness: 0.28, metalness: 0.08 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w * 0.49, h * 0.62, d * 0.94), mat);
+      base.position.set(sx, -h * 0.1, 0);
+      base.castShadow = true; hg.add(base);
+      // Molded chocolate pips (2x3)
+      for (let ix = -1; ix <= 1; ix += 2) {
+        for (let iz = -1; iz <= 1; iz++) {
+          const pip = new THREE.Mesh(new THREE.BoxGeometry(w * 0.19, h * 0.34, d * 0.25), mat);
+          pip.position.set(sx + ix * (w * 0.12), h * 0.22, iz * (d * 0.3));
+          hg.add(pip);
+        }
+      }
+      if (side === 1) {
+        const foil = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h * 0.78, d * 0.97),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.18 }));
+        foil.position.set(w * 0.43, 0, 0);
+        hg.add(foil);
+      }
+    } else if (type === 'ice') {
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0xbaf0ff, transparent: true, opacity: 0.76, roughness: 0.08, metalness: 0.05, transmission: 0.35
+      });
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(w * 0.49, h * 0.86, d * 0.95), mat);
+      blk.position.set(sx, 0, 0);
+      hg.add(blk);
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(h * 0.28, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 }));
+      core.position.set(sx * 0.8, 0, 0);
+      hg.add(core);
+    } else if (type === 'wood') {
+      const mat = new THREE.MeshStandardMaterial({ map: getWoodTex(), roughness: 0.65 });
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(w * 0.49, h * 0.86, d * 0.94), mat);
+      blk.position.set(sx, 0, 0);
+      blk.castShadow = true; hg.add(blk);
+      const darkRim = new THREE.Mesh(new THREE.BoxGeometry(w * 0.50, h * 0.16, d * 0.96),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+      darkRim.position.set(sx, h * 0.36, 0);
+      hg.add(darkRim);
+    } else if (type === 'brick') {
+      const mat = new THREE.MeshStandardMaterial({ color: 0xb4432c, roughness: 0.82 });
+      const mortar = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(w * 0.49, h * 0.82, d * 0.92), mat);
+      blk.position.set(sx, 0.01, 0);
+      blk.castShadow = true; hg.add(blk);
+      const mLine = new THREE.Mesh(new THREE.BoxGeometry(w * 0.48, h * 0.14, d * 0.94), mortar);
+      mLine.position.set(sx, -h * 0.38, 0);
+      hg.add(mLine);
+      for (let k = -1; k <= 1; k++) {
+        const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, h * 0.86, 8),
+          new THREE.MeshBasicMaterial({ color: 0x451a03 }));
+        hole.position.set(sx, 0.01, k * 0.34);
+        hg.add(hole);
+      }
+    } else {
+      // Obsidian & Gold Trim
+      const mat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.18, metalness: 0.72 });
+      const gold = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.22, metalness: 0.88 });
+      const blk = new THREE.Mesh(new THREE.BoxGeometry(w * 0.49, h * 0.82, d * 0.94), mat);
+      blk.position.set(sx, 0, 0); hg.add(blk);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(w * 0.50, h * 0.16, d * 0.97), gold);
+      trim.position.set(sx, 0, 0); hg.add(trim);
+    }
+    return hg;
+  };
+  const left = makeHalf(-1);
+  const right = makeHalf(1);
+  group.add(left, right);
+  group.userData = { left, right, broken: false, type, h };
+  return group;
+}
+
+// Create High-Detail Fragile Treasure Underneath the Stack!
+function createTreasureObject(type) {
+  const g = new THREE.Group();
+  let topY = 0.52;
+  if (type === 'egg') {
+    // Woven Straw Nest (twigs + ring) + speckled quail egg!
+    const nestMat = new THREE.MeshStandardMaterial({ color: 0xc89648, roughness: 0.92 });
+    const strawLight = new THREE.MeshStandardMaterial({ color: 0xe5be73, roughness: 0.88 });
+    const nest = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.095, 10, 20), nestMat);
+    nest.rotation.x = Math.PI / 2; nest.position.y = 0.10;
+    g.add(nest);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const twig = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.014, 0.42, 5), i % 2 ? strawLight : nestMat);
+      twig.position.set(Math.cos(a) * 0.33, 0.12 + (i % 3) * 0.02, Math.sin(a) * 0.33);
+      twig.rotation.set(Math.sin(a) * 1.25, a, Math.cos(a) * 1.25);
+      g.add(twig);
+    }
+    const eggGeo = new THREE.SphereGeometry(0.24, 22, 18);
+    eggGeo.scale(0.86, 1.18, 0.86);
+    const egg = new THREE.Mesh(eggGeo, new THREE.MeshStandardMaterial({ map: getQuailTex(), roughness: 0.32 }));
+    egg.position.y = 0.33; egg.castShadow = true;
+    g.add(egg);
+    topY = 0.61;
+  } else if (type === 'pudding') {
+    // White plate + golden custard pudding + dark caramel cap + cherry & stem!
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.44, 0.07, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 }));
+    plate.position.y = 0.035; g.add(plate);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.34, 22),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.25 }));
+    body.position.y = 0.24; g.add(body);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.30, 0.09, 22),
+      new THREE.MeshStandardMaterial({ color: 0x5c240a, roughness: 0.14 }));
+    cap.position.y = 0.41; g.add(cap);
+    const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.15 }));
+    cherry.position.set(0.02, 0.52, 0); g.add(cherry);
+    topY = 0.61;
+  } else if (type === 'tofu') {
+    // Porcelain dish + silky white tofu block + grated ginger + green onion rings!
+    const dish = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.78),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25 }));
+    dish.position.y = 0.04; g.add(dish);
+    const tofu = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34, 0.54),
+      new THREE.MeshStandardMaterial({ color: 0xfefefe, roughness: 0.22 }));
+    tofu.position.y = 0.25; g.add(tofu);
+    const ginger = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.11, 10),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.7 }));
+    ginger.position.set(0, 0.47, 0); g.add(ginger);
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+    [[-0.12,0.08],[0.11,0.06],[0.04,-0.1],[-0.08,-0.07]].forEach(([x, z]) => {
+      const negi = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.014, 6, 12), greenMat);
+      negi.rotation.x = Math.PI / 2; negi.position.set(x, 0.43, z); g.add(negi);
+    });
+    topY = 0.55;
+  } else if (type === 'fishbowl') {
+    // Glass bowl + clear water + green waterweed + bright vermilion Demekin goldfish!
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.05, depthWrite: false
+    });
+    const water = new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 14),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, roughness: 0.12, depthWrite: false }));
+    water.scale.set(1, 0.80, 1); water.position.y = 0.31; g.add(water);
+    // Green waterweeds
+    const weedMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 });
+    [-0.12, 0.10].forEach((wx, idx) => {
+      const weed = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.28, 7), weedMat);
+      weed.position.set(wx, 0.22, -0.08 + idx * 0.06);
+      g.add(weed);
+    });
+    // Bright Goldfish inside!
+    const fish = new THREE.Group();
+    const fBody = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12),
+      new THREE.MeshStandardMaterial({ color: 0xff3b1f, roughness: 0.2, emissive: 0x7f1d1d, emissiveIntensity: 0.22 }));
+    fBody.scale.set(1.38, 0.88, 0.82); fish.add(fBody);
+    const fTail = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.16, 4),
+      new THREE.MeshStandardMaterial({ color: 0xff7849, roughness: 0.25 }));
+    fTail.rotation.z = Math.PI / 2; fTail.position.x = -0.16; fish.add(fTail);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+    [-0.065, 0.065].forEach((ez) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), eyeMat);
+      eye.position.set(0.10, 0.025, ez); fish.add(eye);
+    });
+    fish.position.set(0.04, 0.34, 0.05);
+    g.add(fish);
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.39, 22, 18, 0, Math.PI * 2, 0.26, Math.PI * 0.74), glassMat);
+    bowl.position.y = 0.35; g.add(bowl);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.032, 10, 24),
+      new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.15, transparent: true, opacity: 0.75 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.64; g.add(rim);
+    g.userData.fish = fish;
+    topY = 0.67;
+  } else if (type === 'ceramic') {
+    // Purple silk zabuton cushion + ¥1,000,000 Imari porcelain tea bowl!
+    const zabuton = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.10, 0.82),
+      new THREE.MeshStandardMaterial({ color: 0x6b21a8, roughness: 0.75 }));
+    zabuton.position.y = 0.05; g.add(zabuton);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 0.08, 20),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 }));
+    foot.position.y = 0.14; g.add(foot);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.19, 0.38, 26, 1, true),
+      new THREE.MeshStandardMaterial({ map: getCeramicTex(), side: THREE.DoubleSide, roughness: 0.16 }));
+    bowl.position.y = 0.36; g.add(bowl);
+    const goldRim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.018, 8, 26),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.2 }));
+    goldRim.rotation.x = Math.PI / 2; goldRim.position.y = 0.55; g.add(goldRim);
+    topY = 0.58;
+  } else {
+    // Luxury Velvet Cushion + CEO's Solid Gold Watch!
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.82 }));
+    pillow.position.y = 0.08; g.add(pillow);
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.18 });
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 10, 22), goldMat);
+    band.position.y = 0.32; g.add(band);
+    const dialCase = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.09, 24), goldMat);
+    dialCase.rotation.x = Math.PI * 0.32; dialCase.position.set(0, 0.46, 0.08); g.add(dialCase);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.175, 24),
+      new THREE.MeshBasicMaterial({ map: getWatchDialTex() }));
+    face.rotation.x = -Math.PI * 0.18; face.position.set(0, 0.50, 0.11); g.add(face);
+    topY = 0.60;
+  }
+  g.userData.topY = topY;
+  g.userData.type = type;
+  return g;
+}
+
+// Create Detailed 3D Karate Fist + Dojo Sleeve + Aura Ring + Swollen Bump!
+function createKarateFist() {
+  const root = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf6c39b, roughness: 0.48 });
+  const sleeveMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 });
+  const beltTrim = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.6 });
+
+  // Palm / Knuckle block (impact bottom at y = 0!)
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.52, 0.62), skinMat);
+  palm.position.set(0, 0.28, 0); palm.castShadow = true;
+  root.add(palm);
+
+  // 4 curled fingers across the front-bottom knuckle ridge
+  for (let i = 0; i < 4; i++) {
+    const fx = (i - 1.5) * 0.18;
+    const kn = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), skinMat);
+    kn.position.set(fx, 0.09, 0.18);
+    root.add(kn);
+    const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.078, 0.30, 10), skinMat);
+    finger.rotation.x = Math.PI * 0.42;
+    finger.position.set(fx, 0.14, -0.02);
+    root.add(finger);
+  }
+  // Tucked thumb across front
+  const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.42, 10), skinMat);
+  thumb.rotation.z = Math.PI * 0.44;
+  thumb.position.set(0.12, 0.22, 0.31);
+  root.add(thumb);
+
+  // Wrist & White Karate Gi Sleeve
+  const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.45, 16), skinMat);
+  wrist.position.set(0, 0.68, 0); root.add(wrist);
+
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.36, 1.55, 18), sleeveMat);
+  sleeve.position.set(0, 1.52, 0); sleeve.castShadow = true; root.add(sleeve);
+
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 8, 20), beltTrim);
+  cuff.rotation.x = Math.PI / 2; cuff.position.set(0, 0.78, 0); root.add(cuff);
+
+  // Aura Energy Ring (scales & glows with real phone SHAKE!)
+  const auraRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.56, 0.045, 10, 28),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
+  );
+  auraRing.rotation.x = Math.PI / 2;
+  auraRing.position.set(0, 0.16, 0);
+  root.add(auraRing);
+
+  // Funny Red Swollen Bump + Band-Aid (shown when impact is too weak!)
+  const bumpGroup = new THREE.Group();
+  const bump = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3, emissive: 0x7f1d1d, emissiveIntensity: 0.4 }));
+  bump.position.set(0, 0.06, 0.22);
+  bumpGroup.add(bump);
+  const bandaid = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.03),
+    new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.8 }));
+  bandaid.rotation.z = 0.35; bandaid.position.set(0, 0.08, 0.47);
+  bumpGroup.add(bandaid);
+  bumpGroup.visible = false;
+  root.add(bumpGroup);
+
+  root.userData = { skinMat, palm, auraRing, bumpGroup };
+  return root;
+}
+
+// ===== MAIN 3D ENGINE: 100% REAL PHONE SWING CHOP, TAP G-SHOCKWAVE, SWIPE VELOCITY & LIVE OSCILLOSCOPE =====
+(() => {
+  const sfx = new SoundEngine();
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const scopeCanvas = document.getElementById('scope-canvas');
+  const scopeCtx = scopeCanvas.getContext('2d');
+
+  // --- Three.js Scene Setup ---
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf5e8cc);
+  scene.fog = new THREE.Fog(0xf5e8cc, 9, 24);
+
+  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 50);
+  const baseCamPos = new THREE.Vector3(0, 3.6, 7.5);
+  const baseLookAt = new THREE.Vector3(0, 1.6, 0);
+  camera.position.copy(baseCamPos);
+  camera.lookAt(baseLookAt);
+
+  scene.add(new THREE.AmbientLight(0xfff5e0, 0.78));
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+  dirLight.position.set(3.5, 7.5, 4.5);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+  scene.add(dirLight);
+
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.28);
+  rimLight.position.set(-4, 4, -3);
+  scene.add(rimLight);
+
+  // --- Traditional Dojo Environment ---
+  const dojoGroup = new THREE.Group();
+  scene.add(dojoGroup);
+
+  const tatamiFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 18),
+    new THREE.MeshStandardMaterial({ map: getTatamiTex(), roughness: 0.85 })
+  );
+  tatamiFloor.rotation.x = -Math.PI / 2;
+  tatamiFloor.receiveShadow = true;
+  dojoGroup.add(tatamiFloor);
+
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 9),
+    new THREE.MeshStandardMaterial({ color: 0xfbf5e6, roughness: 0.9 })
+  );
+  wall.position.set(0, 4.5, -3.6);
+  dojoGroup.add(wall);
+
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.75 });
+  [-3.2, 0, 3.2].forEach((px) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.24, 9, 0.24), pillarMat);
+    p.position.set(px, 4.5, -3.5);
+    dojoGroup.add(p);
+  });
+  [-1.2, 1.8, 3.8].forEach((py) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(16, 0.14, 0.18), pillarMat);
+    beam.position.set(0, py + 1.5, -3.5);
+    dojoGroup.add(beam);
+  });
+
+  // Hanging Dojo Red Lanterns — swing physically with real device acceleration!
+  const lanterns = [];
+  [-1.95, 1.95].forEach((lx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(lx, 4.55, -1.35);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.65, 6), pillarMat);
+    cord.position.y = -0.32;
+    pivot.add(cord);
+    const body = new THREE.Mesh(
+      new THREE.SphereGeometry(0.34, 18, 14),
+      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.55, emissive: 0x991b1b, emissiveIntensity: 0.28 })
+    );
+    body.scale.set(0.88, 1.25, 0.88);
+    body.position.y = -0.82;
+    pivot.add(body);
+    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.08, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1c1917 }));
+    capTop.position.y = -0.42; pivot.add(capTop);
+    const capBot = capTop.clone(); capBot.position.y = -1.22; pivot.add(capBot);
+    dojoGroup.add(pivot);
+    lanterns.push({ pivot, ang: 0, vel: 0 });
+  });
+
+  const standMat = new THREE.MeshStandardMaterial({ map: getWoodTex(), roughness: 0.72 });
+  const standH = 0.82;
+  [-1.12, 1.12].forEach((sx) => {
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.56, standH, 1.44), standMat);
+    block.position.set(sx, standH * 0.5, 0);
+    block.castShadow = true; block.receiveShadow = true;
+    dojoGroup.add(block);
+  });
+
+  const guideLine = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.018, 4.2, 8),
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35 })
+  );
+  guideLine.position.set(0, 2.2, 0.68);
+  scene.add(guideLine);
+
+  const stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+  const debrisList = [];
+  const sparkList = [];
+  const shockRings = [];
+
+  const fist = createKarateFist();
+  scene.add(fist);
+
+  // --- Sensitivity Presets ---
+  const SENS_STEPS = [1.0, 1.45, 2.0, 0.7];
+  let sensIdx = 0;
+
+  // --- Game & Real Hardware Sensor State ---
+  let bestLv = Number(localStorage.getItem('day18_best_lv') || 1);
+  const waveHistory = new Array(90).fill(0).map(() => ({ g: 0, rot: 0 }));
+
+  const state = {
+    lv: 1,
+    score: 0,
+    streak: 0,
+    fever: false,
+    // 'start' | 'aim' | 'swing_capture' | 'tap_capture' | 'striking' | 'result'
+    phase: 'start',
+    stageReadyAt: 0,
+    handsFreeSwing: true,
+    sensitivity: 1.0,
+    cfg: null,
+    tiles: [],
+    treasure: null,
+    towerTopY: 2.0,
+    fistRestY: 2.5,
+
+    // Real Hardware Telemetry
+    sensorPackets: 0,
+    sensorConnected: false,
+    sensorBlockedChecked: false,
+    gravLP: { x: 0, y: 0, z: 0, init: false },
+    liveG: 0,
+    liveSignedY: 0,      // vertical / forward lift vs chop sign
+    liveRotDegS: 0,      // pitch/chop angular velocity deg/s
+    pitchLift: 0,        // -0.4 .. +0.85 world lift from phone pitch (beta)!
+    tiltDeg: 0,          // -25 .. +25 roll (gamma)
+    auraMult: 1.0,       // 1.00 .. 2.20 from pre-shake
+    peakMeasuredG: 0,
+    peakMeasuredRot: 0,
+
+    // Active Swing Capture Window (175ms real chop integration)
+    swingStartMs: 0,
+    swingPeakG: 0,
+    swingPeakRot: 0,
+
+    // Active Pointer / Swipe Downward Chop / Real Tap Shockwave
+    ptrActive: false,
+    ptrStartY: 0,
+    ptrLastY: 0,
+    ptrStartT: 0,
+    ptrLastT: 0,
+    ptrPeakVelPxMs: 0,   // real downward swipe velocity in px/ms!
+    ptrMaxDy: 0,
+    ptrTouchForce: 0.35,
+
+    // Strike Execution
+    strikeKgf: 0,
+    strikeSourceLbl: '',
+    targetStopY: 2.0,
+    strikeOutcome: null,
+    brokenTarget: 0,
+    gapMm: 0,
+    slowMoTimer: 0,
+    camShake: 0,
+    splats: [],
+    screenCracks: [],
+    penaltyText: ''
+  };
+
+  // --- UI Elements ---
+  const el = {
+    plaque: document.getElementById('plaque'),
+    lvBadge: document.getElementById('lv-badge'),
+    lvBest: document.getElementById('lv-best'),
+    stageName: document.getElementById('stage-name'),
+    btnSensor: document.getElementById('btn-sensor'),
+    btnTut: document.getElementById('btn-tut'),
+    btnSound: document.getElementById('btn-sound'),
+    hudKgf: document.getElementById('hud-kgf'),
+    hudAura: document.getElementById('hud-aura'),
+    targetRange: document.getElementById('target-range-lbl'),
+    protectLbl: document.getElementById('protect-lbl'),
+    zoneSweet: document.getElementById('zone-sweet'),
+    zoneGod: document.getElementById('zone-god'),
+    zoneDanger: document.getElementById('zone-danger'),
+    gaugeFill: document.getElementById('gauge-fill'),
+    scopeBar: document.getElementById('scope-bar'),
+    scopeDot: document.getElementById('scope-dot'),
+    scopeSub: document.getElementById('scope-sub'),
+    btnSens: document.getElementById('btn-sens'),
+    pillShake: document.getElementById('pill-shake'),
+    valShake: document.getElementById('val-shake'),
+    pillTilt: document.getElementById('pill-tilt'),
+    valTilt: document.getElementById('val-tilt'),
+    pillTapG: document.getElementById('pill-tapg'),
+    valTapG: document.getElementById('val-tapg'),
+    tutBar: document.getElementById('tut-bar'),
+    tutText: document.getElementById('tut-text'),
+    tutSkip: document.getElementById('tut-skip'),
+    hintPill: document.getElementById('hint-pill'),
+    btnShake: document.getElementById('btn-shake'),
+    armSub: document.getElementById('arm-sub'),
+    btnStrike: document.getElementById('btn-strike'),
+    callout: document.getElementById('callout'),
+    callMain: document.getElementById('call-main'),
+    callSub: document.getElementById('call-sub'),
+    startModal: document.getElementById('start-modal'),
+    btnStart: document.getElementById('btn-start'),
+    resModal: document.getElementById('result-modal'),
+    resTag: document.getElementById('res-tag'),
+    resTitle: document.getElementById('res-title'),
+    resDesc: document.getElementById('res-desc'),
+    resKgf: document.getElementById('res-kgf'),
+    resGap: document.getElementById('res-gap'),
+    resBroken: document.getElementById('res-broken'),
+    resScore: document.getElementById('res-score'),
+    btnNext: document.getElementById('btn-next')
+  };
+
+  function showCallout(mainTxt, subTxt, style = '') {
+    el.callMain.textContent = mainTxt;
+    el.callMain.className = 'call-main' + (style ? ' ' + style : '');
+    el.callSub.textContent = subTxt;
+    el.callout.classList.add('show');
+    clearTimeout(showCallout._t);
+    showCallout._t = setTimeout(() => el.callout.classList.remove('show'), 1750);
+  }
+
+  function loadStage(lv) {
+    state.lv = lv;
+    state.cfg = getStageConfig(lv);
+    state.phase = el.startModal.classList.contains('hidden') ? 'aim' : 'start';
+    state.stageReadyAt = performance.now() + 620; // prevents accidental button-tap carry-over
+    state.strikeKgf = 0;
+    state.splats = [];
+    state.screenCracks = [];
+    state.penaltyText = '';
+    state.ptrActive = false;
+    fist.userData.bumpGroup.visible = false;
+    fist.rotation.set(0, 0, 0);
+
+    while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+    debrisList.length = 0;
+
+    const tr = createTreasureObject(state.cfg.treasureType);
+    tr.position.set(0, 0, 0);
+    stageGroup.add(tr);
+    state.treasure = tr;
+
+    state.tiles = [];
+    const baseY = Math.max(standH + 0.04, tr.userData.topY + 0.14);
+    for (let i = 0; i < state.cfg.count; i++) {
+      const y = baseY + i * (state.cfg.tileH + 0.022) + state.cfg.tileH * 0.5;
+      const tile = createBreakableTile(state.cfg.tileType, state.cfg.tileH);
+      tile.position.set(0, y, 0);
+      tile.userData.index = i;
+      tile.userData.baseY = y;
+      stageGroup.add(tile);
+      state.tiles.push(tile);
+    }
+    state.towerTopY = baseY + state.cfg.count * (state.cfg.tileH + 0.022);
+    state.fistRestY = state.towerTopY + 0.44;
+    fist.position.set(0, state.fistRestY, 0);
+
+    camera.fov = 48;
+    camera.updateProjectionMatrix();
+    const totalH = state.fistRestY + 1.18;
+    baseCamPos.set(0, totalH * 0.66 + 1.05, Math.max(7.2, 5.4 + totalH * 0.92));
+    baseLookAt.set(0, totalH * 0.44 + 0.15, 0);
+
+    const sweetLeft = (state.cfg.minKgf / state.cfg.ceilKgf) * 100;
+    const dangerLeft = (state.cfg.maxKgf / state.cfg.ceilKgf) * 100;
+    const sweetW = Math.max(4, dangerLeft - sweetLeft);
+    const godW = Math.max(2.5, sweetW * 0.24);
+    el.zoneSweet.style.left = sweetLeft.toFixed(1) + '%';
+    el.zoneSweet.style.width = sweetW.toFixed(1) + '%';
+    el.zoneGod.style.left = (dangerLeft - godW).toFixed(1) + '%';
+    el.zoneGod.style.width = godW.toFixed(1) + '%';
+    el.zoneDanger.style.left = dangerLeft.toFixed(1) + '%';
+    el.zoneDanger.style.width = (100 - dangerLeft).toFixed(1) + '%';
+
+    el.lvBadge.textContent = state.fever ? `🔥 FEVER LV.${lv}` : `STAGE ${lv}`;
+    el.lvBest.textContent = `BEST: LV.${bestLv}`;
+    el.stageName.textContent = state.cfg.name;
+    el.plaque.classList.toggle('fever', state.fever);
+    el.targetRange.textContent = `適正: ${state.cfg.minKgf}〜${state.cfg.maxKgf} kgf`;
+    el.protectLbl.textContent = `守: ${state.cfg.treasureLabel}`;
+    el.gaugeFill.style.width = '0%';
+    el.hudKgf.innerHTML = `0.0<small style="font-size:10px">kgf</small>`;
+  }
+
+  // --- Convert Normalized Human Physical Effort (1.0 == Sweet Spot Center!) to Stage Kgf ---
+  function effortToStageKgf(effortNorm) {
+    const cfg = state.cfg;
+    const sweetCenter = (cfg.minKgf + cfg.maxKgf) * 0.5;
+    const alignMult = Math.abs(state.tiltDeg) <= 6.0 ? 1.06 : (Math.abs(state.tiltDeg) > 15 ? 0.80 : 1.0);
+    let kgf = effortNorm * sweetCenter * state.sensitivity * state.auraMult * alignMult;
+    if (state.fever && kgf >= cfg.minKgf * 0.78 && kgf <= cfg.maxKgf * 1.22) {
+      kgf = cfg.maxKgf - (cfg.maxKgf - cfg.minKgf) * 0.08;
+    }
+    return Math.max(8, Math.round(kgf * 10) / 10);
+  }
+
+  function addAuraSpark(multBoost) {
+    state.auraMult = Math.min(2.2, state.auraMult + multBoost);
+    lanterns.forEach((l, idx) => { l.vel += (idx === 0 ? 1 : -1) * 0.09; });
+    const sp = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.065, 0),
+      new THREE.MeshBasicMaterial({ color: state.auraMult >= 1.5 ? 0xfacc15 : 0x38bdf8 })
+    );
+    const a = Math.random() * Math.PI * 2;
+    sp.position.set(fist.position.x + Math.cos(a) * 0.45, fist.position.y + 0.18, Math.sin(a) * 0.45);
+    scene.add(sp);
+    sparkList.push({ mesh: sp, vy: 2.0 + Math.random() * 1.4, life: 0.4 });
+  }
+
+  // --- REAL HARDWARE ACCELEROMETER + GYRO ENGINE ---
+  let listenersAttached = false;
+  function attachSensorListeners() {
+    if (listenersAttached) return;
+    listenersAttached = true;
+
+    window.addEventListener('devicemotion', (ev) => {
+      let lx = 0, ly = 0, lz = 0;
+      if (ev.acceleration && (ev.acceleration.x !== null || ev.acceleration.y !== null)) {
+        lx = ev.acceleration.x || 0;
+        ly = ev.acceleration.y || 0;
+        lz = ev.acceleration.z || 0;
+      } else if (ev.accelerationIncludingGravity) {
+        // High-pass filter subtracting gravity so devices without pure `ev.acceleration` work 100%!
+        const gx = ev.accelerationIncludingGravity.x || 0;
+        const gy = ev.accelerationIncludingGravity.y || 0;
+        const gz = ev.accelerationIncludingGravity.z || 0;
+        if (!state.gravLP.init) {
+          state.gravLP = { x: gx, y: gy, z: gz, init: true };
+        } else {
+          state.gravLP.x = 0.84 * state.gravLP.x + 0.16 * gx;
+          state.gravLP.y = 0.84 * state.gravLP.y + 0.16 * gy;
+          state.gravLP.z = 0.84 * state.gravLP.z + 0.16 * gz;
+        }
+        lx = gx - state.gravLP.x;
+        ly = gy - state.gravLP.y;
+        lz = gz - state.gravLP.z;
+      } else {
+        return;
+      }
+
+      const gForce = Math.sqrt(lx * lx + ly * ly + lz * lz) / 9.81;
+      const rr = ev.rotationRate || {};
+      const rotMag = Math.sqrt((rr.alpha || 0) ** 2 + (rr.beta || 0) ** 2 + (rr.gamma || 0) ** 2);
+
+      state.sensorPackets++;
+      if (!state.sensorConnected && (gForce > 0.02 || rotMag > 0.5 || state.sensorPackets > 3)) {
+        state.sensorConnected = true;
+        el.btnSensor.textContent = '🟢 Gセンサー稼働中';
+        el.btnSensor.className = 'ico-btn sensor-on';
+        el.scopeBar.classList.add('live');
+        el.scopeDot.textContent = '🟢 実機Gセンサー直結!';
+        el.scopeDot.className = 'scope-dot-row live';
+      }
+
+      state.liveG = gForce;
+      state.liveSignedY = (ly - lz * 0.5) / 9.81;
+      state.liveRotDegS = rotMag;
+      waveHistory.push({ g: Math.min(5.0, gForce), rot: Math.min(900, rotMag) });
+      if (waveHistory.length > 90) waveHistory.shift();
+
+      // Swing Dojo lanterns whenever phone physically accelerates!
+      if (gForce > 0.35) {
+        lanterns.forEach((l, i) => { l.vel += (i ? -1 : 1) * Math.min(0.12, gForce * 0.022); });
+      }
+
+      const now = performance.now();
+
+      // 1) HANDS-FREE REAL PHONE DOWNWARD SWING CHOP!
+      if (state.phase === 'aim' && state.handsFreeSwing && now > state.stageReadyAt) {
+        // Light shakes (< 1.15G) build aura; real chop (> 1.22G or fast wrist snap > 210 deg/s + 0.85G) triggers real swing capture!
+        const isChopOnset = (gForce >= 1.22) || (rotMag >= 210 && gForce >= 0.82);
+        if (isChopOnset) {
+          sfx.init();
+          state.phase = 'swing_capture';
+          state.swingStartMs = now;
+          state.swingPeakG = gForce;
+          state.swingPeakRot = rotMag;
+          el.valShake.textContent = '振り検知!!';
+        } else if (gForce >= 0.52) {
+          addAuraSpark(0.025);
+        }
+      } else if (state.phase === 'swing_capture') {
+        state.swingPeakG = Math.max(state.swingPeakG, gForce);
+        state.swingPeakRot = Math.max(state.swingPeakRot, rotMag);
+      } else if (state.phase === 'tap_capture') {
+        state.swingPeakG = Math.max(state.swingPeakG, gForce);
+        state.swingPeakRot = Math.max(state.swingPeakRot, rotMag);
+      }
+    }, { passive: true });
+
+    window.addEventListener('deviceorientation', (ev) => {
+      if (ev.gamma == null && ev.beta == null) return;
+      if (!state.sensorConnected) {
+        state.sensorConnected = true;
+        el.btnSensor.textContent = '🟢 Gセンサー稼働中';
+        el.btnSensor.className = 'ico-btn sensor-on';
+        el.scopeBar.classList.add('live');
+        el.scopeDot.textContent = '🟢 実機ジャイロ直結!';
+        el.scopeDot.className = 'scope-dot-row live';
+      }
+      if (ev.gamma != null) {
+        const clampedRoll = Math.max(-25, Math.min(25, ev.gamma));
+        state.tiltDeg = state.tiltDeg * 0.65 + clampedRoll * 0.35;
+      }
+      if (ev.beta != null) {
+        // Phone upright (~65-90°) = cocked high! Phone tilted flat/down (~15-40°) = lowered!
+        const normPitch = Math.max(-0.35, Math.min(0.85, (ev.beta - 45) / 55));
+        state.pitchLift = state.pitchLift * 0.65 + normPitch * 0.35;
+      }
+    }, { passive: true });
+  }
+
+  async function requestSensors() {
+    sfx.init();
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        const p1 = await DeviceMotionEvent.requestPermission();
+        if (p1 === 'granted') {
+          el.scopeDot.textContent = '🟢 iOSモーション許可済';
+          el.scopeDot.className = 'scope-dot-row live';
+        }
+      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        await DeviceOrientationEvent.requestPermission();
+      }
+    } catch (_) { /* ignore on desktop or iframe restriction */ }
+    attachSensorListeners();
+
+    // Honest diagnostic check after 1.1s: tell user clearly if iframe/device is blocking hardware G-sensor!
+    setTimeout(() => {
+      if (!state.sensorConnected) {
+        el.scopeDot.textContent = '🟠 枠内センサー制限中';
+        el.scopeSub.textContent = '👇画面の下スワイプ速度で実測中!';
+        el.btnSensor.textContent = '👇 スワイプ実測中';
+        el.tutText.textContent = 'プレビュー枠ではブラウザ制限のため「👇画面を上から下へ振るスワイプ速度」を100%実測反映中！（本番URL直開きで本体Gセンサー完全解禁）';
+      }
+    }, 1100);
+  }
+
+  // --- REAL SCREEN DOWNWARD SWIPE VELOCITY & REAL TAP G-SHOCKWAVE (ZERO FAKE TIMERS!) ---
+  function onPointerDownStrike(e) {
+    if (state.phase !== 'aim') return;
+    sfx.init();
+    state.ptrActive = true;
+    state.ptrStartY = e.clientY;
+    state.ptrLastY = e.clientY;
+    state.ptrStartT = performance.now();
+    state.ptrLastT = state.ptrStartT;
+    state.ptrPeakVelPxMs = 0;
+    state.ptrMaxDy = 0;
+
+    let f = 0.32;
+    if (e.pressure && e.pressure > 0 && e.pressure !== 0.5) f = e.pressure;
+    if (e.width && e.width > 16) f = Math.max(f, Math.min(1.0, e.width / 44));
+    state.ptrTouchForce = f;
+    state.swingPeakG = state.liveG;
+    state.swingPeakRot = state.liveRotDegS;
+    el.btnStrike.classList.add('charging');
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    if (!state.sensorConnected && state.phase === 'aim' && !state.ptrActive) {
+      const normX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      state.tiltDeg = normX * 12;
+    }
+    if (!state.ptrActive || state.phase !== 'aim') return;
+
+    const dt = Math.max(4, now - state.ptrLastT);
+    const dyStep = e.clientY - state.ptrLastY;
+    const totalDy = e.clientY - state.ptrStartY;
+    state.ptrLastY = e.clientY;
+    state.ptrLastT = now;
+
+    if (totalDy < 0) {
+      // Cocking finger UPWARD lifts the 3D Fist 1:1!
+      state.pitchLift = Math.min(0.85, Math.abs(totalDy) / 140);
+    } else {
+      state.ptrMaxDy = Math.max(state.ptrMaxDy, totalDy);
+      const instVel = Math.max(0, dyStep / dt); // px/ms downward!
+      state.ptrPeakVelPxMs = Math.max(state.ptrPeakVelPxMs, instVel);
+
+      // Push real finger velocity into oscilloscope & live preview bar!
+      waveHistory.push({ g: Math.min(5.0, instVel * 1.25), rot: Math.min(900, instVel * 260) });
+      if (waveHistory.length > 90) waveHistory.shift();
+
+      // Move 3D fist downward 1:1 with finger before impact!
+      state.pitchLift = Math.max(-0.35, -totalDy / 220);
+      const liveEffort = (state.ptrPeakVelPxMs / 1.85) + (state.liveG * 0.25);
+      const liveKgf = effortToStageKgf(liveEffort);
+      el.hudKgf.innerHTML = `${liveKgf.toFixed(1)}<small style="font-size:10px">kgf</small>`;
+      el.gaugeFill.style.width = Math.min(100, (liveKgf / state.cfg.ceilKgf) * 100).toFixed(1) + '%';
+    }
+  }, { passive: true });
+
+  function finishPointerGesture() {
+    if (!state.ptrActive) return;
+    state.ptrActive = false;
+    el.btnStrike.classList.remove('charging');
+    if (state.phase !== 'aim') return;
+
+    if (state.ptrMaxDy >= 22) {
+      // Real Downward Swipe Chop! Velocity (px/ms) + any real hardware G!
+      // ~1.75 px/ms == crisp medium flick (1.0 sweet spot), <1.1 == weak, >2.3 == overkill!
+      const velEffort = state.ptrPeakVelPxMs / 1.75 + state.swingPeakG * 0.22;
+      state.peakMeasuredG = Math.max(state.swingPeakG, state.ptrPeakVelPxMs * 1.35);
+      state.strikeSourceLbl = `下スワイプ速度 ${state.ptrPeakVelPxMs.toFixed(2)}px/ms`;
+      executeStrike(effortToStageKgf(velEffort));
+    } else {
+      // Pure Screen Tap! Capture 80ms post-tap hardware accelerometer shockwave G + touch radius/force!
+      state.phase = 'tap_capture';
+      state.swingStartMs = performance.now();
+    }
+  }
+
+  window.addEventListener('pointerup', finishPointerGesture);
+  window.addEventListener('pointercancel', finishPointerGesture);
+
+  // --- Strike Physics & Shatter Resolution ---
+  function executeStrike(kgf) {
+    state.phase = 'striking';
+    state.strikeKgf = kgf;
+    state.pitchLift = 0;
+    el.tutBar.classList.add('hidden');
+
+    const cfg = state.cfg;
+    const treasureTop = state.treasure.userData.topY;
+    const bottomTileBottomY = state.tiles[0].userData.baseY - cfg.tileH * 0.5;
+    const safeGapWorld = bottomTileBottomY - treasureTop;
+
+    if (kgf < cfg.minKgf) {
+      const frac = Math.max(0, (kgf - cfg.minKgf * 0.20) / (cfg.minKgf * 0.80));
+      const breakCount = Math.min(cfg.count - 1, Math.floor(frac * cfg.count));
+      const stopTileIdx = cfg.count - 1 - breakCount;
+      state.targetStopY = state.tiles[stopTileIdx].userData.baseY + cfg.tileH * 0.52;
+      state.strikeOutcome = 'weak';
+      state.brokenTarget = breakCount;
+    } else if (kgf <= cfg.maxKgf) {
+      const zoneProgress = (kgf - cfg.minKgf) / Math.max(1, cfg.maxKgf - cfg.minKgf);
+      const mmRemaining = Math.max(0.00, (1 - zoneProgress) * 12.5);
+      state.gapMm = Math.round(mmRemaining * 100) / 100;
+      state.targetStopY = treasureTop + 0.02 + (1 - zoneProgress) * safeGapWorld;
+      state.strikeOutcome = state.gapMm <= 2.20 ? 'god' : 'clear';
+      state.brokenTarget = cfg.count;
+    } else {
+      state.gapMm = 0;
+      state.targetStopY = 0.08;
+      state.strikeOutcome = 'overkill';
+      state.brokenTarget = cfg.count;
+    }
+
+    el.hudKgf.innerHTML = `${kgf.toFixed(1)}<small style="font-size:10px">kgf</small>`;
+    el.gaugeFill.style.width = Math.min(100, (kgf / cfg.ceilKgf) * 100).toFixed(1) + '%';
+  }
+
+  function breakTileMesh(tile, orderIdx) {
+    if (tile.userData.broken) return;
+    tile.userData.broken = true;
+    sfx.playLayerBreak(orderIdx, state.cfg.count, tile.userData.type);
+    state.camShake = Math.min(0.24, state.camShake + 0.045);
+
+    ['left', 'right'].forEach((k, idx) => {
+      const half = tile.userData[k];
+      const dir = idx === 0 ? -1 : 1;
+      const worldPos = new THREE.Vector3();
+      half.getWorldPosition(worldPos);
+      stageGroup.add(half);
+      half.position.copy(worldPos);
+      debrisList.push({
+        mesh: half,
+        vx: dir * (2.6 + Math.random() * 2.2),
+        vy: 1.6 + Math.random() * 2.0,
+        vz: (Math.random() - 0.5) * 2.2,
+        rx: (Math.random() - 0.5) * 8,
+        rz: -dir * (4.5 + Math.random() * 5)
+      });
+    });
+  }
+
+  function triggerDisasterFX() {
+    const cfg = state.cfg;
+    sfx.playDisaster(cfg.treasureType);
+    if (navigator.vibrate) navigator.vibrate([70, 30, 120]);
+    state.camShake = 0.55;
+    state.treasure.visible = false;
+
+    for (let i = 0; i < 22; i++) {
+      const sh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.06 + Math.random() * 0.07, 0),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? cfg.splatColor : cfg.splatSub, roughness: 0.25 })
+      );
+      sh.position.set(0, 0.32, 0);
+      stageGroup.add(sh);
+      const a = Math.random() * Math.PI * 2;
+      const spd = 2.5 + Math.random() * 5.5;
+      debrisList.push({
+        mesh: sh,
+        vx: Math.cos(a) * spd,
+        vy: 2.2 + Math.random() * 4.8,
+        vz: Math.sin(a) * spd + 1.8,
+        rx: Math.random() * 12,
+        rz: Math.random() * 12
+      });
+    }
+
+    const w = fxCanvas.width, h = fxCanvas.height;
+    const isHardShard = (cfg.treasureType === 'ceramic' || cfg.treasureType === 'watch');
+    for (let i = 0; i < 14; i++) {
+      state.splats.push({
+        x: w * (0.18 + Math.random() * 0.64),
+        y: h * (0.24 + Math.random() * 0.48),
+        r: (18 + Math.random() * 34) * (w / 420),
+        drip: 0,
+        dripSpd: isHardShard ? 0 : (28 + Math.random() * 65),
+        shard: isHardShard,
+        rot: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? cfg.splatSub : cfg.splatColor
+      });
+    }
+    const cx = w * 0.5, cy = h * 0.48;
+    for (let c = 0; c < 9; c++) {
+      const baseA = (c / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+      const pts = [{ x: cx, y: cy }];
+      let px = cx, py = cy;
+      for (let s = 1; s <= 5; s++) {
+        const len = (35 + Math.random() * 55) * (w / 420);
+        const a = baseA + (Math.random() - 0.5) * 0.42;
+        px += Math.cos(a) * len;
+        py += Math.sin(a) * len;
+        pts.push({ x: px, y: py });
+      }
+      state.screenCracks.push(pts);
+    }
+    state.penaltyText = cfg.penaltyBill || '';
+  }
+
+  function finishStrike() {
+    const out = state.strikeOutcome;
+    const cfg = state.cfg;
+    const srcNote = state.strikeSourceLbl ? ` [${state.strikeSourceLbl}]` : '';
+
+    if (out === 'god' || out === 'clear') {
+      const isGod = out === 'god';
+      sfx.playGodStop(isGod);
+      if (navigator.vibrate) navigator.vibrate(isGod ? [30, 40, 60] : 35);
+      state.slowMoTimer = isGod ? 0.55 : 0.22;
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.34, 32),
+        new THREE.MeshBasicMaterial({ color: isGod ? 0xfacc15 : 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, state.targetStopY, 0);
+      stageGroup.add(ring);
+      shockRings.push({ mesh: ring, scale: 1, alpha: 0.95 });
+
+      state.streak++;
+      if (state.streak >= 2) state.fever = true;
+
+      const pts = Math.round((isGod ? 3000 : 1200) * state.auraMult + (15 - state.gapMm) * 180);
+      state.score += pts;
+      if (state.lv >= bestLv) {
+        bestLv = state.lv + 1;
+        localStorage.setItem('day18_best_lv', String(bestLv));
+      }
+
+      showCallout(
+        isGod ? `⚡ GOD STOP ${state.gapMm.toFixed(2)}mm!!` : `✨ 寸止め成功 ${state.gapMm.toFixed(2)}mm!`,
+        `実測 ${state.strikeKgf.toFixed(1)} kgf${srcNote}`,
+        isGod ? 'god' : ''
+      );
+      baseCamPos.set(0, state.targetStopY + 0.85, 3.85);
+      baseLookAt.set(0, state.targetStopY - 0.10, 0);
+
+      setTimeout(() => openResultModal(true, isGod), isGod ? 1450 : 1150);
+    } else if (out === 'weak') {
+      sfx.playWeakBounce();
+      state.streak = 0; state.fever = false;
+      fist.userData.bumpGroup.visible = true;
+      showCallout(
+        '💥 威力不足！拳ジンジン…!!',
+        `実測 ${state.strikeKgf.toFixed(1)} kgf（${state.brokenTarget}/${cfg.count}枚）${srcNote}`,
+        'bad'
+      );
+      setTimeout(() => openResultModal(false, false), 1300);
+    } else {
+      triggerDisasterFX();
+      state.streak = 0; state.fever = false;
+      showCallout(
+        '💀 振りすぎ大惨事!!',
+        `${cfg.failMsg} (${state.strikeKgf.toFixed(1)} kgf)`,
+        'bad'
+      );
+      setTimeout(() => openResultModal(false, false), 1600);
+    }
+  }
+
+  function openResultModal(cleared, isGod) {
+    state.phase = 'result';
+    const cfg = state.cfg;
+    el.resModal.classList.remove('hidden');
+    el.resKgf.textContent = `${state.strikeKgf.toFixed(1)} kgf`;
+    el.resBroken.textContent = `${state.brokenTarget} / ${cfg.count} 枚`;
+    el.resScore.textContent = state.score.toLocaleString();
+
+    if (cleared) {
+      el.resTag.textContent = isGod ? 'RANK S+ ・ 神寸止め達成!!' : 'RANK A ・ 寸止めクリア！';
+      el.resTag.style.background = isGod ? '#eab308' : '#16a34a';
+      el.resTitle.textContent = `残り ${state.gapMm.toFixed(2)}mm 寸止め!!`;
+      el.resDesc.textContent = `${state.strikeSourceLbl || 'リアル衝撃'}で完全粉砕し、${cfg.treasureLabel}を守り抜いた！`;
+      el.resGap.textContent = `${state.gapMm.toFixed(2)} mm`;
+      el.resGap.className = 'rm-v god';
+      el.btnNext.textContent = `STAGE ${state.lv + 1} へ昇格 ▶`;
+      el.btnNext.onclick = () => {
+        el.resModal.classList.add('hidden');
+        state.auraMult = 1.0;
+        loadStage(state.lv + 1);
+      };
+    } else {
+      const isOver = state.strikeOutcome === 'overkill';
+      el.resTag.textContent = isOver ? 'OVERKILL ・ 振りすぎ大惨事!!' : 'WEAK ・ 振り方が弱すぎた!!';
+      el.resTag.style.background = '#dc2626';
+      el.resTitle.textContent = isOver ? cfg.failMsg : '威力が足りず拳が真っ赤に腫れた!!';
+      el.resDesc.textContent = isOver
+        ? `適正 ${cfg.minKgf}〜${cfg.maxKgf} kgf に対し ${state.strikeKgf.toFixed(1)} kgf（${state.strikeSourceLbl}）で貫通爆散！もう少し抑えて寸止めしよう！`
+        : `全粉砕には ${cfg.minKgf} kgf 必要（実測 ${state.strikeKgf.toFixed(1)} kgf）。もう少し鋭く振り下ろすか右上の感度を上げよう！`;
+      el.resGap.textContent = isOver ? '粉砕大惨事' : '未到達';
+      el.resGap.className = 'rm-v bad';
+      el.btnNext.textContent = `STAGE ${state.lv} に再挑戦 ↻`;
+      el.btnNext.onclick = () => {
+        el.resModal.classList.add('hidden');
+        loadStage(state.lv);
+      };
+    }
+  }
+
+  // --- UI Button Bindings ---
+  el.btnStart.addEventListener('click', async () => {
+    await requestSensors();
+    el.startModal.classList.add('hidden');
+    state.stageReadyAt = performance.now() + 650;
+    state.phase = 'aim';
+  });
+
+  el.btnSensor.addEventListener('click', requestSensors);
+
+  el.btnSens.addEventListener('click', () => {
+    sensIdx = (sensIdx + 1) % SENS_STEPS.length;
+    state.sensitivity = SENS_STEPS[sensIdx];
+    el.btnSens.textContent = `感度 ×${state.sensitivity.toFixed(1)}`;
+  });
+
+  el.btnShake.addEventListener('click', () => {
+    sfx.init();
+    state.handsFreeSwing = !state.handsFreeSwing;
+    el.armSub.textContent = state.handsFreeSwing ? 'ON（本体を振るだけ）' : 'OFF（画面操作のみ）';
+    el.armSub.style.color = state.handsFreeSwing ? '#fde047' : '#cbd5e1';
+    el.valShake.textContent = state.handsFreeSwing ? '受付中!' : 'OFF';
+    el.pillShake.classList.toggle('charged', state.handsFreeSwing);
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    sfx.init();
+    sfx.muted = !sfx.muted;
+    el.btnSound.textContent = sfx.muted ? '🔇' : '🔊';
+    el.btnSound.classList.toggle('muted', sfx.muted);
+  });
+
+  el.btnTut.addEventListener('click', () => el.tutBar.classList.toggle('hidden'));
+  el.tutSkip.addEventListener('click', () => el.tutBar.classList.add('hidden'));
+
+  el.btnStrike.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    onPointerDownStrike(e);
+  });
+  glCanvas.addEventListener('pointerdown', (e) => {
+    onPointerDownStrike(e);
+  });
+
+  function onResize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    fxCanvas.width = w;
+    fxCanvas.height = h;
+  }
+  window.addEventListener('resize', onResize);
+  onResize();
+
+  // --- Draw Live 60fps Oscilloscope Waveform ---
+  function renderOscilloscope() {
+    const w = scopeCanvas.width, h = scopeCanvas.height;
+    scopeCtx.fillStyle = '#020617';
+    scopeCtx.fillRect(0, 0, w, h);
+
+    // Threshold line for hands-free swing onset (1.22G)
+    const threshY = h - (1.22 / 4.5) * h;
+    scopeCtx.strokeStyle = 'rgba(250, 204, 21, 0.32)';
+    scopeCtx.lineWidth = 1;
+    scopeCtx.beginPath();
+    scopeCtx.moveTo(0, threshY); scopeCtx.lineTo(w, threshY);
+    scopeCtx.stroke();
+
+    // Cyan trace = angular chop / swipe speed
+    scopeCtx.strokeStyle = '#38bdf8';
+    scopeCtx.lineWidth = 1.4;
+    scopeCtx.beginPath();
+    waveHistory.forEach((pt, i) => {
+      const x = (i / (waveHistory.length - 1)) * w;
+      const y = h - 2 - (pt.rot / 900) * (h - 4);
+      i === 0 ? scopeCtx.moveTo(x, y) : scopeCtx.lineTo(x, y);
+    });
+    scopeCtx.stroke();
+
+    // Bright Green trace = Real G-force!
+    scopeCtx.strokeStyle = '#4ade80';
+    scopeCtx.lineWidth = 2.0;
+    scopeCtx.beginPath();
+    waveHistory.forEach((pt, i) => {
+      const x = (i / (waveHistory.length - 1)) * w;
+      const y = h - 2 - (pt.g / 4.5) * (h - 4);
+      i === 0 ? scopeCtx.moveTo(x, y) : scopeCtx.lineTo(x, y);
+    });
+    scopeCtx.stroke();
+
+    if (state.sensorConnected) {
+      el.scopeSub.textContent = `実測 ${state.liveG.toFixed(2)}G / ${Math.round(state.liveRotDegS)}°/s`;
+    }
+  }
+
+  // --- Main 60fps Loop ---
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    let rawDt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    if (state.slowMoTimer > 0) {
+      state.slowMoTimer -= rawDt;
+      rawDt *= 0.22;
+    }
+
+    // Idle decay & push baseline into oscilloscope when no events fired this frame
+    if (state.phase === 'aim' && !state.ptrActive) {
+      state.liveG *= 0.88;
+      state.liveRotDegS *= 0.88;
+      if (!state.sensorConnected) {
+        waveHistory.push({ g: 0, rot: 0 });
+        if (waveHistory.length > 90) waveHistory.shift();
+      }
+      // 1:1 LIVE 3D FIST MIRRORING! Phone pitch/lift & roll move the 3D Fist directly!
+      const liveOffsetY = state.pitchLift * 0.68 + state.liveSignedY * 0.22;
+      fist.position.y = state.fistRestY + liveOffsetY + Math.sin(now * 0.004) * 0.03;
+      const tiltRad = THREE.MathUtils.degToRad(state.tiltDeg);
+      fist.position.x = Math.sin(tiltRad) * 0.65;
+      fist.rotation.z = -tiltRad * 0.85;
+    } else if (state.phase === 'aim' && state.ptrActive) {
+      fist.position.y = state.fistRestY + state.pitchLift * 0.72;
+    }
+
+    // Resolve 175ms Real Hardware Swing Chop Capture Window!
+    if (state.phase === 'swing_capture') {
+      const elapsed = now - state.swingStartMs;
+      // Visually start plunging fist during the real swing window!
+      fist.position.y = state.fistRestY - Math.min(0.45, (elapsed / 175) * 0.45);
+      if (elapsed >= 175) {
+        // Map real hardware peakG (1.22G..4.2G) + peakRot (deg/s) -> effortNorm (1.0 == ~2.35G & 360°/s)
+        const effortNorm = (state.swingPeakG * 0.28) + (state.swingPeakRot / 1150);
+        state.peakMeasuredG = state.swingPeakG;
+        state.strikeSourceLbl = `本体振り下ろし ${state.swingPeakG.toFixed(2)}G・${Math.round(state.swingPeakRot)}°/s`;
+        el.valShake.textContent = `${state.swingPeakG.toFixed(2)}G発射!`;
+        executeStrike(effortToStageKgf(effortNorm));
+      }
+    }
+
+    // Resolve 85ms Real Screen Tap Shockwave Window!
+    if (state.phase === 'tap_capture') {
+      if (now - state.swingStartMs >= 85) {
+        if (state.sensorConnected && state.swingPeakG > 0.14) {
+          // Real accelerometer shockwave from hitting the phone screen + touch area!
+          const tapEffort = 0.42 + state.swingPeakG * 0.58 + state.ptrTouchForce * 0.35;
+          state.peakMeasuredG = state.swingPeakG;
+          state.strikeSourceLbl = `タップ衝撃 ${state.swingPeakG.toFixed(2)}G`;
+          executeStrike(effortToStageKgf(tapEffort));
+        } else {
+          // No hardware sensor (iframe/PC) & user only clicked without swiping down -> gentle weak tap + clear hint!
+          const tapEffort = 0.45 + state.ptrTouchForce * 0.32;
+          state.strikeSourceLbl = '軽タップ（下スワイプで強さ自在！）';
+          el.hintPill.textContent = '💡 強さを出すには画面を「上から下へ鋭くスワイプ」して振り下ろそう！';
+          el.hintPill.className = 'hint-pill sweet';
+          executeStrike(effortToStageKgf(tapEffort));
+        }
+      }
+    }
+
+    // Striking downward descent & tile shatter
+    if (state.phase === 'striking') {
+      const descendSpd = 13.5;
+      fist.position.y = Math.max(state.targetStopY, fist.position.y - descendSpd * rawDt);
+      let brokenSoFar = 0;
+      for (let i = state.tiles.length - 1; i >= 0; i--) {
+        const t = state.tiles[i];
+        if (!t.userData.broken && fist.position.y <= t.userData.baseY + state.cfg.tileH * 0.32) {
+          if (state.strikeOutcome !== 'weak' || brokenSoFar < state.brokenTarget) {
+            breakTileMesh(t, state.tiles.length - 1 - i);
+          }
+        }
+        if (t.userData.broken) brokenSoFar++;
+      }
+      if (fist.position.y <= state.targetStopY + 0.001) {
+        finishStrike();
+      }
+    }
+
+    if (state.phase === 'result' && state.strikeOutcome === 'weak') {
+      fist.position.y = state.targetStopY + 0.35 + Math.sin(now * 0.04) * 0.04;
+      fist.rotation.z = Math.sin(now * 0.05) * 0.14;
+    }
+
+    // Fist Aura Ring
+    const auraRing = fist.userData.auraRing;
+    if (state.auraMult > 1.04 || state.fever || state.handsFreeSwing) {
+      auraRing.material.opacity = state.fever ? 0.85 : Math.min(0.75, 0.22 + (state.auraMult - 1.0) * 0.7);
+      auraRing.material.color.setHex((state.auraMult >= 1.4 || state.fever) ? 0xfacc15 : 0x38bdf8);
+      const s = 1 + Math.sin(now * 0.012) * 0.09;
+      auraRing.scale.set(s, s, 1);
+    } else {
+      auraRing.material.opacity = 0;
+    }
+
+    // Swimming Goldfish
+    if (state.treasure && state.treasure.visible && state.treasure.userData.fish) {
+      const f = state.treasure.userData.fish;
+      const t = now * 0.0028;
+      f.position.x = Math.cos(t) * 0.11;
+      f.position.z = Math.sin(t) * 0.11;
+      f.rotation.y = -t + Math.PI * 0.5;
+    }
+
+    // Swinging Lanterns
+    lanterns.forEach((l) => {
+      l.vel += -9.5 * l.ang * rawDt;
+      l.vel *= Math.pow(0.92, rawDt * 60);
+      l.ang += l.vel;
+      l.pivot.rotation.z = l.ang;
+    });
+
+    // Debris, Sparks, Shockwave Rings
+    for (let i = debrisList.length - 1; i >= 0; i--) {
+      const d = debrisList[i];
+      d.vy -= 13.5 * rawDt;
+      d.mesh.position.x += d.vx * rawDt;
+      d.mesh.position.y += d.vy * rawDt;
+      d.mesh.position.z += d.vz * rawDt;
+      d.mesh.rotation.x += d.rx * rawDt;
+      d.mesh.rotation.z += d.rz * rawDt;
+      if (d.mesh.position.y < 0.09 && d.vy < 0) {
+        d.mesh.position.y = 0.09;
+        d.vy *= -0.32; d.vx *= 0.72; d.vz *= 0.72;
+      }
+    }
+    for (let i = sparkList.length - 1; i >= 0; i--) {
+      const sp = sparkList[i];
+      sp.life -= rawDt;
+      sp.mesh.position.y += sp.vy * rawDt;
+      sp.mesh.scale.setScalar(Math.max(0.01, sp.life * 2));
+      if (sp.life <= 0) { scene.remove(sp.mesh); sparkList.splice(i, 1); }
+    }
+    for (let i = shockRings.length - 1; i >= 0; i--) {
+      const r = shockRings[i];
+      r.scale += rawDt * 8.5;
+      r.alpha -= rawDt * 1.4;
+      r.mesh.scale.setScalar(r.scale);
+      r.mesh.material.opacity = Math.max(0, r.alpha);
+      if (r.alpha <= 0) { stageGroup.remove(r.mesh); shockRings.splice(i, 1); }
+    }
+
+    const tiltShiftX = (state.tiltDeg / 25) * 0.75;
+    state.camShake = Math.max(0, state.camShake - rawDt * 1.6);
+    const sx = (Math.random() - 0.5) * state.camShake;
+    const sy = (Math.random() - 0.5) * state.camShake;
+    camera.position.set(baseCamPos.x + tiltShiftX + sx, baseCamPos.y + sy, baseCamPos.z);
+    camera.lookAt(baseLookAt.x, baseLookAt.y, baseLookAt.z);
+
+    // Live Telemetry UI
+    el.hudAura.textContent = `×${state.auraMult.toFixed(2)}`;
+    const locked = Math.abs(state.tiltDeg) <= 6.0;
+    el.valTilt.textContent = `${state.tiltDeg >= 0 ? '+' : ''}${state.tiltDeg.toFixed(1)}°${locked ? '🎯' : '⚠️'}`;
+    el.pillTilt.className = 's-pill ' + (locked ? 'locked' : 'warn');
+    guideLine.material.color.setHex(locked ? 0x22c55e : 0xef4444);
+
+    const shownPeak = Math.max(state.liveG, state.peakMeasuredG);
+    el.valTapG.textContent = `${shownPeak.toFixed(2)}G`;
+    el.pillTapG.classList.toggle('charged', shownPeak > 0.6);
+
+    renderOscilloscope();
+    renderer.render(scene, camera);
+
+    // 2D FX Splatter & Cracks
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    if (state.screenCracks.length) {
+      fxCtx.save();
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.88)';
+      fxCtx.lineWidth = 2.5;
+      state.screenCracks.forEach((pts) => {
+        fxCtx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y));
+        fxCtx.stroke();
+      });
+      fxCtx.restore();
+    }
+    if (state.splats.length) {
+      fxCtx.save();
+      state.splats.forEach((s) => {
+        fxCtx.fillStyle = s.color;
+        fxCtx.globalAlpha = 0.88;
+        if (s.shard) {
+          fxCtx.save();
+          fxCtx.translate(s.x, s.y);
+          fxCtx.rotate(s.rot);
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -s.r);
+          fxCtx.lineTo(s.r * 0.85, s.r * 0.65);
+          fxCtx.lineTo(-s.r * 0.72, s.r * 0.82);
+          fxCtx.closePath();
+          fxCtx.fill();
+          fxCtx.restore();
+        } else {
+          s.drip = Math.min(165, s.drip + s.dripSpd * rawDt);
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.arc(s.x + s.r * 0.55, s.y - s.r * 0.25, s.r * 0.48, 0, Math.PI * 2);
+          fxCtx.arc(s.x - s.r * 0.52, s.y + s.r * 0.22, s.r * 0.42, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.beginPath();
+          fxCtx.roundRect(s.x - s.r * 0.20, s.y, s.r * 0.40, s.drip, s.r * 0.20);
+          fxCtx.fill();
+        }
+      });
+      fxCtx.restore();
+    }
+    if (state.penaltyText && state.phase !== 'aim') {
+      fxCtx.save();
+      fxCtx.translate(fxCanvas.width * 0.5, fxCanvas.height * 0.54);
+      fxCtx.rotate(-0.14);
+      fxCtx.fillStyle = 'rgba(220, 38, 38, 0.94)';
+      fxCtx.strokeStyle = '#ffffff';
+      fxCtx.lineWidth = 4;
+      fxCtx.beginPath();
+      fxCtx.roundRect(-145, -30, 290, 60, 10);
+      fxCtx.fill(); fxCtx.stroke();
+      fxCtx.fillStyle = '#fef08a';
+      fxCtx.font = '900 24px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      fxCtx.fillText(state.penaltyText, 0, 1);
+      fxCtx.restore();
+    }
+  }
+
+  window.__IMPACT_GAME__ = {
+    startImmediate(lv = 1) {
+      el.startModal.classList.add('hidden');
+      el.resModal.classList.add('hidden');
+      el.tutBar.classList.add('hidden');
+      loadStage(lv);
+      state.phase = 'aim';
+    },
+    simulateRealSwing(gVal, degSVal) {
+      state.sensorConnected = true;
+      el.scopeBar.classList.add('live');
+      el.scopeDot.textContent = '🟢 実機Gセンサー直結!';
+      el.scopeDot.className = 'scope-dot-row live';
+      for (let i = 0; i < 12; i++) {
+        const ratio = Math.sin((i / 11) * Math.PI);
+        waveHistory.push({ g: gVal * ratio, rot: degSVal * ratio });
+        waveHistory.shift();
+      }
+      state.peakMeasuredG = gVal;
+      state.strikeSourceLbl = `本体振り下ろし ${gVal.toFixed(2)}G・${Math.round(degSVal)}°/s`;
+      const effortNorm = (gVal * 0.28) + (degSVal / 1150);
+      executeStrike(effortToStageKgf(effortNorm));
+    },
+    fireExactKgf(kgf) {
+      el.startModal.classList.add('hidden');
+      el.resModal.classList.add('hidden');
+      state.phase = 'aim';
+      executeStrike(kgf);
+    },
+    getState() { return state; }
+  };
+
+  loadStage(1);
+  requestAnimationFrame(animate);
+})();
+
+</script>
+</body>
+</html>
