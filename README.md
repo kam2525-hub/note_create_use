@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 19: CLOTH SNAP 3D（リアル引き抜き測定・極限テーブルクロス引き）
+- ゲーム本体（動く-8°角度ロック・適正Gスパイク測定・60fps摩擦波形スコープ・熱々ラーメン〜1000万円の壺0.00mm GOD SNAP＆顔面直撃弁償オチ・24品限界測定モード）: [games/day19-cloth-snap-3d/index.html](games/day19-cloth-snap-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day19/generate_shorts.py](shorts/day19/generate_shorts.py)
+- YouTube メタデータ: [shorts/day19/youtube_metadata.txt](shorts/day19/youtube_metadata.txt)
+
 ## Day 18: IMPACT MASTER 3D（リアル振り下ろし＆衝撃測定 瓦割り）
 - ゲーム本体（自動ゲージ廃止・スマホ実測振り下ろしG＆ジャイロ傾き＆60fps波形モニター・全6種タワー×お宝0.00mm寸止め＆貫通弁償オチ）: [games/day18-impact-3d/index.html](games/day18-impact-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.2s）: [shorts/day18/generate_shorts.py](shorts/day18/generate_shorts.py)

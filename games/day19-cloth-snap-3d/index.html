@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1f120b" />
+<title>CLOTH SNAP 3D｜リアル引き抜き測定・極限テーブルクロス引き</title>
+<meta name="description" content="スマホ本体を水平〜-8°に合わせてシュパンッ!!と手前に引く瞬間Gスパイク×ジャイロ角度計！ラーメン・3段ケーキ・5段シャンパン・1000万円の壺を0.00mmで鎮座させろ！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #1a0f0a; color: #1c1917;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 2; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== IMPERIAL BANQUET TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute; inset: 0; width: 100%; max-width: 100vw; height: 100%; z-index: 35; pointer-events: auto;
+    background: radial-gradient(circle at 50% 35%, rgba(36,18,12,0.16) 0%, rgba(16,8,5,0.82) 86%);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    color: #fffbeb; overflow: hidden;
+  }
+  .title-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 4px;
+    position: relative; width: 100%; max-width: 390px;
+  }
+  .jp-kicker {
+    font-size: clamp(10px, 2.8vw, 12px); font-weight: 900; letter-spacing: 0.14em; color: #fde047;
+    background: rgba(28,17,12,0.86); border: 1.5px solid rgba(250,204,21,0.72);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+  .game-logo {
+    font-size: clamp(34px, 9.5vw, 52px); font-weight: 900; line-height: 0.94;
+    letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 5px 0 #7f1d1d, 0 9px 24px rgba(0,0,0,0.88), -2px -2px 0 #1c1917, 2px -2px 0 #1c1917, -2px 2px 0 #1c1917, 2px 2px 0 #1c1917;
+  }
+  .game-logo span.accent { color: #facc15; }
+  .game-sub {
+    margin-top: 7px; font-size: clamp(11.5px, 3.3vw, 13.5px); font-weight: 900; letter-spacing: 0.04em;
+    color: #fef3c7; text-shadow: 0 2px 6px rgba(0,0,0,0.92);
+  }
+  .wax-seal {
+    position: absolute; right: 2px; top: 18px; transform: rotate(11deg);
+    width: 44px; height: 44px; border: 2.5px solid #facc15; border-radius: 50%;
+    color: #fef08a; background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b);
+    font-size: 12px; font-weight: 900; line-height: 1.05;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+
+  .mode-deck {
+    width: 100%; max-width: 394px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .mode-btn {
+    width: 100%; text-align: left; cursor: pointer;
+    border-radius: 16px; padding: 11px 14px;
+    border: 3px solid #1c1917; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mode-btn:active { transform: translateY(3px); }
+  .mode-btn.snap {
+    background: linear-gradient(135deg, #fffdf5 0%, #fde68a 100%);
+    color: #1c1917; box-shadow: 0 5px 0 #1c1917, 0 8px 20px rgba(0,0,0,0.48);
+  }
+  .mode-btn.power {
+    background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+    color: #ffffff; box-shadow: 0 5px 0 #1c1917, 0 8px 20px rgba(0,0,0,0.52);
+    border-color: #fde047;
+  }
+  .mb-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .mb-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .mode-btn.snap .mb-tag { background: #1c1917; color: #fde047; }
+  .mode-btn.power .mb-tag { background: #fde047; color: #1c1917; }
+  .mb-title { font-size: clamp(15.5px, 4.4vw, 18px); font-weight: 900; line-height: 1.2; }
+  .mb-desc { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.28; }
+  .mb-rec {
+    margin-top: 2px; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mode-btn.snap .mb-rec { color: #b45309; }
+  .mode-btn.power .mb-rec { color: #fef08a; }
+  .mb-arrow { font-size: 21px; font-weight: 900; flex-shrink: 0; }
+
+  .tut-entry-btn {
+    width: 100%; height: 42px; border-radius: 12px; cursor: pointer;
+    background: rgba(28, 18, 12, 0.88); color: #fef3c7;
+    border: 2px solid rgba(250, 204, 21, 0.55);
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.03em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tut-entry-btn:active { transform: translateY(2px); }
+
+  /* ===== CLEAN IN-GAME HUD & 60FPS FRICTION SCOPE (100% MOBILE SAFE) ===== */
+  #ui {
+    position: absolute; inset: 0; width: 100%; max-width: 100vw; height: 100%; z-index: 10; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+  .top-hud { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 440px; margin: 0 auto; min-width: 0; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+
+  .mode-pill {
+    pointer-events: auto; flex: 1 1 0; min-width: 0; overflow: hidden;
+    background: rgba(255, 253, 247, 0.96); color: #1c1917;
+    border: 2.5px solid #1c1917; border-left: 7px solid #b91c1c;
+    border-radius: 8px 11px 11px 8px; padding: 4px 8px;
+    box-shadow: 0 3px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .mode-pill.power-mode { border-left-color: #facc15; background: #1c1917; color: #ffffff; }
+  .mode-pill.fever-mode { border-left-color: #f59e0b; background: linear-gradient(135deg, #fffbeb, #fde68a); }
+  .mp-sub { font-size: 9.5px; font-weight: 900; color: #b45309; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mode-pill.power-mode .mp-sub { color: #fde047; }
+  .mp-main { font-size: clamp(11px, 3.1vw, 13px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .nav-icons { pointer-events: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    height: 32px; min-width: 32px; padding: 0 5px; border-radius: 8px;
+    border: 2px solid #1c1917; background: rgba(255, 253, 247, 0.96); color: #1c1917;
+    box-shadow: 0 3px 0 #1c1917; font-size: 11px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1c1917; }
+  .icon-btn.live-sens { background: #dcfce7; border-color: #15803d; color: #14532d; font-size: 10.5px; }
+
+  /* 60fps Friction Waveform Scope & Gyro Angle Console */
+  .scope-console {
+    pointer-events: auto; width: 100%; min-width: 0;
+    background: rgba(24, 15, 11, 0.94); color: #fffbeb;
+    border: 2.5px solid #1c1917; border-radius: 13px; padding: 5px 9px;
+    box-shadow: 0 4px 0 rgba(28,25,23,0.45), inset 0 1px 0 rgba(250,204,21,0.22);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .angle-pod {
+    display: flex; flex-direction: column; align-items: flex-start; width: 84px; flex-shrink: 0; gap: 1px;
+  }
+  .ang-lbl { font-size: 9px; font-weight: 900; color: #d6d3d1; letter-spacing: 0.02em; white-space: nowrap; }
+  .ang-val {
+    font-size: clamp(15px, 4.3vw, 18px); font-weight: 900; line-height: 1.05;
+    font-variant-numeric: tabular-nums; color: #4ade80;
+  }
+  .ang-val.warn { color: #fb7185; }
+  .ang-val.flat { color: #38bdf8; }
+  .ang-state {
+    font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px;
+    background: rgba(34,197,94,0.22); color: #86efac; border: 1px solid rgba(74,222,128,0.55);
+    white-space: nowrap;
+  }
+  .ang-state.warn { background: rgba(239,68,68,0.28); color: #fda4af; border-color: rgba(251,113,133,0.7); }
+  .ang-state.flat { background: rgba(56,189,248,0.22); color: #bae6fd; border-color: rgba(56,189,248,0.55); }
+  .ang-track {
+    width: 100%; height: 7px; border-radius: 99px; background: #292524;
+    border: 1px solid #44403c; position: relative; overflow: hidden; margin-top: 2px;
+  }
+  .ang-zone-sweet {
+    position: absolute; top: 0; bottom: 0; background: #22c55e; z-index: 2;
+  }
+  .ang-zone-whip {
+    position: absolute; top: 0; bottom: 0; left: 63.6%; right: 0;
+    background: rgba(239,68,68,0.65); z-index: 2;
+  }
+  .ang-needle {
+    position: absolute; top: -1px; bottom: -1px; width: 3.5px; margin-left: -1.75px;
+    background: #ffffff; border-radius: 2px; box-shadow: 0 0 4px #ffffff; z-index: 4;
+  }
+
+  .scope-mid {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  }
+  .scope-head {
+    display: flex; justify-content: space-between; font-size: 9px; font-weight: 900; color: #fde68a;
+    white-space: nowrap; overflow: hidden;
+  }
+  #scope-canvas {
+    width: 100%; height: 24px; display: block;
+    background: #0d0806; border: 1.5px solid #44403c; border-radius: 6px;
+  }
+  .g-bar-track {
+    width: 100%; height: 8px; border-radius: 99px; background: #090706;
+    border: 1px solid #44403c; position: relative; overflow: hidden;
+  }
+  .g-zone-sweet { position: absolute; top: 0; bottom: 0; background: rgba(34,197,94,0.65); z-index: 2; }
+  .g-zone-god { position: absolute; top: 0; bottom: 0; background: #facc15; z-index: 3; }
+  .g-zone-over {
+    position: absolute; top: 0; bottom: 0; right: 0;
+    background: repeating-linear-gradient(45deg, rgba(239,68,68,0.75), rgba(239,68,68,0.75) 4px, rgba(127,29,29,0.85) 4px, rgba(127,29,29,0.85) 8px);
+    z-index: 2;
+  }
+  .g-bar-fill {
+    height: 100%; width: 0%; background: #38bdf8; position: relative; z-index: 4; transition: width 0.04s linear;
+  }
+
+  .g-pod {
+    display: flex; flex-direction: column; align-items: flex-end; min-width: 64px; flex-shrink: 0;
+  }
+  .g-num {
+    font-size: clamp(15px, 4.3vw, 18px); font-weight: 900; color: #fde047;
+    font-variant-numeric: tabular-nums; line-height: 1.05;
+  }
+  .g-num small { font-size: 10px; color: #cbd5e1; margin-left: 1px; }
+  .spd-num {
+    font-size: 9.5px; font-weight: 900; color: #a8a29e; font-variant-numeric: tabular-nums; margin-top: 2px;
+  }
+
+  /* Interactive 3-Step Tutorial Coach Card */
+  #tut-coach {
+    pointer-events: auto;
+    background: #fffbeb; color: #1c1917;
+    border: 3px solid #1c1917; border-top: 6px solid #0284c7;
+    border-radius: 13px; padding: 8px 11px;
+    box-shadow: 0 4px 0 #1c1917;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tc-step { background: #0284c7; color: #ffffff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+  .tc-close { background: #e7e5e4; border: 1.5px solid #1c1917; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 900; cursor: pointer; }
+  .tc-body { font-size: 12px; font-weight: 900; line-height: 1.36; color: #1c1917; }
+
+  /* Center Callout */
+  #callout {
+    position: absolute; left: 50%; top: 37%; transform: translate(-50%, -50%) scale(0.75);
+    pointer-events: none; z-index: 20; text-align: center; opacity: 0;
+    transition: transform 0.15s cubic-bezier(0.22, 1.35, 0.36, 1);
+    width: 92vw; max-width: 420px;
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .call-main {
+    display: inline-block; font-size: clamp(23px, 6.8vw, 40px); font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 4px 0 #1c1917, -2px -2px 0 #1c1917, 2px -2px 0 #1c1917, -2px 2px 0 #1c1917, 2px 2px 0 #1c1917;
+    white-space: nowrap;
+  }
+  .call-main.bad { color: #fb7185; }
+  .call-main.god { color: #fef08a; text-shadow: 0 4px 0 #1c1917, 0 0 22px #f59e0b, -2px -2px 0 #1c1917, 2px 2px 0 #1c1917; }
+  .call-sub {
+    margin-top: 4px; font-size: 12px; font-weight: 900; color: #ffffff;
+    background: rgba(24,15,11,0.93); padding: 4px 12px; border-radius: 999px; display: inline-block;
+    border: 2px solid #fde047;
+  }
+
+  /* Bottom Cloth-Edge Action Grip */
+  .bottom-hud {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 100%; max-width: 440px; margin: 0 auto;
+  }
+  .action-prompt {
+    pointer-events: auto; cursor: pointer; touch-action: none;
+    width: 100%; padding: 11px 14px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(185,28,28,0.95), rgba(127,29,29,0.97));
+    color: #ffffff; border: 2.5px solid #fde047;
+    box-shadow: 0 4px 0 #1c1917, 0 8px 18px rgba(0,0,0,0.42);
+    text-align: center; font-size: clamp(13px, 3.6vw, 14.5px); font-weight: 900;
+    transition: transform 0.08s, filter 0.12s;
+  }
+  .action-prompt.grabbing { filter: brightness(1.16); transform: translateY(2px); border-color: #4ade80; }
+  .action-prompt .sub-hint { display: block; font-size: 10px; color: #fef08a; margin-top: 2px; font-weight: 800; }
+
+  /* Result Sheet Overlay */
+  .overlay {
+    position: absolute; inset: 0; z-index: 30; pointer-events: auto;
+    background: rgba(15, 9, 6, 0.48);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 14px max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .modal-card {
+    width: 100%; max-width: 400px;
+    background: #fffdf7; color: #1c1917;
+    border: 3.5px solid #1c1917; border-radius: 22px;
+    box-shadow: 0 10px 0 #1c1917; padding: 15px 16px;
+    text-align: center; display: flex; flex-direction: column; gap: 9px;
+  }
+  .modal-tag {
+    align-self: center; background: #b91c1c; color: #ffffff;
+    font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+    border: 2px solid #1c1917; letter-spacing: 0.05em;
+  }
+  .modal-title { font-size: clamp(19px, 5.2vw, 23px); font-weight: 900; line-height: 1.22; }
+  .modal-desc { font-size: 12px; font-weight: 800; color: #44403c; line-height: 1.4; }
+  .res-metrics {
+    background: #1c1917; color: #ffffff; border-radius: 14px; padding: 9px 12px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left;
+  }
+  .rm-item { display: flex; flex-direction: column; min-width: 0; }
+  .rm-k { font-size: 9.5px; font-weight: 800; color: #a8a29e; }
+  .rm-v { font-size: clamp(15px, 4.3vw, 17.5px); font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rm-v.god { color: #4ade80; }
+  .rm-v.bad { color: #fb7185; }
+
+  .btn-row { display: flex; gap: 8px; }
+  .sec-btn {
+    height: 48px; padding: 0 13px; border-radius: 14px;
+    border: 3px solid #1c1917; background: #e7e5e4; color: #1c1917;
+    font-size: 13px; font-weight: 900; box-shadow: 0 4px 0 #1c1917; cursor: pointer; flex-shrink: 0;
+  }
+  .primary-btn {
+    flex: 1; height: 48px; border-radius: 14px;
+    border: 3px solid #1c1917; background: linear-gradient(180deg, #facc15, #eab308);
+    color: #1c1917; font-size: clamp(14.5px, 4vw, 16px); font-weight: 900;
+    box-shadow: 0 4px 0 #1c1917; cursor: pointer;
+  }
+  .primary-btn:active, .sec-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c1917; }
+
+  @media (max-height: 690px) {
+    #title-screen { padding-top: 10px; padding-bottom: 10px; }
+    .game-logo { font-size: clamp(28px, 8.5vw, 40px); }
+    .mode-btn { padding: 9px 12px; }
+    .mb-desc { display: none; }
+    .action-prompt { padding: 8px 12px; }
+    .scope-console { padding: 5px 8px; }
+    #scope-canvas { height: 28px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div class="title-hero">
+      <div class="jp-kicker">実測Gスパイク × ジャイロ引き角度計</div>
+      <h1 class="game-logo">CLOTH<br><span class="accent">SNAP 3D</span></h1>
+      <div class="game-sub">〜リアル引き抜き測定・極限テーブルクロス引き〜</div>
+      <div class="wax-seal">神技<br>実測</div>
+    </div>
+
+    <div class="mode-deck">
+      <button id="btn-mode-snap" class="mode-btn snap">
+        <div class="mb-left">
+          <span class="mb-tag">🎯 0.00mm 精密物理チャレンジ</span>
+          <span class="mb-title">極限テーブルクロス引き</span>
+          <span class="mb-desc">スマホを水平〜-8°で「シュパンッ!!」と手前引き！ラーメン・3段ケーキ・1000万円の壺を無傷で鎮座させろ！</span>
+          <span id="title-best-snap" class="mb-rec">🏆 到達段位: STAGE 1</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-power" class="mode-btn power">
+        <div class="mb-left">
+          <span class="mb-tag">🔥 瞬間引き抜き速度測定</span>
+          <span class="mb-title">MAX SNAP 限界測定（24品）</span>
+          <span class="mb-desc">超ロング晩餐会テーブル24品一気抜き！何G・時速何km/hの音速引き抜きが出せるか測定！</span>
+          <span id="title-best-power" class="mb-rec">👑 最高記録: 未計測（限界に挑戦！）</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-tut" class="tut-entry-btn">🧤 はじめての執事入門（3ステップ実戦練習）</button>
+    </div>
+  </div>
+
+  <!-- Center Callout -->
+  <div id="callout">
+    <div id="call-main" class="call-main">⚡ GOD SNAP 0.00mm!!</div>
+    <br />
+    <div id="call-sub" class="call-sub">実測 4.52G (66.9 km/h) ・ 角度 -8.0°</div>
+  </div>
+
+  <!-- Minimal Clean Mobile-Safe In-Game HUD -->
+  <div id="ui" class="hidden">
+    <div class="top-hud">
+      <div class="top-row">
+        <div id="mode-pill" class="mode-pill">
+          <span id="mp-sub" class="mp-sub">STAGE 1 ・ 極限0.00mm</span>
+          <span id="mp-main" class="mp-main">🍜 熱々満杯ラーメン</span>
+        </div>
+        <div class="nav-icons">
+          <button id="btn-sens" class="icon-btn" title="引き抜き感度">×1.0</button>
+          <button id="btn-zero" class="icon-btn" title="引き角度を0°リセット">📐0°</button>
+          <button id="btn-tut" class="icon-btn" title="執事入門">？</button>
+          <button id="btn-sound" class="icon-btn" title="音切替">🔊</button>
+          <button id="btn-home" class="icon-btn" title="タイトルへ戻る">🏠</button>
+        </div>
+      </div>
+
+      <!-- 60fps Friction Waveform Scope + Gyro Pull Angle Gauge -->
+      <div class="scope-console">
+        <div class="angle-pod">
+          <span class="ang-lbl">引き角度 (狙:-8°)</span>
+          <span id="angle-val" class="ang-val">-8.0°</span>
+          <span id="angle-state" class="ang-state">SWEET 🎯</span>
+          <div class="ang-track">
+            <div id="ang-zone-sweet" class="ang-zone-sweet"></div>
+            <div class="ang-zone-whip"></div>
+            <div id="ang-needle" class="ang-needle" style="left:40.9%"></div>
+          </div>
+        </div>
+        <div class="scope-mid">
+          <div class="scope-head">
+            <span id="scope-lbl">📈 60fps 摩擦波形</span>
+            <span id="scope-req">適正: 2.7〜4.6G</span>
+          </div>
+          <canvas id="scope-canvas" width="168" height="24"></canvas>
+          <div id="g-bar-track" class="g-bar-track">
+            <div id="g-zone-sweet" class="g-zone-sweet"></div>
+            <div id="g-zone-god" class="g-zone-god"></div>
+            <div id="g-zone-over" class="g-zone-over"></div>
+            <div id="g-bar-fill" class="g-bar-fill"></div>
+          </div>
+        </div>
+        <div class="g-pod">
+          <span class="ang-lbl">瞬間スパイク</span>
+          <span id="g-val" class="g-num">0.00<small>G</small></span>
+          <span id="spd-val" class="spd-num">0.0 km/h</span>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Step Tutorial Coach -->
+      <div id="tut-coach" class="hidden">
+        <div class="tc-head">
+          <span id="tc-step" class="tc-step">入門 STEP 1 / 3</span>
+          <button id="tc-close" class="tc-close">練習終了 ✕</button>
+        </div>
+        <div id="tc-body" class="tc-body">スマホを水平〜わずかに下（-8°）に傾けるか、画面を軽く押さえて執事の手がクロスに連動するのを体感しよう！</div>
+      </div>
+    </div>
+
+    <div class="bottom-hud">
+      <div id="action-prompt" class="action-prompt">
+        <span id="prompt-main">🧤 -8°緑帯を狙って適正スピードで手前引き！</span>
+        <span id="prompt-sub" class="sub-hint">（遅いと崩壊・強すぎ＆上煽りは顔面直撃！斜めブレ厳禁！）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="overlay hidden">
+    <div class="modal-card">
+      <span id="res-tag" class="modal-tag">RANK S+ ・ GOD SNAP!!</span>
+      <h2 id="res-title" class="modal-title">移動ズレ 0.00mm 神引き！！</h2>
+      <p id="res-desc" class="modal-desc">スープの一滴すら揺らさず、テーブルクロスを一瞬で抜き去った！</p>
+      <div class="res-metrics">
+        <div class="rm-item"><span id="rm-k1" class="rm-k">移動ズレ（精密測定）</span><span id="res-m1" class="rm-v god">0.00 mm</span></div>
+        <div class="rm-item"><span id="rm-k2" class="rm-k">実測G / 引き初速</span><span id="res-m2" class="rm-v">4.52G (66.9km/h)</span></div>
+        <div class="rm-item"><span id="rm-k3" class="rm-k">引き角度</span><span id="res-m3" class="rm-v">-8.0° 🎯</span></div>
+        <div class="rm-item"><span id="rm-k4" class="rm-k">ベスト記録</span><span id="res-m4" class="rm-v">STAGE 2</span></div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-res-home" class="sec-btn">モード選択</button>
+        <button id="btn-next" class="primary-btn">次の試練へ ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script>
+// ===== ASMR WEB AUDIO SYNTHESIZER (SILK SNAP + CRYSTAL RESONANCE + CRASH + LIMITER) =====
+const PENTA_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.out = null;
+    this.muted = false;
+    this.lastChimeMs = 0;
+  }
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        this.ctx = new AC();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 10;
+        comp.ratio.value = 12;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.11;
+        const master = this.ctx.createGain();
+        master.gain.value = 0.36;
+        comp.connect(master).connect(this.ctx.destination);
+        this.out = comp;
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  playClothSnap(gForce, isWhip) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const dur = isWhip ? 0.24 : 0.16;
+    const len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin(Math.pow(i / len, 0.55) * Math.PI);
+      d[i] = (Math.random() * 2 - 1) * env;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+
+    // Silk rustle dual-band sweep ("シュパンッ!!")
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(isWhip ? 450 : 950, t);
+    bp.frequency.exponentialRampToValueAtTime(isWhip ? 1900 : 3800, t + dur * 0.45);
+    bp.frequency.exponentialRampToValueAtTime(900, t + dur);
+    bp.Q.value = 1.6;
+
+    const g = this.ctx.createGain();
+    const vol = Math.min(0.42, 0.20 + gForce * 0.04);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(bp).connect(g).connect(this.out);
+    src.start(t);
+
+    // Crisp whip crack transient
+    if (!isWhip) {
+      const snapOsc = this.ctx.createOscillator();
+      const sg = this.ctx.createGain();
+      snapOsc.type = 'triangle';
+      snapOsc.frequency.setValueAtTime(760, t + 0.03);
+      snapOsc.frequency.exponentialRampToValueAtTime(140, t + 0.09);
+      sg.gain.setValueAtTime(0.24, t + 0.03);
+      sg.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      snapOsc.connect(sg).connect(this.out);
+      snapOsc.start(t + 0.03);
+      snapOsc.stop(t + 0.10);
+    }
+  }
+  playStepChime() {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    [659.25, 987.77].forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + i * 0.06);
+      g.gain.setValueAtTime(0.11, t + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.24);
+      o.connect(g).connect(this.out);
+      o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.25);
+    });
+  }
+  playItemClearTick(idx) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const now = performance.now();
+    if (now - this.lastChimeMs < 26) return;
+    this.lastChimeMs = now;
+    const t = this.ctx.currentTime;
+    const hz = PENTA_HZ[idx % PENTA_HZ.length] * (idx >= PENTA_HZ.length ? 1.5 : 1.0);
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(hz, t);
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g).connect(this.out);
+    o.start(t); o.stop(t + 0.15);
+  }
+  playGodSnap(isGod) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(140, t);
+    sub.frequency.exponentialRampToValueAtTime(44, t + 0.30);
+    sg.gain.setValueAtTime(0.24, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    sub.connect(sg).connect(this.out);
+    sub.start(t); sub.stop(t + 0.34);
+
+    const chord = isGod ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98] : [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + i * 0.042);
+      g.gain.setValueAtTime(0.11, t + i * 0.042);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.042 + 0.44);
+      o.connect(g).connect(this.out);
+      o.start(t + i * 0.042);
+      o.stop(t + i * 0.042 + 0.46);
+    });
+  }
+  playDragScrape() {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(195, t);
+    o.frequency.linearRampToValueAtTime(115, t + 0.32);
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = 'lowpass'; flt.frequency.value = 620;
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    o.connect(flt).connect(g).connect(this.out);
+    o.start(t); o.stop(t + 0.35);
+  }
+  playDisaster(kind) {
+    if (this.muted || !this.ctx || !this.out) return;
+    const t = this.ctx.currentTime;
+    const len = Math.floor(this.ctx.sampleRate * 0.34);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = (kind === 'champagne' || kind === 'vase') ? 2100 : 750;
+    bp.Q.value = 1.1;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    src.connect(bp).connect(g).connect(this.out);
+    src.start(t);
+
+    const boom = this.ctx.createOscillator();
+    const bg = this.ctx.createGain();
+    boom.type = 'sine';
+    boom.frequency.setValueAtTime(135, t);
+    boom.frequency.exponentialRampToValueAtTime(34, t + 0.32);
+    bg.gain.setValueAtTime(0.24, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + 0.33);
+    boom.connect(bg).connect(this.out);
+    boom.start(t); boom.stop(t + 0.34);
+  }
+}
+
+// ===== STAGE DEFINITIONS (PRECISION SKILL PROGRESSION) =====
+const STAGE_DEFS = [
+  {
+    key: 'ramen',
+    title: '🍜 熱々満杯ラーメン',
+    shortLbl: '熱々ラーメン',
+    minG: 2.65, maxG: 4.65, ceilG: 6.8, angHalfSpan: 4.5, swaySpd: 2.4, maxDriftDeg: 15,
+    dragMsg: '引きが遅くてラーメン丼がテーブル端から床へ全落下!!',
+    whipMsg: 'クロスが波打って熱々ラーメンスープが顔面へ直撃!!',
+    overGMsg: '力みすぎ暴走波!! スープが跳ね上がり顔面直撃!!',
+    splatColor: '#d97706', splatSub: '#fde047', hasCracks: false, hasNarutoSplat: true,
+    penaltyBill: ''
+  },
+  {
+    key: 'cake',
+    title: '🎂 3段ホールケーキ',
+    shortLbl: '3段ケーキ',
+    minG: 2.95, maxG: 4.55, ceilG: 6.8, angHalfSpan: 3.2, swaySpd: 3.1, maxDriftDeg: 12,
+    dragMsg: '摩擦力に負けて3段ケーキが丸ごと床へダイブ大崩壊!!',
+    whipMsg: '上煽り波で3段ケーキが宙を舞いカメラへ生クリーム直撃!!',
+    overGMsg: '引きが強すぎてクロスが跳ね、3段ケーキが顔面直撃!!',
+    splatColor: '#fffbeb', splatSub: '#dc2626', hasCracks: false, hasNarutoSplat: false,
+    penaltyBill: ''
+  },
+  {
+    key: 'champagne',
+    title: '🥂 5段シャンパンタワー',
+    shortLbl: '5段シャンパン',
+    minG: 3.25, maxG: 4.50, ceilG: 6.8, angHalfSpan: 2.3, swaySpd: 3.8, maxDriftDeg: 10,
+    dragMsg: '5段クリスタルグラスが引きずられ床へ雪崩ガシャァン!!',
+    whipMsg: 'グラス15脚が一斉に舞い上がりカメラ激突大惨事!!',
+    overGMsg: '強すぎ衝撃波で5段シャンパンが宙を舞い顔面激突!!',
+    splatColor: '#fef08a', splatSub: '#ffffff', hasCracks: true, hasNarutoSplat: false,
+    penaltyBill: '弁償 ¥380,000!!'
+  },
+  {
+    key: 'vase',
+    title: '🏺 国宝1000万円の壺 ＆ 🐠金魚鉢',
+    shortLbl: '1000万円の壺＆金魚鉢',
+    minG: 3.55, maxG: 4.45, ceilG: 6.8, angHalfSpan: 1.6, swaySpd: 4.5, maxDriftDeg: 8,
+    dragMsg: '国宝の壺が床へ真っ逆さま!! 弁償 ¥10,000,000!!（※金魚救出済）',
+    whipMsg: '国宝1000万円の壺＆金魚鉢が宙に舞いカメラ顔面直撃!!',
+    overGMsg: '暴走引きで1000万円の壺が跳ね上がりカメラ顔面粉砕!!',
+    splatColor: '#38bdf8', splatSub: '#1d4ed8', hasCracks: true, hasNarutoSplat: false,
+    penaltyBill: '弁償 ¥10,000,000!!'
+  },
+  {
+    key: 'banquet',
+    title: '👑 晩餐会フルコース全部乗せ',
+    shortLbl: '晩餐会全部乗せ',
+    minG: 3.70, maxG: 4.45, ceilG: 7.0, angHalfSpan: 1.25, swaySpd: 5.1, maxDriftDeg: 7,
+    dragMsg: '晩餐会の高級料理と国宝が一斉に床へ総崩れ!!',
+    whipMsg: 'ラーメンもケーキも1000万円の壺も全部顔面直撃!!',
+    overGMsg: 'フルコース料理と1000万円の壺が暴走波で顔面総直撃!!',
+    splatColor: '#fffbeb', splatSub: '#ef4444', hasCracks: true, hasNarutoSplat: true,
+    penaltyBill: '弁償 ¥12,500,000!!'
+  }
+];
+
+function getStageConfig(lv) {
+  const base = STAGE_DEFS[(lv - 1) % STAGE_DEFS.length];
+  const cycle = Math.floor((lv - 1) / STAGE_DEFS.length);
+  const minG = Math.round((base.minG + cycle * 0.25) * 100) / 100;
+  const span = Math.max(0.55, (base.maxG - base.minG) - cycle * 0.12);
+  const maxG = Math.round((minG + span) * 100) / 100;
+  return {
+    ...base,
+    lv,
+    minG,
+    maxG,
+    ceilG: Math.max(base.ceilG, maxG + 2.2),
+    angHalfSpan: Math.max(0.85, Math.round((base.angHalfSpan - cycle * 0.20) * 100) / 100),
+    swaySpd: base.swaySpd + cycle * 0.55
+  };
+}
+
+// ===== PROCEDURAL CANVAS TEXTURES & ANIME-80% 3D MODELS =====
+const TEX_CACHE = {};
+function makeTex(key, w, h, fn) {
+  if (TEX_CACHE[key]) return TEX_CACHE[key];
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  const tx = new THREE.CanvasTexture(c);
+  tx.needsUpdate = true;
+  TEX_CACHE[key] = tx;
+  return tx;
+}
+
+function getMahoganyTex() {
+  return makeTex('mahogany', 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#4a1f10'; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 48; i++) {
+      ctx.strokeStyle = i % 2 ? 'rgba(28,10,4,0.34)' : 'rgba(130,58,28,0.22)';
+      ctx.lineWidth = 2 + (i % 4);
+      const y = (i / 48) * h;
+      ctx.beginPath(); ctx.moveTo(0, y);
+      ctx.bezierCurveTo(w * 0.33, y + Math.sin(i) * 9, w * 0.66, y - Math.cos(i) * 9, w, y);
+      ctx.stroke();
+    }
+  });
+}
+
+function getParquetTex() {
+  return makeTex('parquet', 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#6c4223'; ctx.fillRect(0, 0, w, h);
+    const s = 64;
+    for (let y = 0; y < h; y += s) {
+      for (let x = 0; x < w; x += s) {
+        ctx.fillStyle = ((x / s + y / s) % 2 === 0) ? '#7a4b29' : '#5e381d';
+        ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
+      }
+    }
+  });
+}
+
+function getDamaskClothTex() {
+  return makeTex('damask', 512, 512, (ctx, w, h) => {
+    const grd = ctx.createLinearGradient(0, 0, w, h);
+    grd.addColorStop(0, '#ead8b8');
+    grd.addColorStop(0.5, '#f2e4ca');
+    grd.addColorStop(1, '#e1c9a0');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle champagne-gold damask medallion weave
+    ctx.strokeStyle = 'rgba(176, 134, 62, 0.28)';
+    ctx.lineWidth = 3;
+    const step = 64;
+    for (let y = 0; y <= h; y += step) {
+      for (let x = 0; x <= w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 20); ctx.lineTo(x + 20, y); ctx.lineTo(x, y + 20); ctx.lineTo(x - 20, y);
+        ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    // Royal crimson & champagne gold embroidered perimeter
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 22;
+    ctx.strokeRect(18, 18, w - 36, h - 36);
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 7;
+    ctx.strokeRect(32, 32, w - 64, h - 64);
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+  });
+}
+
+function getRamenBowlTex() {
+  return makeTex('ramen_bowl', 512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#b91c1c'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(0, 0, w, 34);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(0, 32, w, 8);
+    // Classic Raimon fret pattern near top lip
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4;
+    for (let x = 8; x < w; x += 36) {
+      ctx.strokeRect(x, 46, 26, 26);
+      ctx.strokeRect(x + 6, 52, 14, 14);
+    }
+    // Swirling golden dragon arc accent
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 16) {
+      const y = 148 + Math.sin(x * 0.04) * 26;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  });
+}
+
+function getNarutoTex() {
+  return makeTex('naruto', 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 5.2; a += 0.15) {
+      const r = a * 3.1;
+      const x = 64 + Math.cos(a) * r;
+      const y = 64 + Math.sin(a) * r;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  });
+}
+
+function getStrawberryTex() {
+  return makeTex('berry', 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fde047';
+    for (let y = 10; y < h; y += 18) {
+      for (let x = 8 + ((y / 18) % 2) * 9; x < w; x += 18) {
+        ctx.beginPath(); ctx.ellipse(x, y, 2.2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  });
+}
+
+function getImariVaseTex() {
+  return makeTex('imari_vase', 512, 512, (ctx, w, h) => {
+    const grd = ctx.createLinearGradient(0, 0, 0, h);
+    grd.addColorStop(0, '#f8fafc');
+    grd.addColorStop(0.55, '#eef2f9');
+    grd.addColorStop(1, '#dce3ef');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
+
+    // Cobalt blue geometric shoulder & foot bands
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(0, 0, w, 54);
+    ctx.fillRect(0, h - 52, w, 52);
+    ctx.fillStyle = '#eab308';
+    ctx.fillRect(0, 54, w, 9);
+    ctx.fillRect(0, h - 61, w, 9);
+
+    // Cobalt lotus petals
+    ctx.fillStyle = '#1d4ed8';
+    for (let x = 0; x < w; x += 32) {
+      ctx.beginPath();
+      ctx.moveTo(x, 63); ctx.quadraticCurveTo(x + 16, 114, x + 32, 63);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x, h - 61); ctx.quadraticCurveTo(x + 16, h - 114, x + 32, h - 61);
+      ctx.fill();
+    }
+
+    // Gold-trimmed Imperial Peony & Arabesque Medallions around belly
+    for (let cx = 64; cx < w; cx += 128) {
+      const cy = h * 0.48;
+      ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#eab308'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 41, 0, Math.PI * 2); ctx.stroke();
+      for (let p = 0; p < 6; p++) {
+        const a = (p / 6) * Math.PI * 2;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * 18, cy + Math.sin(a) * 18, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.ellipse(cx - 33, cy + 27, 13, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 33, cy - 27, 13, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+      // Gold scrollwork vine between medallions
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + 50, cy); ctx.bezierCurveTo(cx + 60, cy - 26, cx + 68, cy + 26, cx + 78, cy);
+      ctx.stroke();
+    }
+  });
+}
+
+// ===== ANIME-80% QUALITY 3D DISH BUILDERS =====
+function buildRamenDish() {
+  const g = new THREE.Group();
+  // Flared Lathe Donburi Bowl (height ~0.46, radius 0.48)
+  const pts = [
+    new THREE.Vector2(0.00, 0.00),
+    new THREE.Vector2(0.18, 0.00),
+    new THREE.Vector2(0.20, 0.08),
+    new THREE.Vector2(0.36, 0.22),
+    new THREE.Vector2(0.47, 0.44),
+    new THREE.Vector2(0.49, 0.47),
+    new THREE.Vector2(0.45, 0.47),
+    new THREE.Vector2(0.32, 0.22),
+    new THREE.Vector2(0.14, 0.08),
+    new THREE.Vector2(0.00, 0.07)
+  ];
+  const bowlGeo = new THREE.LatheGeometry(pts, 36);
+  const bowl = new THREE.Mesh(bowlGeo, new THREE.MeshStandardMaterial({ map: getRamenBowlTex(), roughness: 0.24 }));
+  bowl.castShadow = true; bowl.receiveShadow = true;
+  g.add(bowl);
+
+  // Piping-Hot Amber Shoyu Broth (meniscus disc!)
+  const liquid = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.43, 0.41, 0.04, 32),
+    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.08, metalness: 0.14, transparent: true, opacity: 0.92 })
+  );
+  liquid.position.y = 0.408;
+  g.add(liquid);
+
+  // Glistening Sesame Oil Drops on Soup Surface
+  const oilMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.65 });
+  [[-0.14, 0.16, 0.032], [0.19, -0.05, 0.026], [-0.04, -0.22, 0.024], [0.06, 0.24, 0.020]].forEach(([ox, oz, or]) => {
+    const drop = new THREE.Mesh(new THREE.CircleGeometry(or, 12), oilMat);
+    drop.rotation.x = -Math.PI / 2;
+    drop.position.set(ox, 0.431, oz);
+    g.add(drop);
+  });
+
+  // Wavy Chuka Noodles coiled smoothly inside the broth!
+  const noodleMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.42 });
+  for (let i = 0; i < 8; i++) {
+    const n = new THREE.Mesh(new THREE.TorusGeometry(0.12 + (i % 3) * 0.055, 0.017, 8, 20, Math.PI * 1.1), noodleMat);
+    n.rotation.set(Math.PI * 0.49, (i % 2 ? 0.08 : -0.08), i * 0.85);
+    n.position.set(Math.cos(i) * 0.06, 0.415 + (i % 2) * 0.006, Math.sin(i) * 0.06);
+    g.add(n);
+  }
+
+  // Braised Pork Chashu Slice with Fat Sear Ring
+  const chashu = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.13, 0.034, 18),
+    new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.55 })
+  );
+  chashu.position.set(-0.15, 0.432, 0.09);
+  chashu.rotation.z = -0.10;
+  g.add(chashu);
+  const chashuInner = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.09, 0.036, 16),
+    new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.5 })
+  );
+  chashuInner.position.copy(chashu.position);
+  chashuInner.rotation.copy(chashu.rotation);
+  g.add(chashuInner);
+
+  // Halved Soft-Boiled Ajitama Egg
+  const eggWhite = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 12),
+    new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.28 }));
+  eggWhite.scale.set(1.05, 0.55, 1.32);
+  eggWhite.position.set(0.16, 0.43, 0.10);
+  g.add(eggWhite);
+  const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.22 }));
+  yolk.scale.set(1, 0.65, 1);
+  yolk.position.set(0.16, 0.464, 0.10);
+  g.add(yolk);
+
+  // Pink-Spiral Narutomaki resting cleanly near center-front
+  const naruto = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.088, 0.088, 0.028, 20),
+    new THREE.MeshStandardMaterial({ map: getNarutoTex(), roughness: 0.35 })
+  );
+  naruto.position.set(0.02, 0.445, 0.12);
+  naruto.rotation.x = 0.22;
+  g.add(naruto);
+
+  // 2 Crisp Dark-Green Nori Sheets
+  const noriMat = new THREE.MeshStandardMaterial({ color: 0x142818, roughness: 0.85, side: THREE.DoubleSide });
+  [-0.14, 0.05].forEach((nx, idx) => {
+    const nori = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.012), noriMat);
+    nori.position.set(nx, 0.48, -0.26);
+    nori.rotation.set(-0.34, idx ? -0.18 : 0.14, 0);
+    g.add(nori);
+  });
+
+  // Scattered Green Negi Rings
+  const negiMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.5 });
+  [[-0.02, -0.05], [0.09, 0.22], [-0.11, -0.12], [0.05, -0.15]].forEach(([gx, gz]) => {
+    const negi = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.010, 6, 12), negiMat);
+    negi.rotation.x = Math.PI / 2;
+    negi.position.set(gx, 0.436, gz);
+    g.add(negi);
+  });
+
+  // Rising Animated Steam Wisps
+  const steamPuffs = [];
+  const puffMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false });
+  for (let i = 0; i < 6; i++) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.075 + (i % 2) * 0.025, 10, 8), puffMat.clone());
+    puff.position.set((Math.random() - 0.5) * 0.26, 0.56 + i * 0.14, (Math.random() - 0.5) * 0.20);
+    g.add(puff);
+    steamPuffs.push({ mesh: puff, phase: i * 1.1 });
+  }
+
+  g.scale.setScalar(1.12);
+  g.userData.liquid = liquid;
+  g.userData.steam = steamPuffs;
+  return g;
+}
+
+function buildThreeTierCake() {
+  const g = new THREE.Group();
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.20 });
+  const creamBodyMat = new THREE.MeshStandardMaterial({ color: 0xfef3d8, roughness: 0.46 });
+  const rosetteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.30 });
+  const jamMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.42 });
+  const berryMat = new THREE.MeshStandardMaterial({ map: getStrawberryTex(), roughness: 0.28 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+
+  // Silver Cake Pedestal Stand
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 0.11, 24), silverMat);
+  foot.position.y = 0.055; foot.castShadow = true; g.add(foot);
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.60, 0.56, 0.05, 28), silverMat);
+  tray.position.y = 0.125; tray.castShadow = true; g.add(tray);
+
+  const tiers = [
+    { r: 0.50, h: 0.25, y: 0.275, berries: 8, rosettes: 16 },
+    { r: 0.36, h: 0.23, y: 0.515, berries: 6, rosettes: 12 },
+    { r: 0.23, h: 0.21, y: 0.735, berries: 4, rosettes: 8 }
+  ];
+
+  const flames = [];
+  tiers.forEach((tr) => {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(tr.r, tr.r * 1.02, tr.h, 32), creamBodyMat);
+    body.position.y = tr.y; body.castShadow = true; g.add(body);
+    const jamStripe = new THREE.Mesh(new THREE.CylinderGeometry(tr.r + 0.004, tr.r + 0.004, 0.032, 32), jamMat);
+    jamStripe.position.y = tr.y; g.add(jamStripe);
+
+    const topY = tr.y + tr.h * 0.5;
+    for (let i = 0; i < tr.rosettes; i++) {
+      const a = (i / tr.rosettes) * Math.PI * 2;
+      const ros = new THREE.Mesh(new THREE.ConeGeometry(0.040, 0.050, 8), rosetteMat);
+      ros.position.set(Math.cos(a) * (tr.r - 0.045), topY + 0.022, Math.sin(a) * (tr.r - 0.045));
+      g.add(ros);
+    }
+    for (let i = 0; i < tr.berries; i++) {
+      const a = ((i + 0.5) / tr.berries) * Math.PI * 2;
+      const br = tr.r > 0.25 ? tr.r - 0.075 : tr.r * 0.55;
+      const bx = Math.cos(a) * br, bz = Math.sin(a) * br;
+      // Plump rounded strawberry!
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.040, 12, 10), berryMat);
+      berry.scale.set(1.0, 1.32, 1.0);
+      berry.position.set(bx, topY + 0.042, bz);
+      g.add(berry);
+      // 3-blade star green calyx crown
+      for (let lf = 0; lf < 3; lf++) {
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.009, 0.016), leafMat);
+        leaf.rotation.y = (lf / 3) * Math.PI;
+        leaf.position.set(bx, topY + 0.090, bz);
+        g.add(leaf);
+      }
+    }
+  });
+
+  // Chocolate Plaque with Gold Star Relief & 3 Flickering Candles
+  const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.025),
+    new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.35 }));
+  plaque.position.set(0, 0.34, 0.50);
+  g.add(plaque);
+  const plaqueGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.036, 0),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 }));
+  plaqueGem.position.set(0, 0.34, 0.515);
+  g.add(plaqueGem);
+
+  [-0.08, 0, 0.08].forEach((cx, idx) => {
+    const cY = 0.84;
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 10),
+      new THREE.MeshStandardMaterial({ color: idx === 1 ? 0xef4444 : 0xfef08a, roughness: 0.3 }));
+    candle.position.set(cx, cY + 0.08, idx === 1 ? 0.03 : -0.02);
+    g.add(candle);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 8),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    flame.position.set(cx, cY + 0.185, idx === 1 ? 0.03 : -0.02);
+    g.add(flame);
+    flames.push({ mesh: flame, phase: idx * 2.1 });
+  });
+
+  g.userData.flames = flames;
+  return g;
+}
+
+function createCoupeGlass(glassMat, champMat) {
+  const cg = new THREE.Group();
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.085, 0.014, 16), glassMat);
+  foot.position.y = 0.007; cg.add(foot);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.11, 10), glassMat);
+  stem.position.y = 0.068; cg.add(stem);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.032, 0.095, 18, 1, true), glassMat);
+  cup.position.y = 0.165; cg.add(cup);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.124, 0.008, 6, 18), glassMat);
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.212; cg.add(rim);
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.035, 0.062, 16), champMat);
+  liq.position.y = 0.162; cg.add(liq);
+  return { group: cg, liq };
+}
+
+function buildChampagneTower() {
+  const g = new THREE.Group();
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe0f2fe, transparent: true, opacity: 0.44, roughness: 0.05, metalness: 0.12, side: THREE.DoubleSide
+  });
+  const champMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15, roughness: 0.12, metalness: 0.18, emissive: 0xca8a04, emissiveIntensity: 0.22, transparent: true, opacity: 0.88
+  });
+
+  // Silver Mirror Platter Base with Gold Trim
+  const basePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.75, 0.035, 32),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.16 }));
+  basePlate.position.y = 0.018; basePlate.receiveShadow = true; g.add(basePlate);
+  const baseRim = new THREE.Mesh(new THREE.TorusGeometry(0.73, 0.016, 8, 36),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.18 }));
+  baseRim.rotation.x = Math.PI / 2; baseRim.position.y = 0.034; g.add(baseRim);
+
+  // 5 Clear Vertical Tiers (5 -> 4 -> 3 -> 2 -> 1 = 15 Coupes)
+  const liquids = [];
+  const tierH = 0.212;
+  const spacing = 0.235;
+  for (let tier = 0; tier < 5; tier++) {
+    const count = 5 - tier;
+    const y = 0.035 + tier * tierH;
+    for (let i = 0; i < count; i++) {
+      const x = (i - (count - 1) * 0.5) * spacing;
+      const z = (tier % 2 === 0 ? 0.015 : -0.015);
+      const c = createCoupeGlass(glassMat, champMat);
+      c.group.position.set(x, y, z);
+      g.add(c.group);
+      liquids.push(c.liq);
+    }
+  }
+
+  // Top Red Maraschino Cherry
+  const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.15 }));
+  cherry.position.set(0, 0.035 + 4 * tierH + 0.19, 0);
+  g.add(cherry);
+
+  // Rising Champagne Fizz Bubbles
+  const bubbles = [];
+  const bMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.72 });
+  for (let i = 0; i < 16; i++) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), bMat);
+    b.position.set((Math.random() - 0.5) * 0.7, 0.18 + Math.random() * 0.9, (Math.random() - 0.5) * 0.2);
+    g.add(b);
+    bubbles.push({ mesh: b, spd: 0.35 + Math.random() * 0.45, baseY: 0.18 });
+  }
+
+  g.userData.liquids = liquids;
+  g.userData.bubbles = bubbles;
+  return g;
+}
+
+function buildImariVase() {
+  const g = new THREE.Group();
+  // Royal Crimson Silk Cushion + Rosewood Stand
+  const cushion = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.065, 0.58),
+    new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.78 }));
+  cushion.position.y = 0.032; cushion.castShadow = true; g.add(cushion);
+
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.23, 0.055, 24),
+    new THREE.MeshStandardMaterial({ color: 0x29150b, roughness: 0.4 }));
+  stand.position.y = 0.09; g.add(stand);
+
+  // Silky Smooth 48-segment Lathe National Treasure ¥10,000,000 Imari Porcelain Vase
+  const pts = [
+    new THREE.Vector2(0.00, 0.00),
+    new THREE.Vector2(0.15, 0.00),
+    new THREE.Vector2(0.14, 0.08),
+    new THREE.Vector2(0.28, 0.24),
+    new THREE.Vector2(0.35, 0.44),
+    new THREE.Vector2(0.29, 0.64),
+    new THREE.Vector2(0.13, 0.76),
+    new THREE.Vector2(0.13, 0.87),
+    new THREE.Vector2(0.22, 0.97),
+    new THREE.Vector2(0.19, 0.98),
+    new THREE.Vector2(0.10, 0.87),
+    new THREE.Vector2(0.10, 0.76)
+  ];
+  const vase = new THREE.Mesh(
+    new THREE.LatheGeometry(pts, 48),
+    new THREE.MeshStandardMaterial({ map: getImariVaseTex(), roughness: 0.18, metalness: 0.12 })
+  );
+  vase.position.y = 0.115;
+  vase.castShadow = true; vase.receiveShadow = true;
+  g.add(vase);
+
+  // Gold Rim Collar
+  const goldRim = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.016, 10, 36),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.16 }));
+  goldRim.rotation.x = Math.PI / 2;
+  goldRim.position.y = 1.09;
+  g.add(goldRim);
+
+  return g;
+}
+
+function buildGoldfishBowl() {
+  const g = new THREE.Group();
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe0f2fe, transparent: true, opacity: 0.34, roughness: 0.04, metalness: 0.08, depthWrite: false, side: THREE.DoubleSide
+  });
+
+  // Pebbles & Green Waterweeds
+  const pebColors = [0x94a3b8, 0xd6d3d1, 0xfbbf24, 0x64748b];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6),
+      new THREE.MeshStandardMaterial({ color: pebColors[i % pebColors.length], roughness: 0.7 }));
+    p.scale.set(1.2, 0.55, 1);
+    p.position.set(Math.cos(a) * 0.14, 0.06, Math.sin(a) * 0.14);
+    g.add(p);
+  }
+  const weedMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.55 });
+  [-0.10, 0.09].forEach((wx, idx) => {
+    const weed = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.25, 7), weedMat);
+    weed.position.set(wx, 0.18, -0.06 + idx * 0.06);
+    g.add(weed);
+  });
+
+  // Water Body + Flat Meniscus Disc
+  const water = new THREE.Mesh(new THREE.SphereGeometry(0.30, 22, 16),
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.36, roughness: 0.1, depthWrite: false }));
+  water.scale.set(1, 0.78, 1); water.position.y = 0.27; g.add(water);
+
+  const meniscus = new THREE.Mesh(new THREE.CircleGeometry(0.24, 24),
+    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.48, roughness: 0.06, side: THREE.DoubleSide }));
+  meniscus.rotation.x = -Math.PI / 2;
+  meniscus.position.y = 0.44;
+  g.add(meniscus);
+
+  // Swimming Vermilion Demekin Goldfish with Flowing Fan Tail & Dorsal Fin
+  const fish = new THREE.Group();
+  const fBody = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xff3b1f, roughness: 0.2, emissive: 0x7f1d1d, emissiveIntensity: 0.22 }));
+  fBody.scale.set(1.36, 0.88, 0.82); fish.add(fBody);
+  const fTail = new THREE.Mesh(new THREE.ConeGeometry(0.092, 0.15, 5),
+    new THREE.MeshStandardMaterial({ color: 0xff7849, roughness: 0.25 }));
+  fTail.rotation.z = Math.PI / 2; fTail.position.x = -0.15; fish.add(fTail);
+  const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.08, 4),
+    new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.3 }));
+  dorsal.rotation.z = 0.4; dorsal.position.set(-0.02, 0.09, 0); fish.add(dorsal);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+  [-0.056, 0.056].forEach((ez) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), eyeMat);
+    eye.position.set(0.09, 0.022, ez); fish.add(eye);
+  });
+  fish.position.set(0.06, 0.28, 0.05);
+  g.add(fish);
+
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.35, 26, 20, 0, Math.PI * 2, 0.25, Math.PI * 0.75), glassMat);
+  bowl.position.y = 0.30; g.add(bowl);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.026, 10, 28),
+    new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.14, transparent: true, opacity: 0.75 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.56; g.add(rim);
+
+  g.userData.fish = fish;
+  g.userData.liquid = meniscus;
+  return g;
+}
+
+function buildMiniGoblet() {
+  const g = new THREE.Group();
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.88, roughness: 0.2 });
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.03, 14), goldMat);
+  foot.position.y = 0.015; g.add(foot);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.14, 10), goldMat);
+  stem.position.y = 0.10; g.add(stem);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.07, 0.18, 16), goldMat);
+  cup.position.y = 0.26; cup.castShadow = true; g.add(cup);
+  const wine = new THREE.Mesh(new THREE.CircleGeometry(0.125, 16),
+    new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.1 }));
+  wine.rotation.x = -Math.PI / 2; wine.position.y = 0.345; g.add(wine);
+  return g;
+}
+
+function buildSilverCloche() {
+  const g = new THREE.Group();
+  const silv = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.15 });
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.03, 22), silv);
+  plate.position.y = 0.015; g.add(plate);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), silv);
+  dome.position.y = 0.03; dome.castShadow = true; g.add(dome);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.18 }));
+  knob.position.y = 0.30; g.add(knob);
+  return g;
+}
+
+function createButlerHands() {
+  const root = new THREE.Group();
+  const gloveMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 });
+  const cuffMat = new THREE.MeshStandardMaterial({ color: 0x171717, roughness: 0.65 });
+  const goldBtn = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 });
+
+  [-0.56, 0.56].forEach((hx, idx) => {
+    const hand = new THREE.Group();
+    hand.position.set(hx, 0, 0);
+    // Palm gripping cloth edge
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.26), gloveMat);
+    palm.castShadow = true; hand.add(palm);
+    for (let f = 0; f < 4; f++) {
+      const fng = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.06, 0.12), gloveMat);
+      fng.position.set((f - 1.5) * 0.052, -0.02, -0.14);
+      hand.add(fng);
+    }
+    const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.13), gloveMat);
+    thumb.position.set(idx === 0 ? 0.11 : -0.11, 0.04, -0.08);
+    hand.add(thumb);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.55, 14), cuffMat);
+    sleeve.rotation.x = Math.PI * 0.46;
+    sleeve.position.set(0, -0.03, 0.36);
+    hand.add(sleeve);
+    const btn = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), goldBtn);
+    btn.position.set(idx === 0 ? -0.105 : 0.105, 0.01, 0.18);
+    hand.add(btn);
+    root.add(hand);
+  });
+  return root;
+}
+
+// ===== MAIN 3D ENGINE: CLOTH SNAP 3D =====
+(() => {
+  const sfx = new SoundEngine();
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const scopeCanvas = document.getElementById('scope-canvas');
+  const scopeCtx = scopeCanvas.getContext('2d');
+
+  // --- Three.js Scene ---
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x2a1810);
+  scene.fog = new THREE.Fog(0x2a1810, 9, 26);
+
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 60);
+  const baseCamPos = new THREE.Vector3(0, 2.75, 4.45);
+  const baseLookAt = new THREE.Vector3(0, 1.35, -0.15);
+  camera.position.copy(baseCamPos);
+  camera.lookAt(baseLookAt);
+
+  scene.add(new THREE.AmbientLight(0xfff5e4, 0.84));
+  const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+  keyLight.position.set(3.2, 7.2, 4.4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xfde047, 0.34);
+  fillLight.position.set(-3.8, 4.2, 2.5);
+  scene.add(fillLight);
+
+  // --- Banquet Hall Environment ---
+  const hallGroup = new THREE.Group();
+  scene.add(hallGroup);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 24),
+    new THREE.MeshStandardMaterial({ map: getParquetTex(), roughness: 0.65 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  hallGroup.add(floor);
+
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 12),
+    new THREE.MeshStandardMaterial({ color: 0x3b1e14, roughness: 0.88 })
+  );
+  backWall.position.set(0, 6.0, -5.8);
+  hallGroup.add(backWall);
+
+  // Wainscoting & Gold Chair Rail Molding
+  const dado = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 2.2),
+    new THREE.MeshStandardMaterial({ color: 0x24120b, roughness: 0.72 })
+  );
+  dado.position.set(0, 1.1, -5.75);
+  hallGroup.add(dado);
+
+  const goldRail = new THREE.Mesh(
+    new THREE.BoxGeometry(24, 0.10, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.78, roughness: 0.28 })
+  );
+  goldRail.position.set(0, 2.22, -5.72);
+  hallGroup.add(goldRail);
+
+  // Warm Golden Banquet Dust Motes
+  const motes = [];
+  const moteGeo = new THREE.SphereGeometry(0.025, 6, 6);
+  const moteMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.55 });
+  for (let i = 0; i < 24; i++) {
+    const m = new THREE.Mesh(moteGeo, moteMat);
+    m.position.set((Math.random() - 0.5) * 6, 1.4 + Math.random() * 2.8, (Math.random() - 0.5) * 5);
+    scene.add(m);
+    motes.push({ mesh: m, phase: Math.random() * Math.PI * 2, spd: 0.4 + Math.random() * 0.5 });
+  }
+
+  // --- Mahogany Dining Table (Dynamically sized for Normal vs MAX SNAP 24-item) ---
+  const TABLE_Y = 1.12;
+  const TABLE_FRONT_Z = 1.05;
+  const tableGroup = new THREE.Group();
+  scene.add(tableGroup);
+  const mahoMat = new THREE.MeshStandardMaterial({ map: getMahoganyTex(), roughness: 0.24, metalness: 0.08 });
+  const trimGoldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.22 });
+
+  const tableTopMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 2.4), mahoMat);
+  tableTopMesh.receiveShadow = true; tableTopMesh.castShadow = true;
+  tableGroup.add(tableTopMesh);
+
+  const tableTrimMesh = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.045, 2.46), trimGoldMat);
+  tableGroup.add(tableTrimMesh);
+
+  const tableLegs = [];
+  for (let i = 0; i < 4; i++) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.055, TABLE_Y - 0.1, 12), mahoMat);
+    leg.castShadow = true;
+    tableGroup.add(leg);
+    tableLegs.push(leg);
+  }
+
+  // --- Deformable 3D Damask Tablecloth ---
+  const clothSegX = 22;
+  const clothSegZ = 30;
+  let clothGeo = new THREE.PlaneGeometry(1, 1, clothSegX, clothSegZ);
+  const clothMat = new THREE.MeshStandardMaterial({
+    map: getDamaskClothTex(),
+    roughness: 0.68,
+    metalness: 0.01,
+    side: THREE.DoubleSide
+  });
+  const clothMesh = new THREE.Mesh(clothGeo, clothMat);
+  clothMesh.castShadow = true;
+  clothMesh.receiveShadow = true;
+  scene.add(clothMesh);
+
+  const hands = createButlerHands();
+  scene.add(hands);
+
+  const stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+  const debrisList = [];
+  const shockRings = [];
+
+  // --- Persistent Records ---
+  let bestSnapLv = Number(localStorage.getItem('day19_best_lv') || 1);
+  let bestMinMm = localStorage.getItem('day19_best_mm');
+  let bestPowerG = Number(localStorage.getItem('day19_best_g') || 0);
+  let bestPowerItems = Number(localStorage.getItem('day19_best_items') || 0);
+
+  const SENS_STEPS = [1.0, 1.4, 1.8, 0.7];
+  let sensIdx = 0;
+  let modalTimer = null;
+
+  const state = {
+    mode: 'snap', // 'snap' | 'power' | 'tutorial'
+    tutStep: 1,
+    tutMoveAccum: 0,
+    lv: 1,
+    streak: 0,
+    fever: false,
+    phase: 'title', // 'title' | 'aim' | 'snap_capture' | 'pulling' | 'resolving' | 'result'
+    stageReadyAt: 0,
+    calmAccumMs: 0,
+    swingArmed: false,
+    sensitivity: 1.0,
+    cfg: null,
+
+    // Table & Cloth Geometry Params
+    tableHalfW: 1.55,
+    tableDepth: 2.40,
+    clothHalfW: 1.62,
+    clothLen: 2.95,
+    clothPull: 0,
+    clothVel: 0,
+    clothAngleDeg: -8.0,
+    whipWaveAmp: 0,
+    whipWavePhase: 0,
+    dragRipple: 0,
+
+    // Dish Instances
+    dishes: [], // { group, baseX, baseZ, vy, vz, vx, rx, rz, cleared, falling, flyingToCam }
+
+    // Hardware Sensor State
+    sensorConnected: false,
+    sensorPackets: 0,
+    gravLP: { x: 0, y: 0, z: 0, init: false },
+    liveG: 0,
+    liveRotDegS: 0,
+    liveAngleDeg: -8.0,
+    gyroBaseAngleDeg: -8.0,
+    calibBeta: null,
+    scopeHistory: new Array(64).fill(0),
+
+    // Capture Window
+    snapStartMs: 0,
+    snapPeakG: 0,
+    snapOnsetAngle: -8.0,
+    snapMaxRotPitch: 0,
+
+    // Pointer / Flick
+    ptrActive: false,
+    ptrPullStarted: false,
+    ptrPullStartT: 0,
+    ptrLockedAngle: null,
+    ptrStartX: 0,
+    ptrStartY: 0,
+    ptrLastX: 0,
+    ptrLastY: 0,
+    ptrStartT: 0,
+    ptrLastT: 0,
+    ptrPeakDownVel: 0,
+    ptrPeakUpVel: 0,
+    ptrMaxDownDy: 0,
+    ptrMinUpDy: 0,
+    ptrFired: false,
+
+    // Execution Result
+    snapG: 0,
+    speedKmh: 0,
+    pullAngleDeg: -8.0,
+    driftDeg: 0,
+    failReason: '',
+    dispMm: 0,
+    outcome: null, // 'god' | 'clear' | 'drag' | 'whip' | 'power_done'
+    powerCleared: 0,
+    isNewRecord: false,
+    slowMoTimer: 0,
+    camShake: 0,
+    splats: [],
+    screenCracks: [],
+    penaltyText: ''
+  };
+
+  // --- UI References ---
+  const el = {
+    titleScreen: document.getElementById('title-screen'),
+    btnModeSnap: document.getElementById('btn-mode-snap'),
+    btnModePower: document.getElementById('btn-mode-power'),
+    btnModeTut: document.getElementById('btn-mode-tut'),
+    titleBestSnap: document.getElementById('title-best-snap'),
+    titleBestPower: document.getElementById('title-best-power'),
+
+    ui: document.getElementById('ui'),
+    modePill: document.getElementById('mode-pill'),
+    mpSub: document.getElementById('mp-sub'),
+    mpMain: document.getElementById('mp-main'),
+    btnSens: document.getElementById('btn-sens'),
+    btnZero: document.getElementById('btn-zero'),
+    btnTut: document.getElementById('btn-tut'),
+    btnSound: document.getElementById('btn-sound'),
+    btnHome: document.getElementById('btn-home'),
+
+    angleVal: document.getElementById('angle-val'),
+    angleState: document.getElementById('angle-state'),
+    angZoneSweet: document.getElementById('ang-zone-sweet'),
+    angNeedle: document.getElementById('ang-needle'),
+    scopeLbl: document.getElementById('scope-lbl'),
+    scopeReq: document.getElementById('scope-req'),
+    gZoneSweet: document.getElementById('g-zone-sweet'),
+    gZoneGod: document.getElementById('g-zone-god'),
+    gZoneOver: document.getElementById('g-zone-over'),
+    gBarFill: document.getElementById('g-bar-fill'),
+    gVal: document.getElementById('g-val'),
+    spdVal: document.getElementById('spd-val'),
+
+    tutCoach: document.getElementById('tut-coach'),
+    tcStep: document.getElementById('tc-step'),
+    tcClose: document.getElementById('tc-close'),
+    tcBody: document.getElementById('tc-body'),
+
+    actionPrompt: document.getElementById('action-prompt'),
+    promptMain: document.getElementById('prompt-main'),
+    promptSub: document.getElementById('prompt-sub'),
+
+    callout: document.getElementById('callout'),
+    callMain: document.getElementById('call-main'),
+    callSub: document.getElementById('call-sub'),
+
+    resModal: document.getElementById('result-modal'),
+    resTag: document.getElementById('res-tag'),
+    resTitle: document.getElementById('res-title'),
+    resDesc: document.getElementById('res-desc'),
+    rmK1: document.getElementById('rm-k1'),
+    rmK2: document.getElementById('rm-k2'),
+    rmK3: document.getElementById('rm-k3'),
+    rmK4: document.getElementById('rm-k4'),
+    resM1: document.getElementById('res-m1'),
+    resM2: document.getElementById('res-m2'),
+    resM3: document.getElementById('res-m3'),
+    resM4: document.getElementById('res-m4'),
+    btnResHome: document.getElementById('btn-res-home'),
+    btnNext: document.getElementById('btn-next')
+  };
+
+  function refreshTitleRecords() {
+    const mmTxt = bestMinMm !== null ? `（神技ベスト ${Number(bestMinMm).toFixed(2)}mm）` : '';
+    el.titleBestSnap.textContent = `🏆 到達段位: STAGE ${bestSnapLv}${mmTxt}`;
+    el.titleBestPower.textContent = bestPowerG > 0
+      ? `👑 最高記録: ${bestPowerG.toFixed(2)}G（${(bestPowerG * 14.8).toFixed(1)} km/h / ${bestPowerItems}品）`
+      : '👑 最高記録: 未計測（音速引きに挑戦！）';
+  }
+
+  function showCallout(mainTxt, subTxt, style = '') {
+    el.callMain.textContent = mainTxt;
+    el.callMain.className = 'call-main' + (style ? ' ' + style : '');
+    el.callSub.textContent = subTxt;
+    el.callout.classList.add('show');
+    clearTimeout(showCallout._t);
+    showCallout._t = setTimeout(() => el.callout.classList.remove('show'), 1900);
+  }
+
+  function updateTableGeometry(depth, halfW) {
+    state.tableDepth = depth;
+    state.tableHalfW = halfW;
+    state.clothHalfW = halfW + 0.16;
+    state.clothLen = depth + 0.46;
+
+    const centerZ = TABLE_FRONT_Z - depth * 0.5;
+    tableTopMesh.scale.set(halfW * 2 / 3.2, 1, depth / 2.4);
+    tableTopMesh.position.set(0, TABLE_Y - 0.07, centerZ);
+    tableTrimMesh.scale.set((halfW * 2 + 0.05) / 3.26, 1, (depth + 0.05) / 2.46);
+    tableTrimMesh.position.set(0, TABLE_Y - 0.06, centerZ);
+
+    const lx = halfW - 0.22;
+    const zBack = TABLE_FRONT_Z - depth + 0.24;
+    const zFront = TABLE_FRONT_Z - 0.22;
+    const coords = [[-lx, zBack], [lx, zBack], [-lx, zFront], [lx, zFront]];
+    tableLegs.forEach((leg, idx) => {
+      leg.position.set(coords[idx][0], (TABLE_Y - 0.1) * 0.5, coords[idx][1]);
+    });
+  }
+
+  function updateClothMesh(nowSec) {
+    const pos = clothGeo.attributes.position;
+    const zBack = TABLE_FRONT_Z - state.tableDepth + 0.04;
+    const edgeZ = TABLE_FRONT_Z + 0.045;
+    const rad = THREE.MathUtils.degToRad(state.clothAngleDeg);
+    const pull = state.clothPull;
+
+    for (let iz = 0; iz <= clothSegZ; iz++) {
+      const v = iz / clothSegZ; // 0 = back edge, 1 = front hand grip edge
+      const s = v * state.clothLen;
+      const sCur = s + pull;
+      const zFlat = zBack + sCur;
+
+      for (let ix = 0; ix <= clothSegX; ix++) {
+        const u = (ix / clothSegX) * 2 - 1; // -1..1
+        const idx = iz * (clothSegX + 1) + ix;
+        const xRaw = u * state.clothHalfW;
+        const sideOver = Math.max(0, Math.abs(xRaw) - state.tableHalfW);
+
+        let px = sideOver > 0 ? Math.sign(xRaw) * (state.tableHalfW + sideOver * 0.22) : xRaw;
+        let py = TABLE_Y + 0.024 - (zFlat <= edgeZ ? sideOver * 0.92 : 0);
+        let pz = zFlat;
+
+        if (zFlat <= edgeZ) {
+          if (state.whipWaveAmp > 0.002) {
+            const distFromFront = edgeZ - zFlat;
+            const env = Math.exp(-distFromFront * 1.05);
+            const wave = Math.sin(distFromFront * 6.8 - state.whipWavePhase) * state.whipWaveAmp * env;
+            py += Math.max(-0.004, wave);
+          } else if (state.dragRipple > 0.002) {
+            py += Math.sin(zFlat * 16 + nowSec * 24) * 0.014 * state.dragRipple;
+          }
+          if (Math.abs(u) > 0.88 && pull > 0.05) {
+            py += Math.sin(v * 20 - nowSec * 30) * 0.008;
+          }
+        } else {
+          const out = zFlat - edgeZ;
+          const pullBlend = Math.min(1.0, pull / 0.35 + (state.ptrActive ? 0.55 : 0));
+          const restAng = -1.16;
+          const curAng = THREE.MathUtils.lerp(restAng, rad, pullBlend);
+          pz = edgeZ + Math.cos(curAng) * out;
+          py = TABLE_Y + 0.024 + Math.sin(curAng) * out;
+          if (state.whipWaveAmp > 0.002) {
+            py += Math.sin(out * 8.0 - state.whipWavePhase) * state.whipWaveAmp * 0.45;
+          }
+          if (v > 0.82) {
+            const edgePinch = (v - 0.82) / 0.18;
+            px *= (1 - edgePinch * 0.22);
+          }
+        }
+        pos.setXYZ(idx, px, py, pz);
+      }
+    }
+    pos.needsUpdate = true;
+    clothGeo.computeVertexNormals();
+
+    const frontOut = Math.max(0.18, (zBack + state.clothLen + pull) - edgeZ);
+    const pullBlend = Math.min(1.0, pull / 0.35 + (state.ptrActive ? 0.55 : 0));
+    const curAng = THREE.MathUtils.lerp(-1.16, rad, pullBlend);
+    const hz = edgeZ + Math.cos(curAng) * Math.min(frontOut, 2.2);
+    const hy = TABLE_Y + 0.024 + Math.sin(curAng) * Math.min(frontOut, 2.2);
+    hands.position.set(0, hy, hz);
+    hands.rotation.x = -curAng * 0.55;
+    hands.visible = pull < state.clothLen + 0.9;
+  }
+
+  function updateScopeHud(liveG, angleDeg) {
+    const cfg = state.cfg || { minG: 2.65, maxG: 4.65, ceilG: 6.8, angHalfSpan: 4.5 };
+    const reqG = cfg.minG;
+    const hasMax = cfg.maxG < 20;
+    const barCeil = cfg.ceilG || 6.8;
+    const speedKmh = (liveG * 14.8).toFixed(1);
+    el.gVal.innerHTML = `${liveG.toFixed(2)}<small>G</small>`;
+    el.spdVal.textContent = `${speedKmh} km/h`;
+
+    const ang = Math.max(-28, Math.min(28, angleDeg));
+    const halfSpan = cfg.angHalfSpan || 4.5;
+    const isWhip = state.mode === 'power' ? ang >= 6.0 : ang >= 2.5;
+    const isSnag = ang <= Math.min(-14.5, -8.0 - halfSpan * 1.85);
+    const isSweet = Math.abs(ang - (-8.0)) <= halfSpan;
+
+    el.angleVal.textContent = `${ang > 0 ? '+' : ''}${ang.toFixed(1)}°`;
+    if (isWhip) {
+      el.angleVal.className = 'ang-val warn';
+      el.angleState.className = 'ang-state warn';
+      el.angleState.textContent = '⚠️上煽り危険!';
+    } else if (isSnag) {
+      el.angleVal.className = 'ang-val warn';
+      el.angleState.className = 'ang-state warn';
+      el.angleState.textContent = '⚠️下げすぎ!';
+    } else if (isSweet) {
+      el.angleVal.className = 'ang-val';
+      el.angleState.className = 'ang-state';
+      el.angleState.textContent = Math.abs(ang + 8) <= Math.min(1.4, halfSpan * 0.4) ? 'GOD芯 🎯' : 'SWEET 🎯';
+    } else {
+      el.angleVal.className = 'ang-val flat';
+      el.angleState.className = 'ang-state flat';
+      el.angleState.textContent = ang < -8 ? 'あと少し上' : 'あと少し下';
+    }
+
+    // Angle Timing Track (-26° .. +18°, 44° span)
+    const swL = Math.max(0, ((-8.0 - halfSpan + 26) / 44) * 100);
+    const swW = Math.max(3.5, ((halfSpan * 2) / 44) * 100);
+    el.angZoneSweet.style.left = swL.toFixed(1) + '%';
+    el.angZoneSweet.style.width = swW.toFixed(1) + '%';
+    el.angNeedle.style.left = Math.max(2, Math.min(98, ((ang + 26) / 44) * 100)).toFixed(1) + '%';
+
+    // Snap G-Window Bar
+    const minPct = (reqG / barCeil) * 100;
+    if (hasMax) {
+      const maxPct = (cfg.maxG / barCeil) * 100;
+      const gW = Math.max(4, maxPct - minPct);
+      const godW = Math.max(3, gW * 0.34);
+      el.gZoneSweet.style.left = minPct.toFixed(1) + '%';
+      el.gZoneSweet.style.width = gW.toFixed(1) + '%';
+      el.gZoneGod.style.left = ((minPct + maxPct) * 0.5 - godW * 0.5).toFixed(1) + '%';
+      el.gZoneGod.style.width = godW.toFixed(1) + '%';
+      el.gZoneOver.classList.remove('hidden');
+      el.gZoneOver.style.left = maxPct.toFixed(1) + '%';
+      el.gZoneOver.style.width = Math.max(0, 100 - maxPct).toFixed(1) + '%';
+    } else {
+      el.gZoneOver.classList.add('hidden');
+      el.gZoneSweet.style.left = minPct.toFixed(1) + '%';
+      el.gZoneSweet.style.width = Math.max(5, 100 - minPct).toFixed(1) + '%';
+      el.gZoneGod.style.left = '82%';
+      el.gZoneGod.style.width = '18%';
+    }
+    el.gBarFill.style.width = Math.min(100, (liveG / barCeil) * 100).toFixed(1) + '%';
+    el.gBarFill.style.background = (hasMax && liveG > cfg.maxG) ? '#ef4444' : (liveG >= reqG ? '#4ade80' : '#38bdf8');
+
+    state.scopeHistory.push(liveG);
+    if (state.scopeHistory.length > 64) state.scopeHistory.shift();
+
+    const w = scopeCanvas.width, h = scopeCanvas.height;
+    scopeCtx.clearRect(0, 0, w, h);
+
+    // Lower Threshold Line (Min G) & Upper Danger Line (Max G)
+    const thrY = h - (reqG / barCeil) * (h - 4) - 2;
+    scopeCtx.save();
+    scopeCtx.strokeStyle = 'rgba(250, 204, 21, 0.72)';
+    scopeCtx.lineWidth = 1.1;
+    scopeCtx.setLineDash([4, 3]);
+    scopeCtx.beginPath(); scopeCtx.moveTo(0, thrY); scopeCtx.lineTo(w, thrY); scopeCtx.stroke();
+    if (hasMax) {
+      const ovY = h - (cfg.maxG / barCeil) * (h - 4) - 2;
+      scopeCtx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
+      scopeCtx.beginPath(); scopeCtx.moveTo(0, ovY); scopeCtx.lineTo(w, ovY); scopeCtx.stroke();
+    }
+    scopeCtx.restore();
+
+    // 60fps Live G Waveform
+    scopeCtx.save();
+    scopeCtx.lineWidth = 2.0;
+    scopeCtx.strokeStyle = (isWhip || (hasMax && liveG > cfg.maxG)) ? '#fb7185' : (liveG >= reqG ? '#4ade80' : '#38bdf8');
+    scopeCtx.beginPath();
+    for (let i = 0; i < state.scopeHistory.length; i++) {
+      const gx = (i / (state.scopeHistory.length - 1)) * w;
+      const gy = h - Math.min(1, state.scopeHistory[i] / barCeil) * (h - 4) - 2;
+      if (i === 0) scopeCtx.moveTo(gx, gy); else scopeCtx.lineTo(gx, gy);
+    }
+    scopeCtx.stroke();
+    scopeCtx.restore();
+  }
+
+  function addDish(group, x, z, kind) {
+    group.position.set(x, TABLE_Y + 0.026, z);
+    stageGroup.add(group);
+    state.dishes.push({
+      group, kind,
+      baseX: x, baseZ: z,
+      vx: 0, vy: 0, vz: 0,
+      rx: 0, rz: 0,
+      cleared: false, falling: false, flyingToCam: false, splatFired: false
+    });
+  }
+
+  function buzz(pat) {
+    try {
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
+        navigator.vibrate(pat);
+      }
+    } catch (_) {}
+  }
+
+  function setupBoard() {
+    clearTimeout(modalTimer);
+    el.resModal.classList.add('hidden');
+    el.callout.classList.remove('show');
+    state.splats = [];
+    state.screenCracks = [];
+    state.penaltyText = '';
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    fxCanvas.style.display = 'none';
+    state.ptrActive = false;
+    state.ptrPullStarted = false;
+    state.ptrLockedAngle = null;
+    state.ptrFired = false;
+    state.driftDeg = 0;
+    state.failReason = '';
+    state.clothPull = 0;
+    state.clothVel = 0;
+    state.slowMoTimer = 0;
+    state.camShake = 0;
+    state.clothAngleDeg = -8.0;
+    state.whipWaveAmp = 0;
+    state.whipWavePhase = 0;
+    state.dragRipple = 0;
+    state.swingArmed = false;
+    state.calmAccumMs = 0;
+    state.stageReadyAt = performance.now() + 650;
+    state.powerCleared = 0;
+
+    while (stageGroup.children.length) stageGroup.remove(stageGroup.children[0]);
+    debrisList.length = 0;
+    shockRings.length = 0;
+    state.dishes = [];
+
+    if (state.mode === 'power') {
+      // MAX SNAP RECORD MODE: 24 Gourmet Items on a Long Banquet Runner!
+      updateTableGeometry(4.6, 1.50);
+      state.cfg = {
+        key: 'power', title: '24品・超ロング晩餐会',
+        minG: 2.2, maxG: 99, ceilG: 7.2, angHalfSpan: 8.5, swaySpd: 2.6, maxDriftDeg: 18,
+        splatColor: '#fffbeb', splatSub: '#ef4444', hasCracks: true, hasNarutoSplat: true,
+        penaltyBill: '弁償 ¥24,000,000!!'
+      };
+      const builders = [buildRamenDish, buildThreeTierCake, buildSilverCloche, buildImariVase, buildGoldfishBowl, buildMiniGoblet];
+      for (let row = 0; row < 8; row++) {
+        const z = -3.15 + row * 0.52;
+        [-0.78, 0, 0.78].forEach((x, col) => {
+          const b = builders[(row * 3 + col) % builders.length];
+          const obj = b();
+          obj.scale.setScalar(0.74);
+          addDish(obj, x, z, (row * 3 + col) % 6 === 3 ? 'vase' : 'mix');
+        });
+      }
+      el.modePill.className = 'mode-pill power-mode';
+      el.mpSub.textContent = '🔥 MAX SNAP 記録測定';
+      el.mpMain.textContent = bestPowerG > 0 ? `自己ベスト: ${bestPowerG.toFixed(2)}G` : '24品一気引きに挑戦！';
+      el.scopeReq.textContent = '上限なし! 6.0G+';
+      el.tutCoach.classList.add('hidden');
+      el.promptMain.textContent = '🔥 緑の角度帯で全力「シュパンッ!!」と引き抜け！';
+      el.promptSub.textContent = '（限界測定モードはスピード上限なし！上煽りは顔面直撃！）';
+    } else if (state.mode === 'tutorial') {
+      updateTableGeometry(2.4, 1.52);
+      el.tutCoach.classList.remove('hidden');
+      if (state.tutStep === 1 || state.tutStep === 2) {
+        state.cfg = {
+          key: 'tut_cloche', title: '練習用・銀クロッシュ',
+          minG: 2.2, maxG: 99, ceilG: 6.0, angHalfSpan: 7.0, swaySpd: 1.9, maxDriftDeg: 22,
+          dragMsg: '少し遅かった！もっと鋭く「シュパンッ!!」と引こう！',
+          whipMsg: '上へ煽ってしまった！緑の -8° 帯で引こう！',
+          overGMsg: '速すぎ暴走！適正スピードで引こう！',
+          splatColor: '#e2e8f0', splatSub: '#facc15', hasCracks: false, hasNarutoSplat: false, penaltyBill: ''
+        };
+        addDish(buildSilverCloche(), 0, -0.10, 'cloche');
+        el.modePill.className = 'mode-pill';
+        el.mpSub.textContent = `🧤 執事入門 STEP ${state.tutStep}/3`;
+        el.mpMain.textContent = state.tutStep === 1 ? '角度 -8° ロックオン練習' : 'クロッシュ一気引き練習';
+        el.scopeReq.textContent = '突破: 2.2G+';
+        el.tcStep.textContent = `入門 STEP ${state.tutStep} / 3`;
+        el.tcBody.textContent = state.tutStep === 1
+          ? 'まずはスマホを傾ける（または画面を押したまま少し上下する）と、動く「角度針」と執事の手が連動するのをチェックしよう！'
+          : '完璧！次は左上の角度針が「緑の -8° 帯」に入った瞬間に、真っ直ぐ手前へ「シュパンッ!!」（または画面を下へフリック）で引こう！';
+        el.promptMain.textContent = state.tutStep === 1 ? '👋 スマホを傾ける／画面を触ってみよう' : '🧤 緑帯を狙って真っ直ぐ下へ「シュパンッ!!」';
+        el.promptSub.textContent = '（上向きに煽るとお皿が飛んでくるので注意！）';
+      } else {
+        buildSnapStage(1);
+        el.mpSub.textContent = '🧤 執事入門 STEP 3/3（本番ルール）';
+        el.tcStep.textContent = '入門 STEP 3 / 3';
+        el.tcBody.textContent = '仕上げは本番仕様！「速すぎ（赤ゾーン）」でも暴走波でスープが顔面に飛ぶぞ！緑帯で「適正G (2.7〜4.6G)」を狙おう！';
+      }
+    } else {
+      updateTableGeometry(2.4, 1.52);
+      el.tutCoach.classList.add('hidden');
+      buildSnapStage(state.lv);
+    }
+
+    frameCamera();
+    updateClothMesh(performance.now() * 0.001);
+    updateScopeHud(0, state.liveAngleDeg);
+    if (state.phase !== 'title') state.phase = 'aim';
+  }
+
+  function buildSnapStage(lv) {
+    const cfg = getStageConfig(lv);
+    state.cfg = cfg;
+    if (cfg.key === 'ramen') {
+      addDish(buildRamenDish(), 0, -0.05, 'ramen');
+    } else if (cfg.key === 'cake') {
+      addDish(buildThreeTierCake(), 0, -0.05, 'cake');
+    } else if (cfg.key === 'champagne') {
+      addDish(buildChampagneTower(), 0, -0.08, 'champagne');
+    } else if (cfg.key === 'vase') {
+      addDish(buildImariVase(), -0.44, -0.08, 'vase');
+      addDish(buildGoldfishBowl(), 0.44, 0.05, 'fishbowl');
+    } else {
+      // Grand Banquet Full Course!
+      const v = buildImariVase(); v.scale.setScalar(0.80); addDish(v, -0.66, -0.52, 'vase');
+      const ct = buildChampagneTower(); ct.scale.setScalar(0.76); addDish(ct, 0, -0.62, 'champagne');
+      const fb = buildGoldfishBowl(); fb.scale.setScalar(0.80); addDish(fb, 0.68, -0.45, 'fishbowl');
+      const ck = buildThreeTierCake(); ck.scale.setScalar(0.80); addDish(ck, -0.42, 0.14, 'cake');
+      const rm = buildRamenDish(); rm.scale.setScalar(0.78); addDish(rm, 0.44, 0.18, 'ramen');
+    }
+
+    el.modePill.className = state.fever ? 'mode-pill fever-mode' : 'mode-pill';
+    el.mpSub.textContent = state.fever ? `🔥 SNAP FEVER ・ STAGE ${lv}` : `STAGE ${lv} ・ 極限0.00mm`;
+    el.mpMain.textContent = cfg.title;
+    el.scopeReq.textContent = `適正: ${cfg.minG.toFixed(1)}〜${cfg.maxG.toFixed(1)}G`;
+    el.promptMain.textContent = '🧤 -8°緑帯を狙って適正スピードで手前引き！';
+    el.promptSub.textContent = '（遅いと崩壊・強すぎ＆上煽りは顔面直撃！斜めブレ厳禁！）';
+  }
+
+  function frameCamera() {
+    camera.fov = 46;
+    const aspectScale = Math.max(1.0, 0.55 / Math.max(0.38, camera.aspect || 0.48));
+    camera.updateProjectionMatrix();
+    if (state.mode === 'power') {
+      baseCamPos.set(0, 3.20, 4.10 * aspectScale);
+      baseLookAt.set(0, 1.28, -1.00);
+    } else if (state.cfg && state.cfg.key === 'banquet') {
+      baseCamPos.set(0, 2.82, 4.45 * aspectScale);
+      baseLookAt.set(0, 1.30, -0.05);
+    } else {
+      baseCamPos.set(0, 2.72, 4.12 * aspectScale);
+      baseLookAt.set(0, 1.26, 0.04);
+    }
+  }
+
+  // --- Real Smartphone Sensors (G-Spike + Gyro Pull Angle) ---
+  let listenersAttached = false;
+  function attachSensorListeners() {
+    if (listenersAttached) return;
+    listenersAttached = true;
+
+    window.addEventListener('devicemotion', (ev) => {
+      let lx = 0, ly = 0, lz = 0;
+      if (ev.acceleration && (ev.acceleration.x !== null || ev.acceleration.y !== null)) {
+        lx = ev.acceleration.x || 0;
+        ly = ev.acceleration.y || 0;
+        lz = ev.acceleration.z || 0;
+      } else if (ev.accelerationIncludingGravity) {
+        const gx = ev.accelerationIncludingGravity.x || 0;
+        const gy = ev.accelerationIncludingGravity.y || 0;
+        const gz = ev.accelerationIncludingGravity.z || 0;
+        if (!state.gravLP.init) {
+          state.gravLP = { x: gx, y: gy, z: gz, init: true };
+        } else {
+          state.gravLP.x = 0.84 * state.gravLP.x + 0.16 * gx;
+          state.gravLP.y = 0.84 * state.gravLP.y + 0.16 * gy;
+          state.gravLP.z = 0.84 * state.gravLP.z + 0.16 * gz;
+        }
+        lx = gx - state.gravLP.x;
+        ly = gy - state.gravLP.y;
+        lz = gz - state.gravLP.z;
+      } else {
+        return;
+      }
+
+      const gForce = Math.hypot(lx, ly, lz) / 9.81;
+      const rr = ev.rotationRate || {};
+      const rotMag = Math.hypot(rr.alpha || 0, rr.beta || 0, rr.gamma || 0);
+
+      state.sensorPackets++;
+      if (!state.sensorConnected && (gForce > 0.02 || rotMag > 0.5 || state.sensorPackets > 3)) {
+        state.sensorConnected = true;
+        el.btnSens.classList.add('live-sens');
+        el.btnSens.textContent = `🟢×${state.sensitivity.toFixed(1)}`;
+      }
+      state.liveG = gForce;
+      state.liveRotDegS = rotMag;
+
+      if (state.phase === 'aim' && state.mode === 'tutorial' && state.tutStep === 1) {
+        if (gForce > 0.22 || rotMag > 30) {
+          state.tutMoveAccum += gForce + rotMag / 130;
+          if (state.tutMoveAccum >= 1.8) advanceTutorialStep1();
+        }
+        return;
+      }
+
+      if (state.phase === 'aim' && state.swingArmed) {
+        if (gForce >= 1.18 || (rotMag >= 230 && gForce >= 0.85)) {
+          sfx.init();
+          state.phase = 'snap_capture';
+          state.swingArmed = false;
+          state.snapStartMs = performance.now();
+          state.snapPeakG = gForce;
+          state.snapOnsetAngle = state.liveAngleDeg;
+          state.snapMaxRotPitch = rr.alpha || rr.beta || 0;
+        }
+      } else if (state.phase === 'snap_capture') {
+        state.snapPeakG = Math.max(state.snapPeakG, gForce);
+        state.snapMaxRotPitch = Math.max(state.snapMaxRotPitch, rr.alpha || rr.beta || 0);
+      }
+    }, { passive: true });
+
+    window.addEventListener('deviceorientation', (ev) => {
+      if (ev.beta == null) return;
+      if (state.calibBeta === null) state.calibBeta = ev.beta;
+      let rawDeg;
+      if (Math.abs(ev.beta) <= 24) {
+        // Held flat like a real tablecloth edge!
+        rawDeg = ev.beta;
+      } else {
+        rawDeg = (ev.beta - state.calibBeta) - 6.0;
+      }
+      state.gyroBaseAngleDeg = state.gyroBaseAngleDeg * 0.68 + Math.max(-28, Math.min(28, rawDeg)) * 0.32;
+    }, { passive: true });
+  }
+
+  async function requestSensors() {
+    sfx.init();
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        await DeviceMotionEvent.requestPermission();
+      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        await DeviceOrientationEvent.requestPermission();
+      }
+    } catch (_) { /* safe fallback for desktop / restricted iframes */ }
+    attachSensorListeners();
+  }
+
+  function advanceTutorialStep1() {
+    if (state.tutStep !== 1) return;
+    state.tutStep = 2;
+    sfx.playStepChime();
+    showCallout('👏 角度シンクロ完璧！', 'STEP 2：次は手前へ「シュパンッ!!」と引き抜こう！');
+    setupBoard();
+  }
+
+  // --- Screen Flick & Mouse Pull Control (Live Needle Lock + Strict Full-Stroke Physics) ---
+  function onPointerDownStage(e) {
+    if (state.phase !== 'aim') return;
+    sfx.init();
+    state.ptrActive = true;
+    state.ptrFired = false;
+    state.ptrPullStarted = false;
+    state.ptrPullStartT = 0;
+    state.ptrLockedAngle = null;
+    state.ptrStartX = e.clientX;
+    state.ptrStartY = e.clientY;
+    state.ptrLastX = e.clientX;
+    state.ptrLastY = e.clientY;
+    state.ptrStartT = performance.now();
+    state.ptrLastT = state.ptrStartT;
+    state.ptrPeakDownVel = 0;
+    state.ptrPeakUpVel = 0;
+    state.ptrMaxDownDy = 0;
+    state.ptrMinUpDy = 0;
+    el.actionPrompt.classList.add('grabbing');
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (!state.ptrActive || state.phase !== 'aim' || state.ptrFired) return;
+    const now = performance.now();
+    const prevT = state.ptrLastT;
+    const prevX = state.ptrLastX;
+    const prevY = state.ptrLastY;
+    const rawDt = now - prevT;
+    const dyStep = e.clientY - prevY;
+    const totalDy = e.clientY - state.ptrStartY;
+    const totalDx = e.clientX - state.ptrStartX;
+    const dist = Math.hypot(totalDx, totalDy);
+    state.ptrLastX = e.clientX;
+    state.ptrLastY = e.clientY;
+    state.ptrLastT = now;
+
+    if (state.mode === 'tutorial' && state.tutStep === 1) {
+      state.tutMoveAccum += Math.abs(dyStep) / 22;
+      if (state.tutMoveAccum >= 1.8) advanceTutorialStep1();
+      return;
+    }
+
+    const refScale = 760 / Math.max(480, Math.min(1050, window.innerHeight || 760));
+    const wasStarted = state.ptrPullStarted;
+
+    // Lock the swaying -8° angle needle once finger/mouse commits to a pull (dist >= 12px)
+    if (!wasStarted && dist >= 12) {
+      state.ptrPullStarted = true;
+      state.ptrLockedAngle = state.liveAngleDeg;
+      state.ptrPullStartT = rawDt > 60 ? (now - 16) : state.ptrStartT;
+    }
+
+    const effDt = !wasStarted && rawDt > 60 ? 16 : Math.max(4, rawDt);
+
+    if (dyStep > 0) {
+      const normVDown = (dyStep * refScale) / effDt;
+      state.ptrPeakDownVel = Math.max(state.ptrPeakDownVel, normVDown);
+      state.ptrMaxDownDy = Math.max(state.ptrMaxDownDy, e.clientY - state.ptrStartY);
+      state.liveG = Math.max(state.liveG, normVDown * 1.95 * state.sensitivity);
+      state.clothPull = Math.min(0.14, Math.max(0, state.ptrMaxDownDy) * 0.0012);
+    } else if (dyStep < 0) {
+      const normVUp = ((-dyStep) * refScale) / effDt;
+      state.ptrPeakUpVel = Math.max(state.ptrPeakUpVel, normVUp);
+      state.ptrMinUpDy = Math.min(state.ptrMinUpDy, totalDy);
+      state.liveG = Math.max(state.liveG, normVUp * 2.0 * state.sensitivity);
+      state.liveAngleDeg = Math.min(24, Math.max(-8, -totalDy * 0.22));
+      if (totalDy <= -105 && state.ptrPeakUpVel >= 0.75) {
+        state.ptrFired = true;
+        state.ptrActive = false;
+        el.actionPrompt.classList.remove('grabbing');
+        executeSnap(Math.max(2.6, state.ptrPeakUpVel * 2.15 * state.sensitivity), Math.min(24, 10 + state.ptrPeakUpVel * 6), 0, 'up_angle');
+      }
+    }
+  }, { passive: true });
+
+  function onPointerUpStage(e) {
+    if (!state.ptrActive) return;
+    state.ptrActive = false;
+    el.actionPrompt.classList.remove('grabbing');
+    const wasLocked = state.ptrLockedAngle;
+    const wasPullStarted = state.ptrPullStarted;
+    const pullStartT = state.ptrPullStartT;
+    state.ptrPullStarted = false;
+    state.ptrLockedAngle = null;
+    if (state.phase !== 'aim' || state.ptrFired) return;
+    if (state.mode === 'tutorial' && state.tutStep === 1) return;
+
+    const now = performance.now();
+
+    // Upward whip scoop!
+    if (state.ptrMinUpDy <= -24 || state.ptrPeakUpVel >= 0.72) {
+      const whipG = Math.max(2.3, state.ptrPeakUpVel * 2.1 * state.sensitivity);
+      const whipAng = Math.min(24, 9.5 + state.ptrPeakUpVel * 6.0);
+      executeSnap(whipG, whipAng, 0, 'up_angle');
+      return;
+    }
+
+    // Downward pull (Full-Stroke Crisp Snap vs Slow/Hesitant Drag!)
+    if (state.ptrMaxDownDy >= 22) {
+      const strokeStart = wasPullStarted ? pullStartT : state.ptrStartT;
+      const strokeDur = Math.max(16, now - strokeStart);
+      const refScale = 760 / Math.max(480, Math.min(1050, window.innerHeight || 760));
+      const avgNormVel = (state.ptrMaxDownDy * refScale) / strokeDur;
+      const peak = Math.max(0.01, state.ptrPeakDownVel);
+      const lockedAng = wasLocked !== null ? wasLocked : state.liveAngleDeg;
+      const dx = Math.abs((e ? e.clientX : state.ptrLastX) - state.ptrStartX);
+      const driftDeg = Math.atan2(dx, Math.max(18, state.ptrMaxDownDy)) * 180 / Math.PI;
+
+      if (strokeDur > 175 || avgNormVel < 0.58 || (avgNormVel / peak) < 0.38 || peak < 0.90) {
+        // Slow or hesitant pull -> loses to friction -> drag collapse!
+        const weakG = Math.min(state.cfg.minG * 0.78, Math.max(0.55, (peak * 0.95 + avgNormVel * 0.50) * state.sensitivity));
+        executeSnap(weakG, lockedAng, driftDeg, 'slow_g');
+      } else {
+        const snapG = Math.max(0.5, (peak * 1.25 + avgNormVel * 0.65) * state.sensitivity);
+        executeSnap(snapG, lockedAng, driftDeg);
+      }
+    } else {
+      state.clothPull = 0;
+    }
+  }
+  window.addEventListener('pointerup', onPointerUpStage);
+  window.addEventListener('pointercancel', onPointerUpStage);
+
+  // --- Core Physics Execution (Strict Angle + G-Window + Straightness Priority Checks) ---
+  function executeSnap(snapG, angleDeg, driftDeg = 0, reason = '') {
+    if (state.phase === 'pulling' || state.phase === 'resolving' || state.phase === 'result') return;
+    state.phase = 'pulling';
+    state.swingArmed = false;
+    state.ptrActive = false;
+    state.ptrPullStarted = false;
+    state.ptrLockedAngle = null;
+
+    const cleanG = Math.max(0.4, Math.round(snapG * 100) / 100);
+    const cleanAng = Math.max(-28, Math.min(28, Math.round(angleDeg * 10) / 10));
+    const cleanDrift = Math.max(0, Math.round(driftDeg * 10) / 10);
+    state.snapG = cleanG;
+    state.speedKmh = Math.round(cleanG * 14.8 * 10) / 10;
+    state.pullAngleDeg = cleanAng;
+    state.clothAngleDeg = cleanAng;
+    state.driftDeg = cleanDrift;
+    state.failReason = reason || '';
+    state.liveG = cleanG;
+    state.liveAngleDeg = cleanAng;
+    updateScopeHud(cleanG, cleanAng);
+
+    const cfg = state.cfg;
+
+    // 1. Upward Whip Scoop
+    if (cleanAng >= 2.5) {
+      state.outcome = 'whip';
+      state.failReason = reason || 'up_angle';
+      sfx.playClothSnap(cleanG, true);
+      state.clothVel = 7.6 + cleanG * 1.1;
+      state.whipWaveAmp = 0.36 + Math.min(0.28, Math.max(0, cleanAng - 2.5) * 0.016);
+      state.dispMm = 999.9;
+      state.dishes.forEach((d, idx) => {
+        d.flyingToCam = true;
+        d.vx = (d.baseX * -0.58) + (Math.random() - 0.5) * 0.25;
+        d.vy = 3.6 + Math.random() * 0.4;
+        d.vz = 10.5 + idx * 0.25;
+        d.rx = (Math.random() - 0.5) * 8.0;
+        d.rz = (Math.random() - 0.5) * 7.5;
+      });
+      return;
+    }
+
+    // Power Mode (MAX SNAP 24-Item — keeps maxG: 99, no upper G fail)
+    if (state.mode === 'power') {
+      sfx.playClothSnap(cleanG, false);
+      const angErr = Math.abs(cleanAng - (-8.0));
+      const angFactor = angErr > 8.5 ? 0.60 : (cleanDrift > 15 ? 0.78 : 1.0);
+      const cleared = Math.max(1, Math.min(state.dishes.length, Math.floor((cleanG * angFactor / 6.0) * state.dishes.length)));
+      state.powerCleared = cleared;
+      if (cleanG < cfg.minG || cleared < 8) {
+        state.outcome = 'drag';
+        state.failReason = reason || 'slow_g';
+        state.clothVel = 2.6 + cleanG * 0.7;
+        state.dragRipple = 1.0;
+        sfx.playDragScrape();
+      } else {
+        state.outcome = 'power_done';
+        state.failReason = '';
+        state.clothVel = 13.5 + cleanG * 1.5;
+        state.dispMm = cleared >= state.dishes.length ? 0.00 : Math.round((1 - cleared / state.dishes.length) * 18.0 * 100) / 100;
+        for (let i = cleared; i < state.dishes.length; i++) {
+          state.dishes[i].vz = 1.8 + Math.random() * 1.2;
+        }
+      }
+      return;
+    }
+
+    // 2. Steep Downward Snag
+    if (cleanAng <= -14.5 || cleanAng < -8.0 - cfg.angHalfSpan * 1.85) {
+      state.outcome = 'drag';
+      state.failReason = reason || 'snag_down';
+      state.clothVel = 2.4 + cleanG * 0.6;
+      state.dragRipple = 1.0;
+      state.dispMm = 450.0;
+      sfx.playClothSnap(cleanG, false);
+      sfx.playDragScrape();
+      return;
+    }
+
+    // 3. Brute-Force Over-G Shockwave (Snap Mode & Tutorial Step 3)
+    if (cleanG > cfg.maxG && cfg.maxG < 20) {
+      state.outcome = 'whip';
+      state.failReason = reason || 'over_g';
+      sfx.playClothSnap(cleanG, true);
+      state.clothVel = 9.8 + cleanG * 1.25;
+      state.whipWaveAmp = 0.44 + Math.min(0.32, (cleanG - cfg.maxG) * 0.10);
+      state.dispMm = 999.9;
+      state.dishes.forEach((d, idx) => {
+        d.flyingToCam = true;
+        d.vx = (d.baseX * -0.58) + (Math.random() - 0.5) * 0.30;
+        d.vy = 3.7 + Math.random() * 0.45;
+        d.vz = 11.2 + idx * 0.25;
+        d.rx = (Math.random() - 0.5) * 9.0;
+        d.rz = (Math.random() - 0.5) * 8.5;
+      });
+      return;
+    }
+
+    // 4. Too Slow / Hesitant Pull
+    if (cleanG < cfg.minG || reason === 'slow_g') {
+      state.outcome = 'drag';
+      state.failReason = reason || 'slow_g';
+      state.clothVel = 2.2 + cleanG * 0.65;
+      state.dragRipple = 1.0;
+      state.dispMm = 450.0;
+      sfx.playClothSnap(cleanG, false);
+      sfx.playDragScrape();
+      return;
+    }
+
+    // 5. Diagonal Lateral Drift / Twist
+    const maxDrift = cfg.maxDriftDeg || 15;
+    if (cleanDrift > maxDrift) {
+      state.outcome = 'drag';
+      state.failReason = reason || 'twist';
+      state.clothVel = 3.1 + cleanG * 0.7;
+      state.dragRipple = 1.0;
+      state.dispMm = 450.0;
+      sfx.playClothSnap(cleanG, false);
+      sfx.playDragScrape();
+      return;
+    }
+
+    // 6. Angle Timing Window Miss
+    const angErr = Math.abs(cleanAng - (-8.0));
+    if (angErr > cfg.angHalfSpan) {
+      state.failReason = reason || 'angle_miss';
+      if (cleanAng > -8.0) {
+        state.outcome = 'whip';
+        sfx.playClothSnap(cleanG, true);
+        state.clothVel = 8.2 + cleanG * 1.1;
+        state.whipWaveAmp = 0.34 + Math.min(0.22, angErr * 0.02);
+        state.dispMm = 999.9;
+        state.dishes.forEach((d, idx) => {
+          d.flyingToCam = true;
+          d.vx = (d.baseX * -0.58) + (Math.random() - 0.5) * 0.25;
+          d.vy = 3.5 + Math.random() * 0.4;
+          d.vz = 10.6 + idx * 0.25;
+          d.rx = (Math.random() - 0.5) * 8.0;
+          d.rz = (Math.random() - 0.5) * 7.5;
+        });
+      } else {
+        state.outcome = 'drag';
+        state.clothVel = 2.6 + cleanG * 0.65;
+        state.dragRipple = 1.0;
+        state.dispMm = 450.0;
+        sfx.playClothSnap(cleanG, false);
+        sfx.playDragScrape();
+      }
+      return;
+    }
+
+    // 7. Precision Scoring inside Green Window
+    sfx.playClothSnap(cleanG, false);
+    const gCenter = cfg.maxG < 20 ? (cfg.minG + cfg.maxG) * 0.5 : (cfg.minG + 1.2);
+    const gHalf = cfg.maxG < 20 ? Math.max(0.25, (cfg.maxG - cfg.minG) * 0.5) : 1.5;
+    const angNorm = Math.min(1.0, angErr / Math.max(0.5, cfg.angHalfSpan));
+    const gNorm = cfg.maxG < 20 ? Math.min(1.0, Math.abs(cleanG - gCenter) / gHalf) : Math.max(0, Math.min(1.0, 1.0 - (cleanG - cfg.minG) / 1.5));
+    const driftNorm = Math.min(1.0, cleanDrift / Math.max(4, maxDrift));
+    const err = angNorm * 0.55 + gNorm * 0.35 + driftNorm * 0.10;
+
+    let mm = 0;
+    if (!(err <= 0.28 || (state.fever && err <= 0.45))) {
+      mm = 0.05 + (err - 0.28) * 3.1;
+    }
+    state.dispMm = Math.round(Math.max(0, mm) * 100) / 100;
+    state.outcome = state.dispMm <= 0.75 ? 'god' : 'clear';
+    state.failReason = '';
+    state.clothVel = 12.0 + cleanG * 1.8;
+  }
+
+  function triggerSplatFX(fromWhip) {
+    const cfg = state.cfg;
+    sfx.playDisaster(cfg.key);
+    buzz([70, 35, 130]);
+    state.camShake = 0.62;
+
+    const w = fxCanvas.width, h = fxCanvas.height;
+    if (fromWhip) {
+      if (cfg.hasCracks) {
+        const cx = w * 0.5, cy = h * 0.46;
+        for (let c = 0; c < 8; c++) {
+          const baseA = (c / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+          const pts = [{ x: cx, y: cy }];
+          let px = cx, py = cy;
+          for (let s = 1; s <= 5; s++) {
+            const len = (36 + Math.random() * 52) * (w / 420);
+            const a = baseA + (Math.random() - 0.5) * 0.4;
+            px += Math.cos(a) * len; py += Math.sin(a) * len;
+            pts.push({ x: px, y: py });
+          }
+          state.screenCracks.push(pts);
+        }
+      }
+      for (let i = 0; i < 15; i++) {
+        state.splats.push({
+          x: w * (0.16 + Math.random() * 0.68),
+          y: h * (0.20 + Math.random() * 0.52),
+          r: (18 + Math.random() * 34) * (w / 420),
+          drip: 0,
+          dripSpd: cfg.key === 'champagne' ? 35 : (26 + Math.random() * 58),
+          shard: cfg.key === 'vase' && i % 2 === 0,
+          naruto: cfg.hasNarutoSplat && i === 0,
+          rot: Math.random() * Math.PI * 2,
+          color: i % 3 === 0 ? cfg.splatSub : cfg.splatColor
+        });
+      }
+    }
+    state.penaltyText = cfg.penaltyBill || '';
+  }
+
+  function spawnFloorCrash(d) {
+    if (d.splatFired) return;
+    d.splatFired = true;
+    sfx.playDisaster(d.kind);
+    state.camShake = Math.min(0.45, state.camShake + 0.18);
+    d.group.visible = false;
+    const cfg = state.cfg;
+    for (let i = 0; i < 12; i++) {
+      const sh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.055 + Math.random() * 0.06, 0),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? cfg.splatColor : cfg.splatSub, roughness: 0.25 })
+      );
+      sh.position.set(d.group.position.x, 0.18, d.group.position.z);
+      stageGroup.add(sh);
+      const a = Math.random() * Math.PI * 2;
+      const sp = 2.0 + Math.random() * 4.2;
+      debrisList.push({
+        mesh: sh,
+        vx: Math.cos(a) * sp, vy: 1.8 + Math.random() * 3.8, vz: Math.sin(a) * sp + 0.8,
+        rx: Math.random() * 11, rz: Math.random() * 11
+      });
+    }
+    state.penaltyText = cfg.penaltyBill || '';
+  }
+
+  function finishPull() {
+    if (state.phase !== 'pulling') return;
+    state.phase = 'resolving';
+    clearTimeout(modalTimer);
+
+    const out = state.outcome;
+    const cfg = state.cfg;
+
+    // Tutorial Step 2 Transition
+    if (state.mode === 'tutorial' && state.tutStep === 2) {
+      if (out === 'god' || out === 'clear') {
+        sfx.playGodSnap(true);
+        showCallout(`⚡ 見事なスナップ！`, 'STEP 3：最後は満杯ラーメンで 0.00mm を決めよう！', 'god');
+        modalTimer = setTimeout(() => { state.tutStep = 3; setupBoard(); }, 1450);
+      } else {
+        if (out === 'whip') triggerSplatFX(true);
+        showCallout(out === 'whip' ? '⚠️ 上に煽りすぎ！' : '💥 もう少し鋭く引こう！', cfg[out === 'whip' ? 'whipMsg' : 'dragMsg'], 'bad');
+        modalTimer = setTimeout(() => setupBoard(), 1450);
+      }
+      return;
+    }
+
+    // MAX SNAP 24-ITEM MODE
+    if (state.mode === 'power') {
+      if (out === 'drag' || out === 'whip') {
+        if (out === 'whip') triggerSplatFX(true);
+        state.penaltyText = cfg.penaltyBill || '';
+        showCallout(
+          out === 'whip' ? '💀 上向き煽りで全崩壊!!' : '💥 引きが遅くて大崩壊!!',
+          out === 'whip' ? '水平(-8°)に引かないとクロスが波打って全崩壊！' : 'もっと一瞬で鋭く「シュパンッ!!」と引き抜け！',
+          'bad'
+        );
+        modalTimer = setTimeout(() => openPowerResultModal(false, out === 'whip'), 1500);
+        return;
+      }
+      const isNew = state.snapG > bestPowerG;
+      state.isNewRecord = isNew;
+      if (isNew) {
+        bestPowerG = state.snapG;
+        bestPowerItems = Math.max(bestPowerItems, state.powerCleared);
+        localStorage.setItem('day19_best_g', String(bestPowerG));
+        localStorage.setItem('day19_best_items', String(bestPowerItems));
+        refreshTitleRecords();
+      }
+      sfx.playGodSnap(state.powerCleared >= state.dishes.length || isNew);
+      buzz([35, 35, 70]);
+      showCallout(
+        isNew ? `👑 NEW RECORD ${state.snapG.toFixed(2)}G!!` : `🔥 引き抜き ${state.snapG.toFixed(2)}G!!`,
+        `初速 ${state.speedKmh.toFixed(1)} km/h ・ 24品中 ${state.powerCleared}品突破！`,
+        'god'
+      );
+      modalTimer = setTimeout(() => openPowerResultModal(true, false), 1350);
+      return;
+    }
+
+    // SNAP MODE & TUTORIAL STEP 3
+    if (out === 'god' || out === 'clear') {
+      const isGod = out === 'god';
+      sfx.playGodSnap(isGod);
+      buzz(isGod ? [25, 35, 65] : 30);
+      state.slowMoTimer = isGod ? 0.55 : 0.22;
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.24, 0.42, 36),
+        new THREE.MeshBasicMaterial({ color: isGod ? 0xfacc15 : 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, TABLE_Y + 0.02, -0.05);
+      stageGroup.add(ring);
+      shockRings.push({ mesh: ring, scale: 1, alpha: 0.95 });
+
+      if (state.mode === 'snap') {
+        state.streak++;
+        if (state.streak >= 2) state.fever = true;
+        if (state.lv >= bestSnapLv) {
+          bestSnapLv = state.lv + 1;
+          localStorage.setItem('day19_best_lv', String(bestSnapLv));
+        }
+        if (bestMinMm === null || state.dispMm < Number(bestMinMm)) {
+          bestMinMm = String(state.dispMm.toFixed(2));
+          localStorage.setItem('day19_best_mm', bestMinMm);
+        }
+        refreshTitleRecords();
+      }
+
+      showCallout(
+        isGod ? `⚡ GOD SNAP ${state.dispMm.toFixed(2)}mm!!` : `✨ 神引き成功 ${state.dispMm.toFixed(2)}mm!`,
+        `実測 ${state.snapG.toFixed(2)}G (${state.speedKmh.toFixed(1)} km/h) ・ 角度 ${state.pullAngleDeg.toFixed(1)}°`,
+        isGod ? 'god' : ''
+      );
+      // Hero slow-mo zoom in on untouched liquid/vase!
+      const zoomZ = 2.95 * Math.max(1.0, 0.50 / Math.max(0.38, camera.aspect || 0.48));
+      baseCamPos.set(0, TABLE_Y + 0.96, zoomZ);
+      baseLookAt.set(0, TABLE_Y + 0.40, -0.04);
+      modalTimer = setTimeout(() => openSnapResultModal(true, isGod), isGod ? 1450 : 1200);
+    } else if (out === 'whip') {
+      triggerSplatFX(true);
+      state.streak = 0; state.fever = false;
+      state.penaltyText = cfg.penaltyBill || '';
+      const fr = state.failReason;
+      if (fr === 'over_g') {
+        showCallout('⚡ 力みすぎ暴走波!!', cfg.overGMsg || cfg.whipMsg, 'bad');
+      } else if (fr === 'angle_miss') {
+        showCallout('📐 上ブレ角ミス・直撃!!', cfg.whipMsg, 'bad');
+      } else {
+        showCallout('💀 上向き煽り・顔面直撃!!', cfg.whipMsg, 'bad');
+      }
+      modalTimer = setTimeout(() => openSnapResultModal(false, false), 1550);
+    } else {
+      state.streak = 0; state.fever = false;
+      state.penaltyText = cfg.penaltyBill || '';
+      const fr = state.failReason;
+      if (fr === 'twist') {
+        showCallout('🌀 横ブレ・クロス捻じれ崩壊!!', cfg.dragMsg, 'bad');
+      } else if (fr === 'snag_down') {
+        showCallout('⬇️ 下引っ掛け摩擦崩壊!!', cfg.dragMsg, 'bad');
+      } else if (fr === 'angle_miss') {
+        showCallout('📐 角度ズレ崩壊!!', cfg.dragMsg, 'bad');
+      } else {
+        showCallout('💥 引きが遅く全崩壊!!', cfg.dragMsg, 'bad');
+      }
+      modalTimer = setTimeout(() => openSnapResultModal(false, false), 1500);
+    }
+  }
+
+  function openPowerResultModal(success, fromWhip = false) {
+    state.phase = 'result';
+    el.resModal.classList.remove('hidden');
+    el.resTag.textContent = !success ? (fromWhip ? '💀 上向き煽り大惨事!!' : '💥 摩擦崩壊!!') : (state.isNewRecord ? '👑 歴代最高スピード更新!!' : '🔥 限界スナップ測定完了');
+    el.resTag.style.background = !success ? '#dc2626' : (state.isNewRecord ? '#eab308' : '#b91c1c');
+    el.resTitle.textContent = success ? `${state.snapG.toFixed(2)}G（${state.speedKmh.toFixed(1)} km/h）!!` : (fromWhip ? '上向き煽りでクロス大暴走!!' : '引きが遅くてテーブル崩壊!!');
+    el.resDesc.textContent = success
+      ? `24品並んだロングクロスから ${state.powerCleared} 品を抜き去った！角度 -8° を保ってさらに速く引け！`
+      : (fromWhip ? '上方向に引くとクロスが波打って全品宙に舞う！-8° 付近で手前に引き抜け！' : '初速が足りず食器ごと手前に引きずられた！-8° で一瞬で「シュパンッ!!」と引こう！');
+
+    el.rmK1.textContent = '瞬間引き抜きG';
+    el.resM1.textContent = `${state.snapG.toFixed(2)} G`;
+    el.resM1.className = success ? 'rm-v god' : 'rm-v bad';
+    el.rmK2.textContent = '引き抜き初速';
+    el.resM2.textContent = `${state.speedKmh.toFixed(1)} km/h`;
+    el.rmK3.textContent = '突破品数';
+    el.resM3.textContent = `${state.powerCleared} / 24 品`;
+    el.rmK4.textContent = '自己ベスト';
+    el.resM4.textContent = `${bestPowerG.toFixed(2)} G`;
+
+    el.btnNext.textContent = '🔥 もう一発 限界測定 ↻';
+    el.btnNext.onclick = () => setupBoard();
+  }
+
+  function openSnapResultModal(cleared, isGod) {
+    state.phase = 'result';
+    const cfg = state.cfg;
+    el.resModal.classList.remove('hidden');
+
+    el.rmK1.textContent = '移動ズレ（精密測定）';
+    el.rmK2.textContent = '実測G / 引き初速';
+    el.resM2.textContent = `${state.snapG.toFixed(2)}G (${state.speedKmh.toFixed(1)}km/h)`;
+    el.rmK3.textContent = '引き角度';
+    el.resM3.textContent = `${state.pullAngleDeg > 0 ? '+' : ''}${state.pullAngleDeg.toFixed(1)}°`;
+    el.rmK4.textContent = '最高到達段位';
+    el.resM4.textContent = `STAGE ${bestSnapLv}`;
+
+    const fr = state.failReason || (state.outcome === 'whip' ? 'up_angle' : 'slow_g');
+
+    if (state.mode === 'tutorial') {
+      if (cleared) {
+        el.resTag.textContent = '🎉 執事入門クリア・神業認定!!';
+        el.resTag.style.background = '#16a34a';
+        el.resTitle.textContent = `見事！移動ズレ ${state.dispMm.toFixed(2)}mm!!`;
+        el.resDesc.textContent = '感覚は完璧！いよいよ本番の「極限テーブルクロス引き」へ挑もう！';
+        el.resM1.textContent = `${state.dispMm.toFixed(2)} mm`;
+        el.resM1.className = 'rm-v god';
+        el.btnNext.textContent = '🎯 STAGE 1 本番スタート ▶';
+        el.btnNext.onclick = () => startMode('snap', 1);
+      } else {
+        el.resTag.textContent = '🧤 もう一回だけ練習しよう！';
+        el.resTag.style.background = '#0284c7';
+        if (fr === 'over_g') {
+          el.resTitle.textContent = '強すぎ暴走波で顔面直撃！';
+          el.resDesc.textContent = `瞬間 ${state.snapG.toFixed(2)}G（上限 ${cfg.maxG.toFixed(2)}G）と速すぎ！力みすぎず ${cfg.minG.toFixed(1)}〜${cfg.maxG.toFixed(1)}G の緑帯を狙おう！`;
+          el.resM1.textContent = '強すぎ暴走';
+        } else if (fr === 'twist') {
+          el.resTitle.textContent = '横にブレてクロスが捻じれた！';
+          el.resDesc.textContent = `横ブレ ${state.driftDeg.toFixed(1)}°（許容 ${cfg.maxDriftDeg.toFixed(0)}°以内）。真下へまっすぐ引こう！`;
+          el.resM1.textContent = `横ブレ ${state.driftDeg.toFixed(0)}°`;
+        } else if (fr === 'snag_down' || fr === 'angle_miss') {
+          el.resTitle.textContent = '角度が -8° 緑帯から外れた！';
+          el.resDesc.textContent = `角度 ${state.pullAngleDeg.toFixed(1)}° で失敗！動く針が -8° の緑帯に入る瞬間に引き抜こう！`;
+          el.resM1.textContent = '角度ミス';
+        } else if (state.outcome === 'whip') {
+          el.resTitle.textContent = '上向き煽りで顔面直撃！';
+          el.resDesc.textContent = '上方向へ引くとクロスが波打つ！角度針 -8° に合わせて手前へ引こう！';
+          el.resM1.textContent = '上煽りミス';
+        } else {
+          el.resTitle.textContent = '少し遅くて崩壊した！';
+          el.resDesc.textContent = `実測 ${state.snapG.toFixed(2)}G（必要 ${cfg.minG.toFixed(1)}G+）。針が緑の瞬間に迷わず「シュパンッ!!」と引こう！`;
+          el.resM1.textContent = '遅引き崩壊';
+        }
+        el.resM1.className = 'rm-v bad';
+        el.btnNext.textContent = 'STEP 3 をやり直す ↻';
+        el.btnNext.onclick = () => setupBoard();
+      }
+      return;
+    }
+
+    if (cleared) {
+      const nextLv = state.lv + 1;
+      el.resTag.textContent = isGod ? 'RANK S+ ・ GOD SNAP 達成!!' : 'RANK A ・ 神引き成功！';
+      el.resTag.style.background = isGod ? '#eab308' : '#16a34a';
+      el.resTitle.textContent = state.dispMm === 0 ? '移動ズレ 0.00mm（水面無振動!!）' : `移動ズレ ${state.dispMm.toFixed(2)}mm 成功!!`;
+      el.resDesc.textContent = `${cfg.shortLbl}を1ミリも倒さず完璧なテーブルクロス引きを決めた！`;
+      el.resM1.textContent = `${state.dispMm.toFixed(2)} mm`;
+      el.resM1.className = 'rm-v god';
+      el.btnNext.textContent = `STAGE ${nextLv} へ進む ▶`;
+      el.btnNext.onclick = () => { state.lv = nextLv; setupBoard(); };
+    } else {
+      el.resTag.style.background = '#dc2626';
+      if (fr === 'over_g') {
+        el.resTag.textContent = cfg.penaltyBill || '⚡ 強すぎ暴走波大惨事!!';
+        el.resTitle.textContent = cfg.overGMsg || cfg.whipMsg;
+        el.resDesc.textContent = `瞬間 ${state.snapG.toFixed(2)}G が上限 ${cfg.maxG.toFixed(2)}G を超過！力みすぎでクロスが波打ち激突（適正 ${cfg.minG.toFixed(2)}〜${cfg.maxG.toFixed(2)}G）`;
+        el.resM1.textContent = '暴走波直撃';
+      } else if (fr === 'up_angle') {
+        el.resTag.textContent = cfg.penaltyBill || '💀 上向き煽り大惨事!!';
+        el.resTitle.textContent = cfg.whipMsg;
+        el.resDesc.textContent = `引き角度が +${state.pullAngleDeg.toFixed(1)}° に跳ね上がり、クロスが波打って顔面直撃！-8.0° (±${cfg.angHalfSpan.toFixed(1)}°) を狙え！`;
+        el.resM1.textContent = '顔面直撃';
+      } else if (fr === 'snag_down') {
+        el.resTag.textContent = cfg.penaltyBill || '⬇️ 下引っ掛け崩壊!!';
+        el.resTitle.textContent = cfg.dragMsg;
+        el.resDesc.textContent = `角度が ${state.pullAngleDeg.toFixed(1)}° と下へ突っ込みすぎ！天板の角に引っ掛かり全崩壊（狙い -8.0° ±${cfg.angHalfSpan.toFixed(1)}°）`;
+        el.resM1.textContent = '角引っ掛け';
+      } else if (fr === 'twist') {
+        el.resTag.textContent = cfg.penaltyBill || '🌀 横ブレ捻じれ崩壊!!';
+        el.resTitle.textContent = cfg.dragMsg;
+        el.resDesc.textContent = `横ブレ ${state.driftDeg.toFixed(1)}°（許容 ${cfg.maxDriftDeg.toFixed(0)}°以内）でクロスが斜めに捻じれ落下！真下へ一直線に引け！`;
+        el.resM1.textContent = `横ブレ ${state.driftDeg.toFixed(0)}°`;
+      } else if (fr === 'angle_miss') {
+        const isWhip = state.outcome === 'whip';
+        el.resTag.textContent = cfg.penaltyBill || (isWhip ? '📐 角度ブレ顔面直撃!!' : '📐 角度ズレ崩壊!!');
+        el.resTitle.textContent = isWhip ? cfg.whipMsg : cfg.dragMsg;
+        el.resDesc.textContent = `引き抜き角 ${state.pullAngleDeg > 0 ? '+' : ''}${state.pullAngleDeg.toFixed(1)}° が緑帯(-8.0° ±${cfg.angHalfSpan.toFixed(1)}°)を外れた！針が緑に入る瞬間を待て！`;
+        el.resM1.textContent = `角度ズレ (${state.pullAngleDeg.toFixed(1)}°)`;
+      } else {
+        el.resTag.textContent = '💥 摩擦崩壊!!';
+        el.resTitle.textContent = cfg.dragMsg;
+        el.resDesc.textContent = `瞬間 ${state.snapG.toFixed(2)}G（不足）または引き迷いで静止摩擦に負けた！（適正 ${cfg.minG.toFixed(2)}〜${cfg.maxG.toFixed(2)}G）迷わず一閃せよ！`;
+        el.resM1.textContent = '床へ全落下';
+      }
+      el.resM1.className = 'rm-v bad';
+      el.btnNext.textContent = `STAGE ${state.lv} に再挑戦 ↻`;
+      el.btnNext.onclick = () => setupBoard();
+    }
+  }
+
+  // --- Navigation & Event Listeners ---
+  async function startMode(mode, lv = 1) {
+    await requestSensors();
+    state.mode = mode;
+    if (mode === 'snap') state.lv = lv;
+    if (mode === 'tutorial') { state.tutStep = 1; state.tutMoveAccum = 0; }
+    el.titleScreen.classList.add('hidden');
+    el.ui.classList.remove('hidden');
+    state.phase = 'aim';
+    setupBoard();
+  }
+
+  function goToTitle() {
+    clearTimeout(modalTimer);
+    el.resModal.classList.add('hidden');
+    el.ui.classList.add('hidden');
+    el.titleScreen.classList.remove('hidden');
+    refreshTitleRecords();
+    state.mode = 'snap';
+    state.lv = 4; // Showcase ¥10M Vase & Goldfish Bowl on live 3D Title!
+    state.phase = 'title';
+    setupBoard();
+    state.phase = 'title';
+  }
+
+  el.btnModeSnap.addEventListener('click', () => startMode('snap', 1));
+  el.btnModePower.addEventListener('click', () => startMode('power'));
+  el.btnModeTut.addEventListener('click', () => startMode('tutorial'));
+
+  el.btnHome.addEventListener('click', goToTitle);
+  el.btnResHome.addEventListener('click', goToTitle);
+  el.btnTut.addEventListener('click', () => startMode('tutorial'));
+  el.tcClose.addEventListener('click', () => startMode('snap', state.lv || 1));
+
+  el.btnSens.addEventListener('click', () => {
+    sensIdx = (sensIdx + 1) % SENS_STEPS.length;
+    state.sensitivity = SENS_STEPS[sensIdx];
+    el.btnSens.textContent = `${state.sensorConnected ? '🟢' : ''}×${state.sensitivity.toFixed(1)}`;
+  });
+  el.btnZero.addEventListener('click', () => {
+    state.calibBeta = null;
+    state.gyroBaseAngleDeg = -8.0;
+    state.liveAngleDeg = -8.0;
+    showCallout('📐 -8.0° リセット完了！', 'このまま手前に「シュパンッ!!」');
+  });
+  el.btnSound.addEventListener('click', () => {
+    sfx.init();
+    sfx.muted = !sfx.muted;
+    el.btnSound.textContent = sfx.muted ? '🔇' : '🔊';
+  });
+
+  el.actionPrompt.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    onPointerDownStage(e);
+  });
+  glCanvas.addEventListener('pointerdown', onPointerDownStage);
+
+  function onResize() {
+    const appEl = document.getElementById('app');
+    const w = appEl.clientWidth || window.innerWidth;
+    const h = appEl.clientHeight || window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+    fxCanvas.width = w;
+    fxCanvas.height = h;
+    if (state.cfg && (state.phase === 'aim' || state.phase === 'title')) frameCamera();
+  }
+  window.addEventListener('resize', onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  onResize();
+
+  const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+
+  function stepFrame(dtSec, virtualNowMs) {
+    let rawDt = Math.min(0.05, dtSec);
+    const now = virtualNowMs;
+    const nowSec = now * 0.001;
+
+    if (state.slowMoTimer > 0) {
+      state.slowMoTimer -= rawDt;
+      rawDt *= 0.25;
+    }
+
+    if (state.phase === 'aim' && !state.swingArmed && now > state.stageReadyAt) {
+      if (state.liveG < 0.48) {
+        state.calmAccumMs += rawDt * 1000;
+        if (state.calmAccumMs >= 200) state.swingArmed = true;
+      } else {
+        state.calmAccumMs = 0;
+      }
+    }
+
+    if (state.phase === 'title') {
+      const ang = Math.sin(now * 0.00055) * 0.44;
+      camera.position.set(Math.sin(ang) * 3.85, 2.38 + Math.sin(now * 0.001) * 0.08, Math.cos(ang) * 3.85);
+      camera.lookAt(0, 1.48, -0.06);
+      state.clothAngleDeg = -8.0 + Math.sin(now * 0.0025) * 2.5;
+    } else if (state.phase === 'aim') {
+      if (!state.ptrActive) {
+        state.liveG *= 0.88;
+        state.clothPull *= 0.85;
+      }
+      if (!isDemoMode && !state.ptrPullStarted && state.ptrMinUpDy === 0) {
+        const cfg = state.cfg || getStageConfig(state.lv);
+        const spd = cfg.swaySpd || 2.4;
+        if (state.mode === 'tutorial' && state.tutStep === 1) {
+          state.liveAngleDeg = -4.0 + Math.sin(nowSec * 1.8) * 14.0;
+        } else if (state.mode === 'tutorial' && state.tutStep === 2) {
+          state.liveAngleDeg = -8.0 + Math.sin(nowSec * 2.0) * 6.0;
+        } else if (!state.sensorConnected) {
+          state.liveAngleDeg = -5.5 + Math.sin(nowSec * spd) * 14.5 + Math.sin(nowSec * spd * 1.73 + 1.1) * 4.5;
+        } else {
+          const tremor = Math.sin(nowSec * (spd * 1.4)) * Math.min(2.2, 0.7 + (state.lv || 1) * 0.25);
+          state.liveAngleDeg = Math.max(-28, Math.min(28, state.gyroBaseAngleDeg + tremor));
+        }
+      } else if (state.ptrPullStarted && state.ptrLockedAngle !== null && state.ptrMinUpDy === 0) {
+        state.liveAngleDeg = state.ptrLockedAngle;
+      }
+
+      if (!isDemoMode && state.ptrActive && state.ptrPullStarted && !state.ptrFired && state.ptrMaxDownDy >= 24 && (performance.now() - state.ptrPullStartT > 210)) {
+        state.ptrFired = true;
+        state.ptrActive = false;
+        el.actionPrompt.classList.remove('grabbing');
+        const lockedAng = state.ptrLockedAngle !== null ? state.ptrLockedAngle : state.liveAngleDeg;
+        const dx = Math.abs(state.ptrLastX - state.ptrStartX);
+        const driftDeg = Math.atan2(dx, Math.max(18, state.ptrMaxDownDy)) * 180 / Math.PI;
+        const weakG = Math.min((state.cfg ? state.cfg.minG : 2.65) * 0.72, Math.max(0.55, state.ptrPeakDownVel * 1.1 * state.sensitivity));
+        executeSnap(weakG, lockedAng, driftDeg, 'slow_g');
+      }
+
+      state.clothAngleDeg = state.liveAngleDeg;
+      updateScopeHud(state.liveG, state.liveAngleDeg);
+    }
+
+    if (state.phase === 'snap_capture') {
+      const elp = now - state.snapStartMs;
+      state.clothPull = Math.min(0.32, (elp / 135) * 0.32);
+      if (elp >= 135) {
+        const finalG = state.snapPeakG * 1.18 * state.sensitivity;
+        const whipBoost = state.snapMaxRotPitch > 165 ? 14 : 0;
+        executeSnap(finalG, state.snapOnsetAngle + whipBoost);
+      }
+    }
+
+    if (state.phase === 'pulling') {
+      state.clothPull += state.clothVel * rawDt;
+      state.whipWavePhase += rawDt * 24;
+
+      if (state.outcome === 'god' || state.outcome === 'clear') {
+        const microShake = state.dispMm === 0 ? 0 : Math.min(0.04, state.dispMm * 0.008);
+        state.dishes.forEach((d) => {
+          if (state.clothPull < 1.3 && microShake > 0) {
+            d.group.position.z = d.baseZ + Math.sin(nowSec * 36) * microShake;
+          } else {
+            d.group.position.z = d.baseZ + state.dispMm * 0.015;
+          }
+        });
+        if (state.clothPull >= state.clothLen + 0.55) {
+          finishPull();
+          if (isDemoMode) clearTimeout(modalTimer);
+        }
+      } else if (state.outcome === 'power_done') {
+        for (let i = 0; i < state.powerCleared; i++) {
+          const d = state.dishes[i];
+          if (d && !d.cleared && state.clothPull >= (d.baseZ - (TABLE_FRONT_Z - state.tableDepth)) * 0.5) {
+            d.cleared = true;
+            sfx.playItemClearTick(i);
+          }
+        }
+        // Remaining uncleared front items wobble slightly!
+        for (let i = state.powerCleared; i < state.dishes.length; i++) {
+          const d = state.dishes[i];
+          if (d && state.clothPull < 2.8) {
+            d.group.position.z = Math.min(TABLE_FRONT_Z - 0.15, d.group.position.z + d.vz * rawDt * 0.35);
+            d.group.rotation.x = Math.sin(nowSec * 25 + i) * 0.09;
+          }
+        }
+        if (state.clothPull >= state.clothLen + 0.65) {
+          finishPull();
+          if (isDemoMode) clearTimeout(modalTimer);
+        }
+      } else if (state.outcome === 'drag') {
+        // Dishes get dragged along with the cloth over the table edge & crash!
+        let allFallen = true;
+        state.dishes.forEach((d, idx) => {
+          if (!d.falling) {
+            d.group.position.z += state.clothVel * rawDt * 0.92;
+            d.group.rotation.x = Math.sin(nowSec * 22 + idx) * 0.08;
+            if (d.group.position.z >= TABLE_FRONT_Z - 0.04) {
+              d.falling = true;
+              baseLookAt.y = 0.88;
+              d.vz = 1.15 + Math.random() * 0.45;
+              d.vy = 0.25;
+              d.rx = 2.8 + Math.random() * 2.5;
+              d.rz = (Math.random() - 0.5) * 2.2;
+            } else {
+              allFallen = false;
+            }
+          } else {
+            d.vy -= 11.5 * rawDt;
+            d.group.position.y += d.vy * rawDt;
+            d.group.position.z += d.vz * rawDt;
+            d.group.rotation.x += d.rx * rawDt;
+            d.group.rotation.z += d.rz * rawDt;
+            if (d.group.position.y <= 0.16) {
+              spawnFloorCrash(d);
+            } else {
+              allFallen = false;
+            }
+          }
+        });
+        if (allFallen && state.clothPull > 1.8) {
+          finishPull();
+          if (isDemoMode) clearTimeout(modalTimer);
+        }
+      } else if (state.outcome === 'whip') {
+        // Cloth whips upward & launches dishes straight into the camera lens!
+        let hitCam = false;
+        state.dishes.forEach((d) => {
+          d.vy -= 4.2 * rawDt;
+          d.group.position.x += d.vx * rawDt;
+          d.group.position.y += d.vy * rawDt;
+          d.group.position.z += d.vz * rawDt;
+          d.group.rotation.x += d.rx * rawDt;
+          d.group.rotation.z += d.rz * rawDt;
+          if (d.group.position.z >= camera.position.z - 1.15) hitCam = true;
+        });
+        if (hitCam) {
+          state.dishes.forEach((d) => { d.group.visible = false; });
+          finishPull();
+          if (isDemoMode) clearTimeout(modalTimer);
+        }
+      }
+    }
+
+    // Dish ambient animations (swimming goldfish, rising steam, champagne bubbles, candle flames)
+    state.dishes.forEach((d) => {
+      const ud = d.group.userData;
+      if (ud.fish) {
+        const t = nowSec * 2.4;
+        ud.fish.position.x = Math.cos(t) * 0.095;
+        ud.fish.position.z = Math.sin(t) * 0.095;
+        ud.fish.rotation.y = -t + Math.PI * 0.5;
+      }
+      if (ud.steam) {
+        ud.steam.forEach((p) => {
+          const cyc = (nowSec * 0.7 + p.phase) % 1.0;
+          p.mesh.position.y = 0.52 + cyc * 0.58;
+          p.mesh.scale.setScalar(0.8 + cyc * 0.9);
+          p.mesh.material.opacity = Math.sin(cyc * Math.PI) * 0.28;
+        });
+      }
+      if (ud.flames) {
+        ud.flames.forEach((f) => {
+          f.mesh.scale.y = 0.85 + Math.sin(nowSec * 18 + f.phase) * 0.22;
+          f.mesh.rotation.z = Math.sin(nowSec * 11 + f.phase) * 0.14;
+        });
+      }
+      if (ud.bubbles) {
+        ud.bubbles.forEach((b) => {
+          b.mesh.position.y += b.spd * rawDt;
+          if (b.mesh.position.y > 1.08) b.mesh.position.y = b.baseY;
+        });
+      }
+    });
+
+    motes.forEach((m) => {
+      m.mesh.position.y += Math.sin(nowSec * m.spd + m.phase) * 0.002;
+    });
+
+    for (let i = debrisList.length - 1; i >= 0; i--) {
+      const db = debrisList[i];
+      db.vy -= 13.5 * rawDt;
+      db.mesh.position.x += db.vx * rawDt;
+      db.mesh.position.y += db.vy * rawDt;
+      db.mesh.position.z += db.vz * rawDt;
+      db.mesh.rotation.x += db.rx * rawDt;
+      db.mesh.rotation.z += db.rz * rawDt;
+      if (db.mesh.position.y < 0.06 && db.vy < 0) {
+        db.mesh.position.y = 0.06;
+        db.vy *= -0.28; db.vx *= 0.72; db.vz *= 0.72;
+      }
+    }
+    for (let i = shockRings.length - 1; i >= 0; i--) {
+      const r = shockRings[i];
+      r.scale += rawDt * 7.2;
+      r.alpha -= rawDt * 1.35;
+      r.mesh.scale.setScalar(r.scale);
+      r.mesh.material.opacity = Math.max(0, r.alpha);
+      if (r.alpha <= 0) { stageGroup.remove(r.mesh); shockRings.splice(i, 1); }
+    }
+
+    updateClothMesh(nowSec);
+
+    if (state.phase !== 'title') {
+      state.camShake = Math.max(0, state.camShake - rawDt * 1.6);
+      const sx = (Math.random() - 0.5) * state.camShake;
+      const sy = (Math.random() - 0.5) * state.camShake;
+      camera.position.set(baseCamPos.x + sx, baseCamPos.y + sy, baseCamPos.z);
+      camera.lookAt(baseLookAt.x, baseLookAt.y, baseLookAt.z);
+    }
+
+    renderer.render(scene, camera);
+
+    // 2D Overlay FX Canvas (Camera Lens Cracks, Cream/Broth Splats, ¥10,000,000 Penalty Stamp!)
+    const showPenalty = Boolean(state.penaltyText && (state.phase === 'resolving' || state.phase === 'result'));
+    const hasFx = state.screenCracks.length > 0 || state.splats.length > 0 || showPenalty;
+    fxCanvas.style.display = hasFx ? 'block' : 'none';
+    if (!hasFx) return;
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    if (state.screenCracks.length) {
+      fxCtx.save();
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+      fxCtx.lineWidth = 2.6;
+      state.screenCracks.forEach((pts) => {
+        fxCtx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y));
+        fxCtx.stroke();
+      });
+      fxCtx.restore();
+    }
+    if (state.splats.length) {
+      fxCtx.save();
+      state.splats.forEach((s) => {
+        fxCtx.globalAlpha = 0.90;
+        if (s.naruto) {
+          fxCtx.save();
+          fxCtx.translate(s.x, s.y);
+          fxCtx.fillStyle = '#fffdf7';
+          fxCtx.beginPath(); fxCtx.arc(0, 0, s.r * 0.9, 0, Math.PI * 2); fxCtx.fill();
+          fxCtx.strokeStyle = '#f472b6'; fxCtx.lineWidth = 4;
+          fxCtx.beginPath(); fxCtx.arc(0, 0, s.r * 0.45, 0, Math.PI * 1.7); fxCtx.stroke();
+          fxCtx.restore();
+        } else if (s.shard) {
+          fxCtx.save();
+          fxCtx.translate(s.x, s.y); fxCtx.rotate(s.rot);
+          fxCtx.fillStyle = s.color;
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -s.r); fxCtx.lineTo(s.r * 0.85, s.r * 0.65); fxCtx.lineTo(-s.r * 0.72, s.r * 0.8);
+          fxCtx.closePath(); fxCtx.fill();
+          fxCtx.restore();
+        } else {
+          s.drip = Math.min(170, s.drip + s.dripSpd * rawDt);
+          fxCtx.fillStyle = s.color;
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.arc(s.x + s.r * 0.52, s.y - s.r * 0.2, s.r * 0.46, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.beginPath();
+          fxCtx.roundRect(s.x - s.r * 0.2, s.y, s.r * 0.4, s.drip, s.r * 0.2);
+          fxCtx.fill();
+        }
+      });
+      fxCtx.restore();
+    }
+    if (state.penaltyText && (state.phase === 'resolving' || state.phase === 'result')) {
+      fxCtx.save();
+      fxCtx.translate(fxCanvas.width * 0.5, fxCanvas.height * 0.45);
+      fxCtx.rotate(-0.11);
+      fxCtx.fillStyle = 'rgba(220, 38, 38, 0.95)';
+      fxCtx.strokeStyle = '#ffffff';
+      fxCtx.lineWidth = 4;
+      fxCtx.beginPath();
+      fxCtx.roundRect(-155, -32, 310, 64, 12);
+      fxCtx.fill(); fxCtx.stroke();
+      fxCtx.fillStyle = '#fef08a';
+      fxCtx.font = '900 24px sans-serif';
+      fxCtx.textAlign = 'center';
+      fxCtx.textBaseline = 'middle';
+      fxCtx.fillText(state.penaltyText, 0, 1);
+      fxCtx.restore();
+    }
+  }
+
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = (now - prevTime) / 1000;
+    prevTime = now;
+    stepFrame(dt, now);
+  }
+
+  let demoClockMs = 1000;
+  window.__SNAP_DEMO__ = {
+    initStage(lv, fever = false) {
+      state.mode = 'snap';
+      state.lv = lv;
+      state.fever = fever;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      el.actionPrompt.classList.add('hidden');
+      state.phase = 'aim';
+      setupBoard();
+      onResize();
+    },
+    initPower() {
+      state.mode = 'power';
+      state.fever = true;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      el.actionPrompt.classList.add('hidden');
+      state.phase = 'aim';
+      setupBoard();
+      onResize();
+    },
+    setAngle(deg) {
+      state.liveAngleDeg = deg;
+      state.clothAngleDeg = deg;
+      updateScopeHud(state.liveG, deg);
+    },
+    fire(gVal, angleDeg, driftDeg = 0) {
+      el.callout.classList.remove('show');
+      state.phase = 'aim';
+      executeSnap(gVal, angleDeg, driftDeg);
+    },
+    step(dtSec) {
+      demoClockMs += dtSec * 1000;
+      stepFrame(dtSec, demoClockMs);
+    }
+  };
+
+  window.__SNAP_GAME__ = {
+    startMode(mode, lv = 1) {
+      state.mode = mode;
+      state.lv = lv;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      state.phase = 'aim';
+      setupBoard();
+    },
+    fireExact(gVal, angleDeg, driftDeg = 0) {
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      state.phase = 'aim';
+      executeSnap(gVal, angleDeg, driftDeg);
+    },
+    getState() { return state; }
+  };
+
+  refreshTitleRecords();
+  state.lv = 4; // Show Imari Vase + Goldfish Bowl on live Title 3D scene!
+  setupBoard();
+  state.phase = 'title';
+  if (!isDemoMode) {
+    requestAnimationFrame(animate);
+  } else {
+    stepFrame(1 / 60, demoClockMs);
+  }
+})();
+</script>
+</body>
+</html>
