@@ -533,6 +533,7 @@ def render_worker(worker_id: int, f_start: int, f_end: int, port: int, browser: 
         "mini": ImageFont.truetype(font_path, 28),
     }
 
+    time.sleep(worker_id * 0.4)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         dbg_port = s.getsockname()[1]
@@ -547,12 +548,15 @@ def render_worker(worker_id: int, f_start: int, f_end: int, port: int, browser: 
             f"--remote-debugging-port={dbg_port}", "--window-size=540,960",
             "about:blank",
         ],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
     )
 
     try:
         ws_url = None
-        for _ in range(50):
+        for _ in range(150):
+            if proc.poll() is not None:
+                err_out = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+                raise RuntimeError(f"Worker {worker_id}: Chrome exited early ({proc.returncode}): {err_out[-400:]}")
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{dbg_port}/json", timeout=1.0) as resp:
                     pages = json.loads(resp.read().decode("utf-8"))
@@ -570,7 +574,7 @@ def render_worker(worker_id: int, f_start: int, f_end: int, port: int, browser: 
         cdp = SimpleCDP(ws_url)
         cdp.call("Emulation.setDeviceMetricsOverride", {"width": 540, "height": 960, "deviceScaleFactor": 1.0, "mobile": True})
         cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}/games/day19-cloth-snap-3d/index.html?demo=1"})
-        for _ in range(40):
+        for _ in range(100):
             ready = cdp.eval_js("Boolean(window.__SNAP_DEMO__)")
             if ready:
                 break
