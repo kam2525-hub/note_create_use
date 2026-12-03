@@ -2066,19 +2066,17 @@ function createKarateFist() {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   onResize();
 
-  // --- Main 60fps Loop ---
-  let prevTime = performance.now();
-  function animate(now) {
-    requestAnimationFrame(animate);
-    let rawDt = Math.min(0.05, (now - prevTime) / 1000);
-    prevTime = now;
+  const isDemoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+
+  function stepFrame(dtSec, virtualNowMs) {
+    let rawDt = Math.min(0.05, dtSec);
+    const now = virtualNowMs;
 
     if (state.slowMoTimer > 0) {
       state.slowMoTimer -= rawDt;
-      rawDt *= 0.22;
+      rawDt *= 0.24;
     }
 
-    // Calm-settle re-arming logic (prevents accidental double-firing between stages!)
     if (state.phase === 'aim' && !state.swingArmed && now > state.stageReadyAt) {
       if (state.liveG < 0.48) {
         state.calmAccumMs += rawDt * 1000;
@@ -2088,7 +2086,6 @@ function createKarateFist() {
       }
     }
 
-    // Title Screen Cinematic Dojo Camera Orbit
     if (state.phase === 'title') {
       const ang = Math.sin(now * 0.00055) * 0.48;
       camera.position.set(Math.sin(ang) * 6.8, 3.05 + Math.sin(now * 0.001) * 0.15, Math.cos(ang) * 6.8);
@@ -2102,11 +2099,10 @@ function createKarateFist() {
       const tiltRad = THREE.MathUtils.degToRad(state.tiltDeg);
       fist.position.x = Math.sin(tiltRad) * 0.55;
       fist.rotation.z = -tiltRad * 0.75;
-      fist.userData.auraRing.material.opacity = state.mode === 'power' ? 0.65 : 0.35;
-      fist.userData.auraRing.material.color.setHex(state.mode === 'power' ? 0xfacc15 : 0x38bdf8);
+      fist.userData.auraRing.material.opacity = (state.mode === 'power' || state.fever) ? 0.75 : 0.40;
+      fist.userData.auraRing.material.color.setHex((state.mode === 'power' || state.fever) ? 0xfacc15 : 0x38bdf8);
     }
 
-    // 175ms Real Phone Swing Capture Window
     if (state.phase === 'swing_capture') {
       const elapsed = now - state.swingStartMs;
       fist.position.y = state.fistRestY - Math.min(0.45, (elapsed / 175) * 0.45);
@@ -2117,7 +2113,6 @@ function createKarateFist() {
       }
     }
 
-    // 85ms Tap Shockwave Capture Window
     if (state.phase === 'tap_capture') {
       if (now - state.swingStartMs >= 85) {
         if (state.sensorConnected && state.swingPeakG > 0.14) {
@@ -2131,14 +2126,13 @@ function createKarateFist() {
       }
     }
 
-    // Striking Plunge + Camera Follow in MAX POWER Mode!
     if (state.phase === 'striking') {
-      const descendSpd = state.mode === 'power' ? 18.5 : 13.5;
+      const descendSpd = state.mode === 'power' ? 19.5 : 14.0;
       fist.position.y = Math.max(state.targetStopY, fist.position.y - descendSpd * rawDt);
 
       if (state.mode === 'power') {
-        baseCamPos.y = Math.max(2.2, fist.position.y + 0.75);
-        baseLookAt.y = Math.max(0.9, fist.position.y - 1.1);
+        baseCamPos.y = Math.max(2.15, fist.position.y + 0.75);
+        baseLookAt.y = Math.max(0.85, fist.position.y - 1.1);
       }
 
       let brokenSoFar = 0;
@@ -2154,6 +2148,7 @@ function createKarateFist() {
 
       if (fist.position.y <= state.targetStopY + 0.001) {
         finishStrike();
+        if (isDemoMode) clearTimeout(modalTimer); // Keep pure 3D view unblocked during Shorts recording!
       }
     }
 
@@ -2162,7 +2157,6 @@ function createKarateFist() {
       fist.rotation.z = Math.sin(now * 0.05) * 0.14;
     }
 
-    // Drifting Sakura Petals
     petals.forEach((p) => {
       p.mesh.position.x += p.vx * rawDt;
       p.mesh.position.y += p.vy * rawDt;
@@ -2173,7 +2167,6 @@ function createKarateFist() {
       }
     });
 
-    // Goldfish & Lanterns
     if (state.treasure && state.treasure.visible && state.treasure.userData.fish) {
       const f = state.treasure.userData.fish;
       const t = now * 0.0028;
@@ -2188,7 +2181,6 @@ function createKarateFist() {
       l.pivot.rotation.z = l.ang;
     });
 
-    // Debris & Shockwave Rings
     for (let i = debrisList.length - 1; i >= 0; i--) {
       const d = debrisList[i];
       d.vy -= 13.5 * rawDt;
@@ -2222,7 +2214,6 @@ function createKarateFist() {
 
     renderer.render(scene, camera);
 
-    // 2D FX Overlay
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     if (state.screenCracks.length) {
       fxCtx.save();
@@ -2284,7 +2275,53 @@ function createKarateFist() {
     }
   }
 
-  // Deterministic Hooks for Verification & Shorts Generator
+  let prevTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = (now - prevTime) / 1000;
+    prevTime = now;
+    stepFrame(dt, now);
+  }
+
+  let demoClockMs = 1000;
+  window.__IMPACT_DEMO__ = {
+    initStop(lv, fever = false) {
+      state.mode = 'stop';
+      state.lv = lv;
+      state.fever = fever;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      el.actionPrompt.classList.add('hidden'); // Clean lower area for Shorts captions!
+      state.phase = 'aim';
+      setupBoard();
+      onResize();
+    },
+    initPower() {
+      state.mode = 'power';
+      state.fever = true;
+      el.titleScreen.classList.add('hidden');
+      el.ui.classList.remove('hidden');
+      el.actionPrompt.classList.add('hidden');
+      state.phase = 'aim';
+      setupBoard();
+      onResize();
+    },
+    setPose(lift, tilt = 0) {
+      state.pitchLift = lift;
+      state.tiltDeg = tilt;
+      lanterns.forEach((l, i) => { l.vel += (i ? -1 : 1) * 0.03; });
+    },
+    fire(kgf) {
+      el.callout.classList.remove('show');
+      state.phase = 'aim';
+      executeStrike(kgf);
+    },
+    step(dtSec) {
+      demoClockMs += dtSec * 1000;
+      stepFrame(dtSec, demoClockMs);
+    }
+  };
+
   window.__IMPACT_GAME__ = {
     startMode(mode, lv = 1) {
       state.mode = mode;
@@ -2306,7 +2343,11 @@ function createKarateFist() {
   refreshTitleRecords();
   setupBoard();
   state.phase = 'title';
-  requestAnimationFrame(animate);
+  if (!isDemoMode) {
+    requestAnimationFrame(animate);
+  } else {
+    stepFrame(1 / 60, demoClockMs);
+  }
 })();
 
 </script>
