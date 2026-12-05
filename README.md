@@ -10,6 +10,12 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 20: SWIRL MASTER 3D（極限・ソフトクリーム限界巻き）
+- Blender 4.5 3Dアセット生成スクリプト（ワッフルコーン・星口金ディスペンサー・カフェカウンター・豪華トッピング5種 PBR GLB出力）: [scripts/blender/day20_build_assets.py](scripts/blender/day20_build_assets.py)
+- ゲーム本体（8溝星口金リアルタイム押し出し・0.00mm GOD SWIRL＆PERFECT PEAK・重心崩壊カメラ直撃ベチャァ＆弁償オチ・LV.1〜LV.6+オーダー昇格＆限界メガタワー測定）: [games/day20-soft-swirl-3d/index.html](games/day20-soft-swirl-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.6s・Blender 4.5 3Dシネマティック冒頭フック対応）: [shorts/day20/generate_shorts.py](shorts/day20/generate_shorts.py) / [shorts/day20/blender_hook_render.py](shorts/day20/blender_hook_render.py)
+- YouTube メタデータ: [shorts/day20/youtube_metadata.txt](shorts/day20/youtube_metadata.txt)
+
 ## Day 19: CLOTH SNAP 3D（リアル引き抜き測定・極限テーブルクロス引き）
 - ゲーム本体（動く-8°角度ロック・適正Gスパイク測定・60fps摩擦波形スコープ・熱々ラーメン〜1000万円の壺0.00mm GOD SNAP＆顔面直撃弁償オチ・24品限界測定モード）: [games/day19-cloth-snap-3d/index.html](games/day19-cloth-snap-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day19/generate_shorts.py](shorts/day19/generate_shorts.py)

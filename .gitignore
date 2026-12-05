@@ -6,3 +6,11 @@ scripts/youtube_token.json
 __pycache__/
 *.pyc
 .DS_Store
+
+# Heavy PC creative & render scratch files
+*.blend
+*.blend1
+assets_raw/
+shorts/**/render_cache/
+shorts/**/output/*.mov
+shorts/**/output/*.mkv

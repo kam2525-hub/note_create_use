@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#fff7ed" />
+<title>SWIRL MASTER 3D｜極限・ソフトクリーム限界巻き</title>
+<meta name="description" content="指1本で星口金から生ソフトクリームをクルクル限界巻き！0.00mm神スワール＆完璧なツノ（PERFECT PEAK）を決めろ！重心がズレるとカメラレンズにベチャァァァッ!!大惨事！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #f8e9d6; color: #2b1810;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 4; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== SUNLIT PATISSERIE TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute; inset: 0; width: 100%; max-width: 100vw; height: 100%; z-index: 35; pointer-events: auto;
+    background: radial-gradient(circle at 50% 34%, rgba(255,248,236,0.14) 0%, rgba(45,22,12,0.72) 86%);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    color: #fffdf8; overflow: hidden;
+  }
+  .title-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 6px;
+    position: relative; width: 100%; max-width: 394px;
+  }
+  .jp-kicker {
+    font-size: clamp(10px, 2.8vw, 12px); font-weight: 900; letter-spacing: 0.14em; color: #fffbeb;
+    background: linear-gradient(90deg, #b45309, #d97706); border: 2px solid #2b1810;
+    padding: 4px 13px; border-radius: 999px; margin-bottom: 8px;
+    box-shadow: 0 3px 0 #2b1810, 0 6px 16px rgba(0,0,0,0.35);
+  }
+  .game-logo {
+    font-size: clamp(33px, 9.4vw, 50px); font-weight: 900; line-height: 0.94;
+    letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 5px 0 #7c2d12, 0 9px 22px rgba(43,24,16,0.82), -2.5px -2.5px 0 #2b1810, 2.5px -2.5px 0 #2b1810, -2.5px 2.5px 0 #2b1810, 2.5px 2.5px 0 #2b1810;
+  }
+  .game-logo span.accent { color: #fde047; }
+  .game-sub {
+    margin-top: 8px; font-size: clamp(11.5px, 3.3vw, 13.5px); font-weight: 900; letter-spacing: 0.04em;
+    color: #fff7ed; text-shadow: 0 2px 8px rgba(43,24,16,0.94);
+  }
+  .patisserie-seal {
+    position: absolute; right: 0px; top: 18px; transform: rotate(10deg);
+    width: 48px; height: 48px; border: 2.5px solid #2b1810; border-radius: 50%;
+    color: #2b1810; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+    font-size: 11px; font-weight: 900; line-height: 1.06;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 4px 0 #2b1810, 0 6px 14px rgba(0,0,0,0.38);
+  }
+
+  .mode-deck {
+    width: 100%; max-width: 394px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .mode-btn {
+    width: 100%; text-align: left; cursor: pointer;
+    border-radius: 17px; padding: 11px 14px;
+    border: 3px solid #2b1810; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mode-btn:active { transform: translateY(3px); }
+  .mode-btn.order {
+    background: linear-gradient(135deg, #fffdf7 0%, #fde68a 100%);
+    color: #2b1810; box-shadow: 0 5px 0 #2b1810, 0 10px 22px rgba(0,0,0,0.38);
+  }
+  .mode-btn.tower {
+    background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+    color: #ffffff; box-shadow: 0 5px 0 #2b1810, 0 10px 22px rgba(0,0,0,0.44);
+    border-color: #fde047;
+  }
+  .mb-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .mb-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .mode-btn.order .mb-tag { background: #2b1810; color: #fde047; }
+  .mode-btn.tower .mb-tag { background: #fde047; color: #2b1810; }
+  .mb-title { font-size: clamp(15.5px, 4.4vw, 18px); font-weight: 900; line-height: 1.2; }
+  .mb-desc { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.28; }
+  .mb-rec {
+    margin-top: 2px; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mode-btn.order .mb-rec { color: #b45309; }
+  .mode-btn.tower .mb-rec { color: #fef08a; }
+  .mb-arrow { font-size: 21px; font-weight: 900; flex-shrink: 0; }
+
+  .tut-entry-btn {
+    width: 100%; height: 42px; border-radius: 13px; cursor: pointer;
+    background: rgba(43, 24, 16, 0.90); color: #fff7ed;
+    border: 2px solid rgba(253, 224, 71, 0.7);
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.03em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 3px 0 #1c0f0a;
+  }
+  .tut-entry-btn:active { transform: translateY(2px); }
+
+  /* ===== MOBILE-SAFE IN-GAME PATISSERIE HUD ===== */
+  #ui {
+    position: absolute; inset: 0; width: 100%; max-width: 100vw; height: 100%; z-index: 12; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+  .top-hud { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 440px; margin: 0 auto; min-width: 0; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+
+  .order-ticket {
+    pointer-events: auto; flex: 1 1 0; min-width: 0; overflow: hidden;
+    background: rgba(255, 253, 247, 0.96); color: #2b1810;
+    border: 2.5px solid #2b1810; border-left: 7px solid #d97706;
+    border-radius: 8px 12px 12px 8px; padding: 4px 9px;
+    box-shadow: 0 3px 0 #2b1810;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .order-ticket.tower-mode { border-left-color: #e11d48; background: #2b1810; color: #fffdf7; }
+  .order-ticket.luxury-mode { border-left-color: #eab308; background: linear-gradient(135deg, #fffbeb, #fef08a); }
+  .ot-sub { font-size: 9.5px; font-weight: 900; color: #b45309; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-ticket.tower-mode .ot-sub { color: #fda4af; }
+  .ot-main { font-size: clamp(11.5px, 3.2vw, 13.5px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .nav-icons { pointer-events: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    height: 33px; min-width: 33px; padding: 0 6px; border-radius: 9px;
+    border: 2px solid #2b1810; background: rgba(255, 253, 247, 0.96); color: #2b1810;
+    box-shadow: 0 3px 0 #2b1810; font-size: 11px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b1810; }
+  .icon-btn.muted { background: #e7e5e4; color: #78716c; }
+
+  /* Precision Swirl Telemetry Bar */
+  .swirl-console {
+    pointer-events: auto; width: 100%; min-width: 0;
+    background: rgba(43, 24, 16, 0.92); color: #fffdf7;
+    border: 2.5px solid #2b1810; border-radius: 13px; padding: 6px 10px;
+    box-shadow: 0 4px 0 rgba(43,24,16,0.45), inset 0 1px 0 rgba(253,224,71,0.28);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tier-pod {
+    display: flex; flex-direction: column; align-items: flex-start; min-width: 78px; flex-shrink: 0; gap: 1px;
+  }
+  .pod-lbl { font-size: 9px; font-weight: 900; color: #fcd34d; letter-spacing: 0.03em; white-space: nowrap; }
+  .tier-val {
+    font-size: clamp(16px, 4.5vw, 20px); font-weight: 900; line-height: 1.05;
+    font-variant-numeric: tabular-nums; color: #ffffff;
+  }
+  .tier-val small { font-size: 10.5px; color: #fde68a; margin-left: 1px; }
+  .tier-val.ready { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.65); }
+
+  .mid-meters {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px;
+  }
+  .meter-row { display: flex; flex-direction: column; gap: 2px; }
+  .meter-head {
+    display: flex; justify-content: space-between; font-size: 9px; font-weight: 900; color: #fef3c7;
+    white-space: nowrap; overflow: hidden;
+  }
+  .meter-track {
+    width: 100%; height: 8px; border-radius: 99px; background: #1c120d;
+    border: 1px solid #574137; position: relative; overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; width: 0%; border-radius: 99px; transition: width 0.04s linear;
+  }
+  .meter-fill.tier-fill { background: linear-gradient(90deg, #38bdf8, #4ade80 78%, #fde047 100%); }
+  .meter-fill.wobble-fill { background: linear-gradient(90deg, #22c55e, #facc15 55%, #f97316 80%, #ef4444 100%); }
+  .meter-track.danger-pulse { border-color: #fb7185; box-shadow: 0 0 8px rgba(239,68,68,0.85); }
+
+  .offset-pod {
+    display: flex; flex-direction: column; align-items: flex-end; min-width: 78px; flex-shrink: 0; gap: 1px;
+  }
+  .offset-val {
+    font-size: clamp(15px, 4.2vw, 18px); font-weight: 900; line-height: 1.05;
+    font-variant-numeric: tabular-nums; color: #4ade80;
+  }
+  .offset-val.god { color: #fde047; text-shadow: 0 0 10px rgba(250,204,21,0.75); }
+  .offset-val.warn { color: #fb923c; }
+  .offset-val.bad { color: #fb7185; }
+  .offset-tag {
+    font-size: 8.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+    background: rgba(74,222,128,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.55);
+    white-space: nowrap;
+  }
+  .offset-tag.god { background: rgba(250,204,21,0.25); color: #fef08a; border-color: #facc15; }
+  .offset-tag.bad { background: rgba(239,68,68,0.3); color: #fda4af; border-color: #fb7185; }
+
+  /* Interactive 3-Step Tutorial Coach Card */
+  #tut-coach {
+    pointer-events: auto;
+    background: #fffbeb; color: #2b1810;
+    border: 2.5px solid #2b1810; border-top: 6px solid #0284c7;
+    border-radius: 13px; padding: 7px 10px;
+    box-shadow: 0 4px 0 #2b1810;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tc-step { background: #0284c7; color: #ffffff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+  .tc-close { background: #e7e5e4; border: 1.5px solid #2b1810; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 900; cursor: pointer; }
+  .tc-body { font-size: 11.5px; font-weight: 900; line-height: 1.35; color: #2b1810; }
+
+  /* Center Impact Callout */
+  #callout {
+    position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%) scale(0.72);
+    pointer-events: none; z-index: 22; text-align: center; opacity: 0;
+    transition: transform 0.16s cubic-bezier(0.22, 1.38, 0.36, 1), opacity 0.14s ease;
+    width: 94vw; max-width: 420px;
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .call-main {
+    display: inline-block; font-size: clamp(23px, 6.8vw, 38px); font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 4px 0 #2b1810, -2.5px -2.5px 0 #2b1810, 2.5px -2.5px 0 #2b1810, -2.5px 2.5px 0 #2b1810, 2.5px 2.5px 0 #2b1810;
+    white-space: nowrap;
+  }
+  .call-main.bad { color: #fb7185; }
+  .call-main.god { color: #fef08a; text-shadow: 0 4px 0 #2b1810, 0 0 22px #f59e0b, -2.5px -2.5px 0 #2b1810, 2.5px 2.5px 0 #2b1810; }
+  .call-sub {
+    display: block; margin-top: 4px; font-size: clamp(12.5px, 3.6vw, 15.5px); font-weight: 900;
+    color: #ffffff; text-shadow: 0 2px 0 #2b1810, 0 0 10px rgba(0,0,0,0.85);
+  }
+
+  /* Comedic Splat Stamp */
+  #splat-stamp {
+    position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%) rotate(-7deg) scale(2.1);
+    pointer-events: none; z-index: 25; opacity: 0;
+    background: rgba(185, 28, 28, 0.94); color: #fef08a;
+    border: 4px solid #fef08a; border-radius: 14px;
+    padding: 8px 18px; text-align: center;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6), inset 0 0 0 2px #7f1d1d;
+    transition: transform 0.22s cubic-bezier(0.18, 1.35, 0.32, 1), opacity 0.14s ease;
+    max-width: 90vw;
+  }
+  #splat-stamp.show { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+  .stamp-top { font-size: clamp(19px, 5.8vw, 30px); font-weight: 900; letter-spacing: 0.03em; white-space: nowrap; }
+  .stamp-sub { font-size: clamp(12px, 3.4vw, 15px); font-weight: 900; color: #ffffff; margin-top: 2px; }
+
+  /* Bottom Prompt Pill */
+  .bottom-hud { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  .action-prompt {
+    background: rgba(43, 24, 16, 0.9); color: #fffbeb;
+    border: 2px solid #fde047; border-radius: 14px; padding: 6px 13px;
+    box-shadow: 0 4px 0 rgba(43,24,16,0.55);
+    text-align: center; max-width: 94vw; width: fit-content;
+    display: flex; flex-direction: column; gap: 1px;
+    transition: transform 0.12s, background 0.14s, border-color 0.14s;
+  }
+  .action-prompt.release-now {
+    background: linear-gradient(90deg, #15803d, #16a34a); border-color: #fef08a; transform: scale(1.04);
+  }
+  .action-prompt.danger {
+    background: linear-gradient(90deg, #b91c1c, #dc2626); border-color: #fef08a; transform: scale(1.05);
+  }
+  #prompt-main { font-size: clamp(12px, 3.4vw, 14px); font-weight: 900; }
+  .sub-hint { font-size: clamp(10px, 2.7vw, 11px); font-weight: 800; color: #fde68a; }
+
+  /* Result Modal */
+  .overlay {
+    position: absolute; inset: 0; z-index: 40; pointer-events: auto;
+    background: rgba(28, 15, 10, 0.62); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .modal-card {
+    width: 100%; max-width: 374px; background: #fffdf7; color: #2b1810;
+    border: 3.5px solid #2b1810; border-radius: 22px; padding: 16px 16px 14px;
+    box-shadow: 0 8px 0 #2b1810, 0 18px 36px rgba(0,0,0,0.52);
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px;
+  }
+  .modal-tag {
+    font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+    background: #2b1810; color: #fde047; padding: 3px 12px; border-radius: 999px;
+  }
+  .modal-tag.fail { background: #dc2626; color: #ffffff; }
+  .modal-title { font-size: clamp(19px, 5.4vw, 24px); font-weight: 900; line-height: 1.18; }
+  .modal-desc { font-size: 12px; font-weight: 800; color: #574137; line-height: 1.4; }
+  .res-metrics {
+    width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 2px;
+  }
+  .rm-item {
+    background: #fef3c7; border: 2px solid #2b1810; border-radius: 12px; padding: 7px 8px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .rm-k { font-size: 9.5px; font-weight: 900; color: #92400e; }
+  .rm-v { font-size: 14.5px; font-weight: 900; color: #2b1810; font-variant-numeric: tabular-nums; }
+  .rm-v.god { color: #b45309; }
+  .rm-v.bad { color: #dc2626; }
+  .btn-row { display: flex; gap: 8px; width: 100%; margin-top: 4px; }
+  .sec-btn, .primary-btn {
+    flex: 1; height: 44px; border-radius: 13px; border: 2.5px solid #2b1810;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 0 #2b1810;
+  }
+  .sec-btn { background: #f5f5f4; color: #2b1810; }
+  .primary-btn { background: linear-gradient(180deg, #fde047, #f59e0b); color: #2b1810; }
+  .sec-btn:active, .primary-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #2b1810; }
+
+  /* Minimal Shorts Mode */
+  body.shorts-minimal .nav-icons,
+  body.shorts-minimal .bottom-hud,
+  body.shorts-minimal #tut-coach { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Title Screen -->
+  <div id="title-screen">
+    <div class="title-hero">
+      <div class="jp-kicker">DAY 20 ・ 極限3Dソフトクリーム巻き</div>
+      <div class="game-logo">SWIRL<br><span class="accent">MASTER</span> 3D</div>
+      <div class="game-sub">0.00mm神スワール＆完璧なツノ！ズレたら顔面ベチャァッ!!</div>
+      <div class="patisserie-seal">極上<br>星口金</div>
+    </div>
+
+    <div class="mode-deck">
+      <button id="btn-mode-order" class="mode-btn order">
+        <div class="mb-left">
+          <span class="mb-tag">👑 エンドレス昇格チャレンジ</span>
+          <span class="mb-title">極限 0.00mm オーダー昇格</span>
+          <span class="mb-desc">バニラ3段→抹茶2色5段→苺チョコ7段→黄金マンゴー10段→虹色15段!!</span>
+          <span id="rec-order" class="mb-rec">BEST: LV.1 / 精度 --</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-tower" class="mode-btn tower">
+        <div class="mb-left">
+          <span class="mb-tag">🔥 上限なし・崩壊するまで積め!!</span>
+          <span class="mb-title">限界メガタワー測定</span>
+          <span class="mb-desc">何段・何cmまで耐えられる？グラグラ揺れる極限バランス測定！</span>
+          <span id="rec-tower" class="mb-rec">BEST: 0.0段 (0.0 cm)</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button id="btn-mode-tut" class="tut-entry-btn">
+        🍦 はじめての巻き方レッスン（3ステップ体験）
+      </button>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="ui" class="hidden">
+    <div class="top-hud">
+      <div class="top-row">
+        <div id="order-ticket" class="order-ticket">
+          <span id="ot-sub" class="ot-sub">ORDER LV.1 ・ 目標 3段</span>
+          <span id="ot-main" class="ot-main">🍦 濃厚ジャージーバニラ</span>
+        </div>
+        <div class="nav-icons">
+          <button id="btn-retry" class="icon-btn" title="やり直す">↺</button>
+          <button id="btn-mute" class="icon-btn" title="サウンド">🔊</button>
+          <button id="btn-home" class="icon-btn" title="タイトル">🏠</button>
+        </div>
+      </div>
+
+      <div class="swirl-console">
+        <div class="tier-pod">
+          <span id="tier-lbl" class="pod-lbl">段数 / 目標</span>
+          <span id="tier-val" class="tier-val">0.0<small>/3段</small></span>
+        </div>
+
+        <div class="mid-meters">
+          <div class="meter-row">
+            <div class="meter-head">
+              <span id="prog-lbl">巻き進捗</span>
+              <span id="height-val">0.0 cm</span>
+            </div>
+            <div class="meter-track">
+              <div id="tier-fill" class="meter-fill tier-fill"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>重心グラグラ危険度</span>
+              <span id="wobble-pct">0%</span>
+            </div>
+            <div id="wobble-track" class="meter-track">
+              <div id="wobble-fill" class="meter-fill wobble-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="offset-pod">
+          <span class="pod-lbl">中心軸ズレ</span>
+          <span id="offset-val" class="offset-val god">0.00<small>mm</small></span>
+          <span id="offset-tag" class="offset-tag god">GOD SWIRL</span>
+        </div>
+      </div>
+
+      <div id="tut-coach" class="hidden">
+        <div class="tc-head">
+          <span id="tc-step" class="tc-step">レッスン STEP 1 / 3</span>
+          <button id="tc-close" class="tc-close">練習終了 ✕</button>
+        </div>
+        <div id="tc-body" class="tc-body">画面を長押しするとレバーが下がり、星口金からクリームが出ます！</div>
+      </div>
+    </div>
+
+    <div class="bottom-hud">
+      <div id="action-prompt" class="action-prompt">
+        <span id="prompt-main">🍦 画面を長押し＋指をクルクル回して巻こう！</span>
+        <span id="prompt-sub" class="sub-hint">黄金ガイドに沿って中心キープ！目標段数で指を離すとツノ完成！</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Impact Callout & Comedic Splat Stamp -->
+  <div id="callout">
+    <span id="call-main" class="call-main">0.00mm GOD SWIRL!!</span>
+    <span id="call-sub" class="call-sub">完璧なツノ＆トッピング完成！</span>
+  </div>
+
+  <div id="splat-stamp">
+    <div id="stamp-top" class="stamp-top">ベチャァァァッ!!</div>
+    <div id="stamp-sub" class="stamp-sub">4段で崩壊ベチャァ!!</div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="result-modal" class="overlay hidden">
+    <div class="modal-card">
+      <span id="res-tag" class="modal-tag">RANK S+ ・ GOD SWIRL!!</span>
+      <h2 id="res-title" class="modal-title">0.00mm 完璧なツノ完成!!</h2>
+      <p id="res-desc" class="modal-desc">星口金の8本エッジが美しく輝く極上ソフトクリーム！</p>
+      <div class="res-metrics">
+        <div class="rm-item"><span id="rm-k1" class="rm-k">中心軸ズレ（平均）</span><span id="res-m1" class="rm-v god">0.00 mm</span></div>
+        <div class="rm-item"><span id="rm-k2" class="rm-k">到達段数 / 高さ</span><span id="res-m2" class="rm-v">3.0段 (12.4cm)</span></div>
+        <div class="rm-item"><span id="rm-k3" class="rm-k">ツノ精度評価</span><span id="res-m3" class="rm-v">PERFECT PEAK ✨</span></div>
+        <div class="rm-item"><span id="rm-k4" class="rm-k">自己ベスト</span><span id="res-m4" class="rm-v">LV.1</span></div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-res-home" class="sec-btn">モード選択</button>
+        <button id="btn-next" class="primary-btn">次のオーダーへ ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script>
+'use strict';
+
+/* =========================================================================
+   1. FLAVOR & ORDER CONFIGURATION
+   ========================================================================= */
+const FLAVORS = {
+  vanilla: {
+    id: 'vanilla',
+    name: '濃厚ジャージーバニラ',
+    emoji: '🍦',
+    mode: 'single',
+    c1: [0.99, 0.96, 0.88],
+    c2: [0.94, 0.87, 0.72],
+    splatHex: ['#fffbeb', '#fef3c7', '#fde68a'],
+    toppings: ['Topping_Wafer', 'Topping_Strawberry'],
+    sprinkles: false
+  },
+  matcha_mix: {
+    id: 'matcha_mix',
+    name: '宇治抹茶×バニラ 2色ミックス',
+    emoji: '🍵',
+    mode: 'twotone',
+    c1: [0.34, 0.62, 0.24],
+    c2: [0.99, 0.96, 0.88],
+    splatHex: ['#65a30d', '#fef9c3', '#4d7c0f'],
+    toppings: ['Topping_Wafer', 'Topping_Macaron'],
+    sprinkles: false
+  },
+  berry_choco: {
+    id: 'berry_choco',
+    name: 'あまおう苺×濃厚チョコマーブル',
+    emoji: '🍓',
+    mode: 'marble',
+    c1: [0.96, 0.56, 0.68],
+    c2: [0.36, 0.19, 0.12],
+    splatHex: ['#f472b6', '#78350f', '#fbcfe8'],
+    toppings: ['Topping_Strawberry', 'Topping_ChocoStick'],
+    sprinkles: true
+  },
+  mango_caramel: {
+    id: 'mango_caramel',
+    name: '黄金マンゴー＆焦がしキャラメル',
+    emoji: '🥭',
+    mode: 'twotone',
+    c1: [0.99, 0.72, 0.16],
+    c2: [0.82, 0.44, 0.12],
+    splatHex: ['#fbbf24', '#d97706', '#fef08a'],
+    toppings: ['Topping_Macaron', 'Topping_GoldLeaf', 'Topping_Wafer'],
+    sprinkles: true
+  },
+  rainbow: {
+    id: 'rainbow',
+    name: '伝説の虹色メガタワー',
+    emoji: '🌈',
+    mode: 'rainbow',
+    c1: [0.99, 0.62, 0.74],
+    c2: [0.46, 0.84, 0.98],
+    splatHex: ['#f472b6', '#fbbf24', '#38bdf8', '#a78bfa', '#4ade80'],
+    toppings: ['Topping_Strawberry', 'Topping_Macaron', 'Topping_Wafer', 'Topping_ChocoStick', 'Topping_GoldLeaf'],
+    sprinkles: true
+  }
+};
+
+function getOrderConfig(level) {
+  if (level === 1) return { level, flavorId: 'vanilla', targetTiers: 3, tierStepY: 0.23, extrudeSpeed: 1.0, stabilityTol: 1.08, luxuryPrice: 0 };
+  if (level === 2) return { level, flavorId: 'matcha_mix', targetTiers: 5, tierStepY: 0.215, extrudeSpeed: 1.08, stabilityTol: 1.0, luxuryPrice: 0 };
+  if (level === 3) return { level, flavorId: 'berry_choco', targetTiers: 7, tierStepY: 0.205, extrudeSpeed: 1.14, stabilityTol: 0.94, luxuryPrice: 1800 };
+  if (level === 4) return { level, flavorId: 'mango_caramel', targetTiers: 10, tierStepY: 0.195, extrudeSpeed: 1.22, stabilityTol: 0.88, luxuryPrice: 4800 };
+  if (level === 5) return { level, flavorId: 'rainbow', targetTiers: 15, tierStepY: 0.185, extrudeSpeed: 1.30, stabilityTol: 0.82, luxuryPrice: 12800 };
+  const extra = level - 5;
+  const cycle = ['rainbow', 'mango_caramel', 'matcha_mix', 'berry_choco'];
+  return {
+    level,
+    flavorId: cycle[extra % cycle.length],
+    targetTiers: 15 + extra * 3,
+    tierStepY: 0.178,
+    extrudeSpeed: Math.min(1.75, 1.32 + extra * 0.07),
+    stabilityTol: Math.max(0.62, 0.82 - extra * 0.03),
+    luxuryPrice: 12800 + extra * 5000
+  };
+}
+
+/* =========================================================================
+   2. WARM ASMR PATISSERIE WEB AUDIO ENGINE
+      - Stereo warm cafe-room ConvolverNode reverb + 6.2kHz warmth lowpass + gentle compressor
+      - Velvety pink/brown-filtered creamy extrusion + micro-bubble plops + tactile steel lever
+      - Lush celesta/kalimba major-pentatonic chimes & harp glissando + cute topping plops
+      - Playful elastic marimba wobble & juicy non-harsh custard camera-splat + drip plops
+   ========================================================================= */
+const PENTA_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.dryBus = null;
+    this.wetBus = null;
+    this.pinkBuf = null;
+    this.muted = false;
+    this.pourBodyGain = null;
+    this.pourAirGain = null;
+    this.pourBodyFilter = null;
+    this.pourAirFilter = null;
+    this.lastBubbleMs = 0;
+    this.lastWobbleMs = 0;
+    this.toppingPopCount = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+
+      // Master warmth chain: dry + warm cafe stereo reverb -> lowshelf warmth -> 6.2kHz silky lowpass -> gentle compressor -> master
+      const warmthLowShelf = this.ctx.createBiquadFilter();
+      warmthLowShelf.type = 'lowshelf';
+      warmthLowShelf.frequency.value = 185;
+      warmthLowShelf.gain.value = 2.4;
+
+      const presenceSoften = this.ctx.createBiquadFilter();
+      presenceSoften.type = 'peaking';
+      presenceSoften.frequency.value = 3200;
+      presenceSoften.Q.value = 1.1;
+      presenceSoften.gain.value = -2.2;
+
+      const silkyLP = this.ctx.createBiquadFilter();
+      silkyLP.type = 'lowpass';
+      silkyLP.frequency.value = 6200;
+      silkyLP.Q.value = 0.65;
+
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 18;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.16;
+
+      const master = this.ctx.createGain();
+      master.gain.value = 0.56;
+
+      warmthLowShelf.connect(presenceSoften).connect(silkyLP).connect(comp).connect(master).connect(this.ctx.destination);
+
+      this.dryBus = this.ctx.createGain();
+      this.dryBus.gain.value = 0.90;
+      this.dryBus.connect(warmthLowShelf);
+
+      // Synthesized warm stereo cafe-room impulse response (1.15s, warm natural HF damping)
+      this.wetBus = this.ctx.createGain();
+      this.wetBus.gain.value = 0.32;
+      const conv = this.ctx.createConvolver();
+      conv.buffer = this._createWarmRoomIR(1.15);
+      const revLP = this.ctx.createBiquadFilter();
+      revLP.type = 'lowpass';
+      revLP.frequency.value = 2900;
+      this.wetBus.connect(conv).connect(revLP).connect(warmthLowShelf);
+
+      this.pinkBuf = this._createVelvetNoiseBuffer(3.0);
+      this._setupPourLoop();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(function () {});
+    }
+  }
+
+  _createWarmRoomIR(seconds) {
+    const sr = this.ctx.sampleRate;
+    const len = Math.floor(sr * seconds);
+    const buf = this.ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const u = i / len;
+        const env = Math.pow(1 - u, 2.8) * (i < sr * 0.012 ? i / (sr * 0.012) : 1);
+        const w = (Math.random() * 2 - 1);
+        // Progressively warmer damping as tail decays
+        const alpha = 0.24 * (1 - 0.65 * u);
+        lp += alpha * (w - lp);
+        data[i] = lp * env * 0.72;
+      }
+    }
+    return buf;
+  }
+
+  _createVelvetNoiseBuffer(seconds) {
+    const sr = this.ctx.sampleRate;
+    const len = Math.floor(sr * seconds);
+    const buf = this.ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    // Paul Kellet pink-noise filter blended with soft brown smoothing for velvety cream texture
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, brown = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+      b6 = white * 0.115926;
+      brown = (brown + 0.04 * white) / 1.04;
+      d[i] = pink * 0.68 + brown * 1.15;
+    }
+    return buf;
+  }
+
+  _setupPourLoop() {
+    if (!this.ctx || !this.dryBus || !this.pinkBuf) return;
+    // Dual-band velvety cream extrusion flow (warm body 260-480Hz + soft silky air 720-1180Hz)
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.pinkBuf;
+    src.loop = true;
+
+    const bodyBP = this.ctx.createBiquadFilter();
+    bodyBP.type = 'bandpass';
+    bodyBP.frequency.value = 310;
+    bodyBP.Q.value = 1.35;
+    const bodyGain = this.ctx.createGain();
+    bodyGain.gain.value = 0.0001;
+
+    const airBP = this.ctx.createBiquadFilter();
+    airBP.type = 'bandpass';
+    airBP.frequency.value = 780;
+    airBP.Q.value = 1.85;
+    const airGain = this.ctx.createGain();
+    airGain.gain.value = 0.0001;
+
+    src.connect(bodyBP).connect(bodyGain).connect(this.dryBus);
+    bodyGain.connect(this.wetBus);
+    src.connect(airBP).connect(airGain).connect(this.dryBus);
+    src.start();
+
+    this.pourBodyFilter = bodyBP;
+    this.pourBodyGain = bodyGain;
+    this.pourAirFilter = airBP;
+    this.pourAirGain = airGain;
+  }
+
+  _playMicroBubble(tierFloat, precision01) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+    const baseHz = 290 + Math.random() * 190 + Math.min(tierFloat * 14, 180);
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(baseHz, t);
+    o.frequency.exponentialRampToValueAtTime(baseHz * (1.42 + precision01 * 0.25), t + 0.036);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.034 + Math.random() * 0.022, t + 0.007);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.044);
+    o.connect(g).connect(this.dryBus);
+    g.connect(this.wetBus);
+    o.start(t);
+    o.stop(t + 0.048);
+  }
+
+  setPourActive(active, tierFloat, precision01, swirlSpeed) {
+    if (!this.ctx || !this.pourBodyGain) return;
+    const t = this.ctx.currentTime;
+    const spd = Math.min(1.5, swirlSpeed || 0.4);
+    const on = active && !this.muted;
+    this.pourBodyGain.gain.setTargetAtTime(on ? (0.24 + spd * 0.08) : 0.0001, t, 0.055);
+    this.pourAirGain.gain.setTargetAtTime(on ? (0.095 + spd * 0.055) : 0.0001, t, 0.055);
+
+    if (on) {
+      const bodyHz = 255 + Math.min(tierFloat * 12, 135) + spd * 65;
+      const airHz = 680 + precision01 * 260 + spd * 140;
+      this.pourBodyFilter.frequency.setTargetAtTime(bodyHz, t, 0.08);
+      this.pourAirFilter.frequency.setTargetAtTime(airHz, t, 0.08);
+
+      const now = performance.now();
+      const interval = Math.max(95, 195 - spd * 65);
+      if (now - this.lastBubbleMs >= interval) {
+        this.lastBubbleMs = now;
+        this._playMicroBubble(tierFloat, precision01);
+      }
+    }
+  }
+
+  _playKalimbaPluck(freq, startTime, vol, dur, wetAmt) {
+    if (!this.ctx || !this.dryBus) return;
+    const t = startTime;
+    const d = dur || 0.44;
+
+    // Warm fundamental + silky 2nd & celesta 3rd harmonics
+    const partials = [
+      { mult: 1.0, amp: 1.0, decay: d },
+      { mult: 2.0, amp: 0.26, decay: d * 0.52 },
+      { mult: 3.0, amp: 0.085, decay: d * 0.30 }
+    ];
+    const mix = this.ctx.createGain();
+    mix.gain.value = 1.0;
+    mix.connect(this.dryBus);
+    if (wetAmt !== 0 && this.wetBus) {
+      const wg = this.ctx.createGain();
+      wg.gain.value = wetAmt !== undefined ? wetAmt : 0.72;
+      mix.connect(wg).connect(this.wetBus);
+    }
+
+    for (let i = 0; i < partials.length; i++) {
+      const p = partials[i];
+      const f = freq * p.mult;
+      if (f > 5800) continue;
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol * p.amp, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + p.decay);
+      o.connect(g).connect(mix);
+      o.start(t);
+      o.stop(t + p.decay + 0.015);
+    }
+
+    // Soft tactile mallet transient (zero click)
+    if (this.pinkBuf) {
+      const ns = this.ctx.createBufferSource();
+      ns.buffer = this.pinkBuf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = Math.min(3400, freq * 2.4);
+      bp.Q.value = 2.2;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(vol * 0.22, t + 0.003);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+      ns.connect(bp).connect(ng).connect(mix);
+      ns.start(t, Math.random() * 1.5, 0.025);
+    }
+  }
+
+  playLeverClick(down) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+    // 1. Warm tactile stainless-handle mechanical thud
+    const body = this.ctx.createOscillator();
+    const bg = this.ctx.createGain();
+    body.type = 'sine';
+    body.frequency.setValueAtTime(down ? 195 : 240, t);
+    body.frequency.exponentialRampToValueAtTime(down ? 82 : 118, t + 0.055);
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.24, t + 0.005);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.068);
+    body.connect(bg).connect(this.dryBus);
+    body.start(t);
+    body.stop(t + 0.075);
+
+    // 2. Crisp brushed-metal latch tick
+    if (this.pinkBuf) {
+      const ns = this.ctx.createBufferSource();
+      ns.buffer = this.pinkBuf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = down ? 2100 : 2600;
+      bp.Q.value = 3.2;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.16, t + 0.003);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
+      ns.connect(bp).connect(ng).connect(this.dryBus);
+      ng.connect(this.wetBus);
+      ns.start(t, Math.random() * 1.5, 0.03);
+    }
+
+    // 3. Delicate brass spring ping
+    this._playKalimbaPluck(down ? 1318.5 : 1567.98, t + 0.004, 0.032, 0.14, 0.45);
+  }
+
+  playTierChime(tierIndex, isGod) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+    const idx = Math.max(0, tierIndex);
+    const hz = PENTA_HZ[idx % PENTA_HZ.length] * (idx >= PENTA_HZ.length ? 1.5 : 1.0);
+    this._playKalimbaPluck(hz, t, isGod ? 0.19 : 0.14, 0.48, 0.8);
+
+    if (isGod) {
+      // Sparkling major-5th + octave celesta bloom for 0.00mm GOD SWIRL!
+      this._playKalimbaPluck(hz * 1.5, t + 0.032, 0.12, 0.46, 0.95);
+      this._playKalimbaPluck(hz * 2.0, t + 0.068, 0.09, 0.52, 1.0);
+    }
+  }
+
+  playWobblePulse(instability) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const now = performance.now();
+    const interval = Math.max(195, 500 - instability * 270);
+    if (now - this.lastWobbleMs < interval) return;
+    this.lastWobbleMs = now;
+    const t = this.ctx.currentTime;
+
+    // Playful elastic low-marimba / sub-bass throb (warm, non-grating)
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = 'sine';
+    const base = 118 + instability * 34;
+    sub.frequency.setValueAtTime(base, t);
+    sub.frequency.exponentialRampToValueAtTime(base * 0.72, t + 0.075);
+    sub.frequency.exponentialRampToValueAtTime(base * 0.88, t + 0.145);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(0.11 + instability * 0.08, t + 0.012);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    sub.connect(sg).connect(this.dryBus);
+    sub.start(t);
+    sub.stop(t + 0.17);
+
+    // Soft hollow marimba knock overtone
+    this._playKalimbaPluck(261.63 + instability * 75, t, 0.055 + instability * 0.03, 0.15, 0.35);
+  }
+
+  playPerfectPeak(isGod) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+    this.toppingPopCount = 0;
+
+    // 1. Silky upward peak snap ("ぷいっ♪")
+    const lift = this.ctx.createOscillator();
+    const lg = this.ctx.createGain();
+    lift.type = 'sine';
+    lift.frequency.setValueAtTime(392, t);
+    lift.frequency.exponentialRampToValueAtTime(987.77, t + 0.078);
+    lg.gain.setValueAtTime(0.0001, t);
+    lg.gain.linearRampToValueAtTime(0.13, t + 0.012);
+    lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.125);
+    lift.connect(lg).connect(this.dryBus);
+    lg.connect(this.wetBus);
+    lift.start(t);
+    lift.stop(t + 0.135);
+
+    // 2. Lush warm major-9th harp/celesta glissando
+    const notes = isGod
+      ? [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98, 2093.0]
+      : [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((f, i) => {
+      this._playKalimbaPluck(f, t + 0.055 + i * 0.040, 0.135 - i * 0.006, 0.68, 1.0);
+    });
+
+    // 3. Cozy patisserie brass counter bell shimmer
+    if (isGod) {
+      this._playKalimbaPluck(1174.66, t + 0.34, 0.08, 0.85, 1.0);
+      this._playKalimbaPluck(1760.0, t + 0.36, 0.065, 0.80, 1.0);
+    }
+  }
+
+  playToppingPop(delay) {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime + (delay || 0);
+    const step = this.toppingPopCount++;
+    const pitchBoost = Math.pow(1.09, step % 6);
+
+    // Cute bouncy soft bubble-plop ("ぽんっ♪")
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(340 * pitchBoost, t);
+    o.frequency.exponentialRampToValueAtTime(690 * pitchBoost, t + 0.058);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.145, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.088);
+    o.connect(g).connect(this.dryBus);
+    g.connect(this.wetBus);
+    o.start(t);
+    o.stop(t + 0.095);
+
+    this._playKalimbaPluck(PENTA_HZ[(step + 2) % PENTA_HZ.length], t + 0.006, 0.055, 0.24, 0.65);
+  }
+
+  playToppleWhoosh() {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+    // Playful cartoon pitch glide + velvety air whoosh
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(560, t);
+    o.frequency.exponentialRampToValueAtTime(185, t + 0.32);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.14, t + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+    o.connect(g).connect(this.dryBus);
+    g.connect(this.wetBus);
+    o.start(t);
+    o.stop(t + 0.36);
+
+    if (this.pinkBuf) {
+      const ns = this.ctx.createBufferSource();
+      ns.buffer = this.pinkBuf;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(920, t);
+      bp.frequency.exponentialRampToValueAtTime(260, t + 0.30);
+      bp.Q.value = 1.4;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t);
+      ng.gain.linearRampToValueAtTime(0.24, t + 0.04);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      ns.connect(bp).connect(ng).connect(this.dryBus);
+      ns.start(t, 0.1, 0.34);
+    }
+  }
+
+  playCameraSplat() {
+    if (this.muted || !this.ctx || !this.dryBus) return;
+    const t = this.ctx.currentTime;
+
+    // 1. Warm rounded low custard thump (solid & bouncy, zero harshness)
+    const sub = this.ctx.createOscillator();
+    const sg = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(165, t);
+    sub.frequency.exponentialRampToValueAtTime(48, t + 0.19);
+    sg.gain.setValueAtTime(0.0001, t);
+    sg.gain.linearRampToValueAtTime(0.38, t + 0.008);
+    sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    sub.connect(sg).connect(this.dryBus);
+    sub.start(t);
+    sub.stop(t + 0.23);
+
+    // 2. Juicy wet cream squelch ("べちゃっ!") using soft pink-noise formant sweep + bubble ripple
+    const dur = 0.34;
+    const len = Math.floor(this.ctx.sampleRate * dur);
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const u = i / len;
+      const w = Math.random() * 2 - 1;
+      lp += 0.22 * (w - lp);
+      const env = Math.pow(Math.sin(Math.min(1, u * 6.5) * Math.PI * 0.5), 1.0) * Math.exp(-u * 4.2);
+      const squelch = 0.68 + 0.32 * Math.sin(u * Math.PI * 11.5);
+      ch[i] = lp * env * squelch * 2.2;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1180, t);
+    bp.frequency.exponentialRampToValueAtTime(250, t + 0.28);
+    bp.Q.value = 2.1;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.46, t + 0.009);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(g).connect(this.dryBus);
+    g.connect(this.wetBus);
+    src.start(t);
+
+    // 3. Elastic comedic "ぷるんっ!" cream jiggle bounce
+    const jiggle = this.ctx.createOscillator();
+    const jg = this.ctx.createGain();
+    jiggle.type = 'sine';
+    jiggle.frequency.setValueAtTime(175, t + 0.02);
+    jiggle.frequency.exponentialRampToValueAtTime(305, t + 0.09);
+    jiggle.frequency.exponentialRampToValueAtTime(148, t + 0.19);
+    jg.gain.setValueAtTime(0.0001, t + 0.02);
+    jg.gain.linearRampToValueAtTime(0.18, t + 0.04);
+    jg.gain.exponentialRampToValueAtTime(0.0001, t + 0.21);
+    jiggle.connect(jg).connect(this.dryBus);
+    jg.connect(this.wetBus);
+    jiggle.start(t + 0.02);
+    jiggle.stop(t + 0.22);
+
+    // 4. Cute wet cream gravity-drip plops oozing down the lens
+    const drips = [
+      { delay: 0.14, f0: 490, f1: 780 },
+      { delay: 0.27, f0: 410, f1: 650 },
+      { delay: 0.43, f0: 360, f1: 580 },
+      { delay: 0.61, f0: 450, f1: 710 }
+    ];
+    drips.forEach((d) => {
+      const dt0 = t + d.delay;
+      const o = this.ctx.createOscillator();
+      const dg = this.ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(d.f0, dt0);
+      o.frequency.exponentialRampToValueAtTime(d.f1, dt0 + 0.055);
+      dg.gain.setValueAtTime(0.0001, dt0);
+      dg.gain.linearRampToValueAtTime(0.085, dt0 + 0.008);
+      dg.gain.exponentialRampToValueAtTime(0.0001, dt0 + 0.078);
+      o.connect(dg).connect(this.dryBus);
+      dg.connect(this.wetBus);
+      o.start(dt0);
+      o.stop(dt0 + 0.085);
+    });
+  }
+}
+
+const sound = new SoundEngine();
+
+/* =========================================================================
+   3. THREE.JS SCENE, STUDIO PMREM ENVIRONMENT & ASSET LOADING
+   ========================================================================= */
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.94;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf6e6d0);
+scene.fog = new THREE.Fog(0xf6e6d0, 11.5, 26.0);
+
+const camera = new THREE.PerspectiveCamera(44, 9 / 16, 0.08, 45);
+const CAM_BASE_POS = new THREE.Vector3(0.0, 2.18, 5.75);
+const CAM_BASE_LOOK = new THREE.Vector3(0.0, 1.72, 0.0);
+camera.position.copy(CAM_BASE_POS);
+camera.lookAt(CAM_BASE_LOOK);
+
+// Procedural Warm Sunlit Patisserie Studio PMREM Environment
+function buildStudioEnvironment() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0xe8d5be);
+
+  const panels = [
+    { pos: [0, 7, 1], rot: [Math.PI / 2, 0, 0], size: [12, 8], color: 0xfff8eb, mult: 1.35 },
+    { pos: [7, 3, 4], rot: [0, -Math.PI / 2, 0], size: [8, 8], color: 0xffe2b5, mult: 1.65 },
+    { pos: [-7, 3, 2], rot: [0, Math.PI / 2, 0], size: [8, 7], color: 0xdbeafe, mult: 1.05 },
+    { pos: [0, 3, 7], rot: [0, Math.PI, 0], size: [9, 6], color: 0xfff3de, mult: 0.95 },
+    { pos: [0, -5, 0], rot: [-Math.PI / 2, 0, 0], size: [14, 14], color: 0x9c6b3f, mult: 0.55 },
+    { pos: [2.8, 4.5, 5], rot: [0.4, -0.4, 0], size: [1.8, 5.5], color: 0xffffff, mult: 2.1 }
+  ];
+  for (let i = 0; i < panels.length; i++) {
+    const p = panels[i];
+    const col = new THREE.Color(p.color).multiplyScalar(p.mult);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(p.size[0], p.size[1]),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+    );
+    m.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    m.rotation.set(p.rot[0], p.rot[1], p.rot[2]);
+    envScene.add(m);
+  }
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildStudioEnvironment();
+
+// Sunlit Patisserie Lighting Rig
+const hemiLight = new THREE.HemisphereLight(0xfff7e8, 0xb88252, 0.56);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.18);
+keyLight.position.set(3.4, 6.4, 4.8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 18;
+keyLight.shadow.camera.left = -3.8;
+keyLight.shadow.camera.right = 3.8;
+keyLight.shadow.camera.top = 5.2;
+keyLight.shadow.camera.bottom = -2.8;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.014;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.48);
+rimLight.position.set(-3.8, 3.8, -2.2);
+scene.add(rimLight);
+
+const warmBounce = new THREE.PointLight(0xffd09b, 0.36, 10.0);
+warmBounce.position.set(0.9, 1.2, 2.8);
+scene.add(warmBounce);
+
+/* =========================================================================
+   4. WORLD ANCHORS & BLENDER GLB ASSET INTEGRATION (WITH FALLBACK PROXIES)
+   ========================================================================= */
+const NOZZLE_Y = 2.65;
+const STREAM_GAP = 0.24;
+const CONE_RIM_R = 0.46;
+const MACHINE_SCALE = 1.22;
+const CONE_SCALE = 0.86;
+// Drip tray in soft_machine.glb is at y ~ -1.52, z_max ~ +0.54 (in machine local coords)
+const DRIP_TRAY_WORLD_Y = NOZZLE_Y - 1.48 * MACHINE_SCALE;
+const DRIP_TRAY_CLEAR_Z = 0.54 * MACHINE_SCALE + 0.52;
+
+const machineAnchor = new THREE.Group();
+machineAnchor.position.set(0, NOZZLE_Y, 0);
+machineAnchor.scale.setScalar(MACHINE_SCALE);
+scene.add(machineAnchor);
+
+const counterAnchor = new THREE.Group();
+counterAnchor.position.set(0, NOZZLE_Y, 0);
+counterAnchor.scale.setScalar(MACHINE_SCALE);
+scene.add(counterAnchor);
+
+const coneRoot = new THREE.Group();
+coneRoot.position.set(0, NOZZLE_Y - STREAM_GAP, 0);
+coneRoot.scale.setScalar(CONE_SCALE);
+scene.add(coneRoot);
+
+const coneVisualHolder = new THREE.Group();
+coneRoot.add(coneVisualHolder);
+
+const swirlGroup = new THREE.Group();
+coneRoot.add(swirlGroup);
+
+const toppingAnchor = new THREE.Group();
+swirlGroup.add(toppingAnchor);
+
+// Collapsed flying tower group (for hilarious camera-lens splat)
+const collapseGroup = new THREE.Group();
+collapseGroup.visible = false;
+scene.add(collapseGroup);
+
+const assetState = {
+  glbsLoaded: 0,
+  glbsTotal: 4,
+  ready: false,
+  leverPivot: null,
+  leverBaseRotX: 0,
+  toppingPrototypes: {},
+  loadedFlags: { waffle_cone: false, soft_machine: false, cafe_counter: false, toppings: false }
+};
+
+// Procedural cream micro-normal map (gives chilled soft-serve realistic cold sheen & micro-grain)
+function createCreamNormalTexture() {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = (y * size + x) * 4;
+      const streak = Math.sin((x / size) * Math.PI * 16) * 14 + Math.sin((y / size) * Math.PI * 4) * 5;
+      const micro = (Math.random() - 0.5) * 12;
+      d[idx] = Math.max(0, Math.min(255, 128 + streak + micro));
+      d[idx + 1] = Math.max(0, Math.min(255, 128 + (Math.random() - 0.5) * 10));
+      d[idx + 2] = 255;
+      d[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 6);
+  return tex;
+}
+const creamNormalTex = createCreamNormalTexture();
+
+// Fallback procedural proxies (replaced seamlessly as soon as Blender GLBs finish loading)
+function buildFallbackProxies() {
+  // Waffle cone fallback (origin at rim y=0, extends to y=-1.35, radius 0.46)
+  const coneGeo = new THREE.ConeGeometry(CONE_RIM_R, 1.35, 32, 8, true);
+  coneGeo.rotateX(Math.PI);
+  coneGeo.translate(0, -0.675, 0);
+  const coneMat = new THREE.MeshStandardMaterial({ color: 0xd69648, roughness: 0.62, metalness: 0.04, side: THREE.DoubleSide });
+  const coneMesh = new THREE.Mesh(coneGeo, coneMat);
+  coneMesh.castShadow = true; coneMesh.receiveShadow = true;
+  const sleeveGeo = new THREE.CylinderGeometry(0.31, 0.14, 0.72, 24, 1, true);
+  sleeveGeo.translate(0, -0.92, 0);
+  const sleeveMesh = new THREE.Mesh(sleeveGeo, new THREE.MeshStandardMaterial({ color: 0xfff8ed, roughness: 0.75, side: THREE.DoubleSide }));
+  const proxyCone = new THREE.Group();
+  proxyCone.name = '__proxy_cone__';
+  proxyCone.add(coneMesh, sleeveMesh);
+  coneVisualHolder.add(proxyCone);
+
+  // Soft-serve machine fallback (nozzle tip at 0,0,0)
+  const proxyMachine = new THREE.Group();
+  proxyMachine.name = '__proxy_machine__';
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xd8dee4, roughness: 0.22, metalness: 0.88 });
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 0.22, 16), steelMat);
+  nozzle.position.set(0, 0.11, 0);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.68, 0.72), steelMat);
+  head.position.set(0, 0.56, -0.22);
+  head.castShadow = true;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.35, 1.15), steelMat);
+  body.position.set(0, 0.35, -1.02);
+  body.castShadow = true;
+  const leverPivot = new THREE.Group();
+  leverPivot.name = 'LeverPivot';
+  leverPivot.position.set(0, 0.68, 0.16);
+  const leverArm = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0x2b1810, roughness: 0.3, metalness: 0.2 }));
+  leverArm.position.set(0, 0.25, 0.12);
+  leverArm.rotation.x = 0.45;
+  leverPivot.add(leverArm);
+  proxyMachine.add(nozzle, head, body, leverPivot);
+  machineAnchor.add(proxyMachine);
+  assetState.leverPivot = leverPivot;
+  assetState.leverBaseRotX = 0;
+
+  // Cafe counter fallback
+  const proxyCounter = new THREE.Group();
+  proxyCounter.name = '__proxy_counter__';
+  const counterTop = new THREE.Mesh(
+    new THREE.BoxGeometry(7.5, 0.22, 3.2),
+    new THREE.MeshStandardMaterial({ color: 0xc99660, roughness: 0.48, metalness: 0.05 })
+  );
+  counterTop.position.set(0, 0.12, -1.65);
+  counterTop.receiveShadow = true;
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 6.5),
+    new THREE.MeshStandardMaterial({ color: 0xfef3e2, roughness: 0.85 })
+  );
+  backWall.position.set(0, 2.6, -3.2);
+  proxyCounter.add(counterTop, backWall);
+  counterAnchor.add(proxyCounter);
+
+  // Topping fallbacks
+  const mkTop = (geo, col) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.05 }));
+    m.castShadow = true;
+    return m;
+  };
+  assetState.toppingPrototypes.Topping_Strawberry = mkTop(new THREE.ConeGeometry(0.11, 0.22, 14), 0xdc2626);
+  assetState.toppingPrototypes.Topping_Wafer = mkTop(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 12), 0xd97706);
+  assetState.toppingPrototypes.Topping_ChocoStick = mkTop(new THREE.CylinderGeometry(0.025, 0.025, 0.66, 10), 0x451a03);
+  assetState.toppingPrototypes.Topping_Macaron = mkTop(new THREE.CylinderGeometry(0.15, 0.15, 0.11, 18), 0xf472b6);
+  assetState.toppingPrototypes.Topping_GoldLeaf = mkTop(new THREE.OctahedronGeometry(0.08, 0), 0xfacc15);
+}
+buildFallbackProxies();
+
+function enableShadows(root) {
+  root.traverse(function (obj) {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (let i = 0; i < mats.length; i++) {
+          if (mats[i].isMeshStandardMaterial) {
+            mats[i].envMapIntensity = 0.85;
+          }
+        }
+      }
+    }
+  });
+}
+
+function loadGLBAsset(key, url, onLoaded) {
+  const loader = new THREE.GLTFLoader();
+  const embedded = window.__EMBEDDED_GLBS__ && window.__EMBEDDED_GLBS__[key];
+  const handleSuccess = function (gltf) {
+    enableShadows(gltf.scene);
+    onLoaded(gltf.scene);
+    assetState.loadedFlags[key] = true;
+    assetState.glbsLoaded++;
+    if (assetState.glbsLoaded >= assetState.glbsTotal) assetState.ready = true;
+  };
+  const handleError = function (err) {
+    // Keep proxy silently if GLB not yet generated; still mark checkable
+    console.warn('[SWIRL] Asset fallback active for ' + key + ':', err && err.message ? err.message : err);
+  };
+  if (embedded) {
+    loader.parseBase64(embedded, handleSuccess, handleError);
+  } else {
+    loader.load(url, handleSuccess, undefined, handleError);
+  }
+}
+
+function loadAllBlenderAssets() {
+  loadGLBAsset('waffle_cone', './assets/waffle_cone.glb', function (obj) {
+    while (coneVisualHolder.children.length > 0) coneVisualHolder.remove(coneVisualHolder.children[0]);
+    coneVisualHolder.add(obj);
+  });
+
+  loadGLBAsset('soft_machine', './assets/soft_machine.glb', function (obj) {
+    while (machineAnchor.children.length > 0) machineAnchor.remove(machineAnchor.children[0]);
+    machineAnchor.add(obj);
+    const lp = obj.getObjectByName('LeverPivot');
+    if (lp) {
+      assetState.leverPivot = lp;
+      assetState.leverBaseRotX = lp.rotation.x;
+    }
+  });
+
+  loadGLBAsset('cafe_counter', './assets/cafe_counter.glb', function (obj) {
+    while (counterAnchor.children.length > 0) counterAnchor.remove(counterAnchor.children[0]);
+    counterAnchor.add(obj);
+  });
+
+  loadGLBAsset('toppings', './assets/toppings.glb', function (obj) {
+    const names = ['Topping_Strawberry', 'Topping_Wafer', 'Topping_ChocoStick', 'Topping_Macaron', 'Topping_GoldLeaf'];
+    for (let i = 0; i < names.length; i++) {
+      const found = obj.getObjectByName(names[i]);
+      if (found) {
+        const wrapper = new THREE.Group();
+        const clone = found.clone(true);
+        clone.position.set(0, 0, 0);
+        wrapper.add(clone);
+        assetState.toppingPrototypes[names[i]] = wrapper;
+      }
+    }
+  });
+}
+loadAllBlenderAssets();
+
+/* =========================================================================
+   5. REAL-TIME 8-POINT STAR-NOZZLE SOFT-SERVE EXTRUSION ENGINE
+   ========================================================================= */
+const STAR_SIDES = 32; // 4 verts per flute x 8 crisp flutes
+const RING_VERTS = STAR_SIDES + 1;
+const MAX_RINGS = 2200;
+const MAX_VERTS = MAX_RINGS * RING_VERTS;
+const MAX_INDICES = (MAX_RINGS - 1) * STAR_SIDES * 6;
+
+const swirlPosArr = new Float32Array(MAX_VERTS * 3);
+const swirlBasePosArr = new Float32Array(MAX_VERTS * 3);
+const swirlNormArr = new Float32Array(MAX_VERTS * 3);
+const swirlColorArr = new Float32Array(MAX_VERTS * 3);
+const swirlUvArr = new Float32Array(MAX_VERTS * 2);
+const swirlIdxArr = new Uint32Array(MAX_INDICES);
+
+// Precompute static outward-facing (CCW) triangle index buffer once
+(function initIndices() {
+  let ptr = 0;
+  for (let r = 0; r < MAX_RINGS - 1; r++) {
+    const row0 = r * RING_VERTS;
+    const row1 = (r + 1) * RING_VERTS;
+    for (let s = 0; s < STAR_SIDES; s++) {
+      const a = row0 + s;
+      const b = row0 + s + 1;
+      const c = row1 + s;
+      const d = row1 + s + 1;
+      swirlIdxArr[ptr++] = a; swirlIdxArr[ptr++] = b; swirlIdxArr[ptr++] = c;
+      swirlIdxArr[ptr++] = b; swirlIdxArr[ptr++] = d; swirlIdxArr[ptr++] = c;
+    }
+  }
+})();
+
+const swirlGeo = new THREE.BufferGeometry();
+const posAttr = new THREE.BufferAttribute(swirlPosArr, 3);
+posAttr.setUsage(THREE.DynamicDrawUsage);
+const normAttr = new THREE.BufferAttribute(swirlNormArr, 3);
+normAttr.setUsage(THREE.DynamicDrawUsage);
+const colAttr = new THREE.BufferAttribute(swirlColorArr, 3);
+colAttr.setUsage(THREE.DynamicDrawUsage);
+const uvAttr = new THREE.BufferAttribute(swirlUvArr, 2);
+uvAttr.setUsage(THREE.DynamicDrawUsage);
+
+swirlGeo.setAttribute('position', posAttr);
+swirlGeo.setAttribute('normal', normAttr);
+swirlGeo.setAttribute('color', colAttr);
+swirlGeo.setAttribute('uv', uvAttr);
+swirlGeo.setIndex(new THREE.BufferAttribute(swirlIdxArr, 1));
+swirlGeo.setDrawRange(0, 0);
+
+const swirlMat = new THREE.MeshPhysicalMaterial({
+  vertexColors: true,
+  roughness: 0.28,
+  metalness: 0.0,
+  clearcoat: 0.45,
+  clearcoatRoughness: 0.22,
+  normalMap: creamNormalTex,
+  normalScale: new THREE.Vector2(0.18, 0.18),
+  envMapIntensity: 0.72
+});
+
+const swirlMesh = new THREE.Mesh(swirlGeo, swirlMat);
+swirlMesh.castShadow = true;
+swirlMesh.receiveShadow = true;
+swirlMesh.frustumCulled = false;
+swirlGroup.add(swirlMesh);
+
+// Live 8-point star pouring stream connecting nozzle (0, NOZZLE_Y, 0) to live coil tip
+const STREAM_SEGS = 12;
+const streamGeo = new THREE.BufferGeometry();
+const streamPos = new Float32Array((STREAM_SEGS + 1) * RING_VERTS * 3);
+const streamNorm = new Float32Array((STREAM_SEGS + 1) * RING_VERTS * 3);
+const streamCol = new Float32Array((STREAM_SEGS + 1) * RING_VERTS * 3);
+const streamUv = new Float32Array((STREAM_SEGS + 1) * RING_VERTS * 2);
+const streamIdx = [];
+for (let r = 0; r < STREAM_SEGS; r++) {
+  const row0 = r * RING_VERTS;
+  const row1 = (r + 1) * RING_VERTS;
+  for (let s = 0; s < STAR_SIDES; s++) {
+    streamIdx.push(row0 + s, row0 + s + 1, row1 + s, row0 + s + 1, row1 + s + 1, row1 + s);
+  }
+}
+streamGeo.setAttribute('position', new THREE.BufferAttribute(streamPos, 3));
+streamGeo.setAttribute('normal', new THREE.BufferAttribute(streamNorm, 3));
+streamGeo.setAttribute('color', new THREE.BufferAttribute(streamCol, 3));
+streamGeo.setAttribute('uv', new THREE.BufferAttribute(streamUv, 2));
+streamGeo.setIndex(streamIdx);
+const streamMesh = new THREE.Mesh(streamGeo, swirlMat);
+streamMesh.castShadow = true;
+streamMesh.visible = false;
+streamMesh.frustumCulled = false;
+scene.add(streamMesh);
+
+// Sleek non-intrusive visual swirl guide ring + orbiting golden target dot + center axis tick
+const guideGroup = new THREE.Group();
+coneRoot.add(guideGroup);
+
+const guideRingGeo = new THREE.RingGeometry(0.94, 1.04, 48);
+guideRingGeo.rotateX(-Math.PI / 2);
+const guideRingMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
+const guideRingMesh = new THREE.Mesh(guideRingGeo, guideRingMat);
+guideGroup.add(guideRingMesh);
+
+const guideCenterDot = new THREE.Mesh(
+  new THREE.RingGeometry(0.015, 0.042, 24).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false })
+);
+guideGroup.add(guideCenterDot);
+
+const guideBead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.048, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0xfef08a })
+);
+guideGroup.add(guideBead);
+
+// Reusable temp vectors for zero-GC extrusion
+const _tmpT = new THREE.Vector3();
+const _tmpN = new THREE.Vector3();
+const _tmpB = new THREE.Vector3();
+const _prevN = new THREE.Vector3(1, 0, 0);
+const _prevT = new THREE.Vector3(0, 1, 0);
+const _vA = new THREE.Vector3();
+const _vB = new THREE.Vector3();
+
+function starRadiusFactor(theta, twist) {
+  const c = 0.5 + 0.5 * Math.cos(8.0 * (theta + twist));
+  return 0.79 + 0.24 * Math.pow(c, 1.32);
+}
+
+function srgbToLin(c) {
+  return Math.pow(Math.max(0, Math.min(1, c)), 2.2);
+}
+
+function sampleFlavorRGB(flavor, theta, twist, tierFloat, fluteAO, outArr, idx3) {
+  let r = 1, g = 1, b = 1;
+  if (flavor.mode === 'single') {
+    const shade = 0.88 + 0.12 * fluteAO;
+    r = flavor.c1[0] * shade + flavor.c2[0] * (1 - shade) * 0.28;
+    g = flavor.c1[1] * shade + flavor.c2[1] * (1 - shade) * 0.28;
+    b = flavor.c1[2] * shade + flavor.c2[2] * (1 - shade) * 0.28;
+  } else if (flavor.mode === 'twotone') {
+    // Authentic Nissei twin-chamber 2-tone split: both flavors run side-by-side along EVERY coil from cone rim to peak!
+    const w = 0.5 + 0.5 * Math.tanh(Math.sin(theta + 0.18 + Math.sin(tierFloat * 1.4) * 0.22) * 5.4);
+    r = flavor.c1[0] * w + flavor.c2[0] * (1 - w);
+    g = flavor.c1[1] * w + flavor.c2[1] * (1 - w);
+    b = flavor.c1[2] * w + flavor.c2[2] * (1 - w);
+  } else if (flavor.mode === 'marble') {
+    const m = 0.5 + 0.5 * Math.sin(2.0 * theta + twist * 2.1 + tierFloat * 2.2);
+    const w = Math.pow(m, 1.35);
+    r = flavor.c1[0] * w + flavor.c2[0] * (1 - w);
+    g = flavor.c1[1] * w + flavor.c2[1] * (1 - w);
+    b = flavor.c1[2] * w + flavor.c2[2] * (1 - w);
+  } else {
+    // Vibrant gelato rainbow gradient
+    const hue = (tierFloat * 0.15 + (theta / (Math.PI * 2)) * 0.30 + twist * 0.04) % 1.0;
+    const h = (hue < 0 ? hue + 1 : hue) * 6.0;
+    const f = h - Math.floor(h);
+    const p = 0.34, q = 0.96 - 0.62 * f, t = 0.34 + 0.62 * f;
+    const hi = Math.floor(h) % 6;
+    if (hi === 0) { r = 0.96; g = t; b = p; }
+    else if (hi === 1) { r = q; g = 0.96; b = p; }
+    else if (hi === 2) { r = p; g = 0.96; b = t; }
+    else if (hi === 3) { r = p; g = q; b = 0.96; }
+    else if (hi === 4) { r = t; g = p; b = 0.96; }
+    else { r = 0.96; g = p; b = q; }
+  }
+  // Subtle ambient occlusion inside the 8 star flute creases, converted to linear RGB for Three.js sRGBEncoding
+  const ao = 0.80 + 0.20 * fluteAO;
+  outArr[idx3] = srgbToLin(r * ao);
+  outArr[idx3 + 1] = srgbToLin(g * ao);
+  outArr[idx3 + 2] = srgbToLin(b * ao);
+}
+
+/* =========================================================================
+   6. GAME STATE, PHYSICS & 2D FX / CAMERA SPLAT ENGINE
+   ========================================================================= */
+const STORAGE_KEY = 'swirl_master_3d_day20_v1';
+let records = { bestOrderLv: 1, bestOrderMm: 99.9, bestTowerTiers: 0, bestTowerCm: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) Object.assign(records, saved);
+} catch (e) {}
+
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+  updateTitleRecords();
+}
+
+const state = {
+  screen: 'title', // 'title' | 'play'
+  mode: 'order',   // 'order' | 'tower' | 'tutorial'
+  level: 1,
+  orderCfg: getOrderConfig(1),
+  flavor: FLAVORS.vanilla,
+  phase: 'ready',  // 'ready' | 'pouring' | 'finishing' | 'collapsing' | 'splatted' | 'done'
+
+  // Pointer & helical swirl control (effortless, kink-free for circles, left-right, or gentle steering)
+  pointerDown: false,
+  pointerId: null,
+  anchorX: 0,
+  anchorY: 0,
+  dragRawX: 0,
+  dragRawZ: 0,
+  dragPrevX: 0,
+  dragPrevZ: 0,
+  dragMeanX: 0,
+  dragMeanZ: 0,
+  moveEnergy: 0,
+  stackCenterX: 0,
+  stackCenterZ: 0,
+  swirlPhase: 0,
+  drawTargetX: 0.34,
+  drawTargetZ: 0.0,
+  drawX: 0.34,
+  drawZ: 0.0,
+  coneWorldX: -0.34,
+  coneWorldY: NOZZLE_Y - STREAM_GAP,
+  coneWorldZ: 0.0,
+  leverPull: 0.0,
+
+  // Swirl spine & metrics
+  spine: [],
+  ringCount: 0,
+  arcLength: 0,
+  tierFloat: 0,
+  completedTiers: 0,
+  currentHeight: 0,
+  guideAngle: 0,
+  lastSwirlAngle: null,
+  angleAccum: 0,
+  stillTimer: 0,
+  comSumX: 0,
+  comSumZ: 0,
+  comSumW: 0,
+  offsetSumMm: 0,
+  offsetSamples: 0,
+  liveOffsetMm: 0,
+  avgOffsetMm: 0,
+  peakQuality: 'PERFECT',
+
+  // Wobble & stability physics
+  instability: 0,
+  wobbleX: 0,
+  wobbleZ: 0,
+  wobbleVx: 0,
+  wobbleVz: 0,
+
+  // Collapse animation
+  collapseTimer: 0,
+  collapseVel: new THREE.Vector3(),
+  collapseSpin: new THREE.Vector3(),
+  flyingChunks: [],
+  activeToppings: [],
+
+  // Screen shake & FX
+  shakeMag: 0,
+  splatDrips: [],
+  splatBlobs: [],
+  fxParticles: [],
+  splatAlpha: 0,
+  calloutTimer: 0,
+  tutStep: 1,
+  demoActive: false,
+  time: 0
+};
+
+// DOM References
+const elTitle = document.getElementById('title-screen');
+const elUI = document.getElementById('ui');
+const elOrderTicket = document.getElementById('order-ticket');
+const elOtSub = document.getElementById('ot-sub');
+const elOtMain = document.getElementById('ot-main');
+const elTierLbl = document.getElementById('tier-lbl');
+const elTierVal = document.getElementById('tier-val');
+const elProgLbl = document.getElementById('prog-lbl');
+const elHeightVal = document.getElementById('height-val');
+const elTierFill = document.getElementById('tier-fill');
+const elWobblePct = document.getElementById('wobble-pct');
+const elWobbleTrack = document.getElementById('wobble-track');
+const elWobbleFill = document.getElementById('wobble-fill');
+const elOffsetVal = document.getElementById('offset-val');
+const elOffsetTag = document.getElementById('offset-tag');
+const elTutCoach = document.getElementById('tut-coach');
+const elTcStep = document.getElementById('tc-step');
+const elTcBody = document.getElementById('tc-body');
+const elPrompt = document.getElementById('action-prompt');
+const elPromptMain = document.getElementById('prompt-main');
+const elPromptSub = document.getElementById('prompt-sub');
+const elCallout = document.getElementById('callout');
+const elCallMain = document.getElementById('call-main');
+const elCallSub = document.getElementById('call-sub');
+const elSplatStamp = document.getElementById('splat-stamp');
+const elStampTop = document.getElementById('stamp-top');
+const elStampSub = document.getElementById('stamp-sub');
+const elModal = document.getElementById('result-modal');
+const elResTag = document.getElementById('res-tag');
+const elResTitle = document.getElementById('res-title');
+const elResDesc = document.getElementById('res-desc');
+const elResM1 = document.getElementById('res-m1');
+const elResM2 = document.getElementById('res-m2');
+const elResM3 = document.getElementById('res-m3');
+const elResM4 = document.getElementById('res-m4');
+const elBtnNext = document.getElementById('btn-next');
+
+function updateTitleRecords() {
+  const mmText = records.bestOrderMm < 90 ? records.bestOrderMm.toFixed(2) + 'mm' : '--';
+  document.getElementById('rec-order').textContent = 'BEST: LV.' + records.bestOrderLv + ' / 精度 ' + mmText;
+  document.getElementById('rec-tower').textContent = 'BEST: ' + records.bestTowerTiers.toFixed(1) + '段 (' + records.bestTowerCm.toFixed(1) + ' cm)';
+}
+updateTitleRecords();
+
+function showCallout(main, sub, style, duration) {
+  elCallMain.textContent = main;
+  elCallSub.textContent = sub || '';
+  elCallMain.className = 'call-main' + (style ? ' ' + style : '');
+  elCallout.classList.add('show');
+  state.calloutTimer = duration || 1.35;
+}
+
+function getIdealRingRadius(tierFloat) {
+  if (state.mode === 'tower') {
+    const u = Math.min(1, tierFloat / 13.5);
+    return 0.345 - 0.185 * Math.pow(u, 0.85);
+  }
+  const target = state.orderCfg.targetTiers;
+  const u = Math.min(1.0, tierFloat / Math.max(1, target));
+  return 0.345 - 0.275 * Math.pow(u, 0.90);
+}
+
+function getTubeRadius(tierFloat) {
+  if (state.mode === 'tower') {
+    const u = Math.min(1, tierFloat / 14.5);
+    return 0.174 - 0.050 * u;
+  }
+  const target = state.orderCfg.targetTiers;
+  const u = Math.min(1.0, tierFloat / Math.max(1, target));
+  return 0.174 - 0.048 * u;
+}
+
+const _UP_Y = new THREE.Vector3(0, 1, 0);
+
+function appendSpineRing(x, y, z, radius, twist, tierFloat, useParallelTransport) {
+  if (state.ringCount >= MAX_RINGS) return false;
+  const rIdx = state.ringCount;
+  const pt = { x, y, z, radius, twist, tierFloat };
+  state.spine.push(pt);
+
+  // Compute rock-solid right-handed frame (T, N, B):
+  // On helical coils, lock B to projected +Y and N radially outward (ZERO Frenet flips, crisp 2-tone bands!).
+  // On vertical peak tips (|T.y| > 0.92), smoothly parallel-transport previous N so the peak never pinches.
+  if (rIdx === 0) {
+    _tmpT.set(0, 0.25, 1).normalize();
+    _tmpB.copy(_UP_Y).addScaledVector(_tmpT, -_UP_Y.dot(_tmpT)).normalize();
+    _tmpN.crossVectors(_tmpB, _tmpT).normalize();
+    _prevT.copy(_tmpT);
+    _prevN.copy(_tmpN);
+  } else {
+    const prev = state.spine[rIdx - 1];
+    _tmpT.set(x - prev.x, y - prev.y, z - prev.z);
+    const len = _tmpT.length();
+    if (len > 1e-5) {
+      _tmpT.divideScalar(len);
+    } else {
+      _tmpT.copy(_prevT);
+    }
+
+    const nearVertical = Math.abs(_tmpT.y) > 0.90 || !!useParallelTransport;
+    if (!nearVertical) {
+      // Stable Y-up frame: B points upward, N = B x T points radially outward -> T x N = B (right-handed!)
+      _tmpB.copy(_UP_Y).addScaledVector(_tmpT, -_UP_Y.dot(_tmpT)).normalize();
+      _tmpN.crossVectors(_tmpB, _tmpT).normalize();
+    } else {
+      // Smooth parallel transport for vertical peak lift
+      const dot = _prevN.dot(_tmpT);
+      _tmpN.copy(_prevN).addScaledVector(_tmpT, -dot);
+      if (_tmpN.lengthSq() < 1e-5) {
+        _tmpN.set(1, 0, 0);
+        if (Math.abs(_tmpT.x) > 0.9) _tmpN.set(0, 0, 1);
+        _tmpN.addScaledVector(_tmpT, -_tmpN.dot(_tmpT));
+      }
+      _tmpN.normalize();
+      _tmpB.crossVectors(_tmpT, _tmpN).normalize();
+    }
+    _prevT.copy(_tmpT);
+    _prevN.copy(_tmpN);
+  }
+
+  const baseVert = rIdx * RING_VERTS;
+  const vCoord = state.arcLength * 1.45;
+  for (let s = 0; s <= STAR_SIDES; s++) {
+    const u = s / STAR_SIDES;
+    const theta = u * Math.PI * 2;
+    const fluteF = starRadiusFactor(theta, twist);
+    const rr = radius * fluteF;
+    const cosT = Math.cos(theta);
+    const sinT = Math.sin(theta);
+
+    const nx = _tmpN.x * cosT + _tmpB.x * sinT;
+    const ny = _tmpN.y * cosT + _tmpB.y * sinT;
+    const nz = _tmpN.z * cosT + _tmpB.z * sinT;
+
+    const vx = x + nx * rr;
+    const vy = y + ny * rr;
+    const vz = z + nz * rr;
+
+    const vi3 = (baseVert + s) * 3;
+    swirlBasePosArr[vi3] = vx;
+    swirlBasePosArr[vi3 + 1] = vy;
+    swirlBasePosArr[vi3 + 2] = vz;
+    swirlPosArr[vi3] = vx;
+    swirlPosArr[vi3 + 1] = vy;
+    swirlPosArr[vi3 + 2] = vz;
+
+    // Flute normal perturbation for crisp 8-point star highlights
+    const dFlute = -0.32 * Math.sin(8.0 * (theta + twist));
+    const tx = -_tmpN.x * sinT + _tmpB.x * cosT;
+    const ty = -_tmpN.y * sinT + _tmpB.y * cosT;
+    const tz = -_tmpN.z * sinT + _tmpB.z * cosT;
+    const fnx = nx + tx * dFlute;
+    const fny = ny + ty * dFlute;
+    const fnz = nz + tz * dFlute;
+    const fnLen = Math.hypot(fnx, fny, fnz) || 1;
+    swirlNormArr[vi3] = fnx / fnLen;
+    swirlNormArr[vi3 + 1] = fny / fnLen;
+    swirlNormArr[vi3 + 2] = fnz / fnLen;
+
+    const fluteAO = 0.5 + 0.5 * Math.cos(8.0 * (theta + twist));
+    sampleFlavorRGB(state.flavor, theta, twist, tierFloat, fluteAO, swirlColorArr, vi3);
+
+    const vi2 = (baseVert + s) * 2;
+    swirlUvArr[vi2] = u;
+    swirlUvArr[vi2 + 1] = vCoord;
+  }
+
+  state.ringCount++;
+  if (state.ringCount >= 2) {
+    swirlGeo.setDrawRange(0, (state.ringCount - 1) * STAR_SIDES * 6);
+  }
+  posAttr.needsUpdate = true;
+  normAttr.needsUpdate = true;
+  colAttr.needsUpdate = true;
+  uvAttr.needsUpdate = true;
+  return true;
+}
+
+// Seat the bottom base foundation cleanly INSIDE the waffle cone rim (y = -0.10 -> +0.06) so there is ZERO gap!
+function seedSeatedConeBase() {
+  if (state.ringCount > 0) return;
+  const baseSteps = 22;
+  const startR = 0.21;
+  const rimR = getIdealRingRadius(0);
+  const startTube = 0.148;
+  const fullTube = getTubeRadius(0);
+  for (let i = 0; i <= baseSteps; i++) {
+    const t = i / baseSteps;
+    const ang = -Math.PI * 0.95 * (1 - t); // spirals ~170 deg smoothly up to swirlPhase=0
+    const rr = startR + (rimR - startR) * Math.pow(t, 0.75);
+    const yy = -0.11 + 0.17 * t;
+    const tr = startTube + (fullTube - startTube) * t;
+    const px = Math.cos(ang) * rr;
+    const pz = Math.sin(ang) * rr;
+    if (i > 0) {
+      const prev = state.spine[state.spine.length - 1];
+      state.arcLength += Math.hypot(px - prev.x, yy - prev.y, pz - prev.z);
+    }
+    appendSpineRing(px, yy, pz, tr, state.arcLength * 0.55, 0, false);
+  }
+  state.currentHeight = 0.06;
+  state.drawX = rimR;
+  state.drawZ = 0;
+}
+
+function buildPeakTip() {
+  if (state.spine.length < 2) return;
+  const last = state.spine[state.spine.length - 1];
+  const steps = 18;
+  const peakH = 0.29 + Math.min(0.10, last.radius * 0.55);
+  const startR = last.radius;
+  const cx = state.stackCenterX;
+  const cz = state.stackCenterZ;
+  const curlX = cx + 0.032;
+  const curlZ = cz + 0.042;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const ease = 1 - Math.pow(1 - t, 1.75);
+    const px = last.x + (cx - last.x) * ease * 0.92 + (curlX - cx) * Math.pow(t, 2.3);
+    const py = last.y + peakH * t;
+    const pz = last.z + (cz - last.z) * ease * 0.92 + (curlZ - cz) * Math.sin(t * Math.PI * 0.85);
+    const pr = Math.max(0.004, startR * Math.pow(1 - t, 1.38));
+    state.arcLength += peakH / steps;
+    appendSpineRing(px, py, pz, pr, last.twist + t * 0.75, state.tierFloat + t * 0.25, true);
+  }
+  state.currentHeight = Math.max(state.currentHeight, last.y + peakH);
+}
+
+function updateElasticWobbleMesh() {
+  const nVerts = state.ringCount * RING_VERTS;
+  if (nVerts === 0) return;
+  const wx = state.wobbleX;
+  const wz = state.wobbleZ;
+  const invH = 1.0 / Math.max(0.65, state.currentHeight);
+  const wSq = wx * wx + wz * wz;
+
+  for (let i = 0; i < nVerts; i++) {
+    const i3 = i * 3;
+    const bx = swirlBasePosArr[i3];
+    const by = swirlBasePosArr[i3 + 1];
+    const bz = swirlBasePosArr[i3 + 2];
+    const h = by > 0 ? by : 0;
+    const bend = h * (h * invH) * 0.72;
+    swirlPosArr[i3] = bx + wx * bend;
+    swirlPosArr[i3 + 1] = by - 0.14 * wSq * bend;
+    swirlPosArr[i3 + 2] = bz + wz * bend;
+  }
+  posAttr.needsUpdate = true;
+}
+
+function updatePourStreamMesh(dt) {
+  const show = state.phase === 'pouring' && state.ringCount > 0;
+  streamMesh.visible = show;
+  if (!show) return;
+
+  const topPt = state.spine[state.spine.length - 1];
+  const invH = 1.0 / Math.max(0.65, state.currentHeight);
+  const topBend = Math.max(0, topPt.y) * (Math.max(0, topPt.y) * invH) * 0.72;
+  const wSq = state.wobbleX * state.wobbleX + state.wobbleZ * state.wobbleZ;
+  const tipWorldX = coneRoot.position.x + (topPt.x + state.wobbleX * topBend) * CONE_SCALE;
+  const tipWorldY = coneRoot.position.y + (topPt.y - 0.14 * wSq * topBend) * CONE_SCALE;
+  const tipWorldZ = coneRoot.position.z + (topPt.z + state.wobbleZ * topBend) * CONE_SCALE;
+
+  const posA = streamGeo.attributes.position.array;
+  const normA = streamGeo.attributes.normal.array;
+  const colA = streamGeo.attributes.color.array;
+  const uvA = streamGeo.attributes.uv.array;
+  const flowScroll = state.time * 4.5;
+
+  for (let r = 0; r <= STREAM_SEGS; r++) {
+    const t = r / STREAM_SEGS;
+    // Smooth S-blend from fixed star nozzle (0, NOZZLE_Y, 0) down into live coil tip
+    const ease = t * t * (3 - 2 * t);
+    const cx = tipWorldX * ease;
+    const cy = NOZZLE_Y + (tipWorldY - NOZZLE_Y) * t;
+    const cz = tipWorldZ * ease;
+    const rad = 0.095 + (topPt.radius * CONE_SCALE * 0.88 - 0.095) * t;
+    const tw = -flowScroll * 0.25 + t * 0.4;
+    const baseV = r * RING_VERTS;
+
+    for (let s = 0; s <= STAR_SIDES; s++) {
+      const u = s / STAR_SIDES;
+      const theta = u * Math.PI * 2;
+      const rr = rad * starRadiusFactor(theta, tw);
+      const nx = Math.cos(theta);
+      const nz = Math.sin(theta);
+      const i3 = (baseV + s) * 3;
+      posA[i3] = cx + nx * rr;
+      posA[i3 + 1] = cy;
+      posA[i3 + 2] = cz + nz * rr;
+      normA[i3] = nx;
+      normA[i3 + 1] = 0;
+      normA[i3 + 2] = nz;
+      const fluteAO = 0.5 + 0.5 * Math.cos(8.0 * (theta + tw));
+      sampleFlavorRGB(state.flavor, theta, tw, state.tierFloat, fluteAO, colA, i3);
+      const i2 = (baseV + s) * 2;
+      uvA[i2] = u;
+      uvA[i2 + 1] = t * 2.2 - flowScroll;
+    }
+  }
+  streamGeo.attributes.position.needsUpdate = true;
+  streamGeo.attributes.normal.needsUpdate = true;
+  streamGeo.attributes.color.needsUpdate = true;
+  streamGeo.attributes.uv.needsUpdate = true;
+}
+
+/* =========================================================================
+   7. TOPPINGS & SPRINKLES DROPPER
+   ========================================================================= */
+function clearToppingsAndChunks() {
+  while (toppingAnchor.children.length > 0) toppingAnchor.remove(toppingAnchor.children[0]);
+  state.activeToppings.length = 0;
+  for (let i = 0; i < state.flyingChunks.length; i++) scene.remove(state.flyingChunks[i].mesh);
+  state.flyingChunks.length = 0;
+}
+
+function spawnFinishToppings() {
+  clearToppingsAndChunks();
+  const list = state.flavor.toppings || ['Topping_Wafer'];
+  const topY = state.currentHeight;
+
+  list.forEach((name, idx) => {
+    const proto = assetState.toppingPrototypes[name];
+    if (!proto) return;
+    const obj = proto.clone(true);
+    enableShadows(obj);
+
+    // Sample actual coil radius near upper-mid tiers so toppings nestle snugly into the cream
+    const frac = name === 'Topping_GoldLeaf' ? 0.80 : (name === 'Topping_Wafer' || name === 'Topping_ChocoStick' ? 0.58 : 0.44);
+    const sp = state.spine[Math.min(state.spine.length - 1, Math.floor(state.spine.length * frac))];
+    const ringR = sp ? (Math.hypot(sp.x, sp.z) + sp.radius * 0.55) : 0.24;
+    const baseY = sp ? sp.y : topY * frac;
+
+    let tx = 0, ty = baseY, tz = 0, rx = 0, ry = 0, rz = 0, sc = 0.85;
+
+    if (name === 'Topping_Wafer') {
+      tx = ringR * 0.55;
+      tz = ringR * 0.12;
+      ty = Math.max(0.28, baseY - 0.04);
+      rz = -0.44;
+      rx = 0.14;
+      sc = 0.88;
+    } else if (name === 'Topping_ChocoStick') {
+      tx = -ringR * 0.55;
+      tz = ringR * 0.14;
+      ty = Math.max(0.28, baseY - 0.04);
+      rz = 0.46;
+      rx = 0.16;
+      sc = 0.86;
+    } else if (name === 'Topping_Strawberry') {
+      tx = ringR * 0.52;
+      tz = ringR * 0.72;
+      ty = Math.max(0.24, baseY - 0.06);
+      rx = 0.34; rz = -0.22;
+      sc = 0.88;
+    } else if (name === 'Topping_Macaron') {
+      tx = -ringR * 0.58;
+      tz = ringR * 0.62;
+      ty = Math.max(0.26, baseY - 0.05);
+      rx = 0.52; ry = 0.45; rz = 0.32;
+      sc = 0.82;
+    } else if (name === 'Topping_GoldLeaf') {
+      tx = 0.04; tz = ringR * 0.68;
+      ty = Math.max(0.4, baseY);
+      rx = 0.2; ry = 0.15;
+      sc = 0.92;
+    }
+
+    obj.scale.setScalar(sc);
+    obj.rotation.set(rx, ry, rz);
+    obj.position.set(tx, ty + 1.35, tz);
+    toppingAnchor.add(obj);
+
+    state.activeToppings.push({
+      mesh: obj,
+      targetY: ty,
+      y: ty + 1.35,
+      vy: 0,
+      delay: idx * 0.08,
+      landed: false
+    });
+    sound.playToppingPop(0.16 + idx * 0.08);
+  });
+
+  // Colorful sugar sprinkles for Berry/Mango/Rainbow flavors
+  if (state.flavor.sprinkles) {
+    const spColors = [0xf472b6, 0xfde047, 0x38bdf8, 0x4ade80, 0xffffff, 0xfb923c];
+    const spGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.055, 6);
+    for (let i = 0; i < 36; i++) {
+      const m = new THREE.Mesh(spGeo, new THREE.MeshStandardMaterial({ color: spColors[i % spColors.length], roughness: 0.28 }));
+      const frac = 0.22 + Math.random() * 0.65;
+      const rIdx = Math.min(state.spine.length - 1, Math.floor(frac * state.spine.length));
+      const sp = state.spine[rIdx];
+      if (!sp) continue;
+      const a = Math.random() * Math.PI * 2;
+      const rr = sp.radius * 0.94;
+      const tx = sp.x + Math.cos(a) * rr;
+      const ty = sp.y + (Math.random() - 0.5) * 0.06;
+      const tz = sp.z + Math.sin(a) * rr;
+      m.position.set(tx, ty + 1.2 + Math.random() * 0.4, tz);
+      m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      toppingAnchor.add(m);
+      state.activeToppings.push({
+        mesh: m,
+        targetY: ty,
+        y: m.position.y,
+        vy: 0,
+        delay: 0.05 + Math.random() * 0.22,
+        landed: false
+      });
+    }
+  }
+}
+
+/* =========================================================================
+   8. CAMERA-LENS CREAM SPLATTER & 2D FX OVERLAY
+   ========================================================================= */
+function spawnSparkles(count, colorHex) {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 120 + Math.random() * 340;
+    state.fxParticles.push({
+      x: w * 0.5 + (Math.random() - 0.5) * w * 0.24,
+      y: h * 0.44 + (Math.random() - 0.5) * h * 0.20,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 90,
+      size: 5 + Math.random() * 9,
+      life: 0.65 + Math.random() * 0.55,
+      maxLife: 1.15,
+      color: colorHex || ['#fde047', '#ffffff', '#f472b6', '#38bdf8'][i % 4],
+      rot: Math.random() * Math.PI,
+      vrot: (Math.random() - 0.5) * 8
+    });
+  }
+}
+
+function makeOrganicLobes(nLobes, baseR, minF, maxF) {
+  const lobes = [];
+  for (let i = 0; i < nLobes; i++) {
+    const a = (i / nLobes) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+    const spike = (i % 3 === 0) ? (maxF + Math.random() * 0.32) : (minF + Math.random() * (maxF - minF));
+    lobes.push({ a, rad: baseR * spike });
+  }
+  return lobes;
+}
+
+function triggerLensSplatFX(customStampText) {
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  const palette = state.flavor.splatHex || ['#fffbeb', '#fde68a'];
+  state.splatBlobs.length = 0;
+  state.splatDrips.length = 0;
+  state.splatAlpha = 1.0;
+  state.shakeMag = 24;
+
+  const cx = w * 0.5;
+  const cy = h * 0.47;
+  const baseR = Math.min(w, h) * 0.27;
+
+  // 3 layered irregular organic whipped-cream splash cores (creates creamy swirled depth!)
+  for (let k = 0; k < 3; k++) {
+    const scaleK = k === 0 ? 1.0 : (k === 1 ? 0.72 : 0.46);
+    state.splatBlobs.push({
+      x: cx + (k > 0 ? (Math.random() - 0.5) * baseR * 0.42 : 0),
+      y: cy + (k > 0 ? (Math.random() - 0.5) * baseR * 0.34 : 0),
+      lobes: makeOrganicLobes(18, baseR * scaleK, 0.55, 1.18),
+      color: palette[k % palette.length],
+      scale: 0.14
+    });
+  }
+
+  // Organic irregular splash droplets & radial cream streaks (NO boring flat circles!)
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+    const dist = baseR * (0.82 + Math.random() * 1.12);
+    const sx = cx + Math.cos(a) * dist;
+    const sy = cy + Math.sin(a) * dist;
+    const sr = (11 + Math.random() * 24) * (Math.min(w, h) / 420);
+    state.splatBlobs.push({
+      x: sx, y: sy,
+      lobes: makeOrganicLobes(9, sr, 0.58, 1.25),
+      angle: a,
+      stretch: 1.1 + Math.random() * 0.55,
+      color: palette[i % palette.length],
+      scale: 0.1
+    });
+  }
+
+  // Thick realistic gravity cream drips oozing down the camera lens
+  for (let i = 0; i < 18; i++) {
+    const x = cx + (Math.random() - 0.5) * baseR * 2.55;
+    const y = cy + (Math.random() - 0.25) * baseR * 0.85;
+    state.splatDrips.push({
+      x, y,
+      len: 26 + Math.random() * 28,
+      maxLen: h * (0.20 + Math.random() * 0.34),
+      width: (11 + Math.random() * 14) * (Math.min(w, h) / 420),
+      speed: 145 + Math.random() * 155,
+      color: palette[i % palette.length]
+    });
+  }
+
+  // Stamp text
+  const tiersStr = Math.max(0.5, state.tierFloat).toFixed(1) + '段';
+  elStampTop.textContent = 'ベチャァァァッ!!';
+  if (customStampText) {
+    elStampSub.textContent = customStampText;
+  } else if (state.mode === 'order' && state.orderCfg.luxuryPrice > 0) {
+    elStampSub.textContent = '高級素材ロス！弁償 ¥' + state.orderCfg.luxuryPrice.toLocaleString() + '!!';
+  } else {
+    elStampSub.textContent = tiersStr + 'で崩壊ベチャァ!!';
+  }
+  elSplatStamp.classList.add('show');
+  sound.playCameraSplat();
+}
+
+function render2DFX(dt) {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+
+  // Camera splat blobs & oozing drips
+  if (state.splatAlpha > 0.01 && (state.splatBlobs.length > 0 || state.splatDrips.length > 0)) {
+    fxCtx.save();
+    fxCtx.globalAlpha = state.splatAlpha;
+
+    // Gravity drips with plump teardrop ends (fast initial ooze settling into viscous drip)
+    for (let i = 0; i < state.splatDrips.length; i++) {
+      const dr = state.splatDrips[i];
+      if (dr.len < dr.maxLen) {
+        const rem = (dr.maxLen - dr.len) / dr.maxLen;
+        dr.len += dr.speed * (0.28 + rem * 1.15) * dt;
+      }
+      fxCtx.fillStyle = dr.color;
+      fxCtx.shadowColor = 'rgba(43,24,16,0.34)';
+      fxCtx.shadowBlur = 10;
+      fxCtx.shadowOffsetY = 4;
+      fxCtx.beginPath();
+      fxCtx.roundRect(dr.x - dr.width * 0.42, dr.y, dr.width * 0.84, dr.len, dr.width * 0.42);
+      fxCtx.fill();
+      // Plump droplet bulb at drip tip
+      fxCtx.beginPath();
+      fxCtx.ellipse(dr.x, dr.y + dr.len, dr.width * 0.56, dr.width * 0.68, 0, 0, Math.PI * 2);
+      fxCtx.fill();
+      // Wet glossy specular sheen on drip bulb
+      fxCtx.shadowBlur = 0;
+      fxCtx.shadowOffsetY = 0;
+      fxCtx.fillStyle = 'rgba(255,255,255,0.68)';
+      fxCtx.beginPath();
+      fxCtx.ellipse(dr.x - dr.width * 0.18, dr.y + dr.len - dr.width * 0.16, dr.width * 0.18, dr.width * 0.28, -0.2, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+
+    // Main organic scalloped splats & streaks
+    for (let i = 0; i < state.splatBlobs.length; i++) {
+      const b = state.splatBlobs[i];
+      b.scale += (1.0 - b.scale) * Math.min(1, dt * 22);
+      fxCtx.save();
+      fxCtx.translate(b.x, b.y);
+      if (b.angle !== undefined) fxCtx.rotate(b.angle);
+      fxCtx.scale(b.scale * (b.stretch || 1), b.scale);
+      fxCtx.fillStyle = b.color;
+      fxCtx.shadowColor = 'rgba(43,24,16,0.36)';
+      fxCtx.shadowBlur = 16;
+      fxCtx.shadowOffsetY = 6;
+
+      if (b.lobes) {
+        fxCtx.beginPath();
+        const L = b.lobes;
+        for (let j = 0; j < L.length; j++) {
+          const cur = L[j];
+          const nxt = L[(j + 1) % L.length];
+          const x1 = Math.cos(cur.a) * cur.rad;
+          const y1 = Math.sin(cur.a) * cur.rad;
+          const x2 = Math.cos(nxt.a) * nxt.rad;
+          const y2 = Math.sin(nxt.a) * nxt.rad;
+          const mx = (x1 + x2) * 0.5;
+          const my = (y1 + y2) * 0.5;
+          if (j === 0) fxCtx.moveTo(mx, my);
+          fxCtx.quadraticCurveTo(x1, y1, mx, my);
+        }
+        fxCtx.closePath();
+        fxCtx.fill();
+
+        // Soft glossy cream highlight crescent
+        fxCtx.shadowBlur = 0;
+        fxCtx.shadowOffsetY = 0;
+        fxCtx.fillStyle = 'rgba(255,255,255,0.46)';
+        fxCtx.beginPath();
+        fxCtx.ellipse(-L[0].rad * 0.20, -L[0].rad * 0.22, L[0].rad * 0.30, L[0].rad * 0.14, -0.45, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.restore();
+    }
+    fxCtx.restore();
+  }
+
+  // Sparkle confetti particles
+  for (let i = state.fxParticles.length - 1; i >= 0; i--) {
+    const p = state.fxParticles[i];
+    p.life -= dt;
+    if (p.life <= 0) { state.fxParticles.splice(i, 1); continue; }
+    p.vy += 420 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vrot * dt;
+    const alpha = Math.min(1, p.life / 0.35);
+    fxCtx.save();
+    fxCtx.globalAlpha = alpha;
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot);
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size * 0.65);
+    fxCtx.restore();
+  }
+}
+
+/* =========================================================================
+   9. CORE GAMEPLAY LOOP, SWIRL STEP, FINISH & COLLAPSE
+   ========================================================================= */
+function resetSwirlRound() {
+  state.phase = 'ready';
+  state.pointerDown = false;
+  state.spine.length = 0;
+  state.ringCount = 0;
+  state.arcLength = 0;
+  state.tierFloat = 0;
+  state.completedTiers = 0;
+  state.currentHeight = 0;
+  state.guideAngle = 0;
+  state.swirlPhase = 0;
+  state.dragRawX = 0;
+  state.dragRawZ = 0;
+  state.dragPrevX = 0;
+  state.dragPrevZ = 0;
+  state.dragMeanX = 0;
+  state.dragMeanZ = 0;
+  state.moveEnergy = 0;
+  state.stackCenterX = 0;
+  state.stackCenterZ = 0;
+  state.lastSwirlAngle = null;
+  state.angleAccum = 0;
+  state.stillTimer = 0;
+  state.comSumX = 0;
+  state.comSumZ = 0;
+  state.comSumW = 0;
+  state.offsetSumMm = 0;
+  state.offsetSamples = 0;
+  state.liveOffsetMm = 0;
+  state.avgOffsetMm = 0;
+  state.instability = 0;
+  state.wobbleX = 0;
+  state.wobbleZ = 0;
+  state.wobbleVx = 0;
+  state.wobbleVz = 0;
+  state.collapseTimer = 0;
+  state.splatAlpha = 0;
+  state.splatBlobs.length = 0;
+  state.splatDrips.length = 0;
+  state.leverPull = 0;
+
+  const r0 = getIdealRingRadius(0);
+  state.drawTargetX = r0;
+  state.drawTargetZ = 0;
+  state.drawX = r0;
+  state.drawZ = 0;
+  state.coneWorldX = -r0;
+  state.coneWorldZ = 0;
+  state.coneWorldY = NOZZLE_Y - STREAM_GAP;
+  coneRoot.position.set(state.coneWorldX * CONE_SCALE, state.coneWorldY, state.coneWorldZ * CONE_SCALE);
+
+  swirlGeo.setDrawRange(0, 0);
+  swirlGroup.visible = true;
+  swirlGroup.position.set(0, 0, 0);
+  swirlGroup.rotation.set(0, 0, 0);
+  collapseGroup.visible = false;
+  while (collapseGroup.children.length > 0) collapseGroup.remove(collapseGroup.children[0]);
+  streamMesh.visible = false;
+  guideGroup.visible = true;
+
+  clearToppingsAndChunks();
+  elModal.classList.add('hidden');
+  elSplatStamp.classList.remove('show');
+  elCallout.classList.remove('show');
+  sound.setPourActive(false, 0, 1);
+
+  updateOrderHUD();
+  updateTelemetryHUD();
+}
+
+function updateOrderHUD() {
+  const fl = state.flavor;
+  if (state.mode === 'tower') {
+    elOrderTicket.className = 'order-ticket tower-mode';
+    elOtSub.textContent = 'MEGA TOWER ・ 上限なし限界測定';
+    elOtMain.textContent = fl.emoji + ' ' + fl.name;
+    elTierLbl.textContent = '現在段数';
+    elProgLbl.textContent = '自己ベスト挑戦';
+  } else if (state.mode === 'tutorial') {
+    elOrderTicket.className = 'order-ticket';
+    elOtSub.textContent = 'TUTORIAL ・ 目標 3段';
+    elOtMain.textContent = '🍦 巻き方レッスン（バニラ）';
+    elTierLbl.textContent = '段数 / 目標';
+    elProgLbl.textContent = '巻き進捗';
+  } else {
+    const cfg = state.orderCfg;
+    const isLux = cfg.luxuryPrice > 0;
+    elOrderTicket.className = 'order-ticket' + (isLux ? ' luxury-mode' : '');
+    elOtSub.textContent = 'ORDER LV.' + cfg.level + ' ・ 目標 ' + cfg.targetTiers + '段' + (isLux ? ' (¥' + cfg.luxuryPrice.toLocaleString() + ')' : '');
+    elOtMain.textContent = fl.emoji + ' ' + fl.name;
+    elTierLbl.textContent = '段数 / 目標';
+    elProgLbl.textContent = '巻き進捗';
+  }
+
+  if (state.mode === 'tutorial') {
+    elTutCoach.classList.remove('hidden');
+    updateTutorialCoach();
+  } else {
+    elTutCoach.classList.add('hidden');
+  }
+}
+
+function updateTutorialCoach() {
+  elTcStep.textContent = 'レッスン STEP ' + state.tutStep + ' / 3';
+  if (state.tutStep === 1) {
+    elTcBody.textContent = '画面を長押しするとレバーが下がり、星口金からクリームが出ます！まずは1秒長押ししてみよう！';
+  } else if (state.tutStep === 2) {
+    elTcBody.textContent = 'そのまま指をクルクル回して、黄金リングに沿って3段まで巻き上げよう！';
+  } else {
+    elTcBody.textContent = '3段に到達！今すぐ指を離すと「PERFECT PEAK（完璧なツノ）」＆トッピング完成！';
+  }
+}
+
+function updateTelemetryHUD() {
+  const target = state.mode === 'tower' ? Math.max(10, Math.ceil(records.bestTowerTiers + 2)) : state.orderCfg.targetTiers;
+  const hCm = state.currentHeight * 11.8;
+  elHeightVal.textContent = hCm.toFixed(1) + ' cm';
+
+  if (state.mode === 'tower') {
+    elTierVal.innerHTML = state.tierFloat.toFixed(1) + '<small>段</small>';
+    elTierVal.className = 'tier-val' + (state.tierFloat >= 3 ? ' ready' : '');
+    elTierFill.style.width = Math.min(100, (state.tierFloat / target) * 100).toFixed(1) + '%';
+  } else {
+    const atTarget = state.tierFloat >= target - 0.18;
+    elTierVal.innerHTML = state.tierFloat.toFixed(1) + '<small>/' + target + '段</small>';
+    elTierVal.className = 'tier-val' + (atTarget ? ' ready' : '');
+    elTierFill.style.width = Math.min(100, (state.tierFloat / target) * 100).toFixed(1) + '%';
+  }
+
+  const wPct = Math.min(100, Math.round(state.instability * 100));
+  elWobblePct.textContent = wPct + '%';
+  elWobbleFill.style.width = wPct + '%';
+  elWobbleTrack.className = 'meter-track' + (wPct >= 65 ? ' danger-pulse' : '');
+
+  const mm = state.liveOffsetMm;
+  elOffsetVal.innerHTML = mm.toFixed(2) + '<small>mm</small>';
+  if (mm <= 0.45) {
+    elOffsetVal.className = 'offset-val god';
+    elOffsetTag.className = 'offset-tag god';
+    elOffsetTag.textContent = 'GOD SWIRL';
+  } else if (mm <= 1.8) {
+    elOffsetVal.className = 'offset-val';
+    elOffsetTag.className = 'offset-tag';
+    elOffsetTag.textContent = 'GREAT';
+  } else if (mm <= 3.5) {
+    elOffsetVal.className = 'offset-val warn';
+    elOffsetTag.className = 'offset-tag bad';
+    elOffsetTag.textContent = 'ズレ注意';
+  } else {
+    elOffsetVal.className = 'offset-val bad';
+    elOffsetTag.className = 'offset-tag bad';
+    elOffsetTag.textContent = '崩壊寸前!!';
+  }
+
+  // Bottom contextual action prompt (hide cleanly during splat/finish for drama)
+  if (state.phase === 'collapsing' || state.phase === 'splatted' || state.phase === 'finishing' || state.phase === 'done') {
+    elPrompt.classList.add('hidden');
+  } else {
+    elPrompt.classList.remove('hidden');
+  }
+  if (state.phase === 'ready') {
+    elPrompt.className = 'action-prompt';
+    elPromptMain.textContent = '🍦 長押し＋中心をキープしてキレイに巻こう！';
+    elPromptSub.textContent = 'クルクル回す／左右リズムでもOK！目標段数で離すとツノ完成！';
+  } else if (state.phase === 'pouring') {
+    if (state.instability >= 0.72) {
+      elPrompt.className = 'action-prompt danger';
+      elPromptMain.textContent = '⚠️ グラグラ危険!! 中心へ戻せ!!';
+      elPromptSub.textContent = 'これ以上傾くとカメラにベチャァッ!!';
+    } else if (state.mode !== 'tower' && state.tierFloat >= state.orderCfg.targetTiers - 0.15) {
+      elPrompt.className = 'action-prompt release-now';
+      elPromptMain.textContent = '✨ 目標段数クリア！今すぐ指を離してツノ決めろ！';
+      elPromptSub.textContent = '巻きすぎるとバランス崩壊するぞ！';
+    } else if (state.mode === 'tower' && state.tierFloat >= 3.0) {
+      elPrompt.className = 'action-prompt release-now';
+      elPromptMain.textContent = '🔥 限界突破中！攻め続けるか、離して記録確定！';
+      elPromptSub.textContent = '現在 ' + state.tierFloat.toFixed(1) + '段 (' + hCm.toFixed(1) + 'cm)';
+    } else {
+      elPrompt.className = 'action-prompt';
+      elPromptMain.textContent = '🌀 そのままクルクル or 中心キープで極上巻き！';
+      elPromptSub.textContent = '中心ズレ 0.00mm に近いほど高評価＆安定！';
+    }
+  }
+}
+
+function advanceSwirlExtrusion(dt, demoOpts) {
+  // Always ensure lush seated base inside waffle cone rim before first coil
+  if (state.ringCount === 0) {
+    seedSeatedConeBase();
+  }
+
+  const cfg = state.orderCfg;
+  const speed = (demoOpts && demoOpts.speed) ? demoOpts.speed : cfg.extrudeSpeed;
+  const tierStepY = state.mode === 'tower' ? 0.188 : cfg.tierStepY;
+  const rScale = (demoOpts && demoOpts.radiusScale !== undefined) ? demoOpts.radiusScale : 1.0;
+
+  // 1. Compute smooth, intuitive center-axis offset (stackCenterX, stackCenterZ):
+  //    - Circular drags or left-right sweeps average near (0,0) -> effortless 0.00mm GOD SWIRL!
+  //    - Drifting/holding far off-center smoothly shifts the stack's COM -> authentic lean & wobble without EVER kinking!
+  let targetCenterX = 0;
+  let targetCenterZ = 0;
+  let rhythmBoost = 0;
+
+  if (demoOpts) {
+    targetCenterX = demoOpts.offsetX || 0;
+    targetCenterZ = demoOpts.offsetZ || 0;
+    rhythmBoost = 0.25;
+  } else {
+    // Low-pass filter pointer position over ~0.34s so circling/left-right sweeps average cleanly to center
+    const meanAlpha = 1 - Math.exp(-dt * 3.1);
+    state.dragMeanX += (state.dragRawX - state.dragMeanX) * meanAlpha;
+    state.dragMeanZ += (state.dragRawZ - state.dragMeanZ) * meanAlpha;
+
+    // Decay move energy smoothly (active circling/swiping gives satisfying rhythmic boost)
+    state.moveEnergy = Math.max(0, state.moveEnergy * Math.exp(-dt * 4.5));
+    rhythmBoost = Math.min(0.32, state.moveEnergy * 0.22);
+
+    // Apply friendly sweet-spot deadzone so slight human hand tremor locks cleanly to 0.00mm
+    const meanMag = Math.hypot(state.dragMeanX, state.dragMeanZ);
+    const deadzone = state.mode === 'tutorial' ? 0.20 : 0.13;
+    if (meanMag > deadzone) {
+      const excess = Math.min(1.0, (meanMag - deadzone) / 0.58);
+      const leanScale = 0.28 * excess;
+      targetCenterX = (state.dragMeanX / meanMag) * leanScale;
+      targetCenterZ = (state.dragMeanZ / meanMag) * leanScale;
+    }
+
+    // Subtle cream-pressure sway on higher levels (LV.3+ & Mega-Tower) if player holds rigidly still
+    const challengeFactor = state.mode === 'tower'
+      ? Math.min(1.0, Math.max(0, state.tierFloat - 4.0) / 10.0)
+      : (state.level >= 3 ? Math.min(0.85, (state.level - 2) * 0.22) : 0);
+    if (challengeFactor > 0 && state.moveEnergy < 0.15) {
+      const driftAmp = 0.095 * challengeFactor;
+      targetCenterX += Math.sin(state.time * 1.75) * driftAmp;
+      targetCenterZ += Math.cos(state.time * 1.35) * driftAmp * 0.65;
+    }
+  }
+
+  // Velvety spring damping on stackCenter so the helix NEVER has sharp jumps or kinks
+  const centerFollow = 1 - Math.exp(-dt * 5.2);
+  state.stackCenterX += (targetCenterX - state.stackCenterX) * centerFollow;
+  state.stackCenterZ += (targetCenterZ - state.stackCenterZ) * centerFollow;
+
+  // 2. Strictly monotonic helical phase progression with uniform sub-stepped rings (~45 rings/turn!)
+  const angVel = (4.15 * speed) * (1.0 + rhythmBoost);
+  const totalDPhase = angVel * dt;
+  const maxStepRad = 0.135;
+  const subSteps = Math.max(1, Math.ceil(totalDPhase / maxStepRad));
+  const stepRad = totalDPhase / subSteps;
+
+  state.liveSwirlSpeed = Math.min(1.5, 0.55 + rhythmBoost * 2.2);
+
+  for (let s = 0; s < subSteps; s++) {
+    state.swirlPhase += stepRad;
+    state.guideAngle = state.swirlPhase;
+    state.tierFloat += stepRad / (Math.PI * 2);
+
+    const idealR = getIdealRingRadius(state.tierFloat) * rScale;
+    const tubeR = getTubeRadius(state.tierFloat);
+    const coilY = 0.06 + state.tierFloat * tierStepY;
+    state.currentHeight = Math.max(state.currentHeight, coilY);
+
+    const px = state.stackCenterX + Math.cos(state.swirlPhase) * idealR;
+    const pz = state.stackCenterZ + Math.sin(state.swirlPhase) * idealR;
+
+    const prev = state.spine[state.spine.length - 1];
+    const segLen = prev ? Math.hypot(px - prev.x, coilY - prev.y, pz - prev.z) : 0.035;
+    state.arcLength += segLen;
+
+    // Gentle continuous twist locked to swirlPhase so 2-tone Matcha x Vanilla bands stay lush & vivid!
+    const twist = state.swirlPhase * 0.26;
+    appendSpineRing(px, coilY, pz, tubeR, twist, state.tierFloat, false);
+
+    state.drawX = px;
+    state.drawZ = pz;
+  }
+
+  // Cone glides smoothly under fixed star nozzle so pouring stream always lands on the live tip
+  state.coneWorldX = -state.drawX;
+  state.coneWorldZ = -state.drawZ;
+
+  // 3. Center-of-mass & millimeter precision telemetry
+  const leverage = 1.0 + state.currentHeight * 1.45;
+  state.comSumX += state.stackCenterX * leverage * dt * 60;
+  state.comSumZ += state.stackCenterZ * leverage * dt * 60;
+  state.comSumW += leverage * dt * 60;
+
+  const comX = state.comSumW > 0 ? state.comSumX / state.comSumW : 0;
+  const comZ = state.comSumW > 0 ? state.comSumZ / state.comSumW : 0;
+  const comDist = Math.hypot(comX, comZ);
+  const liveLean = Math.hypot(state.stackCenterX, state.stackCenterZ);
+  const rawMm = Math.max(0, (liveLean * 16.5 + comDist * 12.0) - 0.18);
+  state.liveOffsetMm = state.liveOffsetMm * 0.84 + rawMm * 0.16;
+  state.offsetSumMm += state.liveOffsetMm;
+  state.offsetSamples++;
+  state.avgOffsetMm = state.offsetSumMm / Math.max(1, state.offsetSamples);
+
+  // 4. Tier completion chimes & tutorial milestones
+  const intTiers = Math.floor(state.tierFloat);
+  if (intTiers > state.completedTiers) {
+    state.completedTiers = intTiers;
+    const isGod = state.liveOffsetMm <= 0.6;
+    sound.playTierChime(intTiers - 1, isGod);
+    if (isGod) {
+      spawnSparkles(10, '#fde047');
+      if (intTiers % 2 === 0 || (state.mode !== 'tower' && intTiers === state.orderCfg.targetTiers)) {
+        showCallout('0.00mm GOD SWIRL!!', intTiers + '段突破！完璧な中心軸！', 'god', 0.95);
+      }
+    }
+    if (state.mode === 'tutorial' && state.tutStep === 2 && intTiers >= 3) {
+      state.tutStep = 3;
+      updateTutorialCoach();
+    }
+  }
+
+  if (state.mode === 'tutorial' && state.tutStep === 1 && state.tierFloat >= 0.45) {
+    state.tutStep = 2;
+    updateTutorialCoach();
+  }
+
+  // 5. Center-of-mass torque, instability buildup & elastic cantilever wobble
+  const heightRisk = state.mode === 'tower'
+    ? Math.pow(Math.max(0, state.tierFloat - 6.0) / 14.0, 1.55)
+    : Math.max(0, state.tierFloat - state.orderCfg.targetTiers - 0.45) * 0.58;
+
+  const offCenterTorque = Math.max(0, liveLean - 0.045) * (3.2 + state.currentHeight * 1.15)
+    + Math.max(0, comDist - 0.04) * (1.8 + state.currentHeight * 0.75);
+
+  if (demoOpts && demoOpts.wobbleOverride !== undefined) {
+    state.instability = demoOpts.wobbleOverride;
+  } else {
+    const tol = state.mode === 'tutorial' ? 2.2 : (state.mode === 'tower' ? 0.96 : cfg.stabilityTol);
+    const deltaInstab = ((offCenterTorque + heightRisk * 0.52) / tol - 0.24) * dt;
+    state.instability = Math.max(0, Math.min(1.08, state.instability + deltaInstab));
+  }
+
+  const leanAmp = state.instability * state.instability * 0.62;
+  const swayFreq = 5.4 + state.instability * 3.8;
+  const targetWX = (state.stackCenterX * 1.35 + comX * 0.85) + Math.sin(state.time * swayFreq) * leanAmp;
+  const targetWZ = (state.stackCenterZ * 1.35 + comZ * 0.85) + Math.cos(state.time * swayFreq * 0.87) * leanAmp;
+  state.wobbleVx += (targetWX - state.wobbleX) * 44 * dt;
+  state.wobbleVz += (targetWZ - state.wobbleZ) * 44 * dt;
+  state.wobbleVx *= Math.exp(-dt * 4.5);
+  state.wobbleVz *= Math.exp(-dt * 4.5);
+  state.wobbleX += state.wobbleVx * dt;
+  state.wobbleZ += state.wobbleVz * dt;
+
+  if (state.instability >= 0.62) {
+    sound.playWobblePulse(state.instability);
+  }
+
+  // Structural collapse -> Camera Splat!
+  if (state.instability >= 1.0 && !(demoOpts && demoOpts.noCollapse)) {
+    triggerCollapseToCamera();
+  }
+}
+
+function triggerCollapseToCamera(opts) {
+  if (state.phase === 'collapsing' || state.phase === 'splatted') return;
+  state.phase = 'collapsing';
+  state.pointerDown = false;
+  streamMesh.visible = false;
+  guideGroup.visible = false;
+  sound.setPourActive(false, 0, 0);
+  sound.playToppleWhoosh();
+
+  // Record mega-tower max even if player pushed until collapse!
+  if (state.mode === 'tower' && state.tierFloat > records.bestTowerTiers) {
+    records.bestTowerTiers = state.tierFloat;
+    records.bestTowerCm = state.currentHeight * 11.8;
+    saveRecords();
+  }
+
+  // Clone the soft-serve mesh into world-space collapseGroup so it breaks cleanly off the waffle cone
+  while (collapseGroup.children.length > 0) collapseGroup.remove(collapseGroup.children[0]);
+  const brokenGeo = swirlGeo.clone();
+  const brokenMesh = new THREE.Mesh(brokenGeo, swirlMat);
+  brokenMesh.castShadow = true;
+  collapseGroup.add(brokenMesh);
+
+  // Copy world position from swirlGroup
+  const wp = new THREE.Vector3();
+  swirlGroup.getWorldPosition(wp);
+  collapseGroup.position.copy(wp);
+  collapseGroup.rotation.set(0, 0, 0);
+  collapseGroup.visible = true;
+  swirlGroup.visible = false;
+
+  // Launch trajectory: dramatically arcs forward straight toward camera lens!
+  state.collapseTimer = 0;
+  state.collapseVel.set((Math.random() - 0.5) * 0.4, 0.95, 6.4);
+  state.collapseSpin.set(4.8, (Math.random() - 0.5) * 2.5, (Math.random() - 0.5) * 3.0);
+
+  // Spawn scattered 3D cream chunks tumbling onto the counter in matching flavor colors
+  const chunkGeo = new THREE.DodecahedronGeometry(0.095, 1);
+  const c1 = state.flavor.c1;
+  const c2 = state.flavor.c2;
+  const matA = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color().setRGB(srgbToLin(c1[0]), srgbToLin(c1[1]), srgbToLin(c1[2])),
+    roughness: 0.28, clearcoat: 0.45
+  });
+  const matB = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color().setRGB(srgbToLin(c2[0]), srgbToLin(c2[1]), srgbToLin(c2[2])),
+    roughness: 0.28, clearcoat: 0.45
+  });
+  for (let i = 0; i < 14; i++) {
+    const m = new THREE.Mesh(chunkGeo, i % 2 === 0 ? matA : matB);
+    m.scale.set(0.7 + Math.random() * 0.8, 0.5 + Math.random() * 0.6, 0.7 + Math.random() * 0.8);
+    m.position.set(wp.x + (Math.random() - 0.5) * 0.35, wp.y + Math.random() * Math.max(0.5, state.currentHeight * CONE_SCALE), wp.z);
+    scene.add(m);
+    state.flyingChunks.push({
+      mesh: m,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 1.2 + Math.random() * 2.5,
+      vz: 0.2 + Math.random() * 2.8
+    });
+  }
+
+  state._pendingStampText = opts && opts.stampText ? opts.stampText : null;
+  if (opts && opts.instant) {
+    collapseGroup.visible = false;
+    state.phase = 'splatted';
+    triggerLensSplatFX(state._pendingStampText);
+  }
+}
+
+function finishSwirlOrder() {
+  if (state.phase !== 'pouring') return;
+  state.phase = 'finishing';
+  state.pointerDown = false;
+  streamMesh.visible = false;
+  guideGroup.visible = false;
+  sound.setPourActive(false, 0, 1);
+  sound.playLeverClick(false);
+
+  // Graceful peak snap-lift!
+  buildPeakTip();
+  updateElasticWobbleMesh();
+
+  // Center cone nicely for hero presentation
+  state.drawTargetX = 0;
+  state.drawTargetZ = 0;
+
+  const target = state.mode === 'tower' ? 3 : state.orderCfg.targetTiers;
+  const tierDiff = Math.abs(state.tierFloat - target);
+  const passed = state.mode === 'tower' ? (state.tierFloat >= 2.5) : (state.tierFloat >= target - 0.45 && state.tierFloat <= target + 1.15);
+
+  const avgMm = Math.max(0, state.avgOffsetMm);
+  const displayMm = avgMm < 0.22 ? 0.00 : avgMm;
+  const isGod = passed && displayMm <= 0.35 && (state.mode === 'tower' || tierDiff <= 0.35);
+
+  spawnFinishToppings();
+  sound.playPerfectPeak(isGod);
+  spawnSparkles(isGod ? 56 : 30);
+
+  if (passed) {
+    if (isGod) {
+      state.peakQuality = 'PERFECT PEAK ✨';
+      showCallout('PERFECT PEAK 0.00mm!!', '神スワール＆極上トッピング完成！', 'god', 2.0);
+    } else {
+      state.peakQuality = 'NICE PEAK!';
+      showCallout('PERFECT PEAK!!', '美しい星口金ソフトクリーム完成！', '', 1.8);
+    }
+    if (state.mode === 'order') {
+      if (state.level >= records.bestOrderLv) records.bestOrderLv = state.level;
+      if (displayMm < records.bestOrderMm) records.bestOrderMm = displayMm;
+      saveRecords();
+    } else if (state.mode === 'tower') {
+      if (state.tierFloat > records.bestTowerTiers) {
+        records.bestTowerTiers = state.tierFloat;
+        records.bestTowerCm = state.currentHeight * 11.8;
+        saveRecords();
+      }
+    }
+  } else {
+    state.peakQuality = state.tierFloat < target ? '段数不足...' : '盛りすぎ!!';
+    showCallout(state.tierFloat < target ? 'ちょっと小さすぎ!!' : '段数オーバー!!', '目標 ' + target + '段 にピタリと合わせよう！', 'bad', 1.6);
+  }
+
+  // Open result modal after hero topping showcase (unless demo mode controls flow)
+  if (!state.demoActive) {
+    setTimeout(function () {
+      if (state.phase === 'finishing') {
+        openResultModal(passed, displayMm, isGod);
+      }
+    }, 1350);
+  }
+}
+
+function openResultModal(passed, displayMm, isGod) {
+  state.phase = 'done';
+  const hCm = state.currentHeight * 11.8;
+
+  if (state.mode === 'tutorial') {
+    elResTag.className = 'modal-tag';
+    elResTag.textContent = 'TUTORIAL COMPLETE ✨';
+    elResTitle.textContent = 'ソフトクリーム職人デビュー!!';
+    elResDesc.textContent = '星口金の巻き方とPERFECT PEAKをマスターした！本番オーダーへ挑もう！';
+    elResM1.textContent = displayMm.toFixed(2) + ' mm';
+    elResM1.className = 'rm-v god';
+    elResM2.textContent = state.tierFloat.toFixed(1) + '段 (' + hCm.toFixed(1) + 'cm)';
+    elResM3.textContent = state.peakQuality;
+    elResM4.textContent = '準備完了！';
+    elBtnNext.textContent = '本番オーダーへ ▶';
+    elModal.classList.remove('hidden');
+    return;
+  }
+
+  if (state.mode === 'tower') {
+    elResTag.className = passed ? 'modal-tag' : 'modal-tag fail';
+    elResTag.textContent = passed ? 'MEGA TOWER RECORD 🔥' : 'CAMERA SPLAT COLLAPSE!!';
+    elResTitle.textContent = passed
+      ? state.tierFloat.toFixed(1) + '段 (' + hCm.toFixed(1) + 'cm) 記録達成!!'
+      : state.tierFloat.toFixed(1) + '段で顔面ベチャァッ!!';
+    elResDesc.textContent = passed
+      ? '見事な重心コントロールで超高層ソフトクリームを着地させた！'
+      : '重力の限界を突破してカメラレンズに直撃！最高記録はしっかり保存されたぞ！';
+    elResM1.textContent = displayMm.toFixed(2) + ' mm';
+    elResM1.className = 'rm-v ' + (displayMm <= 0.5 ? 'god' : '');
+    elResM2.textContent = state.tierFloat.toFixed(1) + '段 (' + hCm.toFixed(1) + 'cm)';
+    elResM3.textContent = passed ? '着地成功 ✨' : '崩壊ベチャァ 💥';
+    elResM4.textContent = records.bestTowerTiers.toFixed(1) + '段 (' + records.bestTowerCm.toFixed(1) + 'cm)';
+    elBtnNext.textContent = 'もう一回限界挑戦 ↺';
+    elModal.classList.remove('hidden');
+    return;
+  }
+
+  // Order Mode
+  if (passed) {
+    elResTag.className = 'modal-tag';
+    elResTag.textContent = isGod ? 'RANK S+ ・ GOD SWIRL!!' : 'ORDER CLEAR ✨';
+    elResTitle.textContent = isGod ? '0.00mm 神スワール＆ツノ完成!!' : 'LV.' + state.level + ' オーダー達成!!';
+    elResDesc.textContent = '「' + state.flavor.name + '」を完璧な星口金エッジで仕上げた！次の昇格オーダーへ！';
+    elResM1.textContent = displayMm.toFixed(2) + ' mm';
+    elResM1.className = 'rm-v ' + (isGod ? 'god' : '');
+    elResM2.textContent = state.tierFloat.toFixed(1) + '段 (' + hCm.toFixed(1) + 'cm)';
+    elResM3.textContent = state.peakQuality;
+    elResM4.textContent = 'LV.' + records.bestOrderLv;
+    elBtnNext.textContent = 'LV.' + (state.level + 1) + ' オーダーへ ▶';
+  } else {
+    elResTag.className = 'modal-tag fail';
+    elResTag.textContent = state.splatAlpha > 0.5 ? 'CAMERA SPLAT!!' : 'ORDER FAILED';
+    elResTitle.textContent = state.splatAlpha > 0.5
+      ? (state.orderCfg.luxuryPrice > 0 ? '高級ロス！弁償 ¥' + state.orderCfg.luxuryPrice.toLocaleString() + '!!' : state.tierFloat.toFixed(1) + '段で顔面ベチャァ!!')
+      : '目標 ' + state.orderCfg.targetTiers + '段 に届かず！';
+    elResDesc.textContent = state.splatAlpha > 0.5
+      ? '重心がズレてタワーが崩壊し、カメラレンズに直撃してしまった！黄金リングを意識して再挑戦！'
+      : '目標の段数にピッタリ合わせてから指を離そう！';
+    elResM1.textContent = displayMm.toFixed(2) + ' mm';
+    elResM1.className = 'rm-v bad';
+    elResM2.textContent = state.tierFloat.toFixed(1) + '段 / 目標' + state.orderCfg.targetTiers + '段';
+    elResM3.textContent = state.splatAlpha > 0.5 ? '崩壊ベチャァ 💥' : state.peakQuality;
+    elResM4.textContent = 'LV.' + records.bestOrderLv;
+    elBtnNext.textContent = 'リトライする ↺';
+  }
+  elModal.classList.remove('hidden');
+}
+
+/* =========================================================================
+   10. INPUT HANDLERS (ONE-THUMB MOBILE + PC MOUSE)
+   ========================================================================= */
+function startGameMode(mode, level) {
+  sound.init();
+  state.screen = 'play';
+  state.mode = mode;
+  state.level = level || 1;
+  if (mode === 'tutorial') {
+    state.tutStep = 1;
+    state.orderCfg = getOrderConfig(1);
+    state.flavor = FLAVORS.vanilla;
+  } else if (mode === 'tower') {
+    state.orderCfg = { level: 0, flavorId: 'rainbow', targetTiers: 99, tierStepY: 0.19, extrudeSpeed: 1.15, stabilityTol: 0.96, luxuryPrice: 0 };
+    state.flavor = FLAVORS.rainbow;
+  } else {
+    state.orderCfg = getOrderConfig(state.level);
+    state.flavor = FLAVORS[state.orderCfg.flavorId];
+  }
+  elTitle.classList.add('hidden');
+  elUI.classList.remove('hidden');
+  resetSwirlRound();
+}
+
+function goHome() {
+  state.screen = 'title';
+  state.phase = 'ready';
+  state.pointerDown = false;
+  sound.setPourActive(false, 0, 1);
+  elUI.classList.add('hidden');
+  elModal.classList.add('hidden');
+  elSplatStamp.classList.remove('show');
+  elTitle.classList.remove('hidden');
+  updateTitleRecords();
+}
+
+function onPointerDown(e) {
+  if (state.screen !== 'play' || state.demoActive) return;
+  if (e.target.closest('button')) return;
+  if (state.phase !== 'ready' && state.phase !== 'pouring') return;
+  sound.init();
+
+  state.pointerDown = true;
+  state.pointerId = e.pointerId;
+  state.anchorX = e.clientX;
+  state.anchorY = e.clientY;
+  state.dragRawX = 0;
+  state.dragRawZ = 0;
+  state.dragPrevX = 0;
+  state.dragPrevZ = 0;
+  state.dragMeanX = 0;
+  state.dragMeanZ = 0;
+
+  if (state.phase === 'ready') {
+    state.phase = 'pouring';
+    sound.playLeverClick(true);
+    seedSeatedConeBase();
+  }
+}
+
+function onPointerMove(e) {
+  if (!state.pointerDown || state.phase !== 'pouring' || state.demoActive) return;
+  if (state.pointerId !== null && e.pointerId !== state.pointerId) return;
+
+  const scalePx = Math.max(165, Math.min(window.innerWidth, window.innerHeight) * 0.36);
+  const rx = (e.clientX - state.anchorX) / scalePx;
+  const rz = (e.clientY - state.anchorY) / scalePx;
+
+  const stepD = Math.hypot(rx - state.dragPrevX, rz - state.dragPrevZ);
+  state.moveEnergy = Math.min(2.4, state.moveEnergy + stepD * 2.2);
+  state.dragPrevX = rx;
+  state.dragPrevZ = rz;
+
+  // Clamp normalized drag vector smoothly
+  const mag = Math.hypot(rx, rz);
+  const maxNorm = 1.25;
+  state.dragRawX = mag > maxNorm ? (rx / mag) * maxNorm : rx;
+  state.dragRawZ = mag > maxNorm ? (rz / mag) * maxNorm : rz;
+}
+
+function onPointerUp(e) {
+  if (!state.pointerDown || state.demoActive) return;
+  if (state.pointerId !== null && e.pointerId !== state.pointerId) return;
+  state.pointerDown = false;
+  state.pointerId = null;
+
+  if (state.phase === 'pouring') {
+    if (state.tierFloat >= 0.45) {
+      finishSwirlOrder();
+    } else {
+      // Tiny accidental tap -> pause safely back to ready
+      state.phase = 'ready';
+      streamMesh.visible = false;
+      sound.setPourActive(false, 0, 1);
+      sound.playLeverClick(false);
+    }
+  }
+}
+
+window.addEventListener('pointerdown', onPointerDown, { passive: true });
+window.addEventListener('pointermove', onPointerMove, { passive: true });
+window.addEventListener('pointerup', onPointerUp, { passive: true });
+window.addEventListener('pointercancel', onPointerUp, { passive: true });
+
+document.getElementById('btn-mode-order').addEventListener('click', function () { startGameMode('order', 1); });
+document.getElementById('btn-mode-tower').addEventListener('click', function () { startGameMode('tower', 0); });
+document.getElementById('btn-mode-tut').addEventListener('click', function () { startGameMode('tutorial', 1); });
+document.getElementById('btn-home').addEventListener('click', goHome);
+document.getElementById('btn-res-home').addEventListener('click', goHome);
+document.getElementById('btn-retry').addEventListener('click', function () { sound.init(); resetSwirlRound(); });
+document.getElementById('tc-close').addEventListener('click', function () { startGameMode('order', 1); });
+
+document.getElementById('btn-mute').addEventListener('click', function (e) {
+  sound.init();
+  sound.muted = !sound.muted;
+  e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+  e.currentTarget.classList.toggle('muted', sound.muted);
+  if (sound.muted) sound.setPourActive(false, 0, 0);
+});
+
+elBtnNext.addEventListener('click', function () {
+  sound.init();
+  if (state.mode === 'tutorial') {
+    startGameMode('order', 1);
+  } else if (state.mode === 'tower') {
+    resetSwirlRound();
+  } else {
+    const passed = elResTag.className.indexOf('fail') === -1;
+    if (passed) {
+      startGameMode('order', state.level + 1);
+    } else {
+      resetSwirlRound();
+    }
+  }
+});
+
+/* =========================================================================
+   11. RESIZE & MAIN 60FPS ANIMATION LOOP
+   ========================================================================= */
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  fxCanvas.width = Math.floor(w * Math.min(window.devicePixelRatio || 1, 2));
+  fxCanvas.height = Math.floor(h * Math.min(window.devicePixelRatio || 1, 2));
+  camera.aspect = w / Math.max(1, h);
+  camera.fov = w / h < 0.72 ? 44 : 38;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+// Idle title turntable demo cone preview
+let titlePreviewBuilt = false;
+function ensureTitlePreview() {
+  if (titlePreviewBuilt) return;
+  titlePreviewBuilt = true;
+  state.flavor = FLAVORS.matcha_mix;
+  state.orderCfg = getOrderConfig(2);
+  seedSeatedConeBase();
+  const totalSteps = 190;
+  for (let i = 1; i <= totalSteps; i++) {
+    const t = i / totalSteps;
+    const ang = t * Math.PI * 2 * 4.8;
+    const r = 0.345 - 0.275 * Math.pow(t, 0.9);
+    const y = 0.06 + t * 1.03;
+    const tr = 0.174 - 0.048 * t;
+    state.arcLength += 0.036;
+    appendSpineRing(Math.cos(ang) * r, y, Math.sin(ang) * r, tr, ang * 0.26, t * 4.8, false);
+  }
+  state.tierFloat = 4.8;
+  state.currentHeight = 1.09;
+  buildPeakTip();
+  guideGroup.visible = false;
+}
+ensureTitlePreview();
+
+let lastFrameMs = performance.now();
+
+function tickScene(dt) {
+  state.time += dt;
+
+  // Title turntable presentation: warm 3/4 patisserie hero framing showing cone + cream + sunlit cafe
+  if (state.screen === 'title') {
+    coneRoot.position.set(0, 1.56 + Math.sin(state.time * 1.5) * 0.035, 1.42);
+    coneRoot.rotation.y = state.time * 0.55;
+    camera.position.set(0.95, 2.25, 4.75);
+    camera.lookAt(0.0, 1.72, 0.85);
+    renderer.render(scene, camera);
+    render2DFX(dt);
+    return;
+  }
+
+  coneRoot.rotation.y = 0;
+
+  // Lever animation (per soft_machine.glb spec: LeverPivot.rotation.x 0 -> +0.55 rad)
+  const targetLever = state.phase === 'pouring' ? 1.0 : 0.0;
+  state.leverPull += (targetLever - state.leverPull) * Math.min(1, dt * 16);
+  if (assetState.leverPivot) {
+    assetState.leverPivot.rotation.x = assetState.leverBaseRotX + state.leverPull * 0.55;
+  }
+
+  // Gameplay extrusion step (manual mode; demo mode steps via window.__SWIRL_DEMO__.stepDemoSwirl)
+  if (state.phase === 'pouring' && !state.demoActive) {
+    advanceSwirlExtrusion(dt, null);
+    sound.setPourActive(true, state.tierFloat, Math.max(0, 1 - state.liveOffsetMm / 4), state.liveSwirlSpeed || 0.35);
+  } else if (state.phase === 'finishing') {
+    // Gentle spring settle after release
+    state.wobbleVx += -state.wobbleX * 32 * dt;
+    state.wobbleVz += -state.wobbleZ * 32 * dt;
+    state.wobbleVx *= Math.exp(-dt * 5.2);
+    state.wobbleVz *= Math.exp(-dt * 5.2);
+    state.wobbleX += state.wobbleVx * dt;
+    state.wobbleZ += state.wobbleVz * dt;
+    state.coneWorldX += (0 - state.coneWorldX) * Math.min(1, dt * 6);
+    state.coneWorldZ += (0 - state.coneWorldZ) * Math.min(1, dt * 6);
+  }
+
+  // Smooth vertical feed + automatic forward drip-tray clearance for tall cones (ZERO clipping!)
+  const scaledH = state.currentHeight * CONE_SCALE;
+  const desiredConeY = state.phase === 'finishing' || state.phase === 'done'
+    ? Math.max(DRIP_TRAY_WORLD_Y + 0.35, 1.85 - scaledH * 0.25)
+    : NOZZLE_Y - STREAM_GAP - scaledH;
+  state.coneWorldY += (desiredConeY - state.coneWorldY) * Math.min(1, dt * 11);
+
+  const coneBottomY = state.coneWorldY - 1.36 * CONE_SCALE;
+  const needsForward = Math.max(0, Math.min(1, (DRIP_TRAY_WORLD_Y + 0.14 - coneBottomY) / 0.45));
+  const finishForward = (state.phase === 'finishing' || state.phase === 'done') ? 0.68 : 0.0;
+  const zClearance = Math.max(needsForward * DRIP_TRAY_CLEAR_Z, finishForward);
+  coneRoot.position.set(state.coneWorldX * CONE_SCALE, state.coneWorldY, state.coneWorldZ * CONE_SCALE + zClearance);
+
+  // Update elastic soft-serve wobble deformation & live stream
+  if (swirlGroup.visible && state.ringCount > 0) {
+    updateElasticWobbleMesh();
+  }
+  updatePourStreamMesh(dt);
+
+  // Update visual swirl guide ring + live center indicator on active build plane
+  if (guideGroup.visible && (state.phase === 'ready' || state.phase === 'pouring')) {
+    const gR = Math.max(0.06, getIdealRingRadius(state.tierFloat));
+    const gY = state.currentHeight + 0.02;
+    guideGroup.position.set(0, gY, 0);
+    guideRingMesh.scale.set(gR, gR, gR);
+    guideBead.position.set(state.stackCenterX + Math.cos(state.guideAngle) * gR, 0.02, state.stackCenterZ + Math.sin(state.guideAngle) * gR);
+    const col = state.liveOffsetMm <= 0.6 ? 0xfde047 : (state.liveOffsetMm <= 2.2 ? 0x4ade80 : 0xfb7185);
+    guideRingMat.color.setHex(col);
+  }
+
+  // Animate dropping Blender toppings
+  for (let i = 0; i < state.activeToppings.length; i++) {
+    const tp = state.activeToppings[i];
+    if (tp.delay > 0) { tp.delay -= dt; continue; }
+    if (!tp.landed) {
+      tp.vy -= 14.5 * dt;
+      tp.y += tp.vy * dt;
+      if (tp.y <= tp.targetY) {
+        tp.y = tp.targetY;
+        if (Math.abs(tp.vy) > 1.2) {
+          tp.vy = -tp.vy * 0.28;
+        } else {
+          tp.landed = true;
+        }
+      }
+      tp.mesh.position.y = tp.y;
+    }
+  }
+
+  // Animate collapsing tower flying straight into camera lens!
+  if (state.phase === 'collapsing') {
+    state.collapseTimer += dt;
+    // Brief dramatic slow-mo at 0.04..0.16s before accelerating into lens!
+    const ts = state.collapseTimer < 0.16 ? 0.42 : 1.35;
+    const sdt = dt * ts;
+    state.collapseVel.y -= 4.8 * sdt;
+    collapseGroup.position.addScaledVector(state.collapseVel, sdt);
+    collapseGroup.rotation.x += state.collapseSpin.x * sdt;
+    collapseGroup.rotation.y += state.collapseSpin.y * sdt;
+    collapseGroup.rotation.z += state.collapseSpin.z * sdt;
+
+    if (collapseGroup.position.z >= camera.position.z - 0.55 || state.collapseTimer > 0.72) {
+      collapseGroup.visible = false;
+      state.phase = 'splatted';
+      triggerLensSplatFX(state._pendingStampText);
+      if (!state.demoActive) {
+        setTimeout(function () {
+          if (state.phase === 'splatted') {
+            openResultModal(false, state.avgOffsetMm, false);
+          }
+        }, 1750);
+      }
+    }
+  }
+
+  // Animate flying cream chunks
+  for (let i = state.flyingChunks.length - 1; i >= 0; i--) {
+    const c = state.flyingChunks[i];
+    c.vy -= 9.8 * dt;
+    c.mesh.position.x += c.vx * dt;
+    c.mesh.position.y += c.vy * dt;
+    c.mesh.position.z += c.vz * dt;
+    c.mesh.rotation.x += 4 * dt;
+    c.mesh.rotation.z += 3 * dt;
+    if (c.mesh.position.y < -2.5) {
+      scene.remove(c.mesh);
+      state.flyingChunks.splice(i, 1);
+    }
+  }
+
+  // Dynamic framing camera: frames machine lever + nozzle + entire growing cone + warm sunlit cafe!
+  const towerZoom = Math.min(2.8, Math.max(0, scaledH - 1.0) * 0.85);
+  let camX = 0;
+  let camY = CAM_BASE_POS.y - Math.min(0.45, Math.max(0, scaledH - 1.3) * 0.18);
+  let camZ = CAM_BASE_POS.z + towerZoom + zClearance * 0.55;
+  let lookY = CAM_BASE_LOOK.y - Math.min(0.60, Math.max(0, scaledH - 1.1) * 0.25);
+  let lookZ = zClearance * 0.45;
+
+  if (state.phase === 'finishing' || state.phase === 'done') {
+    const orbit = Math.sin(state.time * 1.1) * 0.65;
+    camX = orbit;
+    camY = coneRoot.position.y + scaledH * 0.52 + 0.28;
+    camZ = 3.85 + Math.min(2.2, scaledH * 0.75) + zClearance;
+    lookY = coneRoot.position.y + scaledH * 0.38;
+    lookZ = zClearance;
+  }
+
+  if (state.shakeMag > 0.1) {
+    camX += (Math.random() - 0.5) * state.shakeMag * 0.014;
+    camY += (Math.random() - 0.5) * state.shakeMag * 0.014;
+    state.shakeMag *= Math.exp(-dt * 9.5);
+  } else {
+    state.shakeMag = 0;
+  }
+
+  camera.position.x += (camX - camera.position.x) * Math.min(1, dt * 7);
+  camera.position.y += (camY - camera.position.y) * Math.min(1, dt * 7);
+  camera.position.z += (camZ - camera.position.z) * Math.min(1, dt * 7);
+  camera.lookAt(0, lookY, lookZ);
+
+  // Callout auto-hide
+  if (state.calloutTimer > 0) {
+    state.calloutTimer -= dt;
+    if (state.calloutTimer <= 0) elCallout.classList.remove('show');
+  }
+
+  updateTelemetryHUD();
+  renderer.render(scene, camera);
+  render2DFX(dt);
+}
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000));
+  lastFrameMs = now;
+  tickScene(dt);
+}
+requestAnimationFrame(animate);
+
+/* =========================================================================
+   12. SHORTS AUTOMATION API (window.__SWIRL_DEMO__)
+   ========================================================================= */
+window.__SWIRL_DEMO__ = {
+  isReady: function () {
+    return {
+      ready: assetState.ready,
+      glbsLoaded: assetState.glbsLoaded,
+      glbsTotal: assetState.glbsTotal,
+      assets: Object.assign({}, assetState.loadedFlags)
+    };
+  },
+  hideTitle: function () {
+    state.demoActive = true;
+    state.screen = 'play';
+    elTitle.classList.add('hidden');
+    elUI.classList.remove('hidden');
+    elTutCoach.classList.add('hidden');
+    resetSwirlRound();
+  },
+  setHudMinimal: function (enabled) {
+    document.body.classList.toggle('shorts-minimal', !!enabled);
+  },
+  setMode: function (mode, level) {
+    state.demoActive = true;
+    state.screen = 'play';
+    elTitle.classList.add('hidden');
+    elUI.classList.remove('hidden');
+    state.mode = mode === 'tower' ? 'tower' : 'order';
+    state.level = level || 1;
+    state.orderCfg = state.mode === 'tower'
+      ? { level: 0, flavorId: 'rainbow', targetTiers: 99, tierStepY: 0.19, extrudeSpeed: 1.15, stabilityTol: 0.96, luxuryPrice: 0 }
+      : getOrderConfig(state.level);
+    state.flavor = FLAVORS[state.orderCfg.flavorId] || FLAVORS.vanilla;
+    resetSwirlRound();
+  },
+  setFlavor: function (flavorId) {
+    if (FLAVORS[flavorId]) {
+      state.flavor = FLAVORS[flavorId];
+      updateOrderHUD();
+    }
+  },
+  resetCone: function () {
+    resetSwirlRound();
+  },
+  startPour: function () {
+    state.phase = 'pouring';
+    state.leverPull = 1.0;
+  },
+  stopPour: function () {
+    if (state.phase === 'pouring') {
+      state.phase = 'ready';
+      streamMesh.visible = false;
+    }
+  },
+  stepDemoSwirl: function (dt, opts) {
+    state.demoActive = true;
+    if (state.phase !== 'pouring') state.phase = 'pouring';
+    const step = Math.min(0.05, Math.max(0.004, dt || 1 / 60));
+    advanceSwirlExtrusion(step, opts || {});
+    tickScene(step);
+  },
+  buildSwirlInstant: function (tiers, opts) {
+    state.demoActive = true;
+    const o = opts || {};
+    if (o.flavor && FLAVORS[o.flavor]) state.flavor = FLAVORS[o.flavor];
+    resetSwirlRound();
+    state.phase = 'pouring';
+    const target = Math.max(0.5, tiers || 5);
+    const dt = 1 / 60;
+    let guard = 0;
+    while (state.tierFloat < target && guard < 1800) {
+      advanceSwirlExtrusion(dt, {
+        speed: 1.35,
+        radiusScale: o.radiusScale !== undefined ? o.radiusScale : 1.0,
+        offsetX: o.offsetX || 0,
+        offsetZ: o.offsetZ || 0,
+        wobbleOverride: o.wobble !== undefined ? o.wobble : 0,
+        noCollapse: true
+      });
+      guard++;
+    }
+    if (o.wobble !== undefined) {
+      state.instability = o.wobble;
+      state.wobbleX = o.wobble * 0.42;
+      state.wobbleZ = o.wobble * 0.14;
+    }
+    state.coneWorldY = NOZZLE_Y - STREAM_GAP - state.currentHeight;
+    coneRoot.position.set(state.coneWorldX, state.coneWorldY, state.coneWorldZ);
+    updateElasticWobbleMesh();
+    tickScene(dt);
+  },
+  triggerPerfectFinish: function () {
+    state.demoActive = true;
+    if (state.phase !== 'pouring') state.phase = 'pouring';
+    finishSwirlOrder();
+    tickScene(1 / 60);
+  },
+  triggerCameraSplat: function (opts) {
+    state.demoActive = true;
+    triggerCollapseToCamera(opts || {});
+    tickScene(1 / 60);
+  },
+  getState: function () {
+    return {
+      phase: state.phase,
+      mode: state.mode,
+      level: state.level,
+      flavor: state.flavor.id,
+      tiers: Number(state.tierFloat.toFixed(2)),
+      targetTiers: state.orderCfg.targetTiers,
+      heightCm: Number((state.currentHeight * 11.8).toFixed(1)),
+      centerOffsetMm: Number(state.liveOffsetMm.toFixed(2)),
+      instability: Number(state.instability.toFixed(3)),
+      wobbleAngle: Number(Math.hypot(state.wobbleX, state.wobbleZ).toFixed(3))
+    };
+  }
+};
+</script>
+</body>
+</html>
