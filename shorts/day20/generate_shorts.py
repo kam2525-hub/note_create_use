@@ -151,11 +151,11 @@ def find_jp_font() -> str:
 # =============================================================================
 
 class SimpleCDP:
-    def __init__(self, ws_url: str):
+    def __init__(self, ws_url: str, timeout: float = 120.0):
         rest = ws_url[5:]
         host_port, path = rest.split("/", 1)
         host, port = host_port.split(":")
-        self.sock = socket.create_connection((host, int(port)), timeout=25)
+        self.sock = socket.create_connection((host, int(port)), timeout=timeout)
         key = base64.b64encode(os.urandom(16)).decode()
         req = (
             f"GET /{path} HTTP/1.1\r\n"
@@ -1127,7 +1127,15 @@ def render_chrome_worker(
         "mini": ImageFont.truetype(font_path, 28),
     }
 
-    time.sleep(worker_id * 0.35)
+    use_hw_gpu = (
+        platform.system() == "Windows"
+        and os.environ.get("USE_SWIFTSHADER") != "1"
+        and not os.environ.get("CI")
+        and not os.environ.get("GITHUB_ACTIONS")
+    )
+
+    # Stagger worker startups more generously on software WebGL / CI so 2 processes don't spike CPU together
+    time.sleep(worker_id * (0.4 if use_hw_gpu else 1.5))
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         dbg_port = s.getsockname()[1]
@@ -1141,22 +1149,25 @@ def render_chrome_worker(
         f"--remote-debugging-port={dbg_port}",
         "--window-size=540,960",
     ]
-    if platform.system() == "Windows" and os.environ.get("USE_SWIFTSHADER") != "1":
+    if use_hw_gpu:
         # Hardware GPU WebGL on Windows RTX 3050!
         chrome_flags += ["--use-gl=angle", "--use-angle=d3d11", "--ignore-gpu-blocklist"]
     else:
-        chrome_flags += ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+        chrome_flags += [
+            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+            "--enable-webgl", "--ignore-gpu-blocklist",
+        ]
     chrome_flags.append("about:blank")
 
     proc = subprocess.Popen(chrome_flags, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         ws_url = None
-        for _ in range(160):
+        for _ in range(200):
             if proc.poll() is not None:
                 err_out = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
                 raise RuntimeError(f"Worker {worker_id}: Chrome exited early ({proc.returncode}): {err_out[-400:]}")
             try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{dbg_port}/json", timeout=1.0) as resp:
+                with urllib.request.urlopen(f"http://127.0.0.1:{dbg_port}/json", timeout=2.0) as resp:
                     pages = json.loads(resp.read().decode("utf-8"))
                     for p in pages:
                         if p.get("type") == "page" and not p.get("url", "").startswith("chrome://"):
@@ -1169,9 +1180,10 @@ def render_chrome_worker(
         if not ws_url:
             raise RuntimeError(f"Worker {worker_id}: Failed to connect to Chrome DevTools")
 
-        cdp = SimpleCDP(ws_url)
-        # Render crisp 1080x1920 via 540x960 @ deviceScaleFactor=2.0 (native mobile retina sharpness!)
-        cdp.call("Emulation.setDeviceMetricsOverride", {"width": 540, "height": 960, "deviceScaleFactor": 2.0, "mobile": True})
+        cdp = SimpleCDP(ws_url, timeout=120.0)
+        # Hardware GPU renders native 2x retina (1080x1920); SwiftShader/CI uses 1x (540x960 -> BICUBIC 1080x1920, 4x faster!)
+        dpr = 2.0 if use_hw_gpu else 1.0
+        cdp.call("Emulation.setDeviceMetricsOverride", {"width": 540, "height": 960, "deviceScaleFactor": dpr, "mobile": True})
         # Lock requestAnimationFrame so every single captured frame advances by exact 1/60s (zero drift!)
         cdp.call("Page.enable")
         cdp.call("Page.addScriptToEvaluateOnNewDocument", {
@@ -1190,11 +1202,11 @@ def render_chrome_worker(
 
         # Wait for game & all 4 Blender GLBs to load cleanly
         ready = False
-        for _ in range(250):
+        for _ in range(400):
             ready = cdp.eval_js("Boolean(window.__SWIRL_DEMO__ && window.__SWIRL_DEMO__.isReady().ready)")
             if ready:
                 break
-            time.sleep(0.1)
+            time.sleep(0.15)
         if not ready:
             raise RuntimeError(f"Worker {worker_id}: window.__SWIRL_DEMO__.isReady().ready did not become true")
 
@@ -1325,7 +1337,9 @@ def main():
             (3, f_s3_end, TOTAL_FRAMES),
         ])
 
-        workers = max(1, min(len(chunks), 3 if platform.system() == "Windows" else 4))
+        is_ci = bool(os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"))
+        max_w = 2 if (is_ci or platform.system() != "Windows" or os.environ.get("USE_SWIFTSHADER") == "1") else 3
+        workers = max(1, min(len(chunks), max_w))
         print(f"[Day 20 Shorts] Rendering Chrome gameplay chunks ({len(chunks)} shots across {workers} workers)...")
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futs = [
