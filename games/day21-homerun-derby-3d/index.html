@@ -436,6 +436,10 @@
     .sw-v { font-size: 11.5px; }
     #breaking-ticker { bottom: 42px; padding: 4px 8px; }
   }
+  /* Shorts Demo Mode HUD adjustments (only active under ?demo=1) */
+  body.shorts-demo .tv-nav { display: none !important; }
+  body.shorts-demo .tv-top { margin-top: 98px !important; }
+  body.shorts-demo #hud { padding-bottom: 120px !important; }
 </style>
 </head>
 <body>
@@ -3101,15 +3105,343 @@ loadAllBlenderAssets();
 
 (function initFromQuery() {
   const params = new URLSearchParams(window.location.search || '');
+  const isDemo = params.get('demo') === '1';
   const ts = params.get('testscene');
-  if (ts === 'pitch' || ts === 'crush') {
+  if (isDemo) {
+    document.body.classList.add('shorts-demo');
+    state.demoMode = true;
+    goToTitle();
+  } else if (ts === 'pitch' || ts === 'crush') {
     setupTestScene(ts);
   } else {
     goToTitle();
   }
 })();
 
-requestAnimationFrame(animate);
+/* =========================================================================
+   12. DETERMINISTIC 60FPS SHORTS DEMO API (window.__HR_DEMO__)
+   ========================================================================= */
+const demoCtrl = {
+  scenario: null,
+  t: 0,
+  steppedFlags: {}
+};
+
+function setupDemoPitch(pitchType, kmh, opts) {
+  const o = opts || {};
+  state.pitch = PITCH_TYPES[pitchType] || PITCH_TYPES.straight;
+  state.pitchKmh = kmh;
+  state.flightDur = o.flightDur || state.pitch.flightDur;
+  state.windupDur = o.windupDur || 0.50;
+  state.pitchTimer = 0;
+  state.flightU = 0;
+  state.swungThisPitch = false;
+  state.scoreboardBoomed = false;
+  state.foulGagTriggered = false;
+  state.batFlipActive = false;
+  state.duckAmount = 0;
+  state.phase = 'windup';
+
+  state.ballPos.copy(state.pitchStart);
+  state.pitchTarget.set(
+    o.targetX != null ? o.targetX : 0.0,
+    o.targetY != null ? o.targetY : (state.pitch.danger ? 1.50 : 1.04),
+    0.0
+  );
+  state.trailPts.length = 0;
+  trailGeo.setDrawRange(0, 0);
+  state.trailColor.set(state.pitch.glowHex).convertSRGBToLinear();
+
+  ballAnchor.visible = true;
+  ballAnchor.position.copy(state.ballPos);
+  ballAura.material.map = state.pitch.inferno ? glowTexFire : glowTexCyan;
+  ballAura.material.color.set(state.pitch.glowHex).convertSRGBToLinear();
+  ballAura.material.opacity = state.pitch.inferno ? 0.96 : (state.pitch.danger ? 0.92 : 0.55);
+  ballAura.scale.setScalar(state.pitch.inferno ? 1.4 : (state.pitch.danger ? 1.2 : 0.72));
+
+  reticleGroup.visible = true;
+  reticleGroup.position.set(state.pitchTarget.x, state.pitchTarget.y + 0.12, RETICLE_Z);
+  reticleOuterMat.color.set(state.pitch.danger ? '#f43f5e' : '#22d3ee').convertSRGBToLinear();
+  updateBroadcastHUD();
+}
+
+function launchScriptedCrush(opts) {
+  const isInferno = !!opts.isInferno;
+  const distM = opts.distM;
+  const exitKmh = opts.exitKmh;
+  const batSpeedKmh = opts.batSpeedKmh;
+  const launchDeg = opts.launchDeg;
+  const targetPos = opts.targetPos; // THREE.Vector3
+
+  state.streak++;
+  if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+  state.hrs++;
+  state.pitchResults.push('god');
+  state.lastDistM = distM;
+  state.lastExitKmh = exitKmh;
+  if (distM > state.maxDistM) state.maxDistM = distM;
+  state.batSpeedKmh = batSpeedKmh;
+  state.liveLaunchDeg = launchDeg;
+  const pts = opts.pts || 6600;
+  state.score += pts;
+
+  // Compute exact ballistic velocity so the baseball hits targetPos cleanly at tFlight = 1.42s!
+  const tFlight = opts.tFlight || 1.38;
+  const grav = 13.5;
+  state.ballVel.set(
+    (targetPos.x - state.ballPos.x) / tFlight,
+    (targetPos.y - state.ballPos.y + 0.5 * grav * tFlight * tFlight) / tFlight,
+    (targetPos.z - state.ballPos.z) / tFlight
+  );
+  state.ballSpin.set(-34, 8, 10);
+
+  state.swingActive = true;
+  state.swingTimer = 0;
+  state.swingDur = 0.20;
+  state.swungThisPitch = true;
+  state.phase = 'hitstop';
+  state.hitstopTimer = 0.18;
+  state.shakeMag = 18;
+  reticleGroup.visible = false;
+
+  // Trigger dramatic 確信バットフリップ (3D Bat Flip)
+  state.batFlipActive = true;
+  state.batFlipTimer = 0;
+  state.batFlipPos.copy(batRig.position);
+  state.batFlipVel.set(1.5, 3.8, -1.2);
+  state.batFlipSpin.set(14.5, 4.2, -9.8);
+
+  shockwaveMesh.position.copy(state.ballPos);
+  shockwaveMesh.scale.setScalar(0.6);
+  shockwaveMat.opacity = 1.0;
+  shockwaveMat.color.set('#fef08a').convertSRGBToLinear();
+
+  state.trailPts.length = 0;
+  state.trailColor.set(isInferno ? '#f97316' : '#facc15').convertSRGBToLinear();
+  ballAura.material.map = glowTexFire;
+  ballAura.material.color.set('#fde047').convertSRGBToLinear();
+  ballAura.material.opacity = 1.0;
+  ballAura.scale.setScalar(isInferno ? 2.4 : 1.9);
+
+  spawn2DBarrelSparks(state.ballPos, 42, true);
+  showBanner(
+    isInferno ? '🔥 魔球粉砕 ・ GOD BARREL!!' : '⚡ GOD BARREL!!',
+    distM.toFixed(1) + ' m ' + (isInferno ? '宇宙場外弾!!' : '場外弾!!'),
+    'BAT ' + batSpeedKmh + ' ・ EXIT ' + exitKmh + ' km/h ・ ' + launchDeg + '°',
+    'gold',
+    3.2,
+    '🏏 確信バットフリップ炸裂!!'
+  );
+  updateBroadcastHUD();
+}
+
+function advanceDemoScenario(dt) {
+  const sc = demoCtrl.scenario;
+  if (!sc) return;
+  const t = demoCtrl.t;
+
+  if (sc === 'god_barrel_straight' || sc === 'ci_hook_fallback') {
+    const isHook = sc === 'ci_hook_fallback';
+    const hitT = isHook ? 0.68 : 1.15;
+    if (t < hitT) {
+      state.batLoad = Math.min(1.0, Math.max(0.25, t / (hitT * 0.85)));
+      state.liveG = 0.5 + 0.9 * state.batLoad;
+      pushScopeSample(state.liveG / 5.2);
+    }
+    if (!demoCtrl.steppedFlags.hit && t >= hitT) {
+      demoCtrl.steppedFlags.hit = true;
+      state.inputMode = 'sensor';
+      state.sensorConnected = true;
+      state.liveG = 4.8;
+      state.liveDps = 440;
+      state.scopeSpikeTimer = 0.85;
+      pushScopeSample(0.68);
+      pushScopeSample(0.98);
+      pushScopeSample(0.84);
+      state.ballPos.set(0.0, 1.04, -0.15);
+      launchScriptedCrush({
+        isInferno: isHook,
+        distM: isHook ? 198.5 : 184.2,
+        exitKmh: isHook ? 202 : 192,
+        batSpeedKmh: 166,
+        launchDeg: 30,
+        pts: 6600,
+        tFlight: isHook ? 1.05 : 1.32,
+        targetPos: new THREE.Vector3(1.2, 16.5, -108.5)
+      });
+    }
+  } else if (sc === 'flame_meteor_fever') {
+    const hitT = 1.10;
+    if (t < hitT) {
+      state.batLoad = Math.min(1.0, Math.max(0.3, t / 0.85));
+      state.liveG = 0.7 + 1.1 * state.batLoad;
+      pushScopeSample(state.liveG / 5.2);
+    }
+    if (!demoCtrl.steppedFlags.hit && t >= hitT) {
+      demoCtrl.steppedFlags.hit = true;
+      state.inputMode = 'sensor';
+      state.sensorConnected = true;
+      state.liveG = 5.2;
+      state.liveDps = 480;
+      state.scopeSpikeTimer = 0.95;
+      pushScopeSample(0.75);
+      pushScopeSample(1.0);
+      pushScopeSample(0.88);
+      state.ballPos.set(0.0, 1.06, -0.12);
+      launchScriptedCrush({
+        isInferno: true,
+        distM: 214.8,
+        exitKmh: 212,
+        batSpeedKmh: 170,
+        launchDeg: 29,
+        pts: 14500,
+        tFlight: 1.45,
+        targetPos: new THREE.Vector3(31.5, 18.2, -105.5) // Smashes right into BLAZE BAT Billboard_Right!
+      });
+    }
+  } else if (sc === 'foul_car_then_beanball') {
+    // Beat A: Foul ball -> Parking lot luxury car ¥480,000!
+    if (t < 0.68) {
+      state.batLoad = Math.min(0.85, t * 1.4);
+      state.liveG = 0.6 + 0.7 * state.batLoad;
+      pushScopeSample(state.liveG / 5.2);
+    }
+    if (!demoCtrl.steppedFlags.foul && t >= 0.68) {
+      demoCtrl.steppedFlags.foul = true;
+      state.swingActive = true;
+      state.swingTimer = 0;
+      state.swungThisPitch = true;
+      state.batSpeedKmh = 136;
+      state.liveG = 3.2;
+      state.scopeSpikeTimer = 0.45;
+      pushScopeSample(0.72);
+      state.ballPos.set(0.08, 1.02, -0.2);
+      launchFoulGag(-0.12);
+      state.foulGagTriggered = true; // We fire exact deterministic ticker below
+    }
+    if (!demoCtrl.steppedFlags.car && t >= 1.05) {
+      demoCtrl.steppedFlags.car = true;
+      showBreakingTicker('💥 駐車場の高級車ガラス粉砕!! 弁償 ¥480,000!!', 1.35, false);
+    }
+    // Beat B: Crimson DANGER 165km/h Beanball -> Camera Lens Spiderweb Crack!
+    if (!demoCtrl.steppedFlags.beanPitch && t >= 1.82) {
+      demoCtrl.steppedFlags.beanPitch = true;
+      elBanner.classList.remove('show');
+      elTicker.classList.remove('show');
+      state.pitchCount++;
+      setupDemoPitch('danger', 165, { windupDur: 0.34, flightDur: 0.56, targetX: 0.0, targetY: 1.50 });
+    }
+    if (!demoCtrl.steppedFlags.beanHit && t >= 2.66) {
+      demoCtrl.steppedFlags.beanHit = true;
+      state.swingActive = true;
+      state.swingTimer = 0;
+      state.swungThisPitch = true;
+      state.liveG = 3.6;
+      state.scopeSpikeTimer = 0.5;
+      pushScopeSample(0.82);
+      triggerBeanballCrash();
+    }
+  }
+
+  demoCtrl.t += dt;
+}
+
+window.__HR_DEMO__ = {
+  isReady: function () {
+    return {
+      ready: assetState.ready,
+      glbsLoaded: assetState.glbsLoaded,
+      glbsTotal: assetState.glbsTotal,
+      loadedFlags: Object.assign({}, assetState.loadedFlags)
+    };
+  },
+  startScenario: function (name) {
+    demoCtrl.scenario = name;
+    demoCtrl.t = 0;
+    demoCtrl.steppedFlags = {};
+    state.screen = 'play';
+    state.testScene = null;
+    state.mode = 'derby';
+    state.lensCrackAlpha = 0;
+    state.camRoll = 0;
+    state.shakeMag = 0;
+    state.batFlipActive = false;
+    state.swingActive = false;
+    state.batLoad = 0.25;
+    state.camPos.copy(CAM_BATTER_POS);
+    state.camLook.copy(CAM_BATTER_LOOK);
+    clear3DFX();
+    elTitle.classList.add('hidden');
+    elHud.classList.remove('hidden');
+    elResOverlay.classList.add('hidden');
+    elBanner.classList.remove('show');
+    elTicker.classList.remove('show');
+    state.scopeHistory.fill(0.12);
+
+    if (name === 'god_barrel_straight') {
+      state.pitchCount = 2;
+      state.hrs = 1;
+      state.streak = 1;
+      state.maxStreak = 1;
+      state.score = 4200;
+      state.maxDistM = 142.4;
+      state.batSpeedKmh = 144;
+      state.liveLaunchDeg = 30;
+      state.inputMode = 'sensor';
+      state.sensorConnected = true;
+      state.pitchResults = ['hr'];
+      setupDemoPitch('straight', 165, { windupDur: 0.52, flightDur: 0.64 });
+    } else if (name === 'ci_hook_fallback') {
+      state.pitchCount = 1;
+      state.hrs = 3;
+      state.streak = 3;
+      state.score = 12800;
+      state.maxDistM = 184.2;
+      state.batSpeedKmh = 166;
+      state.liveLaunchDeg = 30;
+      state.inputMode = 'sensor';
+      state.sensorConnected = true;
+      state.pitchResults = ['god', 'god', 'god'];
+      setupDemoPitch('inferno', 195, { windupDur: 0.20, flightDur: 0.50 });
+    } else if (name === 'flame_meteor_fever') {
+      state.pitchCount = 5;
+      state.hrs = 4;
+      state.streak = 3;
+      state.maxStreak = 3;
+      state.score = 15800;
+      state.maxDistM = 184.2;
+      state.batSpeedKmh = 162;
+      state.liveLaunchDeg = 29;
+      state.inputMode = 'sensor';
+      state.sensorConnected = true;
+      state.pitchResults = ['hr', 'god', 'god', 'god'];
+      setupDemoPitch('inferno', 195, { windupDur: 0.50, flightDur: 0.62 });
+    } else if (name === 'foul_car_then_beanball') {
+      state.pitchCount = 6;
+      state.hrs = 5;
+      state.streak = 4;
+      state.maxStreak = 4;
+      state.score = 30300;
+      state.maxDistM = 214.8;
+      state.batSpeedKmh = 152;
+      state.liveLaunchDeg = 26;
+      state.inputMode = 'swipe';
+      state.sensorConnected = false;
+      state.pitchResults = ['hr', 'god', 'god', 'god', 'god'];
+      setupDemoPitch('slider', 152, { windupDur: 0.24, flightDur: 0.54 });
+    }
+    stepScene(0.001);
+  },
+  step: function (dtSec) {
+    const dt = Math.min(0.05, Math.max(0.001, dtSec || 1 / 60));
+    advanceDemoScenario(dt);
+    stepScene(dt);
+  }
+};
+
+if (!state.demoMode) {
+  requestAnimationFrame(animate);
+}
 </script>
 </body>
 </html>

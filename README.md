@@ -10,6 +10,12 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 21: HOMERUN DERBY 3D（一人称3D・165km/h魔球ぶっ飛ばしホームランダービー）
+- Blender 4.5 3Dアセット生成スクリプト（ナイター球場・電光掲示板・巨大看板・投球フォーム付き投手・プロバット＆縫い目入りボール PBR GLB出力）: [scripts/blender/day21_homerun_assets.py](scripts/blender/day21_homerun_assets.py)
+- ゲーム本体（スマホ実機ブン振りジャイロ連動＆1:1高速スワイプ振り・60fps G-Scope・6種魔球・0.18秒GOD BARRELヒットストップ＆確信バットフリップ＆電光掲示板爆破・場外ファウル弁償48万＆危険球レンズ粉砕オチ）: [games/day21-homerun-derby-3d/index.html](games/day21-homerun-derby-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・Blender 4.5 3Dシネマティック冒頭フック対応）: [shorts/day21/generate_shorts.py](shorts/day21/generate_shorts.py) / [shorts/day21/blender_hook_render.py](shorts/day21/blender_hook_render.py)
+- YouTube メタデータ: [shorts/day21/youtube_metadata.txt](shorts/day21/youtube_metadata.txt)
+
 ## Day 20: SWIRL MASTER 3D（極限・ソフトクリーム限界巻き）
 - Blender 4.5 3Dアセット生成スクリプト（ワッフルコーン・星口金ディスペンサー・カフェカウンター・豪華トッピング5種 PBR GLB出力）: [scripts/blender/day20_build_assets.py](scripts/blender/day20_build_assets.py)
 - ゲーム本体（8溝星口金リアルタイム押し出し・0.00mm GOD SWIRL＆PERFECT PEAK・重心崩壊カメラ直撃ベチャァ＆弁償オチ・LV.1〜LV.6+オーダー昇格＆限界メガタワー測定）: [games/day20-soft-swirl-3d/index.html](games/day20-soft-swirl-3d/index.html)
