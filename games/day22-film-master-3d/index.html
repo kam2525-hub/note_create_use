@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#eef4fb" />
+<title>FILM MASTER 3D｜極限・スマホ保護フィルム 気泡ゼロ一発貼り</title>
+<meta name="description" content="指1本でホコリを見切ってズレ0.00mmドロップ＆気泡ゼロの極限ASMRガラス貼り！焦ってゴシゴシしすぎると20万円スマホがバキィィッ!!弁償大惨事！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #dbe8f6; color: #0f172a;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 5; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== CLEAN SUNLIT TECH-STUDIO TITLE SCREEN ===== */
+  #title-screen {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 35; pointer-events: auto;
+    background: radial-gradient(circle at 50% 36%, rgba(255,255,255,0.12) 0%, rgba(15,23,42,0.72) 86%);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    color: #f8fafc; overflow: hidden;
+  }
+  .title-hero {
+    display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 6px;
+    position: relative; width: 100%; max-width: 400px;
+  }
+  .jp-kicker {
+    font-size: clamp(10px, 2.8vw, 12px); font-weight: 900; letter-spacing: 0.14em; color: #ffffff;
+    background: linear-gradient(90deg, #0284c7, #0ea5e9); border: 2px solid #0f172a;
+    padding: 4px 14px; border-radius: 999px; margin-bottom: 8px;
+    box-shadow: 0 3px 0 #0f172a, 0 8px 18px rgba(0,0,0,0.32);
+  }
+  .game-logo {
+    font-size: clamp(34px, 9.2vw, 50px); font-weight: 900; line-height: 0.94;
+    letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 5px 0 #0c4a6e, 0 9px 22px rgba(15,23,42,0.84), -2.5px -2.5px 0 #0f172a, 2.5px -2.5px 0 #0f172a, -2.5px 2.5px 0 #0f172a, 2.5px 2.5px 0 #0f172a;
+  }
+  .game-logo span.accent { color: #38bdf8; }
+  .game-sub {
+    margin-top: 8px; font-size: clamp(11.5px, 3.2vw, 13.5px); font-weight: 900; letter-spacing: 0.03em;
+    color: #e0f2fe; text-shadow: 0 2px 8px rgba(15,23,42,0.94);
+  }
+  .studio-seal {
+    position: absolute; right: 2px; top: 18px; transform: rotate(10deg);
+    width: 50px; height: 50px; border: 2.5px solid #0f172a; border-radius: 50%;
+    color: #0f172a; background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+    font-size: 10.5px; font-weight: 900; line-height: 1.08;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 4px 0 #0f172a, 0 6px 14px rgba(0,0,0,0.36);
+  }
+
+  .mode-deck { width: 100%; max-width: 396px; display: flex; flex-direction: column; gap: 9px; }
+  .mode-btn {
+    width: 100%; text-align: left; cursor: pointer;
+    border-radius: 17px; padding: 11px 14px;
+    border: 3px solid #0f172a; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mode-btn:active { transform: translateY(3px); }
+  .mode-btn.shop {
+    background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+    color: #0f172a; box-shadow: 0 5px 0 #0f172a, 0 10px 22px rgba(0,0,0,0.36);
+  }
+  .mode-btn.streak {
+    background: linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%);
+    color: #ffffff; box-shadow: 0 5px 0 #0f172a, 0 10px 22px rgba(0,0,0,0.42);
+    border-color: #fde047;
+  }
+  .mb-left { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .mb-tag {
+    display: inline-block; align-self: flex-start;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .mode-btn.shop .mb-tag { background: #0f172a; color: #38bdf8; }
+  .mode-btn.streak .mb-tag { background: #fde047; color: #0f172a; }
+  .mb-title { font-size: clamp(15.5px, 4.3vw, 18px); font-weight: 900; line-height: 1.2; }
+  .mb-desc { font-size: 11px; font-weight: 800; opacity: 0.92; line-height: 1.3; }
+  .mb-rec {
+    margin-top: 2px; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mode-btn.shop .mb-rec { color: #0369a1; }
+  .mode-btn.streak .mb-rec { color: #fef08a; }
+  .mb-arrow { font-size: 21px; font-weight: 900; flex-shrink: 0; }
+
+  .tut-entry-btn {
+    width: 100%; height: 42px; border-radius: 13px; cursor: pointer;
+    background: rgba(15, 23, 42, 0.92); color: #e0f2fe;
+    border: 2px solid rgba(56, 189, 248, 0.72);
+    font-size: 12.5px; font-weight: 900; letter-spacing: 0.03em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 3px 0 #020617;
+  }
+  .tut-entry-btn:active { transform: translateY(2px); }
+
+  /* ===== MOBILE-SAFE IN-GAME TECH STUDIO HUD ===== */
+  #ui {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+  .top-hud { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 440px; margin: 0 auto; min-width: 0; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+
+  .order-ticket {
+    pointer-events: auto; flex: 1 1 0; min-width: 0; overflow: hidden;
+    background: rgba(255, 255, 255, 0.96); color: #0f172a;
+    border: 2.5px solid #0f172a; border-left: 7px solid #0284c7;
+    border-radius: 8px 12px 12px 8px; padding: 4px 9px;
+    box-shadow: 0 3px 0 #0f172a;
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .order-ticket.streak-mode { border-left-color: #ef4444; background: #0f172a; color: #f8fafc; }
+  .order-ticket.vip-mode { border-left-color: #eab308; background: linear-gradient(135deg, #fffbeb, #fef08a); }
+  .ot-sub { font-size: 9.5px; font-weight: 900; color: #0369a1; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-ticket.streak-mode .ot-sub { color: #fca5a5; }
+  .order-ticket.vip-mode .ot-sub { color: #b45309; }
+  .ot-main { font-size: clamp(11.5px, 3.2vw, 13.5px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .nav-icons { pointer-events: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .icon-btn {
+    height: 33px; min-width: 33px; padding: 0 7px; border-radius: 9px;
+    border: 2px solid #0f172a; background: rgba(255, 255, 255, 0.96); color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a; font-size: 11px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0f172a; }
+  .icon-btn.muted { background: #e2e8f0; color: #64748b; }
+
+  /* Precision Glass Console */
+  .glass-console {
+    pointer-events: auto; width: 100%; min-width: 0;
+    background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+    border: 2.5px solid #0f172a; border-radius: 13px; padding: 6px 10px;
+    box-shadow: 0 4px 0 rgba(15,23,42,0.45), inset 0 1px 0 rgba(56,189,248,0.28);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pod-left {
+    display: flex; flex-direction: column; align-items: flex-start; min-width: 78px; flex-shrink: 0; gap: 1px;
+  }
+  .pod-lbl { font-size: 9px; font-weight: 900; color: #7dd3fc; letter-spacing: 0.03em; white-space: nowrap; }
+  .pod-val {
+    font-size: clamp(16px, 4.5vw, 20px); font-weight: 900; line-height: 1.05;
+    font-variant-numeric: tabular-nums; color: #ffffff;
+  }
+  .pod-val.good { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.65); }
+  .pod-val.gold { color: #fde047; text-shadow: 0 0 10px rgba(250,204,21,0.75); }
+  .pod-val.bad { color: #fb7185; }
+
+  .mid-meters { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .meter-row { display: flex; flex-direction: column; gap: 2px; }
+  .meter-head {
+    display: flex; justify-content: space-between; font-size: 9px; font-weight: 900; color: #e0f2fe;
+    white-space: nowrap; overflow: hidden;
+  }
+  .meter-track {
+    width: 100%; height: 8px; border-radius: 99px; background: #020617;
+    border: 1px solid #334155; position: relative; overflow: hidden;
+  }
+  .meter-fill { height: 100%; width: 0%; border-radius: 99px; transition: width 0.04s linear; }
+  .meter-fill.adhesion-fill { background: linear-gradient(90deg, #38bdf8, #4ade80 78%, #fde047 100%); }
+  .meter-fill.stress-fill { background: linear-gradient(90deg, #22c55e, #facc15 55%, #f97316 80%, #ef4444 100%); }
+  .meter-track.danger-pulse { border-color: #fb7185; box-shadow: 0 0 8px rgba(239,68,68,0.85); }
+
+  .pod-right { display: flex; flex-direction: column; align-items: flex-end; min-width: 82px; flex-shrink: 0; gap: 2px; }
+  .dust-pill {
+    font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    background: rgba(74,222,128,0.2); color: #86efac; border: 1px solid rgba(74,222,128,0.55);
+    white-space: nowrap;
+  }
+  .dust-pill.warn { background: rgba(239,68,68,0.34); color: #fda4af; border-color: #fb7185; animation: pulseDot 0.45s infinite; }
+  .dust-pill.gold { background: rgba(250,204,21,0.28); color: #fef08a; border-color: #facc15; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  /* Interactive 3-Step Tutorial Card */
+  #tut-coach {
+    pointer-events: auto;
+    background: #f0f9ff; color: #0f172a;
+    border: 2.5px solid #0f172a; border-top: 6px solid #0284c7;
+    border-radius: 13px; padding: 7px 10px;
+    box-shadow: 0 4px 0 #0f172a;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .tc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tc-step { background: #0284c7; color: #ffffff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+  .tc-close { background: #e2e8f0; border: 1.5px solid #0f172a; border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 900; cursor: pointer; }
+  .tc-body { font-size: 11.5px; font-weight: 900; line-height: 1.35; color: #0f172a; }
+
+  /* Center Impact Callout */
+  #callout {
+    position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%) scale(0.72);
+    pointer-events: none; z-index: 22; text-align: center; opacity: 0;
+    transition: transform 0.16s cubic-bezier(0.22, 1.38, 0.36, 1), opacity 0.14s ease;
+    width: 94vw; max-width: 420px;
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  body.demo-mode #callout { transition: none !important; top: 48%; }
+  body.demo-mode .top-row, body.demo-mode .bottom-hud { display: none !important; }
+  body.demo-mode .top-hud { padding-top: 90px; }
+  .co-stamp {
+    display: inline-block; font-size: clamp(23px, 6.8vw, 35px); font-weight: 900;
+    letter-spacing: 0.03em; padding: 6px 18px; border-radius: 15px;
+    border: 3.5px solid #0f172a; box-shadow: 0 6px 0 #0f172a, 0 14px 28px rgba(0,0,0,0.42);
+    line-height: 1.1; transform: rotate(-2deg);
+  }
+  .co-stamp.gold { background: linear-gradient(135deg, #fef08a, #f59e0b); color: #0f172a; }
+  .co-stamp.cyan { background: linear-gradient(135deg, #e0f2fe, #38bdf8); color: #0f172a; }
+  .co-stamp.red { background: linear-gradient(135deg, #ef4444, #991b1b); color: #ffffff; border-color: #fef08a; }
+  .co-sub {
+    margin-top: 6px; font-size: clamp(12px, 3.6vw, 15px); font-weight: 900; color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.95), -1.5px -1.5px 0 #0f172a, 1.5px -1.5px 0 #0f172a, -1.5px 1.5px 0 #0f172a, 1.5px 1.5px 0 #0f172a;
+  }
+
+  /* Bottom Action Hint Pill */
+  .bottom-hud {
+    width: 100%; max-width: 440px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .hint-pill {
+    background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+    border: 2px solid rgba(56, 189, 248, 0.72);
+    border-radius: 999px; padding: 6px 14px;
+    font-size: clamp(11px, 3.1vw, 12.5px); font-weight: 900; letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3); text-align: center;
+  }
+  .hint-pill.warn { border-color: #fb7185; color: #fecdd3; background: rgba(127, 29, 29, 0.92); }
+  .hint-pill.gold { border-color: #fde047; color: #fef08a; }
+
+  /* Result Modal */
+  #result-overlay {
+    position: absolute; inset: 0; z-index: 40; pointer-events: auto;
+    background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .res-card {
+    width: 100%; max-width: 380px; border-radius: 22px;
+    background: #ffffff; color: #0f172a; border: 3.5px solid #0f172a;
+    box-shadow: 0 10px 0 #0f172a, 0 22px 44px rgba(0,0,0,0.55);
+    padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    text-align: center;
+  }
+  .res-card.fail { background: #fff1f2; border-color: #881337; }
+  .res-badge {
+    font-size: 11px; font-weight: 900; padding: 3px 12px; border-radius: 999px;
+    background: #0f172a; color: #38bdf8; letter-spacing: 0.06em;
+  }
+  .res-card.fail .res-badge { background: #be123c; color: #fef08a; }
+  .res-title { font-size: clamp(22px, 6.2vw, 28px); font-weight: 900; line-height: 1.15; }
+  .res-sub { font-size: 12.5px; font-weight: 800; color: #475569; line-height: 1.4; }
+  .res-card.fail .res-sub { color: #9f1239; }
+  .res-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px;
+  }
+  .rg-box {
+    background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 12px; padding: 7px 4px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .rg-k { font-size: 9.5px; font-weight: 900; color: #64748b; }
+  .rg-v { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; color: #0f172a; }
+  .res-actions { width: 100%; display: flex; gap: 8px; margin-top: 4px; }
+  .res-btn {
+    flex: 1; height: 44px; border-radius: 13px; border: 2.5px solid #0f172a;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  .res-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  .res-btn.primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; }
+  .res-btn.secondary { background: #e2e8f0; color: #0f172a; }
+  .res-btn.danger { background: linear-gradient(135deg, #f43f5e, #be123c); color: #ffffff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen">
+    <div class="title-hero">
+      <div class="jp-kicker">DAY 22 // 0.3秒直感・極限ガラス貼りASMR</div>
+      <div class="game-logo">FILM<br /><span class="accent">MASTER</span> 3D</div>
+      <div class="game-sub">ホコリを見切ってズレ0.00mm貼り＆気泡ゼロ！<br />ゴシゴシしすぎると最新スマホがバッキバキ!!</div>
+      <div class="studio-seal">9H<br />強化</div>
+    </div>
+
+    <div class="mode-deck">
+      <button class="mode-btn shop" id="btn-mode-shop">
+        <div class="mb-left">
+          <span class="mb-tag">お店連続昇格</span>
+          <span class="mb-title">修理ショップ挑戦（LV.1〜VIP）</span>
+          <span class="mb-desc">¥148,000スマホから¥1,200,000純金VIPまで連続貼り！</span>
+          <span class="mb-rec" id="rec-shop">最高到達: LV.1 / ベストズレ: --</span>
+        </div>
+        <span class="mb-arrow">▶</span>
+      </button>
+
+      <button class="mode-btn streak" id="btn-mode-streak">
+        <div class="mb-left">
+          <span class="mb-tag">1ミス即終了</span>
+          <span class="mb-title">神フィット連続記録チャレンジ</span>
+          <span class="mb-desc">気泡1個残りも禁止！極限0.00mm連続何台いける？</span>
+          <span class="mb-rec" id="rec-streak">連続神フィット記録: 0台</span>
+        </div>
+        <span class="mb-arrow">⚡</span>
+      </button>
+
+      <button class="tut-entry-btn" id="btn-tutorial">
+        <span>👆 まずは3ステップ練習（貼り方のコツ）</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="ui" class="hidden">
+    <div class="top-hud">
+      <div class="top-row">
+        <div class="order-ticket" id="order-ticket">
+          <div class="ot-sub" id="ot-sub">LV.1 // 端末価格 ¥148,000</div>
+          <div class="ot-main" id="ot-main">最新スマホ 16（平面ガラス）</div>
+        </div>
+        <div class="nav-icons">
+          <button class="icon-btn" id="btn-sound" title="サウンド">🔊</button>
+          <button class="icon-btn" id="btn-home" title="タイトル">🏠</button>
+        </div>
+      </div>
+
+      <div class="glass-console">
+        <div class="pod-left">
+          <div class="pod-lbl" id="pod-left-lbl">ズレ精度</div>
+          <div class="pod-val good" id="pod-left-val">0.00mm</div>
+        </div>
+
+        <div class="mid-meters">
+          <div class="meter-row">
+            <div class="meter-head">
+              <span id="m1-lbl">残り気泡 / 粘着進行</span>
+              <span id="m1-val">待機中</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill adhesion-fill" id="m1-fill"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-head">
+              <span>ガラス衝撃ストレス</span>
+              <span id="m2-val">0%</span>
+            </div>
+            <div class="meter-track" id="m2-track">
+              <div class="meter-fill stress-fill" id="m2-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pod-right">
+          <div class="pod-lbl" id="pod-right-lbl">画面状態</div>
+          <div class="dust-pill" id="dust-pill">CLEAR ✨</div>
+        </div>
+      </div>
+
+      <div id="tut-coach" class="hidden">
+        <div class="tc-head">
+          <span class="tc-step" id="tc-step">STEP 1/3</span>
+          <button class="tc-close" id="tc-close">終了</button>
+        </div>
+        <div class="tc-body" id="tc-body">ドラッグで中心 0.00mm に合わせ、ホコリがない瞬間に指を離してドロップ！</div>
+      </div>
+    </div>
+
+    <div id="callout">
+      <div class="co-stamp gold" id="co-stamp">GOD FIT!!</div>
+      <div class="co-sub" id="co-sub">気泡 0個 / ズレ 0.00mm</div>
+    </div>
+
+    <div class="bottom-hud">
+      <div class="hint-pill" id="hint-pill">👆 ドラッグで中心合わせ → ホコリが抜けたら離して貼る！</div>
+    </div>
+  </div>
+
+  <!-- RESULT MODAL -->
+  <div id="result-overlay" class="hidden">
+    <div class="res-card" id="res-card">
+      <div class="res-badge" id="res-badge">GOD FIT!!</div>
+      <div class="res-title" id="res-title">完璧な吸着!!</div>
+      <div class="res-sub" id="res-sub">気泡ゼロ・ズレ0.00mmの芸術的な仕上がり！</div>
+      <div class="res-grid">
+        <div class="rg-box"><span class="rg-k">ズレ精度</span><span class="rg-v" id="rg-offset">0.00mm</span></div>
+        <div class="rg-box"><span class="rg-k">残り気泡</span><span class="rg-v" id="rg-bubbles">0個</span></div>
+        <div class="rg-box"><span class="rg-k" id="rg-k3">最高ストレス</span><span class="rg-v" id="rg-v3">18%</span></div>
+      </div>
+      <div class="res-actions">
+        <button class="res-btn secondary" id="btn-res-home">タイトル</button>
+        <button class="res-btn primary" id="btn-res-next">次のスマホへ ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* =========================================================================
+   1. STAGE DEFINITIONS & SAVE RECORDS
+   ========================================================================= */
+const STAGES = [
+  {
+    lv: 1, name: '最新スマホ 16（平面ガラス）', price: 148000, priceStr: '¥148,000',
+    chassisColor: 0x3b495e, accentColor: 0x64748b, screenGlow: '#38bdf8',
+    swayAmp: 0.075, swayFreq: 1.9, dustInterval: 1.75, dustSpeed: 2.05,
+    baseBubbles: 4, cureTime: 6.2, stressScale: 1.15, isFold: false, isVip: false,
+    width: 1.92, height: 3.86
+  },
+  {
+    lv: 2, name: 'Pro Max 大画面（極薄ベゼル）', price: 198000, priceStr: '¥198,000',
+    chassisColor: 0x475569, accentColor: 0x94a3b8, screenGlow: '#818cf8',
+    swayAmp: 0.105, swayFreq: 2.35, dustInterval: 1.40, dustSpeed: 2.45,
+    baseBubbles: 5, cureTime: 5.6, stressScale: 1.32, isFold: false, isVip: false,
+    width: 2.12, height: 4.18
+  },
+  {
+    lv: 3, name: '曲面エッジ Neo（端浮き注意）', price: 228000, priceStr: '¥228,000',
+    chassisColor: 0x0f766e, accentColor: 0x2dd4bf, screenGlow: '#2dd4bf',
+    swayAmp: 0.132, swayFreq: 2.75, dustInterval: 1.15, dustSpeed: 2.85,
+    baseBubbles: 6, cureTime: 5.0, stressScale: 1.50, isFold: false, isVip: false,
+    width: 2.02, height: 4.10
+  },
+  {
+    lv: 4, name: '折りたたみ FOLD（中央ヒンジ溝）', price: 298000, priceStr: '¥298,000',
+    chassisColor: 0x312e81, accentColor: 0x6366f1, screenGlow: '#c084fc',
+    swayAmp: 0.155, swayFreq: 3.10, dustInterval: 0.98, dustSpeed: 3.15,
+    baseBubbles: 6, cureTime: 4.8, stressScale: 1.65, isFold: true, isVip: false,
+    width: 2.58, height: 3.74
+  },
+  {
+    lv: 5, name: '純金 VIP 特注モデル（強風ホコリ嵐）', price: 1200000, priceStr: '¥1,200,000',
+    chassisColor: 0xd97706, accentColor: 0xfde047, screenGlow: '#facc15',
+    swayAmp: 0.185, swayFreq: 3.45, dustInterval: 0.78, dustSpeed: 3.55,
+    baseBubbles: 7, cureTime: 4.2, stressScale: 1.85, isFold: false, isVip: true,
+    width: 2.14, height: 4.20
+  }
+];
+
+function getStageSpec(lv) {
+  if (lv <= STAGES.length) return STAGES[lv - 1];
+  const extra = lv - STAGES.length;
+  return {
+    lv,
+    name: `限界突破 VIP-${extra}（超精密プロ依頼）`,
+    price: 1200000 + extra * 300000,
+    priceStr: '¥' + (1200000 + extra * 300000).toLocaleString(),
+    chassisColor: extra % 2 === 0 ? 0xf59e0b : 0xe11d48,
+    accentColor: 0xfef08a,
+    screenGlow: extra % 2 === 0 ? '#facc15' : '#fb7185',
+    swayAmp: Math.min(0.24, 0.185 + extra * 0.014),
+    swayFreq: 3.5 + extra * 0.32,
+    dustInterval: Math.max(0.55, 0.78 - extra * 0.06),
+    dustSpeed: Math.min(4.8, 3.55 + extra * 0.25),
+    baseBubbles: Math.min(9, 7 + Math.floor(extra / 2)),
+    cureTime: Math.max(3.3, 4.2 - extra * 0.18),
+    stressScale: 1.9 + extra * 0.16,
+    isFold: extra % 3 === 1,
+    isVip: true,
+    width: extra % 3 === 1 ? 2.58 : 2.14,
+    height: extra % 3 === 1 ? 3.74 : 4.20
+  };
+}
+
+const SAVE_KEY = 'film_master_3d_v1';
+let save = { bestLv: 1, bestOffsetMm: 99.9, bestStreak: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) Object.assign(save, JSON.parse(raw));
+} catch (_) {}
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+}
+
+/* =========================================================================
+   2. WEB AUDIO ASMR & GLASS PHYSICS SYNTHESIZER
+   ========================================================================= */
+const audio = {
+  ctx: null,
+  noiseBuf: null,
+  muted: false,
+  lastSlideSfx: 0,
+  lastCreakSfx: 0,
+  lastAlignClick: 0
+};
+
+function ensureAudio() {
+  if (audio.muted) return null;
+  if (!audio.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio.ctx = new AC();
+    const sr = audio.ctx.sampleRate;
+    const len = sr * 2;
+    const buf = audio.ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      d[i] = (b0 + b1 + b2 + w * 0.08) * 0.85;
+    }
+    audio.noiseBuf = buf;
+  }
+  if (audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+  return audio.ctx;
+}
+
+function playAlignTick() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  if (now - audio.lastAlignClick < 0.24) return;
+  audio.lastAlignClick = now;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(1480, now);
+  osc.frequency.exponentialRampToValueAtTime(1920, now + 0.045);
+  g.gain.setValueAtTime(0.06, now);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + 0.065);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.07);
+}
+
+function playGlassDrop(isSlam) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Crisp glass tap
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(isSlam ? 520 : 880, now);
+  osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
+  g.gain.setValueAtTime(isSlam ? 0.25 : 0.16, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.10);
+
+  // Silky adhesive suction wave ("シュゥゥゥッ…")
+  if (audio.noiseBuf) {
+    const src = ctx.createBufferSource();
+    src.buffer = audio.noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(900, now);
+    bp.frequency.exponentialRampToValueAtTime(2800, now + 0.35);
+    bp.Q.value = 1.6;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.18, now + 0.06);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    src.connect(bp).connect(ng).connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.50);
+  }
+}
+
+function playBubbleSlide(speedNorm) {
+  const ctx = ensureAudio();
+  if (!ctx || !audio.noiseBuf) return;
+  const now = ctx.currentTime;
+  if (now - audio.lastSlideSfx < 0.07) return;
+  audio.lastSlideSfx = now;
+  const src = ctx.createBufferSource();
+  src.buffer = audio.noiseBuf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1600 + speedNorm * 1400, now);
+  bp.Q.value = 2.4;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.055, now);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+  src.connect(bp).connect(ng).connect(ctx.destination);
+  src.start(now);
+  src.stop(now + 0.08);
+}
+
+function playBubblePop(combo) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const baseF = 620 + Math.min(8, combo) * 90;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(baseF, now);
+  osc.frequency.exponentialRampToValueAtTime(baseF * 1.65, now + 0.055);
+  g.gain.setValueAtTime(0.18, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.10);
+}
+
+function playGlassCreak() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  if (now - audio.lastCreakSfx < 0.16) return;
+  audio.lastCreakSfx = now;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(2200 + Math.random() * 700, now);
+  osc.frequency.linearRampToValueAtTime(1600, now + 0.07);
+  g.gain.setValueAtTime(0.045, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.08);
+}
+
+function playGodFitFanfare() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [587.33, 739.99, 880.0, 1174.66, 1479.98];
+  notes.forEach((f, idx) => {
+    const t0 = now + idx * 0.065;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(0.14, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.55);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.58);
+  });
+}
+
+function playGlassShatterFail() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  // Sub impact thud
+  const sub = ctx.createOscillator();
+  const sg = ctx.createGain();
+  sub.type = 'sine';
+  sub.frequency.setValueAtTime(160, now);
+  sub.frequency.exponentialRampToValueAtTime(34, now + 0.35);
+  sg.gain.setValueAtTime(0.45, now);
+  sg.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
+  sub.connect(sg).connect(ctx.destination);
+  sub.start(now);
+  sub.stop(now + 0.42);
+
+  // Crunchy glass shatter noise bursts
+  if (audio.noiseBuf) {
+    for (let k = 0; k < 3; k++) {
+      const t0 = now + k * 0.045;
+      const src = ctx.createBufferSource();
+      src.buffer = audio.noiseBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 2400 + k * 900;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.32 - k * 0.07, t0);
+      ng.gain.exponentialRampToValueAtTime(0.001, t0 + 0.36);
+      src.connect(hp).connect(ng).connect(ctx.destination);
+      src.start(t0);
+      src.stop(t0 + 0.38);
+    }
+  }
+  // Comedic repair-bill register ding
+  const ding = ctx.createOscillator();
+  const dg = ctx.createGain();
+  ding.type = 'triangle';
+  ding.frequency.setValueAtTime(2093, now + 0.42);
+  dg.gain.setValueAtTime(0.14, now + 0.42);
+  dg.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+  ding.connect(dg).connect(ctx.destination);
+  ding.start(now + 0.42);
+  ding.stop(now + 0.95);
+}
+
+/* =========================================================================
+   3. DOM REFERENCES & GAME STATE
+   ========================================================================= */
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+const elTitle = document.getElementById('title-screen');
+const elUi = document.getElementById('ui');
+const elTicket = document.getElementById('order-ticket');
+const elOtSub = document.getElementById('ot-sub');
+const elOtMain = document.getElementById('ot-main');
+const elPodLeftLbl = document.getElementById('pod-left-lbl');
+const elPodLeftVal = document.getElementById('pod-left-val');
+const elM1Lbl = document.getElementById('m1-lbl');
+const elM1Val = document.getElementById('m1-val');
+const elM1Fill = document.getElementById('m1-fill');
+const elM2Val = document.getElementById('m2-val');
+const elM2Fill = document.getElementById('m2-fill');
+const elM2Track = document.getElementById('m2-track');
+const elPodRightLbl = document.getElementById('pod-right-lbl');
+const elDustPill = document.getElementById('dust-pill');
+const elTutCoach = document.getElementById('tut-coach');
+const elTcStep = document.getElementById('tc-step');
+const elTcBody = document.getElementById('tc-body');
+const elCallout = document.getElementById('callout');
+const elCoStamp = document.getElementById('co-stamp');
+const elCoSub = document.getElementById('co-sub');
+const elHintPill = document.getElementById('hint-pill');
+const elResOverlay = document.getElementById('result-overlay');
+const elResCard = document.getElementById('res-card');
+const elResBadge = document.getElementById('res-badge');
+const elResTitle = document.getElementById('res-title');
+const elResSub = document.getElementById('res-sub');
+const elRgOffset = document.getElementById('rg-offset');
+const elRgBubbles = document.getElementById('rg-bubbles');
+const elRgK3 = document.getElementById('rg-k3');
+const elRgV3 = document.getElementById('rg-v3');
+const btnResNext = document.getElementById('btn-res-next');
+const elRecShop = document.getElementById('rec-shop');
+const elRecStreak = document.getElementById('rec-streak');
+
+const urlParams = new URLSearchParams(window.location.search);
+const isDemoMode = urlParams.get('demo') === '1';
+if (isDemoMode) document.body.classList.add('demo-mode');
+
+const state = {
+  screen: 'title', // 'title' | 'play' | 'result'
+  mode: 'shop',    // 'shop' | 'streak' | 'tutorial'
+  demoMode: isDemoMode,
+  lv: 1,
+  streak: 0,
+  phase: 'align',  // 'align' | 'dropping' | 'squeeze' | 'won' | 'shattered' | 'dried'
+  time: 0,
+  phaseTime: 0,
+
+  // Hovering film offset & tilt
+  filmX: 0.0,
+  filmZ: 0.0,
+  filmY: 1.05,
+  filmTilt: 0.0,
+  targetX: 0.0,
+  targetZ: 0.0,
+  offsetMm: 0.0,
+  dropOffsetMm: 0.0,
+  pointerDown: false,
+  pointerLastX: 0,
+  pointerLastY: 0,
+  swipeVel: 0,
+
+  // Dust motes crossing the screen
+  dustMotes: [],
+  dustTimer: 0,
+  dustOverScreen: false,
+  dustTrappedCount: 0,
+
+  // Squeeze phase
+  adhesion: 0,      // 0..1
+  stress: 0,        // 0..1
+  maxStress: 0,
+  bubbles: [],      // { id, x, z, r, isDust, pushed, popT }
+  combo: 0,
+  scrubEnergy: 0,
+  winGlowT: 0,
+  crackSeed: 1,
+  lensCrackAlpha: 0,
+  shakeMag: 0,
+  tutStep: 1,
+
+  // 2D FX particles & shards
+  fxParticles: [],
+  cameraShards: [],
+  squeegeeTrail: []
+};
+
+/* =========================================================================
+   4. THREE.JS STUDIO SCENE, HIGH-DETAIL PHONE & TEMPERED GLASS RIG
+   ========================================================================= */
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: !isDemoMode, powerPreference: 'high-performance' });
+renderer.setPixelRatio(isDemoMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = isDemoMode ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe6eff8);
+scene.fog = new THREE.Fog(0xe6eff8, 13, 28);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+const CAM_BASE_POS = new THREE.Vector3(0, 6.25, 3.65);
+const CAM_BASE_LOOK = new THREE.Vector3(0, 0.25, 0.08);
+camera.position.copy(CAM_BASE_POS);
+camera.lookAt(CAM_BASE_LOOK);
+
+// Lighting: Sunlit repair desk + cool overhead studio ring light
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.92);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+keyLight.position.set(3.8, 8.5, 4.2);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(isDemoMode ? 512 : 1024, isDemoMode ? 512 : 1024);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 20;
+keyLight.shadow.camera.left = -4.5;
+keyLight.shadow.camera.right = 4.5;
+keyLight.shadow.camera.top = 4.5;
+keyLight.shadow.camera.bottom = -4.5;
+keyLight.shadow.bias = -0.0008;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.85);
+rimLight.position.set(-4.2, 5.2, -3.5);
+scene.add(rimLight);
+
+// Desk & Anti-Static Repair Mat
+function createWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#d9c5a9';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 160; i++) {
+    g.strokeStyle = i % 2 === 0 ? 'rgba(166,132,96,0.12)' : 'rgba(255,244,225,0.12)';
+    g.lineWidth = 1 + (i % 4);
+    g.beginPath();
+    const y = (i / 160) * 512;
+    g.moveTo(0, y);
+    g.bezierCurveTo(170, y + Math.sin(i) * 8, 340, y - Math.cos(i) * 8, 512, y);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+const desk = new THREE.Mesh(
+  new THREE.BoxGeometry(22, 0.6, 18),
+  new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.72, metalness: 0.04 })
+);
+desk.position.set(0, -0.34, 0);
+desk.receiveShadow = true;
+scene.add(desk);
+
+function createMatTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1e293b';
+  g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = 'rgba(56,189,248,0.22)';
+  g.lineWidth = 2;
+  for (let i = 32; i < 512; i += 32) {
+    g.beginPath(); g.moveTo(i, 16); g.lineTo(i, 496); g.stroke();
+    g.beginPath(); g.moveTo(16, i); g.lineTo(496, i); g.stroke();
+  }
+  g.strokeStyle = 'rgba(56,189,248,0.55)';
+  g.lineWidth = 3;
+  g.strokeRect(18, 18, 476, 476);
+  // Center alignment cross
+  g.strokeStyle = 'rgba(253,224,71,0.45)';
+  g.beginPath(); g.moveTo(256, 36); g.lineTo(256, 476); g.stroke();
+  g.beginPath(); g.moveTo(36, 256); g.lineTo(476, 256); g.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  return tex;
+}
+
+const repairMat = new THREE.Mesh(
+  new THREE.BoxGeometry(5.6, 0.05, 6.4),
+  new THREE.MeshStandardMaterial({ map: createMatTexture(), roughness: 0.85, metalness: 0.05 })
+);
+repairMat.position.set(0, -0.02, 0);
+repairMat.receiveShadow = true;
+scene.add(repairMat);
+
+// Studio Props: Folded Microfiber Cloth & Rubber Air Blower Bulb
+const clothGroup = new THREE.Group();
+const clothMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.92, metalness: 0.0 });
+const clothBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.07, 1.55), clothMat);
+clothBase.castShadow = true; clothBase.receiveShadow = true;
+const clothFold = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.06, 0.95), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.92 }));
+clothFold.position.set(0.03, 0.055, -0.18);
+clothFold.rotation.y = 0.08;
+clothFold.castShadow = true;
+clothGroup.add(clothBase, clothFold);
+clothGroup.position.set(-1.62, 0.04, 1.52);
+clothGroup.rotation.y = 0.22;
+scene.add(clothGroup);
+
+const blowerGroup = new THREE.Group();
+const bulbMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.52, metalness: 0.08 });
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), bulbMat);
+bulb.scale.set(1.0, 0.86, 1.24);
+bulb.castShadow = true;
+const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.065, 0.56, 14), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.3 }));
+nozzle.rotation.x = Math.PI / 2;
+nozzle.position.set(0, 0.02, -0.52);
+nozzle.castShadow = true;
+blowerGroup.add(bulb, nozzle);
+blowerGroup.position.set(1.62, 0.28, 1.55);
+blowerGroup.rotation.y = 0.38;
+scene.add(blowerGroup);
+
+// Dynamic OLED Screen Canvas (Displays wallpaper, laser guide, adhesive wave, bubbles, dust, cracks!)
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 512;
+screenCanvas.height = 1024;
+const screenCtx = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.anisotropy = 4;
+
+// Helper: Rounded-rectangle THREE.Shape
+function makeRoundedShape(w, h, r) {
+  const s = new THREE.Shape();
+  const hw = w / 2, hh = h / 2;
+  s.moveTo(-hw + r, -hh);
+  s.lineTo(hw - r, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+  s.lineTo(hw, hh - r);
+  s.quadraticCurveTo(hw, hh, hw - r, hh);
+  s.lineTo(-hw + r, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+  s.lineTo(-hw, -hh + r);
+  s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+  return s;
+}
+
+// Phone Rig (Rebuilt cleanly whenever smartphone model changes)
+const phoneGroup = new THREE.Group();
+scene.add(phoneGroup);
+let phoneMesh = null;
+let screenPlane = null;
+let foldCrease = null;
+
+// Film Rig (Hovering / Dropped Tempered Glass)
+const filmGroup = new THREE.Group();
+scene.add(filmGroup);
+let filmGlassMesh = null;
+let filmEdgeMesh = null;
+let filmTabMesh = null;
+
+function buildPhoneAndFilm(spec) {
+  while (phoneGroup.children.length) phoneGroup.remove(phoneGroup.children[0]);
+  while (filmGroup.children.length) filmGroup.remove(filmGroup.children[0]);
+
+  const w = spec.width;
+  const h = spec.height;
+  const rad = spec.isFold ? 0.16 : 0.24;
+
+  // Phone Chassis
+  const bodyShape = makeRoundedShape(w, h, rad);
+  const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+    depth: 0.18, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3
+  });
+  bodyGeo.rotateX(Math.PI / 2);
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: spec.chassisColor,
+    roughness: spec.isVip ? 0.22 : 0.36,
+    metalness: spec.isVip ? 0.92 : 0.78
+  });
+  phoneMesh = new THREE.Mesh(bodyGeo, bodyMat);
+  phoneMesh.position.y = 0.21;
+  phoneMesh.castShadow = true;
+  phoneMesh.receiveShadow = true;
+  phoneGroup.add(phoneMesh);
+
+  // Side buttons
+  const btnMat = new THREE.MeshStandardMaterial({ color: spec.accentColor, roughness: 0.25, metalness: 0.88 });
+  const pwrBtn = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.34), btnMat);
+  pwrBtn.position.set(w / 2 + 0.03, 0.14, -0.35);
+  const vol1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.26), btnMat);
+  vol1.position.set(-w / 2 - 0.03, 0.14, -0.55);
+  const vol2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.26), btnMat);
+  vol2.position.set(-w / 2 - 0.03, 0.14, -0.20);
+  phoneGroup.add(pwrBtn, vol1, vol2);
+
+  // OLED Screen Surface
+  const sw = w - 0.13;
+  const sh = h - 0.13;
+  screenPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(sw, sh),
+    new THREE.MeshStandardMaterial({
+      map: screenTex,
+      roughness: 0.08,
+      metalness: 0.12,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: screenTex,
+      emissiveIntensity: 0.34
+    })
+  );
+  screenPlane.rotation.x = -Math.PI / 2;
+  screenPlane.position.y = 0.244;
+  screenPlane.receiveShadow = true;
+  phoneGroup.add(screenPlane);
+
+  // Dynamic Island / Front Camera
+  const camIsland = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.008, 0.095),
+    new THREE.MeshStandardMaterial({ color: 0x020617, roughness: 0.2 })
+  );
+  camIsland.position.set(0, 0.248, -sh / 2 + 0.18);
+  phoneGroup.add(camIsland);
+
+  if (spec.isFold) {
+    foldCrease = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.04, sh),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.32 })
+    );
+    foldCrease.rotation.x = -Math.PI / 2;
+    foldCrease.position.y = 0.246;
+    phoneGroup.add(foldCrease);
+  }
+
+  // Tempered Glass Screen Protector (with chamfered cyan rim + peel tab)
+  const fw = sw - 0.04;
+  const fh = sh - 0.04;
+  const filmShape = makeRoundedShape(fw, fh, Math.max(0.10, rad - 0.04));
+  const filmGeo = new THREE.ExtrudeGeometry(filmShape, {
+    depth: 0.024, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2
+  });
+  filmGeo.rotateX(Math.PI / 2);
+
+  const filmMat = isDemoMode
+    ? new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.12 })
+    : new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.04,
+        metalness: 0.06,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03
+      });
+  filmGlassMesh = new THREE.Mesh(filmGeo, filmMat);
+  filmGlassMesh.castShadow = true;
+  filmGroup.add(filmGlassMesh);
+
+  // Crisp cyan/white chamfered border outline so glass is unmistakably visible
+  const edgePts = filmShape.getPoints(36).map(p => new THREE.Vector3(p.x, 0.015, -p.y));
+  edgePts.push(edgePts[0].clone());
+  const edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePts);
+  filmEdgeMesh = new THREE.Line(
+    edgeGeo,
+    new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.95 })
+  );
+  filmGroup.add(filmEdgeMesh);
+
+  // Yellow "PEEL" grip tab on top-right corner
+  const tabMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.1 });
+  filmTabMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.014, 0.16), tabMat);
+  filmTabMesh.position.set(fw / 2 - 0.22, 0.02, -fh / 2 - 0.06);
+  filmGroup.add(filmTabMesh);
+}
+
+// 3D Floating Dust Motes + Dust Warning Halo
+const dustGroup = new THREE.Group();
+scene.add(dustGroup);
+const ambientDust = [];
+const ambientDustGeo = new THREE.SphereGeometry(0.015, 6, 6);
+const ambientDustMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.65 });
+for (let i = 0; i < 36; i++) {
+  const m = new THREE.Mesh(ambientDustGeo, ambientDustMat);
+  m.position.set((Math.random() - 0.5) * 6.5, 0.35 + Math.random() * 2.5, (Math.random() - 0.5) * 6.5);
+  m.userData = { vx: 0.18 + Math.random() * 0.25, phase: Math.random() * 6.28 };
+  dustGroup.add(m);
+  ambientDust.push(m);
+}
+
+const targetDustMeshes = [];
+function syncTargetDustMeshes() {
+  while (targetDustMeshes.length < state.dustMotes.length) {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.048, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    const halo = new THREE.Mesh(
+      new THREE.RingGeometry(0.09, 0.145, 20),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+    );
+    halo.rotation.x = -Math.PI / 2;
+    g.add(core, halo);
+    dustGroup.add(g);
+    targetDustMeshes.push(g);
+  }
+  for (let i = 0; i < targetDustMeshes.length; i++) {
+    const m = targetDustMeshes[i];
+    if (i < state.dustMotes.length) {
+      const d = state.dustMotes[i];
+      m.visible = state.phase === 'align';
+      m.position.set(d.x, 0.28 + Math.sin(state.time * 4.5 + i) * 0.03, d.z);
+      m.children[1].scale.setScalar(1.0 + 0.18 * Math.sin(state.time * 12));
+    } else {
+      m.visible = false;
+    }
+  }
+}
+
+// 3D Flying Glass Shards on Shatter
+const shardGroup = new THREE.Group();
+scene.add(shardGroup);
+const shards3D = [];
+const shardGeo = new THREE.ConeGeometry(0.11, 0.28, 3);
+const shardMat = new THREE.MeshPhysicalMaterial({
+  color: 0xe0f2fe, transparent: true, opacity: 0.86, roughness: 0.08, metalness: 0.15
+});
+function spawn3DGlassShards() {
+  shards3D.length = 0;
+  while (shardGroup.children.length) shardGroup.remove(shardGroup.children[0]);
+  for (let i = 0; i < 30; i++) {
+    const mesh = new THREE.Mesh(shardGeo, shardMat);
+    mesh.position.set((Math.random() - 0.5) * 1.4, 0.28, (Math.random() - 0.5) * 2.6);
+    mesh.scale.set(0.6 + Math.random() * 1.2, 0.2 + Math.random() * 0.5, 0.6 + Math.random() * 1.2);
+    shardGroup.add(mesh);
+    shards3D.push({
+      mesh,
+      vx: (Math.random() - 0.5) * 5.2,
+      vy: 2.5 + Math.random() * 5.5,
+      vz: (Math.random() - 0.5) * 5.2 + (i < 6 ? 3.5 : 0),
+      rx: (Math.random() - 0.5) * 16,
+      ry: (Math.random() - 0.5) * 16,
+      rz: (Math.random() - 0.5) * 16
+    });
+  }
+}
+
+/* =========================================================================
+   5. DYNAMIC OLED SCREEN CANVAS RENDERER (Adhesive, Bubbles, Cracks)
+   ========================================================================= */
+function renderScreenCanvas(spec) {
+  const W = screenCanvas.width;
+  const H = screenCanvas.height;
+  const ctx = screenCtx;
+
+  // Base OLED mirror black (lights up in dazzling aurora glow when WON!)
+  if (state.phase === 'won') {
+    const p = Math.min(1, state.winGlowT * 1.6);
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(0.45, spec.screenGlow);
+    grad.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sleek Lock-Screen Clock
+    ctx.fillStyle = `rgba(255,255,255,${0.95 * p})`;
+    ctx.textAlign = 'center';
+    ctx.font = '900 108px sans-serif';
+    ctx.fillText('12:00', W / 2, 260);
+    ctx.font = '900 32px sans-serif';
+    ctx.fillStyle = `rgba(254,240,138,${p})`;
+    ctx.fillText('✨ GOD FIT 0.00mm ✨', W / 2, 330);
+
+    // Diagonal iridescent glass reflection sweep
+    const sx = ((state.winGlowT * 640) % (W + 400)) - 200;
+    const rg = ctx.createLinearGradient(sx, 0, sx + 180, H * 0.6);
+    rg.addColorStop(0, 'rgba(255,255,255,0)');
+    rg.addColorStop(0.5, 'rgba(255,255,255,0.45)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#070b14');
+    bg.addColorStop(0.5, '#0b1220');
+    bg.addColorStop(1, '#05080f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Alignment Laser Reticle during Align Phase
+  if (state.phase === 'align') {
+    const isGold = state.offsetMm < 0.16 && !state.dustOverScreen;
+    const col = state.dustOverScreen ? 'rgba(251,113,133,0.75)' : (isGold ? 'rgba(250,204,21,0.92)' : 'rgba(56,189,248,0.68)');
+    ctx.strokeStyle = col;
+    ctx.lineWidth = isGold ? 6 : 3;
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.setLineDash([16, 12]);
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 28); ctx.lineTo(W / 2, H - 28);
+    ctx.moveTo(28, H / 2); ctx.lineTo(W - 28, H / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Center target circle
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, isGold ? 46 : 58, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Projected shadow/footprint of hovering film on the screen!
+    const px = W / 2 + (state.filmX / (spec.width * 0.5)) * (W * 0.5);
+    const py = H / 2 + (state.filmZ / (spec.height * 0.5)) * (H * 0.5);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(state.filmTilt * 0.35);
+    ctx.strokeStyle = isGold ? '#fde047' : '#38bdf8';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-W / 2 + 28, -H / 2 + 28, W - 56, H - 56);
+    ctx.restore();
+  }
+
+  // Adhesive Spreading Wave + Trapped Air Bubbles
+  if (state.phase === 'dropping' || state.phase === 'squeeze' || state.phase === 'dried' || state.phase === 'shattered') {
+    // Iridescent adhesion front
+    const adh = Math.max(0.05, Math.min(1, state.adhesion));
+    const maxR = Math.hypot(W, H) * 0.56 * Math.min(1, adh * 1.45);
+    const ag = ctx.createRadialGradient(W / 2, H / 2, maxR * 0.65, W / 2, H / 2, maxR);
+    ag.addColorStop(0, 'rgba(14,165,233,0.14)');
+    ag.addColorStop(0.84, 'rgba(56,189,248,0.28)');
+    ag.addColorStop(0.95, 'rgba(250,204,21,0.34)');
+    ag.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = ag;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw each remaining Air Bubble / Dust Halo
+    for (const b of state.bubbles) {
+      if (b.popped) continue;
+      const bx = W / 2 + (b.x / (spec.width * 0.48)) * (W * 0.45);
+      const by = H / 2 + (b.z / (spec.height * 0.48)) * (H * 0.45);
+      const br = b.r * 165;
+
+      // White/cyan air pocket halo
+      const bg = ctx.createRadialGradient(bx - br * 0.25, by - br * 0.25, br * 0.1, bx, by, br);
+      bg.addColorStop(0, b.isDust ? 'rgba(254,205,211,0.92)' : 'rgba(255,255,255,0.92)');
+      bg.addColorStop(0.55, b.isDust ? 'rgba(251,113,133,0.68)' : 'rgba(186,230,253,0.65)');
+      bg.addColorStop(0.88, 'rgba(255,255,255,0.96)');
+      bg.addColorStop(1, 'rgba(56,189,248,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy rim
+      ctx.strokeStyle = b.isDust ? '#fb7185' : '#e0f2fe';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(bx, by, br * 0.85, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Trapped dark dust speck center
+      if (b.isDust) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(bx, by, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Shattered OLED Spiderweb & Dead-Pixel RGB Stripes
+  if (state.phase === 'shattered') {
+    const cx = W * 0.52;
+    const cy = H * 0.48;
+    // Dead pixel RGB glitch bands
+    for (let k = 0; k < 14; k++) {
+      const sy = ((k * 73 + state.crackSeed * 41) % H);
+      ctx.fillStyle = k % 3 === 0 ? 'rgba(56,189,248,0.55)' : (k % 3 === 1 ? 'rgba(244,63,94,0.55)' : 'rgba(74,222,128,0.45)');
+      ctx.fillRect(0, sy, W, 6 + (k % 5) * 4);
+    }
+    // Spiderweb fracture lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+    for (let r = 0; r < 18; r++) {
+      const ang = (r / 18) * Math.PI * 2 + (r % 3) * 0.14;
+      ctx.lineWidth = r % 3 === 0 ? 5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      let px = cx, py = cy;
+      for (let s = 1; s <= 5; s++) {
+        const dist = s * 115;
+        const jit = Math.sin(r * 7 + s * 3 + state.crackSeed) * 28;
+        px = cx + Math.cos(ang) * dist + jit;
+        py = cy + Math.sin(ang) * dist - jit * 0.6;
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    // Concentric crack rings
+    for (const rr of [55, 120, 210, 320]) {
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  screenTex.needsUpdate = true;
+}
+
+/* =========================================================================
+   6. GAMEPLAY SETUP & LOGIC
+   ========================================================================= */
+function updateTitleRecords() {
+  const bestOff = save.bestOffsetMm < 50 ? `${save.bestOffsetMm.toFixed(2)}mm` : '--';
+  elRecShop.textContent = `最高到達: LV.${save.bestLv} / ベストズレ: ${bestOff}`;
+  elRecStreak.textContent = `連続神フィット記録: ${save.bestStreak}台`;
+}
+
+function showCallout(title, sub, theme, dur) {
+  elCoStamp.textContent = title;
+  elCoStamp.className = 'co-stamp ' + (theme || 'gold');
+  elCoSub.textContent = sub || '';
+  elCallout.classList.add('show');
+  if (dur && !state.demoMode) {
+    clearTimeout(showCallout._tid);
+    showCallout._tid = setTimeout(() => elCallout.classList.remove('show'), dur * 1000);
+  }
+}
+
+function spawn2DConfetti(count, isShatter) {
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  const cols = isShatter
+    ? ['#ffffff', '#bae6fd', '#38bdf8', '#fb7185']
+    : ['#fde047', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    state.fxParticles.push({
+      x: w * 0.5 + (Math.random() - 0.5) * w * 0.4,
+      y: h * 0.45 + (Math.random() - 0.5) * h * 0.25,
+      vx: (Math.random() - 0.5) * 680,
+      vy: -220 - Math.random() * 440,
+      size: 6 + Math.random() * 9,
+      col: cols[i % cols.length],
+      life: 1.4 + Math.random() * 0.7,
+      maxLife: 2.0,
+      rot: Math.random() * 6.28,
+      vrot: (Math.random() - 0.5) * 14
+    });
+  }
+}
+
+function spawnLensGlassCracks() {
+  state.cameraShards = [];
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  for (let i = 0; i < 6; i++) {
+    state.cameraShards.push({
+      x: w * (0.18 + Math.random() * 0.64),
+      y: h * (0.18 + Math.random() * 0.62),
+      r: 36 + Math.random() * 58,
+      rot: Math.random() * 6.28
+    });
+  }
+}
+
+function startLevel(lv, mode) {
+  if (mode) state.mode = mode;
+  state.lv = lv;
+  const spec = getStageSpec(lv);
+  buildPhoneAndFilm(spec);
+
+  state.screen = 'play';
+  state.phase = 'align';
+  state.phaseTime = 0;
+  state.filmX = (Math.random() - 0.5) * 0.26;
+  state.filmZ = (Math.random() - 0.5) * 0.26;
+  state.targetX = state.filmX;
+  state.targetZ = state.filmZ;
+  state.filmY = 1.05;
+  state.filmTilt = 0;
+  state.offsetMm = 0;
+  state.dropOffsetMm = 0;
+  state.adhesion = 0;
+  state.stress = 0;
+  state.maxStress = 0;
+  state.combo = 0;
+  state.scrubEnergy = 0;
+  state.winGlowT = 0;
+  state.lensCrackAlpha = 0;
+  state.shakeMag = 0;
+  state.dustMotes = [];
+  state.dustTimer = 0.55;
+  state.dustOverScreen = false;
+  state.dustTrappedCount = 0;
+  state.bubbles = [];
+  state.fxParticles = [];
+  state.cameraShards = [];
+  state.squeegeeTrail = [];
+  shards3D.length = 0;
+  while (shardGroup.children.length) shardGroup.remove(shardGroup.children[0]);
+
+  elTitle.classList.add('hidden');
+  elResOverlay.classList.add('hidden');
+  elCallout.classList.remove('show');
+  elUi.classList.remove('hidden');
+
+  // Update ticket header
+  elTicket.className = 'order-ticket' + (state.mode === 'streak' ? ' streak-mode' : (spec.isVip ? ' vip-mode' : ''));
+  elOtSub.textContent = `LV.${spec.lv} // 端末価格 ${spec.priceStr}` + (state.mode === 'streak' ? ` ・ 連続 ${state.streak}台` : '');
+  elOtMain.textContent = spec.name;
+
+  if (state.mode === 'tutorial') {
+    state.tutStep = 1;
+    elTutCoach.classList.remove('hidden');
+    elTcStep.textContent = 'STEP 1/3';
+    elTcBody.textContent = '指でドラッグして中心 0.00mm に合わせ、ホコリがない瞬間に離してドロップ！';
+  } else {
+    elTutCoach.classList.add('hidden');
+  }
+
+  updateHud();
+  renderScreenCanvas(spec);
+}
+
+function generateBubblesOnDrop(spec) {
+  state.bubbles = [];
+  const offBonus = state.dropOffsetMm <= 0.20 ? 0 : (state.dropOffsetMm > 0.65 ? 3 : 2);
+  const count = Math.max(3, Math.min(10, spec.baseBubbles + offBonus + state.dustTrappedCount * 2));
+  for (let i = 0; i < count; i++) {
+    const isDust = i < state.dustTrappedCount * 2;
+    const ang = (i / count) * Math.PI * 2 + Math.random() * 0.6;
+    const dist = isDust ? (0.10 + Math.random() * 0.28) : (0.14 + Math.random() * 0.36);
+    state.bubbles.push({
+      id: i,
+      x: Math.cos(ang) * spec.width * 0.27 * dist * 1.5,
+      z: Math.sin(ang) * spec.height * 0.27 * dist * 1.5,
+      r: isDust ? 0.31 : (0.23 + Math.random() * 0.12),
+      isDust,
+      popped: false
+    });
+  }
+}
+
+function triggerDrop() {
+  if (state.phase !== 'align') return;
+  const spec = getStageSpec(state.lv);
+  state.dropOffsetMm = state.offsetMm;
+  state.dustTrappedCount = state.dustOverScreen ? 1 : 0;
+
+  if (state.dropOffsetMm > 1.15) {
+    // Crooked drop clips bezel -> instant corner crack fail!
+    state.phase = 'dropping';
+    state.phaseTime = 0;
+    playGlassDrop(true);
+    setTimeout(() => { if (state.phase === 'dropping') triggerShatter('ズレ1.15mm超えで角バキィッ!!'); }, 170);
+    return;
+  }
+
+  // Slight off-center drop adds initial frame stress
+  if (state.dropOffsetMm > 0.50) {
+    state.stress = Math.min(0.42, (state.dropOffsetMm - 0.45) * 0.48);
+    state.maxStress = Math.max(state.maxStress, state.stress);
+  }
+
+  state.phase = 'dropping';
+  state.phaseTime = 0;
+  playGlassDrop(false);
+  generateBubblesOnDrop(spec);
+
+  if (state.mode === 'tutorial') {
+    state.tutStep = 2;
+    elTcStep.textContent = 'STEP 2/3';
+    elTcBody.textContent = '各気泡をなぞって外側のフチへ押し出せ！速すぎ・往復ゴシゴシは割れ厳禁！';
+  }
+}
+
+function triggerShatter(reasonText) {
+  if (state.phase === 'shattered') return;
+  const spec = getStageSpec(state.lv);
+  state.phase = 'shattered';
+  state.phaseTime = 0;
+  state.crackSeed = Math.floor(Math.random() * 999);
+  state.shakeMag = 24;
+  state.lensCrackAlpha = 0.92;
+  spawn3DGlassShards();
+  spawn2DConfetti(38, true);
+  spawnLensGlassCracks();
+  playGlassShatterFail();
+  renderScreenCanvas(spec);
+
+  showCallout('バキィィィッ!!', `弁償 ${spec.priceStr}!!（${reasonText || '画面粉砕'}）`, 'red', 2.4);
+  if (!state.demoMode) {
+    setTimeout(() => showResultModal(false, reasonText || '画面を割りすぎて大惨事!!'), 1150);
+  }
+}
+
+function triggerDriedFail() {
+  if (state.phase === 'dried' || state.phase === 'shattered') return;
+  const spec = getStageSpec(state.lv);
+  state.phase = 'dried';
+  state.phaseTime = 0;
+  playGlassCreak();
+  const rem = state.bubbles.filter(b => !b.popped).length;
+  showCallout('気泡残り…!!', `残り ${rem}個で粘着硬化！やり直し不可！`, 'red', 2.0);
+  if (!state.demoMode) {
+    setTimeout(() => showResultModal(false, `気泡が ${rem}個 残ったまま固まってしまった！`), 1000);
+  }
+}
+
+function triggerGodFitWin() {
+  if (state.phase === 'won') return;
+  const spec = getStageSpec(state.lv);
+  if (state.mode === 'streak' && !state.demoMode && state.dropOffsetMm > 0.45) {
+    state.phase = 'dried';
+    state.phaseTime = 0;
+    playGlassCreak();
+    showCallout('ズレ許容オーバー!!', `${state.dropOffsetMm.toFixed(2)}mm（連続挑戦は0.45mm以内必須）`, 'red', 2.2);
+    setTimeout(() => showResultModal(false, `連続チャレンジ基準（0.45mm以内）を超過！（${state.dropOffsetMm.toFixed(2)}mm）`), 1050);
+    return;
+  }
+  state.phase = 'won';
+  state.phaseTime = 0;
+  state.winGlowT = 0;
+  playGodFitFanfare();
+  spawn2DConfetti(48, false);
+
+  if (state.mode === 'shop') {
+    if (state.lv >= save.bestLv) save.bestLv = state.lv + 1;
+  } else if (state.mode === 'streak') {
+    state.streak++;
+    if (state.streak > save.bestStreak) save.bestStreak = state.streak;
+  }
+  if (state.dropOffsetMm < save.bestOffsetMm) save.bestOffsetMm = state.dropOffsetMm;
+  persistSave();
+
+  const isGod = state.dropOffsetMm <= 0.18;
+  showCallout(
+    isGod ? '✨ GOD FIT!!' : '✨ PERFECT!!',
+    `気泡 0個 / ズレ ${state.dropOffsetMm.toFixed(2)}mm`,
+    'gold',
+    2.4
+  );
+  if (state.mode === 'tutorial') {
+    state.tutStep = 3;
+    elTcStep.textContent = 'STEP 3/3 完了!!';
+    elTcBody.textContent = '完璧な神フィット！本番の修理ショップ＆連続記録に挑戦しよう！';
+  }
+  if (!state.demoMode) {
+    setTimeout(() => showResultModal(true, '一点の曇りもない極上のガラス密着！'), 1200);
+  }
+}
+
+function showResultModal(won, subMsg) {
+  state.screen = 'result';
+  const spec = getStageSpec(state.lv);
+  const rem = state.bubbles.filter(b => !b.popped).length;
+
+  elResOverlay.classList.remove('hidden');
+  elResCard.className = 'res-card' + (won ? '' : ' fail');
+  elRgOffset.textContent = state.dropOffsetMm.toFixed(2) + 'mm';
+  elRgBubbles.textContent = rem + '個';
+  elRgK3.textContent = won ? '最高ストレス' : '弁償請求額';
+  elRgV3.textContent = won ? Math.round(state.maxStress * 100) + '%' : spec.priceStr;
+
+  if (won) {
+    elResBadge.textContent = state.dropOffsetMm <= 0.18 ? 'GOD FIT!! (S+)' : 'CLEAR!! (S)';
+    elResTitle.textContent = state.mode === 'tutorial' ? '練習クリア！' : `LV.${state.lv} 完璧貼り成功!!`;
+    elResSub.textContent = subMsg;
+    btnResNext.className = 'res-btn primary';
+    btnResNext.textContent = state.mode === 'tutorial' ? '本番へ行く ▶' : '次のスマホへ ▶';
+  } else {
+    elResBadge.textContent = state.phase === 'shattered' ? '画面粉砕・弁償オチ!!' : '気泡残り・ズレ失敗';
+    elResTitle.textContent = state.phase === 'shattered' ? `弁償 ${spec.priceStr}!!` : 'やり直し不可…';
+    elResSub.textContent = subMsg;
+    btnResNext.className = 'res-btn danger';
+    btnResNext.textContent = 'リベンジする ↻';
+  }
+}
+
+function updateHud() {
+  const spec = getStageSpec(state.lv);
+  if (state.phase === 'align') {
+    elPodLeftLbl.textContent = 'ズレ精度';
+    elPodLeftVal.textContent = state.offsetMm.toFixed(2) + 'mm';
+    elPodLeftVal.className = 'pod-val ' + (state.offsetMm < 0.18 ? 'gold' : (state.offsetMm < 0.55 ? 'good' : 'bad'));
+
+    elM1Lbl.textContent = '精密ガイド';
+    elM1Val.textContent = state.offsetMm < 0.18 ? 'LOCK!' : (state.offsetMm > 1.15 ? 'ズレ危険!' : '位置合わせ中');
+    elM1Fill.style.width = Math.max(6, Math.min(100, (1.0 - state.offsetMm / 1.25) * 100)) + '%';
+
+    elPodRightLbl.textContent = 'ホコリ監視';
+    if (state.dustOverScreen) {
+      elDustPill.textContent = 'DUST!! ⚠️';
+      elDustPill.className = 'dust-pill warn';
+      elHintPill.textContent = '⚠️ ホコリ通過中！抜けるまで待って離せ！';
+      elHintPill.className = 'hint-pill warn';
+    } else if (state.offsetMm < 0.18) {
+      elDustPill.textContent = 'GOD位置 ✨';
+      elDustPill.className = 'dust-pill gold';
+      elHintPill.textContent = '✨ 0.00mm 神位置＆ホコリなし！今すぐ指を離せ！';
+      elHintPill.className = 'hint-pill gold';
+    } else if (state.offsetMm > 1.15) {
+      elDustPill.textContent = 'ズレ危険 ⚠️';
+      elDustPill.className = 'dust-pill warn';
+      elHintPill.textContent = '⚠️ 1.15mm超えで角が割れる！中心へ戻せ！';
+      elHintPill.className = 'hint-pill warn';
+    } else {
+      elDustPill.textContent = 'CLEAR ✨';
+      elDustPill.className = 'dust-pill';
+      elHintPill.textContent = '👆 ドラッグで中心合わせ → ホコリが抜けたら離して貼る！';
+      elHintPill.className = 'hint-pill';
+    }
+  } else {
+    const rem = state.bubbles.filter(b => !b.popped).length;
+    elPodLeftLbl.textContent = '残り気泡';
+    elPodLeftVal.textContent = rem + '個';
+    elPodLeftVal.className = 'pod-val ' + (rem === 0 ? 'gold' : (rem <= 2 ? 'good' : 'bad'));
+
+    elM1Lbl.textContent = '粘着硬化タイマー';
+    elM1Val.textContent = Math.round(state.adhesion * 100) + '%';
+    elM1Fill.style.width = Math.min(100, state.adhesion * 100) + '%';
+
+    elPodRightLbl.textContent = 'ズレ記録';
+    elDustPill.textContent = state.dropOffsetMm.toFixed(2) + 'mm';
+    elDustPill.className = 'dust-pill ' + (state.dropOffsetMm < 0.2 ? 'gold' : '');
+
+    if (state.phase === 'shattered') {
+      elHintPill.textContent = '💥 画面粉砕!! 弁償請求発生!!';
+      elHintPill.className = 'hint-pill warn';
+    } else if (state.phase === 'won') {
+      elHintPill.textContent = '✨ 気泡ゼロ・完全密着達成!!';
+      elHintPill.className = 'hint-pill gold';
+    } else if (state.stress > 0.70) {
+      elHintPill.textContent = '⚠️ 押しすぎ割れ寸前！ゆっくり外へスワイプ！';
+      elHintPill.className = 'hint-pill warn';
+    } else {
+      elHintPill.textContent = '💨 気泡をなぞって外へ押し出せ！（ゴシゴシ厳禁）';
+      elHintPill.className = 'hint-pill';
+    }
+  }
+
+  const stPct = Math.round(state.stress * 100);
+  elM2Val.textContent = stPct + '%';
+  elM2Fill.style.width = Math.min(100, stPct) + '%';
+  elM2Track.className = 'meter-track' + (state.stress > 0.70 ? ' danger-pulse' : '');
+}
+
+/* =========================================================================
+   7. INPUT HANDLING (1-FINGER TOUCH & MOUSE HYBRID)
+   ========================================================================= */
+function screenToDeskDelta(dxPx, dyPx) {
+  const scale = 3.2 / Math.max(320, Math.min(window.innerWidth, window.innerHeight));
+  return { dx: dxPx * scale, dz: dyPx * scale };
+}
+
+let prevSwipeDirX = 0, prevSwipeDirY = 0;
+function handlePointerDown(cx, cy) {
+  if (state.screen !== 'play' || state.demoMode) return;
+  ensureAudio();
+  state.pointerDown = true;
+  state.pointerLastX = cx;
+  state.pointerLastY = cy;
+  state.swipeVel = 0;
+  prevSwipeDirX = 0;
+  prevSwipeDirY = 0;
+}
+
+function handlePointerMove(cx, cy) {
+  if (!state.pointerDown || state.screen !== 'play' || state.demoMode) return;
+  const spec = getStageSpec(state.lv);
+  const dxPx = cx - state.pointerLastX;
+  const dyPx = cy - state.pointerLastY;
+  state.pointerLastX = cx;
+  state.pointerLastY = cy;
+
+  const { dx, dz } = screenToDeskDelta(dxPx, dyPx);
+  const distPx = Math.hypot(dxPx, dyPx);
+  state.swipeVel = Math.min(2.5, distPx / 16);
+
+  if (state.phase === 'align') {
+    state.targetX = Math.max(-1.4, Math.min(1.4, state.targetX + dx * 1.15));
+    state.targetZ = Math.max(-1.6, Math.min(1.6, state.targetZ + dz * 1.15));
+    state.filmTilt = Math.max(-0.35, Math.min(0.35, dx * 3.0));
+  } else if (state.phase === 'squeeze') {
+    // Exact 3D raycast from screen pointer onto the phone glass surface (y = 0.268)
+    const rect = glCanvas.getBoundingClientRect();
+    const ndcX = ((cx - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -(((cy - rect.top) / rect.height) * 2 - 1);
+    if (!handlePointerMove._rc) {
+      handlePointerMove._rc = new THREE.Raycaster();
+      handlePointerMove._ndc = new THREE.Vector2();
+      handlePointerMove._plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.268);
+      handlePointerMove._hit = new THREE.Vector3();
+    }
+    handlePointerMove._ndc.set(ndcX, ndcY);
+    handlePointerMove._rc.setFromCamera(handlePointerMove._ndc, camera);
+    let phoneX = ndcX * 1.55, phoneZ = -ndcY * 2.8;
+    if (handlePointerMove._rc.ray.intersectPlane(handlePointerMove._plane, handlePointerMove._hit)) {
+      phoneX = handlePointerMove._hit.x;
+      phoneZ = handlePointerMove._hit.z;
+    }
+
+    state.squeegeeTrail.push({ x: cx, y: cy, life: 0.25 });
+    playBubbleSlide(Math.min(1, state.swipeVel));
+
+    // Rapid / panicked scrubbing OR sudden zig-zag reversal spikes glass stress!
+    let revPenalty = 0;
+    if (distPx > 4) {
+      const ux = dxPx / distPx, uy = dyPx / distPx;
+      if (prevSwipeDirX !== 0 || prevSwipeDirY !== 0) {
+        const dot = ux * prevSwipeDirX + uy * prevSwipeDirY;
+        if (dot < -0.35 && distPx > 10) revPenalty = 0.055 * spec.stressScale;
+      }
+      prevSwipeDirX = ux;
+      prevSwipeDirY = uy;
+    }
+
+    if (distPx > 14 || revPenalty > 0) {
+      const spdStress = Math.max(0, distPx - 12) * 0.0078 * spec.stressScale;
+      state.stress = Math.min(1.0, state.stress + spdStress + revPenalty);
+      if (state.stress > state.maxStress) state.maxStress = state.stress;
+      if (state.stress > 0.62) playGlassCreak();
+    }
+
+    // Push nearby bubbles strictly along swipe vector (no free outward cheat!)
+    const pushX = dx * 1.9;
+    const pushZ = dz * 1.9;
+    for (const b of state.bubbles) {
+      if (b.popped) continue;
+      const d = Math.hypot(b.x - phoneX, b.z - phoneZ);
+      if (d < 0.72) {
+        const creaseDrag = (spec.isFold && Math.abs(b.x) < 0.20) ? 0.58 : 1.0;
+        const dustDrag = b.isDust ? 0.65 : 1.0;
+        b.x += pushX * creaseDrag * dustDrag;
+        b.z += pushZ * creaseDrag * dustDrag;
+        if (b.isDust && distPx > 10) {
+          state.stress = Math.min(1.0, state.stress + 0.095 * spec.stressScale);
+          if (state.stress > state.maxStress) state.maxStress = state.stress;
+        }
+        // Check if bubble reached edge -> POP!
+        if (Math.abs(b.x) > spec.width * 0.43 || Math.abs(b.z) > spec.height * 0.45) {
+          b.popped = true;
+          state.combo++;
+          playBubblePop(state.combo);
+        }
+      }
+    }
+
+    if (state.stress >= 1.0) {
+      triggerShatter('焦って強く押しすぎた!!');
+      return;
+    }
+    if (state.bubbles.every(b => b.popped)) {
+      triggerGodFitWin();
+    }
+  }
+}
+
+function handlePointerUp() {
+  if (!state.pointerDown) return;
+  state.pointerDown = false;
+  if (state.screen === 'play' && state.phase === 'align' && !state.demoMode) {
+    triggerDrop();
+  }
+}
+
+glCanvas.addEventListener('pointerdown', e => {
+  glCanvas.setPointerCapture(e.pointerId);
+  handlePointerDown(e.clientX, e.clientY);
+});
+glCanvas.addEventListener('pointermove', e => handlePointerMove(e.clientX, e.clientY));
+glCanvas.addEventListener('pointerup', handlePointerUp);
+glCanvas.addEventListener('pointercancel', handlePointerUp);
+
+// Title & UI buttons
+document.getElementById('btn-mode-shop').addEventListener('click', () => startLevel(1, 'shop'));
+document.getElementById('btn-mode-streak').addEventListener('click', () => { state.streak = 0; startLevel(2, 'streak'); });
+document.getElementById('btn-tutorial').addEventListener('click', () => startLevel(1, 'tutorial'));
+document.getElementById('btn-home').addEventListener('click', () => {
+  state.screen = 'title';
+  elUi.classList.add('hidden');
+  elResOverlay.classList.add('hidden');
+  elTitle.classList.remove('hidden');
+  updateTitleRecords();
+});
+document.getElementById('btn-sound').addEventListener('click', e => {
+  audio.muted = !audio.muted;
+  e.currentTarget.textContent = audio.muted ? '🔇' : '🔊';
+  e.currentTarget.classList.toggle('muted', audio.muted);
+});
+document.getElementById('tc-close').addEventListener('click', () => {
+  state.screen = 'title';
+  elUi.classList.add('hidden');
+  elTitle.classList.remove('hidden');
+});
+document.getElementById('btn-res-home').addEventListener('click', () => {
+  state.screen = 'title';
+  elUi.classList.add('hidden');
+  elResOverlay.classList.add('hidden');
+  elTitle.classList.remove('hidden');
+  updateTitleRecords();
+});
+btnResNext.addEventListener('click', () => {
+  if (state.phase === 'won') {
+    if (state.mode === 'tutorial') {
+      startLevel(1, 'shop');
+    } else {
+      startLevel(state.lv + 1, state.mode);
+    }
+  } else {
+    if (state.mode === 'streak') state.streak = 0;
+    startLevel(state.mode === 'streak' ? 2 : state.lv, state.mode);
+  }
+});
+
+/* =========================================================================
+   8. MAIN SIMULATION STEP & 2D/3D RENDERING
+   ========================================================================= */
+function stepScene(dt) {
+  state.time += dt;
+  state.phaseTime += dt;
+  const spec = getStageSpec(state.lv);
+
+  // Ambient drifting dust motes in studio sunbeam
+  for (let i = 0; i < ambientDust.length; i++) {
+    const m = ambientDust[i];
+    m.position.x += m.userData.vx * dt;
+    m.position.y += Math.sin(state.time * 1.8 + m.userData.phase) * 0.08 * dt;
+    if (m.position.x > 3.5) m.position.x = -3.5;
+  }
+
+  // Title idle turntable orbit
+  if (state.screen === 'title') {
+    const t = state.time;
+    phoneGroup.rotation.y = Math.sin(t * 0.45) * 0.22;
+    filmGroup.rotation.y = phoneGroup.rotation.y;
+    filmGroup.position.set(Math.sin(t * 1.1) * 0.12, 0.92 + Math.sin(t * 2.2) * 0.08, Math.cos(t * 0.9) * 0.08);
+    filmGroup.rotation.z = Math.sin(t * 1.4) * 0.04;
+    camera.position.set(Math.sin(t * 0.35) * 0.55, 5.85, 3.85);
+    camera.lookAt(0, 0.32, 0);
+    renderScreenCanvas(spec);
+  } else {
+    phoneGroup.rotation.y = 0;
+    if (state.phase === 'align') {
+      // Hand tremor + studio air sway (dual harmonic)
+      const swayX = (Math.sin(state.time * spec.swayFreq) + 0.35 * Math.sin(state.time * spec.swayFreq * 2.3)) * spec.swayAmp;
+      const swayZ = (Math.cos(state.time * spec.swayFreq * 0.82) + 0.30 * Math.cos(state.time * spec.swayFreq * 1.9)) * spec.swayAmp * 0.9;
+      if (!state.demoMode) {
+        state.filmX += (state.targetX + swayX - state.filmX) * Math.min(1, dt * 12);
+        state.filmZ += (state.targetZ + swayZ - state.filmZ) * Math.min(1, dt * 12);
+      }
+      state.filmY = 0.98 + Math.sin(state.time * 3.0) * 0.03;
+      state.filmTilt *= Math.exp(-dt * 8);
+      state.offsetMm = Math.hypot(state.filmX, state.filmZ) * 4.5;
+      if (state.offsetMm < 0.18 && !state.dustOverScreen && !state.demoMode) {
+        playAlignTick();
+      }
+
+      // Spawn & move target dust motes
+      if (!state.demoMode) {
+        state.dustTimer -= dt;
+        if (state.dustTimer <= 0) {
+          state.dustTimer = spec.dustInterval;
+          state.dustMotes.push({
+            x: -2.4,
+            z: (Math.random() - 0.5) * spec.height * 0.72,
+            vx: spec.dustSpeed
+          });
+        }
+      }
+      let over = false;
+      for (let i = state.dustMotes.length - 1; i >= 0; i--) {
+        const d = state.dustMotes[i];
+        d.x += d.vx * dt;
+        if (Math.abs(d.x) < spec.width * 0.45 && Math.abs(d.z) < spec.height * 0.45) over = true;
+        if (d.x > 2.6) state.dustMotes.splice(i, 1);
+      }
+      state.dustOverScreen = over;
+
+      filmGroup.position.set(state.filmX, state.filmY, state.filmZ);
+      filmGroup.rotation.set(0, 0, state.filmTilt);
+      filmGroup.visible = true;
+    } else if (state.phase === 'dropping') {
+      const p = Math.min(1, state.phaseTime / 0.22);
+      state.filmY = 0.98 * (1 - p) + 0.268 * p;
+      filmGroup.position.set(state.filmX, state.filmY, state.filmZ);
+      filmGroup.rotation.set(0, 0, state.filmTilt * (1 - p));
+      if (p >= 1) {
+        state.phase = 'squeeze';
+        state.phaseTime = 0;
+        state.adhesion = 0.22;
+      }
+    } else if (state.phase === 'squeeze') {
+      filmGroup.position.set(state.filmX, 0.268, state.filmZ);
+      filmGroup.rotation.set(0, 0, 0);
+      if (!state.demoMode) {
+        state.adhesion = Math.min(1.0, state.adhesion + dt / spec.cureTime);
+        state.stress = Math.max(0, state.stress - dt * 0.09);
+        if (state.adhesion >= 1.0 && state.bubbles.some(b => !b.popped)) {
+          triggerDriedFail();
+        }
+      }
+    } else if (state.phase === 'won') {
+      state.winGlowT += dt;
+      filmGroup.position.set(state.filmX, 0.268, state.filmZ);
+      if (filmGlassMesh) filmGlassMesh.material.opacity = 0.14;
+      if (filmTabMesh) filmTabMesh.visible = false;
+      if (screenPlane) screenPlane.material.emissiveIntensity = 0.92;
+      const t = state.winGlowT;
+      camera.position.set(Math.sin(t * 1.4) * 0.45, 5.75 - Math.min(0.5, t * 0.3), 3.35);
+      camera.lookAt(0, 0.28, 0);
+    } else if (state.phase === 'shattered') {
+      filmGroup.visible = false;
+      if (screenPlane) screenPlane.material.emissiveIntensity = 0.62;
+      for (const s of shards3D) {
+        s.vy -= 14.5 * dt;
+        s.mesh.position.x += s.vx * dt;
+        s.mesh.position.y = Math.max(0.05, s.mesh.position.y + s.vy * dt);
+        s.mesh.position.z += s.vz * dt;
+        s.mesh.rotation.x += s.rx * dt;
+        s.mesh.rotation.y += s.ry * dt;
+        s.mesh.rotation.z += s.rz * dt;
+      }
+    }
+
+    if (state.phase !== 'won') {
+      // Camera shake decay
+      let sx = 0, sy = 0;
+      if (state.shakeMag > 0.2) {
+        sx = (Math.random() - 0.5) * state.shakeMag * 0.015;
+        sy = (Math.random() - 0.5) * state.shakeMag * 0.015;
+        state.shakeMag *= Math.exp(-dt * 12);
+      } else {
+        state.shakeMag = 0;
+      }
+      camera.position.set(CAM_BASE_POS.x + sx, CAM_BASE_POS.y + sy, CAM_BASE_POS.z);
+      camera.lookAt(CAM_BASE_LOOK);
+    }
+
+    syncTargetDustMeshes();
+    renderScreenCanvas(spec);
+    updateHud();
+  }
+
+  renderer.render(scene, camera);
+  render2DFX(dt);
+}
+
+function render2DFX(dt) {
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+
+  // Squeegee swipe trail
+  for (let i = state.squeegeeTrail.length - 1; i >= 0; i--) {
+    const tr = state.squeegeeTrail[i];
+    tr.life -= dt;
+    if (tr.life <= 0) { state.squeegeeTrail.splice(i, 1); continue; }
+    fxCtx.fillStyle = `rgba(125,211,252,${tr.life * 2.2})`;
+    fxCtx.beginPath();
+    fxCtx.arc(tr.x, tr.y, 18 * (tr.life / 0.25), 0, Math.PI * 2);
+    fxCtx.fill();
+  }
+
+  // Confetti / flying glass particles
+  for (let i = state.fxParticles.length - 1; i >= 0; i--) {
+    const p = state.fxParticles[i];
+    p.life -= dt;
+    if (p.life <= 0) { state.fxParticles.splice(i, 1); continue; }
+    p.vy += 880 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vrot * dt;
+    fxCtx.save();
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot);
+    fxCtx.globalAlpha = Math.min(1, p.life / 0.5);
+    fxCtx.fillStyle = p.col;
+    fxCtx.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
+    fxCtx.restore();
+  }
+
+  // Camera Lens Spiderweb Cracks on Shatter Fail!
+  if (state.lensCrackAlpha > 0.02) {
+    fxCtx.save();
+    fxCtx.globalAlpha = state.lensCrackAlpha;
+    for (const sc of state.cameraShards) {
+      fxCtx.save();
+      fxCtx.translate(sc.x, sc.y);
+      fxCtx.rotate(sc.rot);
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+      fxCtx.lineWidth = 2.5;
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2;
+        fxCtx.beginPath();
+        fxCtx.moveTo(0, 0);
+        fxCtx.lineTo(Math.cos(a) * sc.r, Math.sin(a) * sc.r);
+        fxCtx.stroke();
+      }
+      fxCtx.fillStyle = 'rgba(224,242,254,0.28)';
+      fxCtx.beginPath();
+      fxCtx.moveTo(0, -sc.r * 0.42);
+      fxCtx.lineTo(sc.r * 0.38, sc.r * 0.25);
+      fxCtx.lineTo(-sc.r * 0.35, sc.r * 0.32);
+      fxCtx.closePath();
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+    fxCtx.restore();
+  }
+}
+
+function handleResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // Slightly pull back on narrow portrait screens so full phone fits comfortably
+  camera.fov = w < h ? 48 : 38;
+  camera.updateProjectionMatrix();
+  fxCanvas.width = w;
+  fxCanvas.height = h;
+}
+window.addEventListener('resize', handleResize);
+handleResize();
+
+buildPhoneAndFilm(getStageSpec(1));
+updateTitleRecords();
+
+let lastTs = performance.now();
+function animate(ts) {
+  const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+  lastTs = ts;
+  stepScene(dt);
+  requestAnimationFrame(animate);
+}
+
+/* =========================================================================
+   9. DETERMINISTIC 60FPS SHORTS DEMO API (window.__FILM_DEMO__)
+   ========================================================================= */
+const demoCtrl = { scenario: null, t: 0, flags: {} };
+
+function advanceDemoScenario(dt) {
+  const sc = demoCtrl.scenario;
+  if (!sc) return;
+  const t = demoCtrl.t;
+  const spec = getStageSpec(state.lv);
+
+  if (sc === 'hook_shatter') {
+    // 0.00s - 2.60s: VIP ¥1,200,000 phone -> frantic scrubbing -> SHATTER & lens crack!
+    if (t < 1.05) {
+      const p = t / 1.05;
+      state.stress = 0.28 + 0.72 * (p ** 1.25);
+      state.adhesion = 0.48 + 0.25 * p;
+      // Scrubbing jitter on bubbles
+      for (const b of state.bubbles) {
+        if (!b.popped) {
+          b.x += Math.sin(t * 36 + b.id) * 0.035;
+          b.z += Math.cos(t * 32 + b.id) * 0.035;
+        }
+      }
+      state.shakeMag = p * 9;
+    } else if (!demoCtrl.flags.shattered) {
+      demoCtrl.flags.shattered = true;
+      state.stress = 1.0;
+      triggerShatter('ゴシゴシ限界突破!!');
+    }
+  } else if (sc === 'god_fit_clean') {
+    // 2.60s - 6.60s (4.0s): LV.1 align 0.00mm -> dust dodged -> smooth swipe -> GOD FIT!
+    if (t < 0.95) {
+      const p = t / 0.95;
+      state.filmX = 0.34 * (1 - p);
+      state.filmZ = -0.28 * (1 - p);
+      state.filmTilt = 0.16 * (1 - p);
+      state.offsetMm = Math.hypot(state.filmX, state.filmZ) * 4.5;
+      state.dustMotes[0].x = -0.25 + p * 1.95;
+      state.dustOverScreen = state.dustMotes[0].x < 0.72;
+    } else if (!demoCtrl.flags.dropped) {
+      demoCtrl.flags.dropped = true;
+      state.filmX = 0; state.filmZ = 0; state.filmTilt = 0; state.offsetMm = 0;
+      state.dustOverScreen = false;
+      triggerDrop();
+    } else if (t >= 1.22 && t < 2.65 && state.phase === 'squeeze') {
+      const sp = (t - 1.22) / 1.43;
+      state.adhesion = 0.30 + 0.45 * sp;
+      state.stress = 0.12 + 0.14 * Math.sin(sp * Math.PI);
+      const count = state.bubbles.length;
+      const doneCount = Math.floor(sp * (count + 0.35));
+      for (let i = 0; i < count; i++) {
+        const b = state.bubbles[i];
+        if (i < doneCount) {
+          b.popped = true;
+        } else if (i === doneCount) {
+          const sub = (sp * (count + 0.35)) - doneCount;
+          b.x *= (1 + sub * 0.45);
+          b.z *= (1 + sub * 0.45);
+        }
+      }
+      if (state.bubbles.every(b => b.popped)) triggerGodFitWin();
+    } else if (t >= 2.65 && state.phase !== 'won') {
+      state.bubbles.forEach(b => { b.popped = true; });
+      triggerGodFitWin();
+    }
+  } else if (sc === 'fold_clutch_fit') {
+    // 6.60s - 10.60s (4.0s): LV.4 Fold ¥298,000 -> stress 92% -> clutch save!
+    if (t < 0.75) {
+      const p = t / 0.75;
+      state.filmX = -0.22 * (1 - p);
+      state.filmZ = 0.18 * (1 - p);
+      state.offsetMm = Math.hypot(state.filmX, state.filmZ) * 4.5;
+    } else if (!demoCtrl.flags.dropped) {
+      demoCtrl.flags.dropped = true;
+      state.filmX = 0.02; state.filmZ = -0.01; state.offsetMm = 0.10;
+      state.dustOverScreen = false;
+      triggerDrop();
+    } else if (t >= 1.0 && t < 2.85 && state.phase === 'squeeze') {
+      const sp = (t - 1.0) / 1.85;
+      state.adhesion = 0.35 + 0.55 * sp;
+      state.stress = sp < 0.7 ? (0.18 + sp * 1.05) : (0.91 - (sp - 0.7) * 0.5);
+      state.maxStress = Math.max(state.maxStress, state.stress);
+      if (state.stress > 0.8) state.shakeMag = 4.5;
+      const doneCount = Math.floor(sp * (state.bubbles.length + 0.2));
+      for (let i = 0; i < state.bubbles.length; i++) {
+        if (i < doneCount) state.bubbles[i].popped = true;
+      }
+      if (state.bubbles.every(b => b.popped)) triggerGodFitWin();
+    } else if (t >= 2.85 && state.phase !== 'won') {
+      state.bubbles.forEach(b => { b.popped = true; });
+      triggerGodFitWin();
+    }
+  } else if (sc === 'vip_disaster_end') {
+    // 10.60s - 14.40s (3.8s): LV.5 VIP drop on dust -> panic rub -> SHATTER ¥1,200,000!
+    if (t < 0.90) {
+      state.dustMotes[0].x = -0.1 + 0.2 * Math.sin(t * 4);
+      state.dustOverScreen = true;
+      state.filmX = 0.14; state.filmZ = -0.10;
+      state.offsetMm = Math.hypot(state.filmX, state.filmZ) * 4.5;
+    } else if (!demoCtrl.flags.dropped) {
+      demoCtrl.flags.dropped = true;
+      state.dustOverScreen = true;
+      triggerDrop();
+    } else if (t >= 1.15 && t < 2.25 && state.phase === 'squeeze') {
+      const p = (t - 1.15) / 1.10;
+      state.stress = 0.18 + 0.82 * (p ** 1.15);
+      state.adhesion = 0.34 + 0.35 * p;
+      state.shakeMag = p * 10;
+    } else if (t >= 2.25 && !demoCtrl.flags.shattered) {
+      demoCtrl.flags.shattered = true;
+      state.stress = 1.0;
+      triggerShatter('ホコリ気泡ゴリ押し粉砕!!');
+    }
+  }
+
+  demoCtrl.t += dt;
+}
+
+window.__FILM_DEMO__ = {
+  isReady: function () { return { ready: true }; },
+  startScenario: function (name) {
+    demoCtrl.scenario = name;
+    demoCtrl.t = 0;
+    demoCtrl.flags = {};
+    if (name === 'hook_shatter') {
+      startLevel(5, 'shop');
+      state.filmX = 0.04; state.filmZ = -0.02; state.dropOffsetMm = 0.18;
+      state.dustTrappedCount = 1;
+      state.phase = 'squeeze';
+      state.adhesion = 0.48;
+      state.stress = 0.28;
+      generateBubblesOnDrop(getStageSpec(5));
+    } else if (name === 'god_fit_clean') {
+      startLevel(1, 'shop');
+      state.dustMotes = [{ x: -0.25, z: 0.1, vx: 0 }];
+    } else if (name === 'fold_clutch_fit') {
+      startLevel(4, 'shop');
+      state.dustMotes = [];
+    } else if (name === 'vip_disaster_end') {
+      startLevel(5, 'shop');
+      state.dustMotes = [{ x: 0.0, z: 0.05, vx: 0 }];
+    }
+    stepScene(0.001);
+  },
+  step: function (dtSec) {
+    const dt = Math.min(0.05, Math.max(0.001, dtSec || 1 / 60));
+    advanceDemoScenario(dt);
+    stepScene(dt);
+  }
+};
+
+if (!state.demoMode) {
+  requestAnimationFrame(animate);
+}
+})();
+</script>
+</body>
+</html>

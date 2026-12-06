@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 22: FILM MASTER 3D（極限・スマホ保護フィルム 気泡ゼロ一発貼り）
+- ゲーム本体（ホコリ回避＆0.00mmドロップ・リアルタイム粘着ウェーブ＆気泡押し出しASMR・ストレス100%画面粉砕＆弁償¥1,200,000オチ・折りたたみFOLD＆純金VIP昇格）: [games/day22-film-master-3d/index.html](games/day22-film-master-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day22/generate_shorts.py](shorts/day22/generate_shorts.py)
+- YouTube メタデータ: [shorts/day22/youtube_metadata.txt](shorts/day22/youtube_metadata.txt)
+
 ## Day 21: HOMERUN DERBY 3D（一人称3D・165km/h魔球ぶっ飛ばしホームランダービー）
 - Blender 4.5 3Dアセット生成スクリプト（ナイター球場・電光掲示板・巨大看板・投球フォーム付き投手・プロバット＆縫い目入りボール PBR GLB出力）: [scripts/blender/day21_homerun_assets.py](scripts/blender/day21_homerun_assets.py)
 - ゲーム本体（スマホ実機ブン振りジャイロ連動＆1:1高速スワイプ振り・60fps G-Scope・6種魔球・0.18秒GOD BARRELヒットストップ＆確信バットフリップ＆電光掲示板爆破・場外ファウル弁償48万＆危険球レンズ粉砕オチ）: [games/day21-homerun-derby-3d/index.html](games/day21-homerun-derby-3d/index.html)
