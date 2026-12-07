@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 23: RUSH PACKER 3D（満員電車・伝説の押し屋）
+- ゲーム本体（3D満員電車ソフトボディ物理・8種乗客＆大荷物・指1本スワイプ＆長押しスーパープッシュ・乗車中いつでも定刻発車・圧力100%ポップコーン大噴射オチ・乗客/VIP手動召喚付き限界300%チャレンジ＆朝ラッシュ制覇モード）: [games/day23-rush-packer-3d/index.html](games/day23-rush-packer-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day23/generate_shorts.py](shorts/day23/generate_shorts.py)
+- YouTube メタデータ: [shorts/day23/youtube_metadata.txt](shorts/day23/youtube_metadata.txt)
+
 ## Day 22: FILM MASTER 3D（極限・スマホ保護フィルム 気泡ゼロ一発貼り）
 - ゲーム本体（ホコリ回避＆0.00mmドロップ・リアルタイム粘着ウェーブ＆気泡押し出しASMR・ストレス100%画面粉砕＆弁償¥1,200,000オチ・折りたたみFOLD＆純金VIP昇格）: [games/day22-film-master-3d/index.html](games/day22-film-master-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day22/generate_shorts.py](shorts/day22/generate_shorts.py)
