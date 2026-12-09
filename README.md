@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 24: CROSSING GOD（信号ゼロ交差点・極限ニアミス神さばき）
+- ゲーム本体（2.5D東京ミニチュアジオラマ・指1本タップ急ブレーキ＆前スワイプニトロ加速・8車種＆止められない救急車・0.0Xm神ニアミスFEVER・スイカ24個爆発玉突きオチ・全5都市ラッシュ＋LV加速＆同時クロス波エンドレス＋30秒入門）: [games/day24-crossing-god/index.html](games/day24-crossing-god/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day24/generate_shorts.py](shorts/day24/generate_shorts.py)
+- YouTube メタデータ: [shorts/day24/youtube_metadata.txt](shorts/day24/youtube_metadata.txt)
+
 ## Day 23: RUSH PACKER 3D（満員電車・伝説の押し屋）
 - ゲーム本体（3D満員電車ソフトボディ物理・8種乗客＆大荷物・指1本スワイプ＆長押しスーパープッシュ・乗車中いつでも定刻発車・圧力100%ポップコーン大噴射オチ・乗客/VIP手動召喚付き限界300%チャレンジ＆朝ラッシュ制覇モード）: [games/day23-rush-packer-3d/index.html](games/day23-rush-packer-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day23/generate_shorts.py](shorts/day23/generate_shorts.py)
