@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 25: 限界早弁（授業中の限界早弁 / HAYABEN）
+- ゲーム本体（アニメセル画風教室ステルスアクション・親指1本長押し爆食い＆教科書早隠し＋上スワイプ✏️消しゴム陽動・全5限＋エンドレス＋3ステップ入門）: [games/day25-hayaben/index.html](games/day25-hayaben/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day25/generate_shorts.py](shorts/day25/generate_shorts.py)
+- YouTube メタデータ: [shorts/day25/youtube_metadata.txt](shorts/day25/youtube_metadata.txt)
+
 ## Day 24: CROSSING GOD（信号ゼロ交差点・極限ニアミス神さばき）
 - ゲーム本体（2.5D東京ミニチュアジオラマ・指1本タップ急ブレーキ＆前スワイプニトロ加速・8車種＆止められない救急車・0.0Xm神ニアミスFEVER・スイカ24個爆発玉突きオチ・全5都市ラッシュ＋LV加速＆同時クロス波エンドレス＋30秒入門）: [games/day24-crossing-god/index.html](games/day24-crossing-god/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day24/generate_shorts.py](shorts/day24/generate_shorts.py)

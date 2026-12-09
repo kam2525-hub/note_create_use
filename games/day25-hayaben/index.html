@@ -1,0 +1,4043 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1e293b" />
+<title>限界早弁｜授業中バレたら即チョーク直撃！</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #1e293b;
+    color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    touch-action: none;
+  }
+  .hidden { display: none !important; }
+  body.on-title .play-hud { opacity: 0 !important; pointer-events: none !important; }
+  body.demo-mode #top-hud,
+  body.demo-mode #bottom-hud,
+  body.demo-mode #title-screen,
+  body.demo-mode #result-screen {
+    display: none !important;
+  }
+
+  /* ===== TOP HUD BAR ===== */
+  #top-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    transition: opacity 0.16s;
+  }
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    pointer-events: none;
+  }
+  .stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.90);
+    border: 2px solid #f8fafc;
+    border-radius: 13px;
+    padding: 5px 11px;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.9), 0 8px 18px rgba(0, 0, 0, 0.4);
+    max-width: min(70vw, 330px);
+  }
+  .stage-badge {
+    background: #f59e0b;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .stage-name {
+    font-size: clamp(12px, 3vw, 13px);
+    font-weight: 900;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .metrics-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .metric-chip {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid rgba(148, 163, 184, 0.5);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #f8fafc;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+  .metric-chip.clock.urgent {
+    background: #dc2626;
+    border-color: #fef08a;
+    color: #ffffff;
+    animation: pulseChip 0.42s ease-in-out infinite alternate;
+  }
+  .metric-chip.eat { border-color: #4ade80; color: #bbf7d0; }
+  .metric-chip.score { border-color: #fde047; color: #fef08a; }
+  .metric-chip.combo {
+    border-color: #38bdf8;
+    color: #7dd3fc;
+  }
+  .metric-chip.fever {
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    border-color: #fef08a;
+    color: #ffffff;
+    animation: pulseChip 0.4s ease-in-out infinite alternate;
+  }
+  @keyframes pulseChip {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 2px solid #f8fafc;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.9), 0 6px 14px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(15, 23, 42, 0.9); }
+
+  /* ===== BOTTOM HUD ===== */
+  #bottom-hud {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 6px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    pointer-events: none;
+    transition: opacity 0.16s;
+  }
+  .tut-banner {
+    background: linear-gradient(90deg, #0284c7, #2563eb);
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-size: clamp(12px, 3.2vw, 14px);
+    font-weight: 900;
+    padding: 7px 15px;
+    border-radius: 999px;
+    text-align: center;
+    box-shadow: 0 5px 0 #0f172a, 0 10px 24px rgba(14, 165, 233, 0.5);
+    max-width: 94vw;
+  }
+  .ctrl-strip {
+    background: rgba(15, 23, 42, 0.86);
+    border: 1.5px solid rgba(248, 250, 252, 0.38);
+    color: #e2e8f0;
+    font-size: clamp(11px, 2.7vw, 12px);
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+  }
+  .tech-btn {
+    width: min(76vw, 250px);
+    pointer-events: auto;
+    border-radius: 13px;
+    border: 2px solid #0f172a;
+    padding: 6px 12px;
+    font-family: inherit;
+    color: #ffffff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    box-shadow: 0 4px 0 #0f172a, 0 8px 16px rgba(0, 0, 0, 0.42);
+    transition: transform 0.08s, box-shadow 0.08s, opacity 0.12s;
+  }
+  .tech-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  .tech-btn.eraser { background: linear-gradient(135deg, #2563eb, #1e40af); border-color: #93c5fd; }
+  .tech-btn.hot {
+    box-shadow: 0 4px 0 #0f172a, 0 0 16px rgba(250, 204, 21, 0.9);
+    border-color: #fde047;
+    animation: pulseChip 0.4s ease-in-out infinite alternate;
+  }
+  .tech-btn.empty { opacity: 0.42; filter: grayscale(0.6); }
+  .tb-main { font-size: clamp(12px, 3.2vw, 14px); font-weight: 900; white-space: nowrap; }
+  .tb-sub { font-size: 10px; font-weight: 800; color: #e2e8f0; opacity: 0.92; white-space: nowrap; }
+
+  /* ===== TITLE OVERLAY ===== */
+  #title-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.06) 36%, rgba(15, 23, 42, 0.06) 60%, rgba(15, 23, 42, 0.88) 100%);
+    pointer-events: auto;
+  }
+  .title-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 2px;
+  }
+  .warn-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #facc15;
+    color: #0f172a;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 13px;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 3px 0 #0f172a;
+    margin-bottom: 8px;
+  }
+  .game-logo {
+    font-size: clamp(38px, 10.5vw, 56px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-shadow:
+      0 5px 0 #b45309,
+      0 11px 24px rgba(0, 0, 0, 0.75),
+      -3px -3px 0 #0f172a,
+      3px -3px 0 #0f172a,
+      -3px 3px 0 #0f172a,
+      3px 3px 0 #0f172a;
+    white-space: nowrap;
+  }
+  .game-logo span { color: #fde047; }
+  .title-sub {
+    margin-top: 8px;
+    font-size: clamp(12px, 3vw, 14px);
+    font-weight: 900;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid rgba(250, 204, 21, 0.65);
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+  .title-spacer { flex: 1 1 auto; pointer-events: none; }
+
+  .mode-deck {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mode-btn {
+    width: 100%;
+    border-radius: 16px;
+    padding: 11px 14px;
+    border: 2.5px solid #0f172a;
+    cursor: pointer;
+    font-family: inherit;
+    color: #ffffff;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 5px 0 #0f172a, 0 12px 24px rgba(0, 0, 0, 0.55);
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .mode-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .mode-btn.stages { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+  .mode-btn.endless { background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%); }
+  .mode-btn.tut {
+    background: rgba(15, 23, 42, 0.94);
+    border-color: #38bdf8;
+    padding: 10px 14px;
+    justify-content: center;
+  }
+  .mb-title { font-size: clamp(14px, 3.8vw, 16px); font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .mb-desc { font-size: 12px; color: #e2e8f0; margin-top: 2px; font-weight: 700; }
+  .mb-rec {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 9px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #fde047;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ===== RESULT MODAL ===== */
+  #result-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .res-card {
+    width: 100%;
+    max-width: 410px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    color: #0f172a;
+    border: 3px solid #0f172a;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 10px 0 #0f172a, 0 24px 50px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .res-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .res-badge { font-size: 12px; font-weight: 900; padding: 4px 11px; border-radius: 999px; border: 2px solid #0f172a; }
+  .res-badge.win { background: #4ade80; color: #052e16; }
+  .res-badge.fail { background: #f87171; color: #450a0a; }
+  .res-rank { font-size: 28px; font-weight: 900; color: #d97706; text-shadow: 0 2px 0 #fef08a; }
+  .res-title { font-size: clamp(20px, 5vw, 24px); font-weight: 900; line-height: 1.2; color: #0f172a; }
+  .res-sub { font-size: 13px; font-weight: 700; color: #334155; line-height: 1.45; }
+
+  .fail-callout {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #991b1b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .stat-box {
+    background: #e2e8f0;
+    border: 2px solid #0f172a;
+    border-radius: 12px;
+    padding: 8px 5px;
+    text-align: center;
+  }
+  .stat-k { font-size: 12px; font-weight: 800; color: #475569; }
+  .stat-v { font-size: 15px; font-weight: 900; color: #0f172a; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .res-btns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+  .res-btn {
+    padding: 12px 10px;
+    border-radius: 13px;
+    border: 2.5px solid #0f172a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  .res-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  .res-btn.home { background: #e2e8f0; color: #0f172a; }
+  .res-btn.retry { background: #ef4444; color: #ffffff; }
+  .res-btn.next { background: #10b981; color: #052e16; }
+</style>
+</head>
+<body class="on-title">
+
+<canvas id="game-canvas"></canvas>
+
+<!-- TOP HUD -->
+<div id="top-hud" class="play-hud">
+  <div class="hud-left">
+    <div class="stage-pill">
+      <span class="stage-badge" id="hud-badge">1時間目</span>
+      <span class="stage-name" id="hud-stage-name">数学｜特製二段弁当</span>
+    </div>
+    <div class="metrics-row">
+      <div class="metric-chip clock" id="hud-clock">⏰ 32.0s</div>
+      <div class="metric-chip eat" id="hud-eat">🍱 0%</div>
+      <div class="metric-chip score" id="hud-score">0 pts</div>
+      <div class="metric-chip combo hidden" id="hud-combo">⚡ ×1</div>
+    </div>
+  </div>
+  <div class="hud-right">
+    <button class="icon-btn" id="btn-mute" title="音量切替">🔊</button>
+    <button class="icon-btn" id="btn-home" title="タイトル">🏠</button>
+  </div>
+</div>
+
+<!-- BOTTOM HUD -->
+<div id="bottom-hud" class="play-hud">
+  <div class="tut-banner hidden" id="tut-banner">STEP 1/3：画面を長押しして弁当を食べよう！</div>
+  <button class="tech-btn eraser" id="btn-skill-eraser">
+    <span class="tb-main" id="eraser-btn-main">✏️ 消しゴム陽動 ×2</span>
+    <span class="tb-sub">上スワイプで窓へ陽動</span>
+  </button>
+  <div class="ctrl-strip" id="ctrl-strip">👇 長押し＝爆食い ／ 離す＝教科書ガード ／ 👆 上スワイプ＝消しゴム陽動</div>
+</div>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <div class="title-hero">
+    <div class="warn-tag">🤫 授業中ステルス早弁アクション</div>
+    <h1 class="game-logo">限界<span>早弁</span></h1>
+    <div class="title-sub">先生にバレずに完食せよ！ピンチは消しゴム陽動！</div>
+  </div>
+
+  <div class="title-spacer"></div>
+
+  <div class="mode-deck">
+    <button class="mode-btn stages" id="btn-mode-stages">
+      <div>
+        <div class="mb-title">🏫 全5時間目 限界早弁制覇</div>
+        <div class="mb-desc">弁当→爆音ポテチ→熱々ラーメン→激辛カレー→違法焼肉</div>
+      </div>
+      <div class="mb-rec" id="rec-stages">未クリア</div>
+    </button>
+
+    <button class="mode-btn endless" id="btn-mode-endless">
+      <div>
+        <div class="mb-title">🔥 無限早弁エンドレス（1バレ即停学）</div>
+        <div class="mb-desc">LV上昇で鬼フェイント＆高速振り返り！最速神隠しを狙え</div>
+      </div>
+      <div class="mb-rec" id="rec-endless">最高 0皿</div>
+    </button>
+
+    <button class="mode-btn tut" id="btn-mode-tut">
+      <span class="mb-title">🍱 30秒 早弁入門（チュートリアル）</span>
+    </button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="hidden">
+  <div class="res-card">
+    <div class="res-head">
+      <span class="res-badge win" id="res-badge">✅ 完食!!</span>
+      <span class="res-rank" id="res-rank">S+</span>
+    </div>
+    <div class="res-title" id="res-title">神のポーカーフェイス完食!!</div>
+    <div class="res-sub" id="res-sub">先生の視線を完全に欺き、授業終了前に堂々完食！</div>
+
+    <div class="fail-callout hidden" id="fail-callout">
+      <span id="fail-emoji">💢</span>
+      <span id="fail-callout-txt">超音速チョーク直撃！廊下立ち3時間＆弁当没収!!</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-k" id="st-k1">完食率</div>
+        <div class="stat-v" id="st-v1">100%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k" id="st-k2">最速神隠し</div>
+        <div class="stat-v" id="st-v2">0.04s</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-k" id="st-k3">スコア</div>
+        <div class="stat-v" id="st-v3">6,400</div>
+      </div>
+    </div>
+
+    <div class="res-btns">
+      <button class="res-btn home" id="res-home-btn">🏠 タイトル</button>
+      <button class="res-btn next" id="res-next-btn">🏫 次の授業へ！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. DATA: 5 PERIODS / GOURMET DISHES & TEACHER CONFIGS
+  ========================================================= */
+  const PERIODS = [
+    {
+      period: 1,
+      badge: '1時間目',
+      subject: '数学',
+      bookTitle: '数学 I',
+      bookColor: '#2563eb',
+      bookAccent: '#93c5fd',
+      dishId: 'bento',
+      dishName: '特製二段弁当',
+      emoji: '🍱',
+      mood: 'morning',
+      teacherType: 'teacher',
+      timeLimit: 32,
+      eatSec: 4.3,
+      noiseFillRate: 0.24,
+      noiseCoolRate: 0.65,
+      smokeBuildRate: 0,
+      smokeCoolRate: 4.0,
+      writeDur: [1.9, 3.0],
+      tellSoftDur: [0.48, 0.68],
+      tellHardDur: 0.44,
+      watchDur: [1.0, 1.55],
+      feintChance: 0.20,
+      doubleFeintChance: 0.0,
+      boardLines: ['y = ax² + bx + c', 'sin²θ + cos²θ = 1'],
+      boardFormula: 'parabola',
+      caughtLine: 'おいコラァ!! 授業中に豪華な弁当広げるな!!',
+      penaltyText: '超音速チョーク額直撃！放課後居残り＆特上唐揚げ没収!!'
+    },
+    {
+      period: 2,
+      badge: '2時間目',
+      subject: '英語',
+      bookTitle: 'ENGLISH',
+      bookColor: '#059669',
+      bookAccent: '#6ee7b7',
+      dishId: 'chips',
+      dishName: '爆音ギザギザポテチ',
+      emoji: '🥔',
+      mood: 'morning',
+      teacherType: 'teacher',
+      timeLimit: 34,
+      eatSec: 4.8,
+      noiseFillRate: 0.42,
+      noiseCoolRate: 0.72,
+      smokeBuildRate: 0,
+      smokeCoolRate: 4.0,
+      writeDur: [1.7, 2.7],
+      tellSoftDur: [0.46, 0.64],
+      tellHardDur: 0.40,
+      watchDur: [1.0, 1.6],
+      feintChance: 0.30,
+      doubleFeintChance: 0.08,
+      boardLines: ['If I were a bird,', 'I would eat chips.'],
+      boardFormula: 'grammar',
+      caughtLine: '静かな英語の時間にバリボリ響き渡っとるぞ!!',
+      penaltyText: 'ポテチ袋ごと頭上で粉砕！教室じゅうギザポテチまみれ!!'
+    },
+    {
+      period: 3,
+      badge: '3時間目',
+      subject: '理科',
+      bookTitle: '理科実験',
+      bookColor: '#7c3aed',
+      bookAccent: '#c4b5fd',
+      dishId: 'ramen',
+      dishName: '激アツ・チャーシュー麺',
+      emoji: '🍜',
+      mood: 'noon',
+      teacherType: 'teacher',
+      timeLimit: 36,
+      eatSec: 5.3,
+      noiseFillRate: 0.32,
+      noiseCoolRate: 0.68,
+      smokeBuildRate: 1.55,
+      smokeCoolRate: 3.8,
+      writeDur: [1.6, 2.5],
+      tellSoftDur: [0.44, 0.60],
+      tellHardDur: 0.36,
+      watchDur: [1.05, 1.65],
+      feintChance: 0.35,
+      doubleFeintChance: 0.14,
+      boardLines: ['H₂O + NaCl → 沸騰100℃', '※教室火気厳禁'],
+      boardFormula: 'flask',
+      caughtLine: '机の上から激アツの醤油湯気がモクモク出とるぞ!!',
+      penaltyText: 'チョーク直撃でどんぶり宙舞い！ナルトと味玉が黒板に張り付いた!!'
+    },
+    {
+      period: 4,
+      badge: '4時間目',
+      subject: '社会',
+      bookTitle: '日本史 B',
+      bookColor: '#d97706',
+      bookAccent: '#fde68a',
+      dishId: 'curry',
+      dishName: '超激辛メガカツカレー',
+      emoji: '🍛',
+      mood: 'afternoon',
+      teacherType: 'teacher',
+      timeLimit: 38,
+      eatSec: 5.7,
+      noiseFillRate: 0.44,
+      noiseCoolRate: 0.64,
+      smokeBuildRate: 0.7,
+      smokeCoolRate: 4.0,
+      writeDur: [1.45, 2.3],
+      tellSoftDur: [0.42, 0.56],
+      tellHardDur: 0.33,
+      watchDur: [1.1, 1.7],
+      feintChance: 0.40,
+      doubleFeintChance: 0.22,
+      boardLines: ['1192 鎌倉幕府', '1603 江戸幕府開府'],
+      boardFormula: 'map',
+      caughtLine: '激辛スパイス臭と汗がここまで届いとるわ!!',
+      penaltyText: 'カレールーがカメラと教壇へ大噴射！黒板が黄金カレー色に染まった!!'
+    },
+    {
+      period: 5,
+      badge: '5時間目',
+      subject: '教頭特別',
+      bookTitle: '生徒手帳',
+      bookColor: '#be123c',
+      bookAccent: '#fda4af',
+      dishId: 'yakiniku',
+      dishName: '違法・机上コンロ焼肉',
+      emoji: '🥩',
+      mood: 'sunset',
+      teacherType: 'principal',
+      timeLimit: 42,
+      eatSec: 6.1,
+      noiseFillRate: 0.38,
+      noiseCoolRate: 0.62,
+      smokeBuildRate: 1.85,
+      smokeCoolRate: 3.4,
+      writeDur: [1.35, 2.15],
+      tellSoftDur: [0.40, 0.54],
+      tellHardDur: 0.30,
+      watchDur: [1.15, 1.75],
+      feintChance: 0.44,
+      doubleFeintChance: 0.28,
+      boardLines: ['校則第一条：早弁厳禁', '特別指導：教頭先生'],
+      boardFormula: 'rules',
+      caughtLine: '貴様ァァ!! 教室の机でガスコンロ焼肉すなァァ!!',
+      penaltyText: '教頭先生の剛速球チョーク直撃！カルビとカセットコンロが窓の外へ飛翔!!'
+    }
+  ];
+
+  /* =========================================================
+     2. STORAGE
+  ========================================================= */
+  const STORAGE_KEY = 'hayaben_day25_v1';
+  let saveState = { bestStage: 0, bestEndless: 0, bestJustHideMs: null, muted: false };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        saveState.bestStage = Number(p.bestStage) || 0;
+        saveState.bestEndless = Number(p.bestEndless) || 0;
+        saveState.bestJustHideMs = typeof p.bestJustHideMs === 'number' ? p.bestJustHideMs : null;
+        saveState.muted = Boolean(p.muted);
+      }
+    }
+  } catch (_) {}
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveState)); } catch (_) {}
+  }
+
+  /* =========================================================
+     3. WEB AUDIO ASMR SYNTHESIZER
+  ========================================================= */
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.comp = null;
+      this.noiseBuf = null;
+      this.muted = saveState.muted;
+    }
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.comp = this.ctx.createDynamicsCompressor();
+        this.comp.threshold.value = -14;
+        this.comp.ratio.value = 6;
+        this.comp.connect(this.ctx.destination);
+        const len = Math.floor(this.ctx.sampleRate * 0.5);
+        this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    setMuted(m) { this.muted = m; saveState.muted = m; persistSave(); }
+
+    playChalkTick() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 3400 + Math.random() * 1200; bp.Q.value = 4.5;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.045, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      src.connect(bp); bp.connect(g); g.connect(this.comp);
+      src.start(now); src.stop(now + 0.045);
+    }
+
+    playTellSoft() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+      g.gain.setValueAtTime(0.09, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.16);
+    }
+
+    playFeintRelief() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.12);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.14);
+    }
+
+    playTellHard() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [980, 1480].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = idx === 0 ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.12);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(g); g.connect(this.comp);
+        osc.start(now); osc.stop(now + 0.16);
+      });
+    }
+
+    playHideSnap() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.06);
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.075);
+
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 1800;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.10, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      src.connect(hp); hp.connect(ng); ng.connect(this.comp);
+      src.start(now); src.stop(now + 0.055);
+    }
+
+    playEatBite(dishId, turboLevel) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      if (dishId === 'chips') {
+        for (let k = 0; k < 2; k++) {
+          const t = now + k * 0.045;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass'; bp.frequency.value = 2600 + k * 900; bp.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          src.connect(bp); bp.connect(g); g.connect(this.comp);
+          src.start(t); src.stop(t + 0.065);
+        }
+      } else if (dishId === 'ramen') {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(900, now);
+        bp.frequency.exponentialRampToValueAtTime(2400, now + 0.11);
+        bp.Q.value = 4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        src.connect(bp); bp.connect(g); g.connect(this.comp);
+        src.start(now); src.stop(now + 0.125);
+      } else if (dishId === 'yakiniku') {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 3200;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+        src.connect(hp); hp.connect(g); g.connect(this.comp);
+        src.start(now); src.stop(now + 0.105);
+      }
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      const base = 260 + turboLevel * 55 + Math.random() * 45;
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + 0.05);
+      g.gain.setValueAtTime(0.10, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.065);
+    }
+
+    playJustHide(combo) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const scale = [660, 880, 1100, 1320];
+      const base = scale[Math.min(combo, scale.length - 1)];
+      [base, base * 1.25].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.05;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g); g.connect(this.comp);
+        osc.start(t); osc.stop(t + 0.19);
+      });
+    }
+
+    playFever() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [523, 659, 784, 1046].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        const t = now + i * 0.055;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.09, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g); g.connect(this.comp);
+        osc.start(t); osc.stop(t + 0.25);
+      });
+    }
+
+    playChokeCough() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      for (let i = 0; i < 2; i++) {
+        const t = now + i * 0.14;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 950;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.22, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        src.connect(lp); lp.connect(g); g.connect(this.comp);
+        src.start(t); src.stop(t + 0.14);
+      }
+    }
+
+    playChalkLaunch() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(1900, now + 0.26);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.29);
+    }
+
+    playChalkImpact() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.45);
+
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1900;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.24, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      src.connect(lp); lp.connect(ng); ng.connect(this.comp);
+      src.start(now); src.stop(now + 0.36);
+    }
+
+    playPeriodClear() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      [523, 659, 784, 659, 1046].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.085;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+        osc.connect(g); g.connect(this.comp);
+        osc.start(t); osc.stop(t + 0.27);
+      });
+    }
+
+    playEraserThrow() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.12);
+      g.gain.setValueAtTime(0.12, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(g); g.connect(this.comp);
+      osc.start(now); osc.stop(now + 0.15);
+
+      const tapT = now + 0.22;
+      const tap = ctx.createOscillator();
+      const tg = ctx.createGain();
+      tap.type = 'square';
+      tap.frequency.setValueAtTime(1250, tapT);
+      tap.frequency.exponentialRampToValueAtTime(520, tapT + 0.05);
+      tg.gain.setValueAtTime(0.11, tapT);
+      tg.gain.exponentialRampToValueAtTime(0.001, tapT + 0.06);
+      tap.connect(tg); tg.connect(this.comp);
+      tap.start(tapT); tap.stop(tapT + 0.07);
+    }
+  }
+  const sfx = new SoundFX();
+
+  /* =========================================================
+     4. CANVAS & STATE
+  ========================================================= */
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const titleScreen = document.getElementById('title-screen');
+  const resultScreen = document.getElementById('result-screen');
+  const hudBadge = document.getElementById('hud-badge');
+  const hudStageName = document.getElementById('hud-stage-name');
+  const hudClock = document.getElementById('hud-clock');
+  const hudEat = document.getElementById('hud-eat');
+  const hudScore = document.getElementById('hud-score');
+  const hudCombo = document.getElementById('hud-combo');
+  const tutBanner = document.getElementById('tut-banner');
+  const ctrlStrip = document.getElementById('ctrl-strip');
+  const btnSkillEraser = document.getElementById('btn-skill-eraser');
+  const eraserBtnMain = document.getElementById('eraser-btn-main');
+  const btnMute = document.getElementById('btn-mute');
+  const btnHome = document.getElementById('btn-home');
+  const recStagesEl = document.getElementById('rec-stages');
+  const recEndlessEl = document.getElementById('rec-endless');
+
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  const IS_DEMO = new URLSearchParams(window.location.search).get('demo') === '1';
+  if (IS_DEMO) document.body.classList.add('demo-mode');
+
+  const state = {
+    screen: 'title',       // 'title' | 'play' | 'result'
+    mode: 'stages',        // 'stages' | 'endless' | 'tutorial'
+    phase: 'live',         // 'live' | 'choking' | 'caught' | 'timeup' | 'cleared'
+    periodIdx: 0,
+    endlessLv: 1,
+    endlessCleared: 0,
+    tutStep: 0,            // 0: hold eat, 1: guard on !, 2: eraser decoy & finish
+
+    // Player & meal
+    holding: false,
+    holdStreak: 0,
+    eatProgress: 0,        // 0..1
+    noiseGauge: 0,         // 0..1
+    lingeringSmoke: 0,     // 0..1
+    hideBlend: 1,          // 0 = fully eating, 1 = textbook fully up
+    cheekPuff: 0,          // 0..1
+    scribblePhase: 0,
+    biteTickTimer: 0,
+    eatBurstTimer: 0,
+    handBob: 0,
+
+    // Technique: Eraser Decoy
+    eraserStock: 2,
+    eraserFx: null,
+    demoGestureFx: null,
+
+    // Time & score
+    timeLeft: 32,
+    score: 0,
+    combo: 0,
+    feverTimer: 0,
+    bestJustHideMs: null,
+    lastJustHideElapsed: null,
+
+    // Teacher AI
+    tState: 'writing',     // 'writing' | 'tell_soft' | 'tell_hard' | 'feint' | 'watching' | 'returning' | 'distracted'
+    tTimer: 0,
+    tDuration: 2.2,
+    tTurnProgress: 0,      // 0 = back to class, 1 = glaring directly at class
+    tNextIsFake: false,
+    tFeintsLeft: 0,
+    tWatchLookX: 0,
+    tWatchDir: 1,
+    tChalkTickAcc: 0,
+    tBoardProgress: 0.15,
+    tBlinkTimer: 0,
+    ateDuringCurrentCycle: false,
+    justHideAwardedThisTurn: false,
+    watchGraceTimer: 0,
+
+    // Fail / Clear sequence
+    failReason: '',        // 'EATING' | 'STEAM' | 'CHOKE' | 'ERASER' | 'TIMEUP'
+    failTimer: 0,
+    clearTimer: 0,
+    chalkFired: false,
+    chalkImpactDone: false,
+    chalkProg: 0,          // 0..1 flying toward lens
+    hitstopTimer: 0,
+    shakeMag: 0,
+
+    // Particles & popups
+    particles: [],
+    popups: [],
+    lensSplatters: [],
+    chalkMarks: [],
+    soundRings: [],
+    timeElapsed: 0
+  };
+
+  let demoScenario = null;
+  let demoElapsed = 0;
+  let demoFlags = new Set();
+
+  function getCfg() {
+    const base = PERIODS[state.periodIdx % PERIODS.length];
+    if (state.mode !== 'endless') return base;
+    const lv = state.endlessLv;
+    const speedScale = 1 + Math.min(0.65, (lv - 1) * 0.075);
+    return {
+      ...base,
+      badge: `LV.${lv}`,
+      timeLimit: Math.max(20, base.timeLimit - Math.floor((lv - 1) * 1.2)),
+      eatSec: Math.max(3.6, base.eatSec / (1 + Math.min(0.28, (lv - 1) * 0.03))),
+      writeDur: [Math.max(0.85, base.writeDur[0] / speedScale), Math.max(1.35, base.writeDur[1] / speedScale)],
+      tellSoftDur: [Math.max(0.32, base.tellSoftDur[0] - (lv - 1) * 0.015), Math.max(0.45, base.tellSoftDur[1] - (lv - 1) * 0.02)],
+      tellHardDur: Math.max(0.29, base.tellHardDur - (lv - 1) * 0.014),
+      watchDur: [base.watchDur[0], base.watchDur[1] + Math.min(0.45, (lv - 1) * 0.04)],
+      feintChance: Math.min(0.62, base.feintChance + (lv - 1) * 0.035),
+      doubleFeintChance: Math.min(0.42, base.doubleFeintChance + (lv - 1) * 0.03)
+    };
+  }
+
+  function randRange(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  /* =========================================================
+     5. GAME FLOW & INPUT
+  ========================================================= */
+  function clearFx() {
+    state.particles.length = 0;
+    state.popups.length = 0;
+    state.lensSplatters.length = 0;
+    state.chalkMarks.length = 0;
+    state.soundRings.length = 0;
+  }
+
+  function resetRound(periodIdx, keepScoreAndEndless) {
+    state.periodIdx = periodIdx % PERIODS.length;
+    if (!keepScoreAndEndless) {
+      state.score = 0;
+      state.combo = 0;
+      state.feverTimer = 0;
+      state.bestJustHideMs = null;
+      state.endlessLv = 1;
+      state.endlessCleared = 0;
+    }
+    const cfg = getCfg();
+    state.phase = 'live';
+    state.holding = false;
+    state.holdStreak = 0;
+    state.eatProgress = 0;
+    state.noiseGauge = 0;
+    state.lingeringSmoke = 0;
+    state.hideBlend = 1;
+    state.cheekPuff = 0;
+    state.scribblePhase = 0;
+    state.biteTickTimer = 0;
+    state.eatBurstTimer = 0;
+
+    state.eraserStock = 2;
+    state.eraserFx = null;
+    state.demoGestureFx = null;
+
+    state.timeLeft = state.mode === 'tutorial' ? 60 : cfg.timeLimit;
+    state.tState = 'writing';
+    state.tDuration = randRange(cfg.writeDur[0], cfg.writeDur[1]);
+    state.tTimer = 0;
+    state.tTurnProgress = 0;
+    state.tNextIsFake = false;
+    state.tFeintsLeft = 0;
+    state.tWatchLookX = 0;
+    state.tWatchDir = 1;
+    state.tBoardProgress = 0.25;
+    state.ateDuringCurrentCycle = false;
+    state.justHideAwardedThisTurn = false;
+    state.watchGraceTimer = 0;
+
+    state.failReason = '';
+    state.failTimer = 0;
+    state.clearTimer = 0;
+    state.chalkFired = false;
+    state.chalkImpactDone = false;
+    state.chalkProg = 0;
+    state.hitstopTimer = 0;
+    state.shakeMag = 0;
+
+    clearFx();
+    updateHUD();
+  }
+
+  function showTitleScreen() {
+    state.screen = 'title';
+    state.mode = 'stages';
+    state.phase = 'live';
+    state.holding = false;
+    state.periodIdx = 0;
+    resetRound(0, false);
+    state.hideBlend = 0;
+    document.body.classList.add('on-title');
+    titleScreen.classList.remove('hidden');
+    resultScreen.classList.add('hidden');
+    refreshRecordsUI();
+  }
+
+  function startStages(periodIdx = 0) {
+    state.screen = 'play';
+    state.mode = 'stages';
+    document.body.classList.remove('on-title');
+    titleScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    tutBanner.classList.add('hidden');
+    ctrlStrip.classList.remove('hidden');
+    resetRound(periodIdx, periodIdx > 0);
+  }
+
+  function startEndless() {
+    state.screen = 'play';
+    state.mode = 'endless';
+    document.body.classList.remove('on-title');
+    titleScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    tutBanner.classList.add('hidden');
+    ctrlStrip.classList.remove('hidden');
+    resetRound(0, false);
+  }
+
+  function startTutorial() {
+    state.screen = 'play';
+    state.mode = 'tutorial';
+    state.tutStep = 0;
+    document.body.classList.remove('on-title');
+    titleScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    tutBanner.classList.remove('hidden');
+    ctrlStrip.classList.remove('hidden');
+    resetRound(0, false);
+    state.tDuration = 4.2;
+    updateTutorialBanner();
+  }
+
+  function updateTutorialBanner() {
+    if (state.mode !== 'tutorial') {
+      tutBanner.classList.add('hidden');
+      return;
+    }
+    tutBanner.classList.remove('hidden');
+    if (state.tutStep === 0) {
+      tutBanner.textContent = 'STEP 1/3：画面を長押しして弁当を食べよう！';
+    } else if (state.tutStep === 1) {
+      tutBanner.textContent = 'STEP 2/3：先生の「❗」が出たら指を離して教科書ガード！';
+    } else {
+      tutBanner.textContent = 'STEP 3/3：上スワイプ（or ✏️ボタン）で消しゴム陽動を決めて完食しよう！';
+    }
+  }
+
+  function refreshRecordsUI() {
+    recStagesEl.textContent = saveState.bestStage > 0
+      ? (saveState.bestStage >= 5 ? '全5限制覇👑' : `${saveState.bestStage}/5限クリア`)
+      : '未クリア';
+    recEndlessEl.textContent = `最高 ${saveState.bestEndless}皿`;
+    btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+  }
+
+  function updateHUD() {
+    const cfg = getCfg();
+    hudBadge.textContent = state.mode === 'tutorial' ? '早弁入門' : cfg.badge;
+    hudStageName.textContent = `${cfg.subject}｜${cfg.dishName}`;
+    const tStr = Math.max(0, state.timeLeft).toFixed(1);
+    hudClock.textContent = `⏰ ${tStr}s`;
+    hudClock.classList.toggle('urgent', state.timeLeft <= 6 && state.phase === 'live');
+
+    const pct = Math.min(100, Math.round(state.eatProgress * 100));
+    hudEat.textContent = state.mode === 'endless'
+      ? `${cfg.emoji} ${pct}% (${state.endlessCleared}皿)`
+      : `${cfg.emoji} ${pct}%`;
+    hudScore.textContent = `${state.score.toLocaleString()} pts`;
+
+    if (state.feverTimer > 0) {
+      hudCombo.classList.remove('hidden');
+      hudCombo.classList.add('fever');
+      hudCombo.textContent = `🔥 FEVER ×2`;
+    } else if (state.combo >= 1) {
+      hudCombo.classList.remove('hidden');
+      hudCombo.classList.remove('fever');
+      hudCombo.textContent = `⚡ 神隠し ×${state.combo}`;
+    } else {
+      hudCombo.classList.add('hidden');
+    }
+
+    eraserBtnMain.textContent = `✏️ 消しゴム陽動 ×${state.eraserStock}`;
+    btnSkillEraser.classList.toggle('empty', state.eraserStock <= 0);
+    btnSkillEraser.classList.toggle('hot', state.eraserStock > 0 && (state.tState === 'tell_soft' || state.tState === 'tell_hard'));
+  }
+
+  function pushPopup(txt, sub, x, y, bg, color = '#0f172a', scale = 1.0) {
+    state.popups.push({
+      txt, sub, x, y, bg, color, scale,
+      life: 0.95, maxLife: 0.95, vy: -42
+    });
+  }
+
+  function spawnParticles(x, y, color, count, speed = 130, size = 5, kind = 'circle') {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = speed * (0.4 + Math.random() * 0.85);
+      state.particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 45,
+        g: 320,
+        color,
+        size: size * (0.7 + Math.random() * 0.7),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 10,
+        life: 0.45 + Math.random() * 0.45,
+        maxLife: 0.9,
+        kind
+      });
+    }
+  }
+
+  function spawnLensSplatter(dishId) {
+    const typesByDish = {
+      bento: ['karaage', 'wiener', 'umeboshi', 'tamago', 'rice'],
+      chips: ['chip', 'chip', 'crumb', 'chip'],
+      ramen: ['naruto', 'ajitama', 'chashu', 'noodle'],
+      curry: ['tonkatsu', 'curry_splat', 'rice', 'pickle'],
+      yakiniku: ['kalbi', 'kalbi', 'pepper', 'rice']
+    };
+    const kinds = typesByDish[dishId] || typesByDish.bento;
+    for (let i = 0; i < 12; i++) {
+      state.lensSplatters.push({
+        x: vw * (0.10 + Math.random() * 0.80),
+        y: vh * (0.14 + Math.random() * 0.58),
+        r: 18 + Math.random() * 14,
+        vy: 14 + Math.random() * 24,
+        rot: (Math.random() - 0.5) * 1.4,
+        kind: kinds[i % kinds.length]
+      });
+    }
+    state.chalkMarks.push({
+      x: vw * 0.5,
+      y: vh * 0.46,
+      r: Math.min(vw, vh) * 0.16,
+      alpha: 0.95
+    });
+  }
+
+  function triggerCaught(reason) {
+    if (state.phase !== 'live' && state.phase !== 'choking') return;
+    state.holding = false;
+    state.failReason = reason;
+    state.phase = 'caught';
+    state.failTimer = 0;
+    state.hitstopTimer = 0.14;
+    state.tState = 'watching';
+    state.tTurnProgress = 1;
+    state.chalkFired = false;
+    state.chalkImpactDone = false;
+    state.chalkProg = 0;
+    state.shakeMag = 14;
+    sfx.playTellHard();
+  }
+
+  function triggerChokeBlast() {
+    if (state.phase !== 'live') return;
+    state.holding = false;
+    state.phase = 'choking';
+    state.failReason = 'CHOKE';
+    state.failTimer = 0;
+    state.shakeMag = 10;
+    sfx.playChokeCough();
+  }
+
+  function triggerTimeUp() {
+    if (state.phase !== 'live') return;
+    state.holding = false;
+    state.phase = 'timeup';
+    state.failReason = 'TIMEUP';
+    state.failTimer = 0;
+    sfx.playChalkTick();
+  }
+
+  function triggerPeriodClear() {
+    if (state.phase !== 'live') return;
+    state.holding = false;
+    state.phase = 'cleared';
+    state.clearTimer = 0;
+    state.eatProgress = 1;
+    const timeBonus = Math.round(state.timeLeft * 60);
+    state.score += 1200 + timeBonus + state.combo * 200;
+
+    if (state.mode === 'stages') {
+      if (state.periodIdx + 1 > saveState.bestStage) {
+        saveState.bestStage = state.periodIdx + 1;
+        persistSave();
+      }
+    } else if (state.mode === 'endless') {
+      state.endlessCleared += 1;
+      if (state.endlessCleared > saveState.bestEndless) {
+        saveState.bestEndless = state.endlessCleared;
+        persistSave();
+      }
+    }
+    if (state.bestJustHideMs !== null) {
+      if (saveState.bestJustHideMs === null || state.bestJustHideMs < saveState.bestJustHideMs) {
+        saveState.bestJustHideMs = state.bestJustHideMs;
+        persistSave();
+      }
+    }
+
+    sfx.playPeriodClear();
+    const layout = getLayout();
+    spawnParticles(layout.dishX, layout.dishY - 20, '#fde047', 26, 220, 6);
+    spawnParticles(layout.dishX, layout.dishY - 20, '#4ade80', 18, 180, 5);
+    pushPopup('✨ 堂々完食!!', `+${1200 + timeBonus} pts`, layout.dishX, layout.dishY - 90, '#fde047', '#0f172a', 1.25);
+    updateHUD();
+  }
+
+  /* === 1 TECHNIQUE: ERASER DECOY === */
+  function triggerEraserDecoy() {
+    if (state.screen !== 'play' || state.phase !== 'live' || state.eraserStock <= 0) return false;
+    sfx.ensure();
+    state.eraserStock -= 1;
+    state.holding = false;
+    state.eraserFx = { timer: 0, dur: 0.44 };
+    sfx.playEraserThrow();
+
+    if (state.tState === 'watching') {
+      triggerCaught('ERASER');
+      updateHUD();
+      return true;
+    }
+
+    const wasHard = (state.tState === 'tell_hard');
+    state.tState = 'distracted';
+    state.tTimer = 0;
+    state.tDuration = 2.4;
+    state.tTurnProgress = 0;
+    state.tNextIsFake = false;
+    state.tFeintsLeft = 0;
+    state.justHideAwardedThisTurn = false;
+
+    const layout = getLayout();
+    if (wasHard) {
+      state.score += 450;
+      pushPopup('⚡ 危機一髪キャンセル!!', '消しゴム陽動で2.4秒食べ放題 +450', layout.dishX, layout.dishY - 102, '#60a5fa', '#0f172a', 1.14);
+    } else {
+      state.score += 150;
+      pushPopup('✏️ 消しゴム陽動!!', '先生が窓を気にしてるぞ！2.4秒安心', layout.dishX, layout.dishY - 92, '#93c5fd', '#0f172a', 1.05);
+    }
+    updateHUD();
+    return true;
+  }
+
+  function handleEatStart() {
+    if (state.screen !== 'play' || state.phase !== 'live') return;
+    sfx.ensure();
+    if (!state.holding) {
+      state.holding = true;
+      state.holdStreak = 0;
+      state.biteTickTimer = 0.01;
+    }
+  }
+
+  function handleEatRelease() {
+    if (!state.holding) return;
+    state.holding = false;
+    state.holdStreak = 0;
+    if (state.screen === 'play' && state.phase === 'live') {
+      sfx.playHideSnap();
+      const cfg = getCfg();
+      const inHardWindow = state.tState === 'tell_hard' && (cfg.tellHardDur - state.tTimer <= 0.24);
+      const inGrace = state.tState === 'watching' && state.watchGraceTimer > 0;
+      if ((inHardWindow || inGrace) && state.ateDuringCurrentCycle && !state.justHideAwardedThisTurn) {
+        state.justHideAwardedThisTurn = true;
+        state.watchGraceTimer = 0;
+        const remainSec = inHardWindow ? Math.max(0.01, cfg.tellHardDur - state.tTimer) : 0.01;
+        const ms = Math.round(remainSec * 1000);
+        if (state.bestJustHideMs === null || ms < state.bestJustHideMs) state.bestJustHideMs = ms;
+        state.lastJustHideElapsed = remainSec;
+
+        state.combo += 1;
+        if (state.eraserStock < 2) state.eraserStock += 1;
+
+        const bonus = 350 + state.combo * 150;
+        state.score += bonus;
+        if (state.combo > 0 && state.combo % 3 === 0) {
+          state.feverTimer = 4.6;
+          sfx.playFever();
+        } else {
+          sfx.playJustHide(state.combo);
+        }
+        const layout = getLayout();
+        spawnParticles(layout.dishX, layout.dishY - 50, '#38bdf8', 18, 170, 5);
+        pushPopup(
+          `⚡ 神ポーカーフェイス ${remainSec.toFixed(2)}s!!`,
+          state.feverTimer > 0 ? '🔥 爆食いFEVER突入!!' : `COMBO ×${state.combo} ✏️+1 +${bonus}`,
+          layout.dishX,
+          layout.dishY - 95,
+          state.feverTimer > 0 ? '#f59e0b' : '#38bdf8',
+          '#0f172a',
+          1.12
+        );
+        if (state.mode === 'tutorial' && state.tutStep === 1) {
+          state.tutStep = 2;
+          updateTutorialBanner();
+        }
+        updateHUD();
+      } else if (state.mode === 'tutorial' && state.tutStep === 1 && state.tState === 'tell_hard') {
+        state.tutStep = 2;
+        updateTutorialBanner();
+      }
+    }
+  }
+
+  // Unified Hold + Up-Swipe Pointer Listeners
+  let pointerActive = false;
+  let pressStartX = 0;
+  let pressStartY = 0;
+  let pressStartTime = 0;
+  let swipeConsumed = false;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.screen !== 'play' || state.phase !== 'live') return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    pointerActive = true;
+    swipeConsumed = false;
+    pressStartX = e.clientX;
+    pressStartY = e.clientY;
+    pressStartTime = performance.now();
+    handleEatStart();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!pointerActive || state.screen !== 'play' || state.phase !== 'live' || swipeConsumed) return;
+    const dx = e.clientX - pressStartX;
+    const dy = e.clientY - pressStartY;
+    const elapsed = (performance.now() - pressStartTime) / 1000;
+    if (elapsed < 0.42 && dy <= -42 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+      swipeConsumed = true;
+      triggerEraserDecoy();
+    }
+  });
+
+  function finishPointer() {
+    if (!pointerActive) return;
+    pointerActive = false;
+    handleEatRelease();
+  }
+
+  window.addEventListener('pointerup', finishPointer);
+  window.addEventListener('pointercancel', finishPointer);
+  window.addEventListener('blur', () => { pointerActive = false; handleEatRelease(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pointerActive = false; handleEatRelease(); } });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  window.addEventListener('keydown', (e) => {
+    if (state.screen !== 'play' || state.phase !== 'live') return;
+    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'ArrowDown' || e.code === 'KeyS') {
+      e.preventDefault();
+      if (!e.repeat) handleEatStart();
+    } else if ((e.code === 'ArrowUp' || e.code === 'KeyW') && !e.repeat) {
+      e.preventDefault();
+      triggerEraserDecoy();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'ArrowDown' || e.code === 'KeyS') {
+      handleEatRelease();
+    }
+  });
+
+  btnSkillEraser.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+  });
+  btnSkillEraser.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerEraserDecoy();
+  });
+
+  document.getElementById('btn-mode-stages').addEventListener('click', () => startStages(0));
+  document.getElementById('btn-mode-endless').addEventListener('click', () => startEndless());
+  document.getElementById('btn-mode-tut').addEventListener('click', () => startTutorial());
+  btnHome.addEventListener('click', () => showTitleScreen());
+  btnMute.addEventListener('click', () => {
+    sfx.setMuted(!sfx.muted);
+    btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+  });
+
+  const resBadge = document.getElementById('res-badge');
+  const resRank = document.getElementById('res-rank');
+  const resTitle = document.getElementById('res-title');
+  const resSub = document.getElementById('res-sub');
+  const failCallout = document.getElementById('fail-callout');
+  const failEmoji = document.getElementById('fail-emoji');
+  const failCalloutTxt = document.getElementById('fail-callout-txt');
+  const stK1 = document.getElementById('st-k1');
+  const stV1 = document.getElementById('st-v1');
+  const stK2 = document.getElementById('st-k2');
+  const stV2 = document.getElementById('st-v2');
+  const stK3 = document.getElementById('st-k3');
+  const stV3 = document.getElementById('st-v3');
+  const resHomeBtn = document.getElementById('res-home-btn');
+  const resNextBtn = document.getElementById('res-next-btn');
+
+  let resultAction = 'retry';
+  resHomeBtn.addEventListener('click', () => showTitleScreen());
+  resNextBtn.addEventListener('click', () => {
+    if (resultAction === 'next_stage') {
+      startStages(state.periodIdx + 1);
+    } else if (resultAction === 'endless_next') {
+      state.endlessLv += 1;
+      resultScreen.classList.add('hidden');
+      resetRound(state.endlessLv - 1, true);
+    } else if (state.mode === 'stages') {
+      startStages(state.periodIdx);
+    } else if (state.mode === 'endless') {
+      startEndless();
+    } else {
+      startTutorial();
+    }
+  });
+
+  function showResultModal(win) {
+    state.screen = 'result';
+    resultScreen.classList.remove('hidden');
+    const cfg = getCfg();
+    const pct = Math.min(100, Math.round(state.eatProgress * 100));
+    const bestHideStr = state.bestJustHideMs !== null ? `${(state.bestJustHideMs / 1000).toFixed(2)}s` : '--';
+
+    if (win) {
+      resBadge.className = 'res-badge win';
+      resBadge.textContent = state.mode === 'tutorial' ? '✅ 入門合格!!' : `✅ ${cfg.badge} 完食!!`;
+      failCallout.classList.add('hidden');
+
+      let rank = 'A';
+      if (state.timeLeft >= 10 || state.combo >= 3) rank = 'S+';
+      else if (state.timeLeft >= 6 || state.combo >= 1) rank = 'S';
+      resRank.textContent = rank;
+
+      if (state.mode === 'tutorial') {
+        resTitle.textContent = '早弁マスター入門 合格!!';
+        resSub.textContent = '完璧な「長押し爆食い＆教科書ガード＆消しゴム陽動」を体得した！本番の全5時間目に挑もう！';
+        resNextBtn.className = 'res-btn next';
+        resNextBtn.textContent = '🏫 1時間目へ挑戦！';
+        resultAction = 'start_stages_0';
+        resNextBtn.onclick = () => startStages(0);
+      } else if (state.mode === 'stages' && state.periodIdx === PERIODS.length - 1) {
+        resTitle.textContent = '伝説の早弁神・全5時間目完全制覇!!';
+        resSub.textContent = '教頭先生の目の前で机上焼肉まで完食！校内史上最大の伝説となった!!';
+        resNextBtn.className = 'res-btn next';
+        resNextBtn.textContent = '🔥 無限エンドレスへ！';
+        resultAction = 'go_endless';
+        resNextBtn.onclick = () => startEndless();
+      } else if (state.mode === 'stages') {
+        resTitle.textContent = `${cfg.dishName}を堂々完食!!`;
+        resSub.textContent = `残り ${state.timeLeft.toFixed(1)}秒で神のポーカーフェイス！次の授業はさらにヤバい…！`;
+        resNextBtn.className = 'res-btn next';
+        resNextBtn.textContent = `🏫 ${state.periodIdx + 2}時間目へ！`;
+        resultAction = 'next_stage';
+        resNextBtn.onclick = null;
+      } else {
+        resTitle.textContent = `LV.${state.endlessLv} ${cfg.dishName} 完食!!`;
+        resSub.textContent = `連続 ${state.endlessCleared}皿達成！次のお皿は先生もさらに速く鋭くなる…！`;
+        resNextBtn.className = 'res-btn next';
+        resNextBtn.textContent = `🔥 LV.${state.endlessLv + 1} 次の皿へ！`;
+        resultAction = 'endless_next';
+        resNextBtn.onclick = null;
+      }
+    } else {
+      resBadge.className = 'res-badge fail';
+      resBadge.textContent = state.failReason === 'TIMEUP' ? '⏰ チャイム終了' : '💥 現行犯逮捕!!';
+      resRank.textContent = state.failReason === 'TIMEUP' ? 'C' : 'F';
+      failCallout.classList.remove('hidden');
+
+      if (state.failReason === 'CHOKE') {
+        failEmoji.textContent = '🤢';
+        resTitle.textContent = '頬張りすぎでむせて大噴射!!';
+        resSub.textContent = '騒音・むせゲージ100%突破！黒板めがけてオカズを盛大に吹き出した!!';
+        failCalloutTxt.textContent = 'クラス全員ドン引き＆先生の超音速チョークが脳天直撃!!';
+      } else if (state.failReason === 'STEAM') {
+        failEmoji.textContent = '💨';
+        resTitle.textContent = '教科書の上から湯気モクモク!!';
+        resSub.textContent = '食べ物は隠したが、立ち上るアツアツの湯気／煙で一瞬でバレた!!';
+        failCalloutTxt.textContent = cfg.penaltyText;
+      } else if (state.failReason === 'ERASER') {
+        failEmoji.textContent = '✏️';
+        resTitle.textContent = '見られてる最中に消しゴム投げた!!';
+        resSub.textContent = '「おい!! 先生が見てる前で消しゴム飛ばすバカがあるかァ!!」';
+        failCalloutTxt.textContent = cfg.penaltyText;
+      } else if (state.failReason === 'TIMEUP') {
+        failEmoji.textContent = '🔔';
+        resTitle.textContent = 'チャイムが鳴った…ただの昼飯!!';
+        resSub.textContent = '慎重すぎて授業終了！早弁のスリルを味わえないまま昼休みに突入した。';
+        failCalloutTxt.textContent = '完食ならず！もっと「？」から「❗」直前まで攻めて爆食いしよう！';
+      } else {
+        failEmoji.textContent = '💢';
+        resTitle.textContent = '先生のレーザー視線にロックオン!!';
+        resSub.textContent = `「${cfg.caughtLine}」`;
+        failCalloutTxt.textContent = cfg.penaltyText;
+      }
+
+      resNextBtn.className = 'res-btn retry';
+      resNextBtn.textContent = '🔁 もう1回挑む！';
+      resultAction = 'retry';
+      resNextBtn.onclick = null;
+    }
+
+    if (state.mode === 'endless') {
+      stK1.textContent = '完食皿数';
+      stV1.textContent = `${state.endlessCleared}皿 (${pct}%)`;
+    } else {
+      stK1.textContent = '完食率';
+      stV1.textContent = `${pct}%`;
+    }
+    stK2.textContent = '最速神隠し';
+    stV2.textContent = bestHideStr;
+    stK3.textContent = 'スコア';
+    stV3.textContent = state.score.toLocaleString();
+  }
+
+  /* =========================================================
+     6. SIMULATION STEP
+  ========================================================= */
+  function stepSimulation(dt) {
+    state.timeElapsed += dt;
+    if (state.shakeMag > 0) state.shakeMag = Math.max(0, state.shakeMag - dt * 36);
+
+    // Hitstop freeze
+    if (state.hitstopTimer > 0) {
+      state.hitstopTimer = Math.max(0, state.hitstopTimer - dt);
+      return;
+    }
+
+    // Update particles & popups always
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.g * dt;
+      p.rot += p.vrot * dt;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const p = state.popups[i];
+      p.y += p.vy * dt;
+      p.vy *= 0.94;
+      p.life -= dt;
+      if (p.life <= 0) state.popups.splice(i, 1);
+    }
+    for (let i = state.soundRings.length - 1; i >= 0; i--) {
+      const r = state.soundRings[i];
+      r.r += r.vr * dt;
+      r.life -= dt;
+      if (r.life <= 0) state.soundRings.splice(i, 1);
+    }
+    for (const s of state.lensSplatters) {
+      s.y += s.vy * dt;
+      s.vy = Math.min(35, s.vy + 8 * dt);
+    }
+
+    // Title screen idle demo animation
+    if (state.screen === 'title') {
+      state.tBoardProgress = (state.tBoardProgress + dt * 0.14) % 1;
+      state.hideBlend += ((state.tState === 'watching' ? 1 : 0.0) - state.hideBlend) * Math.min(1, dt * 8);
+      state.tTimer += dt;
+      if (state.tState === 'writing' && state.tTimer > 2.4) {
+        state.tState = 'tell_soft';
+        state.tTimer = 0;
+      } else if (state.tState === 'tell_soft' && state.tTimer > 0.55) {
+        state.tState = 'tell_hard';
+        state.tTimer = 0;
+      } else if (state.tState === 'tell_hard' && state.tTimer > 0.45) {
+        state.tState = 'watching';
+        state.tTimer = 0;
+      } else if (state.tState === 'watching' && state.tTimer > 1.3) {
+        state.tState = 'returning';
+        state.tTimer = 0;
+      } else if (state.tState === 'returning' && state.tTimer > 0.3) {
+        state.tState = 'writing';
+        state.tTimer = 0;
+      }
+      const targetTurn = state.tState === 'watching' ? 1 : (state.tState === 'tell_hard' ? state.tTimer / 0.45 : (state.tState === 'returning' ? 1 - state.tTimer / 0.3 : 0));
+      state.tTurnProgress = Math.max(0, Math.min(1, targetTurn));
+      return;
+    }
+
+    if (state.screen !== 'play') return;
+
+    const cfg = getCfg();
+
+    // Choking sequence -> explodes into caught
+    if (state.phase === 'choking') {
+      state.failTimer += dt;
+      state.cheekPuff = 1;
+      state.hideBlend = Math.max(0, state.hideBlend - dt * 10);
+      if (state.failTimer >= 0.45) {
+        const layout = getLayout();
+        spawnParticles(layout.dishX, layout.dishY - 80, '#f59e0b', 28, 320, 7);
+        spawnParticles(layout.dishX, layout.dishY - 80, '#ef4444', 18, 260, 6);
+        pushPopup('ゴホォォッ!! ブファッ!!', '頬張りすぎ!!', layout.dishX, layout.dishY - 120, '#ef4444', '#ffffff', 1.25);
+        triggerCaught('CHOKE');
+      }
+      return;
+    }
+
+    // Caught / Timeup / Cleared sequences
+    if (state.phase === 'caught') {
+      state.failTimer += dt;
+      if (state.failTimer >= 0.32 && !state.chalkFired) {
+        state.chalkFired = true;
+        sfx.playChalkLaunch();
+      }
+      if (state.chalkFired && !state.chalkImpactDone) {
+        state.chalkProg = Math.min(1, state.chalkProg + dt * 3.1);
+        if (state.chalkProg >= 1) {
+          state.chalkImpactDone = true;
+          state.shakeMag = 22;
+          sfx.playChalkImpact();
+          spawnLensSplatter(cfg.dishId);
+          const layout = getLayout();
+          spawnParticles(layout.dishX, layout.dishY, '#ffffff', 24, 300, 7);
+          spawnParticles(layout.dishX, layout.dishY, '#f59e0b', 22, 260, 8);
+        }
+      }
+      if (state.failTimer >= 1.68 && !IS_DEMO) {
+        showResultModal(false);
+      }
+      return;
+    }
+
+    if (state.phase === 'timeup') {
+      state.failTimer += dt;
+      if (state.failTimer >= 0.95 && !IS_DEMO) {
+        showResultModal(false);
+      }
+      return;
+    }
+
+    if (state.phase === 'cleared') {
+      state.clearTimer += dt;
+      state.hideBlend = Math.min(1, state.hideBlend + dt * 8);
+      if (state.clearTimer >= 1.25 && !IS_DEMO) {
+        showResultModal(true);
+      }
+      return;
+    }
+
+    // === LIVE GAMEPLAY ===
+    if (state.feverTimer > 0) state.feverTimer = Math.max(0, state.feverTimer - dt);
+    if (state.watchGraceTimer > 0) state.watchGraceTimer = Math.max(0, state.watchGraceTimer - dt);
+    if (state.eraserFx) {
+      state.eraserFx.timer += dt;
+      if (state.eraserFx.timer >= state.eraserFx.dur) state.eraserFx = null;
+    }
+    if (state.demoGestureFx) {
+      state.demoGestureFx.life -= dt;
+      if (state.demoGestureFx.life <= 0) state.demoGestureFx = null;
+    }
+
+    // Clock countdown (tutorial pauses clock until step 2)
+    if (state.mode !== 'tutorial' || state.tutStep >= 2) {
+      state.timeLeft -= dt;
+      if (state.timeLeft <= 0) {
+        state.timeLeft = 0;
+        updateHUD();
+        triggerTimeUp();
+        return;
+      }
+    }
+
+    // Hide / Eat blend (snappy 0.06s hide, smooth eat drop)
+    const targetHide = state.holding ? 0 : 1;
+    const hideSpeed = state.holding ? 14 : 22;
+    state.hideBlend += (targetHide - state.hideBlend) * Math.min(1, dt * hideSpeed);
+
+    // Eating logic
+    if (state.holding) {
+      state.holdStreak += dt;
+      state.ateDuringCurrentCycle = true;
+      state.handBob += dt * 18;
+
+      const turboMul = state.feverTimer > 0 ? 2.0 : (state.holdStreak > 1.2 ? 1.85 : (state.holdStreak > 0.5 ? 1.4 : 1.0));
+      const eatGain = (dt / cfg.eatSec) * turboMul;
+      state.eatProgress = Math.min(1, state.eatProgress + eatGain);
+      state.score += Math.round(dt * 260 * turboMul);
+      state.cheekPuff = Math.min(1, state.cheekPuff + dt * 1.4);
+
+      const noiseMul = state.feverTimer > 0 ? 0.45 : (state.holdStreak > 1.1 ? 1.25 : 1.0);
+      state.noiseGauge = Math.min(1, state.noiseGauge + cfg.noiseFillRate * noiseMul * dt);
+
+      if (cfg.smokeBuildRate > 0) {
+        state.lingeringSmoke = Math.min(1, state.lingeringSmoke + cfg.smokeBuildRate * dt);
+      }
+
+      // Bite rhythm SFX & particles
+      state.biteTickTimer -= dt;
+      if (state.biteTickTimer <= 0) {
+        const turboLevel = turboMul >= 1.8 ? 2 : (turboMul >= 1.3 ? 1 : 0);
+        state.biteTickTimer = Math.max(0.085, 0.16 - turboLevel * 0.03);
+        sfx.playEatBite(cfg.dishId, turboLevel);
+
+        const layout = getLayout();
+        const biteColors = {
+          bento: ['#f59e0b', '#ffffff', '#dc2626'],
+          chips: ['#fde047', '#f59e0b'],
+          ramen: ['#fef08a', '#b45309', '#ffffff'],
+          curry: ['#92400e', '#f59e0b', '#ffffff'],
+          yakiniku: ['#dc2626', '#f59e0b', '#ffffff']
+        };
+        const cols = biteColors[cfg.dishId] || ['#f59e0b'];
+        spawnParticles(layout.dishX + (Math.random() - 0.5) * 32, layout.dishY - 22, cols[Math.floor(Math.random() * cols.length)], 3, 95, 4);
+        if (cfg.dishId === 'chips') {
+          state.soundRings.push({ x: layout.dishX, y: layout.dishY - 20, r: 18, vr: 180, life: 0.35, maxLife: 0.35, color: '#fde047' });
+        }
+      }
+
+      if (state.mode === 'tutorial' && state.tutStep === 0 && state.eatProgress >= 0.20) {
+        state.tutStep = 1;
+        state.tState = 'tell_soft';
+        state.tTimer = 0;
+        state.tDuration = 0.65;
+        state.tNextIsFake = false;
+        sfx.playTellSoft();
+        updateTutorialBanner();
+      }
+
+      if (state.noiseGauge >= 1.0 && state.mode !== 'tutorial') {
+        triggerChokeBlast();
+        return;
+      }
+
+      if (state.eatProgress >= 1.0) {
+        triggerPeriodClear();
+        return;
+      }
+    } else {
+      state.scribblePhase += dt * 16;
+      state.cheekPuff = Math.max(0, state.cheekPuff - dt * 0.9);
+      state.noiseGauge = Math.max(0, state.noiseGauge - cfg.noiseCoolRate * dt);
+      state.lingeringSmoke = Math.max(0, state.lingeringSmoke - cfg.smokeCoolRate * dt);
+    }
+
+    // Teacher AI state machine
+    state.tTimer += dt;
+    if (state.tState === 'writing') {
+      state.tTurnProgress = 0;
+      state.tBoardProgress = (state.tBoardProgress + dt * 0.22) % 1;
+      state.tChalkTickAcc += dt;
+      if (state.tChalkTickAcc >= 0.16) {
+        state.tChalkTickAcc = 0;
+        sfx.playChalkTick();
+        const layout = getLayout();
+        spawnParticles(layout.teacherX + 28 * layout.S, layout.boardY + 52 * layout.S, '#f8fafc', 1, 35, 2.5);
+      }
+
+      if (!(state.mode === 'tutorial' && state.tutStep === 0)) {
+        if (state.tTimer >= state.tDuration) {
+          state.tState = 'tell_soft';
+          state.tTimer = 0;
+          state.tDuration = randRange(cfg.tellSoftDur[0], cfg.tellSoftDur[1]);
+          state.tNextIsFake = state.mode === 'tutorial' ? false : (Math.random() < cfg.feintChance);
+          state.tFeintsLeft = (state.tNextIsFake && Math.random() < cfg.doubleFeintChance) ? 1 : 0;
+          sfx.playTellSoft();
+        }
+      }
+    } else if (state.tState === 'distracted') {
+      state.tTurnProgress = 0;
+      if (state.tTimer >= state.tDuration) {
+        state.tState = 'writing';
+        state.tTimer = 0;
+        state.tDuration = randRange(cfg.writeDur[0], cfg.writeDur[1]);
+      }
+    } else if (state.tState === 'tell_soft') {
+      state.tTurnProgress = 0.08 * Math.sin(state.timeElapsed * 14);
+      if (state.tTimer >= state.tDuration) {
+        if (state.tNextIsFake) {
+          state.tState = 'feint';
+          state.tTimer = 0;
+          state.tDuration = 0.42;
+          sfx.playFeintRelief();
+        } else {
+          state.tState = 'tell_hard';
+          state.tTimer = 0;
+          state.tDuration = cfg.tellHardDur;
+          state.justHideAwardedThisTurn = false;
+          sfx.playTellHard();
+        }
+      }
+    } else if (state.tState === 'feint') {
+      state.tTurnProgress = Math.sin((state.tTimer / state.tDuration) * Math.PI) * 0.22;
+      if (state.tTimer >= state.tDuration) {
+        if (state.tFeintsLeft > 0) {
+          state.tFeintsLeft -= 1;
+          state.tState = 'tell_soft';
+          state.tTimer = 0;
+          state.tDuration = randRange(0.28, 0.42);
+          state.tNextIsFake = false;
+          sfx.playTellSoft();
+        } else {
+          state.tState = 'writing';
+          state.tTimer = 0;
+          state.tDuration = randRange(cfg.writeDur[0] * 0.65, cfg.writeDur[1] * 0.85);
+          state.tTurnProgress = 0;
+        }
+      }
+    } else if (state.tState === 'tell_hard') {
+      const p = Math.min(1, state.tTimer / state.tDuration);
+      state.tTurnProgress = p * p * 0.92;
+      if (state.tTimer >= state.tDuration) {
+        state.tState = 'watching';
+        state.tTimer = 0;
+        state.tDuration = randRange(cfg.watchDur[0], cfg.watchDur[1]);
+        state.tTurnProgress = 1;
+        state.tWatchDir = Math.random() < 0.5 ? 1 : -1;
+        state.tWatchLookX = Math.sin(0.35) * state.tWatchDir;
+        state.watchGraceTimer = 0.065;
+        if (!state.holding && state.lingeringSmoke > 0.38) {
+          triggerCaught('STEAM');
+          return;
+        }
+      }
+    } else if (state.tState === 'watching') {
+      state.tTurnProgress = 1;
+      state.tWatchLookX = Math.sin(state.tTimer * 3.6 + 0.35) * state.tWatchDir;
+
+      if (state.holding && state.watchGraceTimer <= 0) {
+        triggerCaught('EATING');
+        return;
+      }
+      if (!state.holding && state.lingeringSmoke > 0.38) {
+        triggerCaught('STEAM');
+        return;
+      }
+
+      if (state.tTimer >= state.tDuration) {
+        state.tState = 'returning';
+        state.tTimer = 0;
+        state.tDuration = 0.26;
+      }
+    } else if (state.tState === 'returning') {
+      const p = Math.min(1, state.tTimer / state.tDuration);
+      state.tTurnProgress = 1 - p;
+      if (state.tTimer >= state.tDuration) {
+        state.tState = 'writing';
+        state.tTimer = 0;
+        state.tDuration = randRange(cfg.writeDur[0], cfg.writeDur[1]);
+        state.tTurnProgress = 0;
+        state.tWatchLookX = 0;
+        state.ateDuringCurrentCycle = false;
+        state.justHideAwardedThisTurn = false;
+      }
+    }
+
+    // Continuous smoke wisps for hot ramen / sizzling yakiniku
+    if (cfg.smokeBuildRate > 0 && (state.holding || state.lingeringSmoke > 0.08)) {
+      if (Math.random() < (state.holding ? 0.55 : 0.35)) {
+        const layout = getLayout();
+        const smokeAlpha = state.holding ? 0.55 : Math.min(0.65, state.lingeringSmoke);
+        state.particles.push({
+          x: layout.dishX + (Math.random() - 0.5) * 58 * layout.S,
+          y: layout.dishY - (state.holding ? 26 : 112) * layout.S,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -48 - Math.random() * 42,
+          g: -15,
+          color: `rgba(255,255,255,${smokeAlpha.toFixed(2)})`,
+          size: (7 + Math.random() * 9) * layout.S,
+          rot: 0,
+          vrot: 0,
+          life: 0.6 + Math.random() * 0.4,
+          maxLife: 1.0,
+          kind: 'smoke'
+        });
+      }
+    }
+
+    updateHUD();
+  }
+
+  /* =========================================================
+     7. ANIME CEL-SHADED CLASSROOM & DISH RENDERER
+  ========================================================= */
+  function getLayout() {
+    const isTitle = state.screen === 'title' && !IS_DEMO;
+    const S = Math.max(0.66, Math.min(1.38, Math.min(vw / 410, vh / 760)));
+    const playTop = IS_DEMO ? Math.round(vh * 0.155) : (isTitle ? Math.min(142, vh * 0.19) : 88);
+    const playBottom = vh - (IS_DEMO ? Math.round(vh * 0.175) : (isTitle ? Math.min(268, vh * 0.34) : (state.mode === 'tutorial' ? 148 : 112)));
+    const playH = Math.max(240, playBottom - playTop);
+    const cx = vw * 0.5;
+    const boardY = playTop + playH * 0.04;
+    const boardH = playH * 0.42;
+    const teacherX = cx;
+    const teacherY = boardY + boardH * 0.94;
+    const deskTopY = playTop + playH * 0.49;
+    const dishX = cx;
+    const dishY = deskTopY + (playBottom - deskTopY) * (isTitle ? 0.50 : 0.60);
+    return { S, cx, playTop, playBottom, playH, boardY, boardH, teacherX, teacherY, deskTopY, dishX, dishY };
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawClassroomBackground(L, cfg) {
+    // Wall & mood palette
+    const palettes = {
+      morning: { wallTop: '#fef9c3', wallBot: '#fde68a', skyTop: '#38bdf8', skyBot: '#bae6fd', tint: null },
+      noon:    { wallTop: '#f8fafc', wallBot: '#e2e8f0', skyTop: '#0ea5e9', skyBot: '#e0f2fe', tint: null },
+      afternoon:{ wallTop: '#ffedd5', wallBot: '#fed7aa', skyTop: '#fb923c', skyBot: '#fde68a', tint: 'rgba(251,146,60,0.08)' },
+      sunset:  { wallTop: '#fca5a5', wallBot: '#fdba74', skyTop: '#ef4444', skyBot: '#f59e0b', tint: 'rgba(220,38,38,0.12)' }
+    };
+    const pal = palettes[cfg.mood] || palettes.morning;
+
+    const wg = ctx.createLinearGradient(0, 0, 0, L.deskTopY);
+    wg.addColorStop(0, pal.wallTop);
+    wg.addColorStop(1, pal.wallBot);
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, 0, vw, L.deskTopY + 10);
+
+    // Sunlit windows on the left wall (visible cleanly on wider screens or left edge)
+    const winW = Math.max(76 * L.S, vw * 0.16);
+    const winH = L.boardH * 0.92;
+    const winX = Math.max(-18, L.cx - 280 * L.S - winW);
+    if (winX + winW > 8) {
+      const sg = ctx.createLinearGradient(0, L.boardY, 0, L.boardY + winH);
+      sg.addColorStop(0, pal.skyTop);
+      sg.addColorStop(1, pal.skyBot);
+      ctx.fillStyle = sg;
+      roundRect(winX, L.boardY, winW, winH, 6);
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#78350f';
+      ctx.stroke();
+      // Window mullions & clouds
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.arc(winX + winW * 0.45, L.boardY + winH * 0.35, 16 * L.S, 0, Math.PI * 2);
+      ctx.arc(winX + winW * 0.62, L.boardY + winH * 0.38, 13 * L.S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(winX, L.boardY + winH * 0.5);
+      ctx.lineTo(winX + winW, L.boardY + winH * 0.5);
+      ctx.stroke();
+    }
+
+    // Main Blackboard
+    const boardW = Math.min(vw * 0.92, 540 * L.S);
+    const bx = L.cx - boardW * 0.5;
+    const by = L.boardY;
+    const bh = L.boardH;
+
+    // Wall shadow under board
+    ctx.fillStyle = 'rgba(15,23,42,0.18)';
+    roundRect(bx + 5, by + 6, boardW, bh, 10);
+    ctx.fill();
+
+    // Board green surface
+    const bg = ctx.createLinearGradient(bx, by, bx, by + bh);
+    bg.addColorStop(0, '#14532d');
+    bg.addColorStop(1, '#166534');
+    ctx.fillStyle = bg;
+    roundRect(bx, by, boardW, bh, 8);
+    ctx.fill();
+
+    // Chalk smudges
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.beginPath();
+    ctx.ellipse(bx + boardW * 0.3, by + bh * 0.5, boardW * 0.18, bh * 0.2, -0.1, 0, Math.PI * 2);
+    ctx.ellipse(bx + boardW * 0.72, by + bh * 0.4, boardW * 0.14, bh * 0.18, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Board wooden frame & chalk tray
+    ctx.lineWidth = 6 * L.S;
+    ctx.strokeStyle = '#92400e';
+    roundRect(bx, by, boardW, bh, 8);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#1c1917';
+    ctx.stroke();
+
+    // Chalk tray
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(bx - 4, by + bh - 4, boardW + 8, 10 * L.S);
+    ctx.strokeRect(bx - 4, by + bh - 4, boardW + 8, 10 * L.S);
+    // Little chalk & eraser on tray
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(bx + boardW * 0.16, by + bh - 9 * L.S, 16 * L.S, 5 * L.S);
+    ctx.fillStyle = '#ea580c';
+    ctx.fillRect(bx + boardW * 0.76, by + bh - 12 * L.S, 28 * L.S, 8 * L.S);
+
+    // Chalk drawings on board
+    ctx.save();
+    ctx.fillStyle = 'rgba(248,250,252,0.86)';
+    ctx.strokeStyle = 'rgba(248,250,252,0.75)';
+    ctx.lineWidth = 2.2 * L.S;
+    ctx.font = `900 ${Math.round(13 * L.S)}px sans-serif`;
+    ctx.textAlign = 'left';
+    const textX = bx + 18 * L.S;
+    ctx.fillText(cfg.boardLines[0], textX, by + 30 * L.S);
+    ctx.fillStyle = 'rgba(253,224,71,0.88)';
+    ctx.fillText(cfg.boardLines[1], textX, by + 50 * L.S);
+
+    // Right side chalkboard sketch + live writing scribble
+    const diagX = bx + boardW * 0.72;
+    const diagY = by + bh * 0.44;
+    ctx.strokeStyle = 'rgba(248,250,252,0.72)';
+    if (cfg.boardFormula === 'parabola') {
+      ctx.beginPath();
+      ctx.moveTo(diagX - 30 * L.S, diagY + 20 * L.S);
+      ctx.lineTo(diagX + 35 * L.S, diagY + 20 * L.S);
+      ctx.moveTo(diagX, diagY - 22 * L.S);
+      ctx.lineTo(diagX, diagY + 26 * L.S);
+      ctx.stroke();
+      ctx.strokeStyle = '#93c5fd';
+      ctx.beginPath();
+      for (let t = -1; t <= 1; t += 0.1) {
+        const px = diagX + t * 28 * L.S;
+        const py = diagY + 18 * L.S - (1 - t * t) * 34 * L.S;
+        if (t === -1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    } else if (cfg.boardFormula === 'flask') {
+      ctx.beginPath();
+      ctx.moveTo(diagX - 8 * L.S, diagY - 20 * L.S);
+      ctx.lineTo(diagX - 24 * L.S, diagY + 18 * L.S);
+      ctx.lineTo(diagX + 24 * L.S, diagY + 18 * L.S);
+      ctx.lineTo(diagX + 8 * L.S, diagY - 20 * L.S);
+      ctx.closePath();
+      ctx.stroke();
+    } else if (cfg.boardFormula === 'rules') {
+      ctx.strokeStyle = '#fca5a5';
+      ctx.strokeRect(diagX - 28 * L.S, diagY - 20 * L.S, 56 * L.S, 40 * L.S);
+      ctx.font = `900 ${Math.round(13 * L.S)}px sans-serif`;
+      ctx.fillStyle = '#fca5a5';
+      ctx.textAlign = 'center';
+      ctx.fillText('早弁厳禁', diagX, diagY + 5 * L.S);
+    }
+
+    // Animated chalk line under teacher's hand
+    const writeStartX = L.cx - 32 * L.S;
+    const writeW = 72 * L.S * state.tBoardProgress;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(writeStartX, by + bh * 0.56);
+    for (let x = 0; x <= writeW; x += 6) {
+      ctx.lineTo(writeStartX + x, by + bh * 0.56 + Math.sin(x * 0.35) * 4 * L.S);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Classroom Wall Clock above right corner of board
+    const clkR = 20 * L.S;
+    const clkX = Math.min(vw - clkR - 14, bx + boardW - 28 * L.S);
+    const clkY = Math.max(clkR + 8, by - 4 * L.S);
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3 * L.S;
+    ctx.beginPath();
+    ctx.arc(clkX, clkY, clkR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    const frac = Math.max(0, Math.min(1, state.timeLeft / Math.max(1, cfg.timeLimit)));
+    ctx.fillStyle = frac < 0.22 ? 'rgba(239,68,68,0.35)' : 'rgba(56,189,248,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(clkX, clkY);
+    ctx.arc(clkX, clkY, clkR - 3 * L.S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.2 * L.S;
+    ctx.beginPath();
+    ctx.moveTo(clkX, clkY);
+    const ang = -Math.PI / 2 + Math.PI * 2 * (1 - frac);
+    ctx.lineTo(clkX + Math.cos(ang) * (clkR - 5 * L.S), clkY + Math.sin(ang) * (clkR - 5 * L.S));
+    ctx.stroke();
+    ctx.restore();
+
+    // Classroom Wooden Desk (lower foreground)
+    const dg = ctx.createLinearGradient(0, L.deskTopY, 0, vh);
+    dg.addColorStop(0, '#d97706');
+    dg.addColorStop(0.14, '#b45309');
+    dg.addColorStop(1, '#78350f');
+    ctx.fillStyle = dg;
+    ctx.fillRect(0, L.deskTopY, vw, vh - L.deskTopY);
+
+    // Desk wood grain lines & top bevel edge
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(0, L.deskTopY, vw, 6 * L.S);
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 3 * L.S;
+    ctx.beginPath();
+    ctx.moveTo(0, L.deskTopY);
+    ctx.lineTo(vw, L.deskTopY);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(69, 26, 3, 0.16)';
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 5; i++) {
+      const gy = L.deskTopY + (vh - L.deskTopY) * (i / 6);
+      ctx.beginPath();
+      ctx.moveTo(0, gy);
+      ctx.bezierCurveTo(vw * 0.3, gy - 4, vw * 0.7, gy + 5, vw, gy - 1);
+      ctx.stroke();
+    }
+
+    // Open notebook & eraser on right side of desk (so "pretending to study" looks authentic)
+    const nbX = L.cx + 106 * L.S;
+    const nbY = L.dishY + 8 * L.S;
+    if (nbX - 30 * L.S < vw) {
+      ctx.save();
+      ctx.translate(nbX, nbY);
+      ctx.rotate(-0.08);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      roundRect(-38 * L.S, -24 * L.S, 78 * L.S, 54 * L.S, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.5 * L.S;
+      roundRect(-40 * L.S, -28 * L.S, 78 * L.S, 54 * L.S, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5 * L.S;
+      for (let r = -18; r <= 18; r += 9) {
+        ctx.beginPath();
+        ctx.moveTo(-34 * L.S, r * L.S);
+        ctx.lineTo(32 * L.S, r * L.S);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8 * L.S;
+      ctx.beginPath();
+      ctx.moveTo(-30 * L.S, -18 * L.S);
+      ctx.lineTo(14 * L.S, -18 * L.S);
+      ctx.moveTo(-30 * L.S, -9 * L.S);
+      ctx.lineTo(24 * L.S, -9 * L.S);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (pal.tint) {
+      ctx.fillStyle = pal.tint;
+      ctx.fillRect(0, 0, vw, vh);
+    }
+  }
+
+  function drawClassmates(L) {
+    const S = L.S;
+    const isWatch = state.tState === 'watching' && state.phase === 'live';
+    const leftSweat = isWatch && state.tWatchLookX < -0.45;
+    const rightSweat = isWatch && state.tWatchLookX > 0.45;
+    const offset = Math.min(vw * 0.38, 158 * S);
+
+    [-1, 1].forEach((side) => {
+      const mx = L.cx + side * offset;
+      const my = L.deskTopY + 6 * S;
+      const sweat = side === -1 ? leftSweat : rightSweat;
+
+      ctx.save();
+      ctx.translate(mx, my);
+      // Shoulders
+      ctx.fillStyle = side === -1 ? '#334155' : '#475569';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.6 * S;
+      ctx.beginPath();
+      ctx.moveTo(-34 * S, 16 * S);
+      ctx.quadraticCurveTo(-32 * S, -18 * S, 0, -20 * S);
+      ctx.quadraticCurveTo(32 * S, -18 * S, 34 * S, 16 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Head
+      ctx.fillStyle = side === -1 ? '#1e293b' : '#451a03';
+      ctx.beginPath();
+      ctx.arc(0, -34 * S, 18 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (sweat) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8 * S;
+        ctx.beginPath();
+        ctx.moveTo(side * 22 * S, -48 * S);
+        ctx.quadraticCurveTo(side * 28 * S, -36 * S, side * 22 * S, -32 * S);
+        ctx.quadraticCurveTo(side * 16 * S, -36 * S, side * 22 * S, -48 * S);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawTeacher(L, cfg) {
+    const isPrincipal = cfg.teacherType === 'principal';
+    const turn = state.tTurnProgress; // 0 = back, 1 = front glaring
+    const isCaughtPhase = state.phase === 'caught';
+    const S = L.S * (isCaughtPhase ? 1.16 : 1.0);
+    const tx = L.teacherX + (state.tState === 'watching' ? state.tWatchLookX * 14 * S : 0);
+    const ty = L.teacherY;
+
+    // Red scanning spotlight cone when watching!
+    if (state.tState === 'watching' || turn > 0.72) {
+      const coneAlpha = Math.max(0, (turn - 0.7) / 0.3) * 0.32;
+      const aimX = L.cx + state.tWatchLookX * 145 * S;
+      const lg = ctx.createLinearGradient(tx, ty - 65 * S, aimX, L.dishY + 40 * S);
+      lg.addColorStop(0, `rgba(239, 68, 68, ${coneAlpha * 1.45})`);
+      lg.addColorStop(1, 'rgba(239, 68, 68, 0.04)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(tx - 12 * S, ty - 68 * S);
+      ctx.lineTo(aimX - 78 * S, vh);
+      ctx.lineTo(aimX + 78 * S, vh);
+      ctx.lineTo(tx + 12 * S, ty - 68 * S);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(tx, ty);
+
+    // Shadow on board/desk behind teacher
+    ctx.fillStyle = 'rgba(15,23,42,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56 * S, 16 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Torso / Blazer
+    const suitMain = isPrincipal ? '#475569' : '#1e3a8a';
+    const suitShade = isPrincipal ? '#334155' : '#172554';
+    ctx.fillStyle = suitMain;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3 * S;
+    ctx.beginPath();
+    ctx.moveTo(-48 * S, 12 * S);
+    ctx.quadraticCurveTo(-50 * S, -42 * S, -22 * S, -48 * S);
+    ctx.lineTo(22 * S, -48 * S);
+    ctx.quadraticCurveTo(50 * S, -42 * S, 48 * S, 12 * S);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Shirt & Tie when turning front
+    if (turn > 0.35) {
+      const wScale = Math.min(1, (turn - 0.35) / 0.65);
+      ctx.save();
+      ctx.scale(wScale, 1);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-14 * S, -48 * S);
+      ctx.lineTo(0, -14 * S);
+      ctx.lineTo(14 * S, -48 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isPrincipal ? '#be123c' : '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(-4 * S, -42 * S);
+      ctx.lineTo(4 * S, -42 * S);
+      ctx.lineTo(6 * S, -8 * S);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(-6 * S, -8 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // Back jacket seam
+      ctx.strokeStyle = suitShade;
+      ctx.lineWidth = 2.5 * S;
+      ctx.beginPath();
+      ctx.moveTo(0, -45 * S);
+      ctx.lineTo(0, 8 * S);
+      ctx.stroke();
+    }
+
+    // Writing Arm on board
+    if (turn < 0.5) {
+      const armWave = state.tState === 'writing' ? Math.sin(state.timeElapsed * 12) * 8 * S : 0;
+      const armY = state.tState === 'writing' ? (-68 * S + Math.cos(state.timeElapsed * 9) * 6 * S) : -60 * S;
+      ctx.fillStyle = suitMain;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8 * S;
+      ctx.beginPath();
+      ctx.moveTo(32 * S, -38 * S);
+      ctx.lineTo(54 * S + armWave, armY);
+      ctx.lineTo(42 * S + armWave, armY - 6 * S);
+      ctx.lineTo(22 * S, -24 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Chalk in hand
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(48 * S + armWave, armY - 4 * S, 6 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Neck & Head
+    const headY = -74 * S;
+    ctx.fillStyle = '#fcd5b5';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8 * S;
+    roundRect(-10 * S, -56 * S, 20 * S, 18 * S, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head silhouette (back hair vs face)
+    const headTilt = state.tState === 'tell_soft' ? 0.14
+      : (state.tState === 'feint' ? -0.12
+      : (state.tState === 'distracted' ? -0.34 : 0));
+    ctx.save();
+    ctx.translate(0, headY);
+    ctx.rotate(headTilt);
+
+    // Ears
+    ctx.fillStyle = '#fcd5b5';
+    ctx.beginPath();
+    ctx.arc(-28 * S, 4 * S, 6 * S, 0, Math.PI * 2);
+    ctx.arc(28 * S, 4 * S, 6 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head base
+    ctx.fillStyle = turn < 0.42
+      ? (isPrincipal ? '#fce0c8' : '#1e293b')
+      : '#fde2c8';
+    ctx.beginPath();
+    ctx.arc(0, 0, 28 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (turn < 0.42) {
+      // Back of head
+      if (isPrincipal) {
+        // Balding ring of gray hair + shiny bald crown highlight!
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(0, 6 * S, 27 * S, 0.15, Math.PI - 0.15);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(-7 * S, -14 * S, 8 * S, 4 * S, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, -2 * S, 28 * S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Hair shine
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(-6 * S, -14 * S, 12 * S, 4 * S, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Front Face!
+      const lookShift = (1 - turn) * 14 * S + state.tWatchLookX * 4 * S;
+      // Hair top
+      if (isPrincipal) {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(-24 * S, -4 * S, 7 * S, 0, Math.PI * 2);
+        ctx.arc(24 * S, -4 * S, 7 * S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(-8 * S, -17 * S, 8 * S, 3.5 * S, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(0, -6 * S, 28 * S, Math.PI, 0);
+        ctx.lineTo(24 * S, -10 * S);
+        ctx.lineTo(10 * S, -18 * S);
+        ctx.lineTo(0, -10 * S);
+        ctx.lineTo(-12 * S, -18 * S);
+        ctx.lineTo(-24 * S, -10 * S);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Angry brows
+      const angry = isCaughtPhase || state.tState === 'watching' || state.tState === 'tell_hard';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = (isPrincipal ? 4.2 : 3.0) * S;
+      ctx.beginPath();
+      ctx.moveTo(lookShift - 17 * S, angry ? -9 * S : -6 * S);
+      ctx.lineTo(lookShift - 5 * S, angry ? -4 * S : -7 * S);
+      ctx.moveTo(lookShift + 17 * S, angry ? -9 * S : -6 * S);
+      ctx.lineTo(lookShift + 5 * S, angry ? -4 * S : -7 * S);
+      ctx.stroke();
+
+      // Eyes (glowing red laser dots when caught!)
+      [-11, 11].forEach((ex) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(lookShift + ex * S, 0, 5.5 * S, 4 * S, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isCaughtPhase ? '#ef4444' : '#0f172a';
+        ctx.beginPath();
+        ctx.arc(lookShift + ex * S, 0, (isCaughtPhase ? 3.5 : 2.6) * S, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Glasses
+      ctx.strokeStyle = isPrincipal ? '#d97706' : '#0f172a';
+      ctx.lineWidth = 2.2 * S;
+      ctx.fillStyle = state.tState === 'tell_hard' ? 'rgba(255,255,255,0.85)' : 'rgba(224,242,254,0.32)';
+      ctx.strokeRect(lookShift - 18 * S, -5 * S, 14 * S, 10 * S);
+      ctx.fillRect(lookShift - 18 * S, -5 * S, 14 * S, 10 * S);
+      ctx.strokeRect(lookShift + 4 * S, -5 * S, 14 * S, 10 * S);
+      ctx.fillRect(lookShift + 4 * S, -5 * S, 14 * S, 10 * S);
+      ctx.beginPath();
+      ctx.moveTo(lookShift - 4 * S, 0);
+      ctx.lineTo(lookShift + 4 * S, 0);
+      ctx.stroke();
+
+      // Principal mustache
+      if (isPrincipal) {
+        ctx.fillStyle = '#475569';
+        roundRect(lookShift - 11 * S, 8 * S, 22 * S, 6 * S, 3);
+        ctx.fill();
+      }
+
+      // Mouth
+      if (isCaughtPhase) {
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.ellipse(lookShift, 17 * S, 9 * S, 6.5 * S, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2 * S;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2.2 * S;
+        ctx.beginPath();
+        ctx.moveTo(lookShift - 6 * S, 15 * S);
+        ctx.lineTo(lookShift + 6 * S, 15 * S);
+        ctx.stroke();
+      }
+    }
+
+    // Teacher indicator badges (? / ! / Watching / Feint / Distracted)
+    if (state.tState === 'tell_soft') {
+      const pulse = 1 + Math.sin(state.timeElapsed * 18) * 0.08;
+      ctx.save();
+      ctx.translate(34 * S, -28 * S);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3 * S;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `900 ${Math.round(22 * S)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('？', 0, 1);
+      ctx.restore();
+    } else if (state.tState === 'tell_hard') {
+      const pulse = 1.15 + Math.sin(state.timeElapsed * 42) * 0.14;
+      ctx.save();
+      ctx.translate(38 * S, -30 * S);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 3 * S;
+      ctx.beginPath();
+      ctx.arc(0, 0, 20 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(25 * S)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❗', 0, 1);
+      ctx.restore();
+
+      // Dramatic glasses glint slash!
+      ctx.save();
+      ctx.translate(18 * S, -4 * S);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-26 * S, 0);
+      ctx.lineTo(-4 * S, -4 * S);
+      ctx.lineTo(0, -26 * S);
+      ctx.lineTo(4 * S, -4 * S);
+      ctx.lineTo(26 * S, 0);
+      ctx.lineTo(4 * S, 4 * S);
+      ctx.lineTo(0, 26 * S);
+      ctx.lineTo(-4 * S, 4 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else if (state.tState === 'feint') {
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2 * S;
+      roundRect(22 * S, -40 * S, 56 * S, 24 * S, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0369a1';
+      ctx.font = `900 ${Math.round(12 * S)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ふぅ…', 50 * S, -28 * S);
+    } else if (state.tState === 'distracted') {
+      ctx.fillStyle = '#dbeafe';
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 2.5 * S;
+      roundRect(-126 * S, -44 * S, 114 * S, 26 * S, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = `900 ${Math.round(12 * S)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ん？カラスか…？', -69 * S, -31 * S);
+    } else if (state.tState === 'watching' && state.phase === 'live') {
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.4 * S;
+      roundRect(-48 * S, -56 * S, 96 * S, 22 * S, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(11 * S)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👁️ 監視中!!', 0, -45 * S);
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  /* =========================================================
+     8. GOURMET DISH RENDERERS (ANIME CEL-SHADED QUALITY)
+  ========================================================= */
+  function drawBento(cx, cy, S, remain) {
+    // Drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    roundRect(cx - 102 * S, cy - 42 * S, 206 * S, 108 * S, 18 * S);
+    ctx.fill();
+
+    // Outer dark lacquer bento box
+    ctx.fillStyle = '#1c1917';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5 * S;
+    roundRect(cx - 106 * S, cy - 48 * S, 206 * S, 104 * S, 16 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crimson inner lacquer rim
+    ctx.fillStyle = '#dc2626';
+    roundRect(cx - 98 * S, cy - 41 * S, 190 * S, 90 * S, 12 * S);
+    ctx.fill();
+    ctx.lineWidth = 2 * S;
+    ctx.stroke();
+
+    // Left compartment: White Rice + Black Sesame + Umeboshi
+    ctx.fillStyle = '#fffbeb';
+    roundRect(cx - 92 * S, cy - 35 * S, 84 * S, 78 * S, 8 * S);
+    ctx.fill();
+
+    const riceRemain = Math.max(0, Math.min(1, remain * 1.15));
+    if (riceRemain > 0.05) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.ellipse(cx - 50 * S, cy + 4 * S, 36 * S * (0.4 + 0.6 * riceRemain), 31 * S * (0.4 + 0.6 * riceRemain), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sesame seeds
+      ctx.fillStyle = '#1e293b';
+      for (let i = 0; i < 9; i++) {
+        const sx = cx - 64 * S + (i % 3) * 14 * S;
+        const sy = cy - 12 * S + Math.floor(i / 3) * 14 * S;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 2 * S, 1.2 * S, i, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Red glossy umeboshi plum!
+      if (riceRemain > 0.35) {
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#881337';
+        ctx.lineWidth = 2 * S;
+        ctx.beginPath();
+        ctx.arc(cx - 50 * S, cy + 4 * S, 10 * S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ffe4e6';
+        ctx.beginPath();
+        ctx.arc(cx - 53 * S, cy + 1 * S, 3 * S, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Right compartment base + crisp green lettuce leaf
+    ctx.fillStyle = '#fef3c7';
+    roundRect(cx - 2 * S, cy - 35 * S, 88 * S, 78 * S, 8 * S);
+    ctx.fill();
+    ctx.fillStyle = '#4ade80';
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 2 * S;
+    ctx.beginPath();
+    ctx.arc(cx + 22 * S, cy - 10 * S, 20 * S, 0, Math.PI * 2);
+    ctx.arc(cx + 58 * S, cy + 14 * S, 19 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 3 Golden Karaage pieces (disappear as remain drops)
+    const karaagePos = [[18, -14], [42, -20], [28, 6]];
+    karaagePos.forEach((p, idx) => {
+      if (remain < 0.12 + idx * 0.16) return;
+      const kx = cx + p[0] * S;
+      const ky = cy + p[1] * S;
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.2 * S;
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, 14 * S, 10 * S, 0.3 * idx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.ellipse(kx - 3 * S, ky - 3 * S, 7 * S, 4 * S, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 2 Rolled Tamagoyaki slices
+    if (remain > 0.25) {
+      [0, 1].forEach((i) => {
+        const tx = cx + (64 + i * 2) * S;
+        const ty = cy + (-18 + i * 16) * S;
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 2 * S;
+        roundRect(tx - 12 * S, ty - 7 * S, 24 * S, 14 * S, 4 * S);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#ca8a04';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3 * S, 0, Math.PI * 1.5);
+        ctx.stroke();
+      });
+    }
+
+    // Octopus Wiener (タコさんウインナー)
+    if (remain > 0.48) {
+      const wx = cx + 62 * S;
+      const wy = cy + 20 * S;
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.arc(wx, wy - 4 * S, 8 * S, Math.PI, 0);
+      ctx.lineTo(wx + 10 * S, wy + 10 * S);
+      ctx.lineTo(wx + 4 * S, wy + 4 * S);
+      ctx.lineTo(wx, wy + 11 * S);
+      ctx.lineTo(wx - 4 * S, wy + 4 * S);
+      ctx.lineTo(wx - 10 * S, wy + 10 * S);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(wx - 3 * S, wy - 4 * S, 1.6 * S, 0, Math.PI * 2);
+      ctx.arc(wx + 3 * S, wy - 4 * S, 1.6 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Broccoli & Cherry Tomato
+    if (remain > 0.18) {
+      ctx.fillStyle = '#16a34a';
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.arc(cx + 15 * S, cy + 24 * S, 9 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.arc(cx + 36 * S, cy + 26 * S, 8 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx + 33 * S, cy + 23 * S, 2.5 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawChips(cx, cy, S, remain) {
+    ctx.save();
+    ctx.translate(cx, cy + 12 * S);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(4 * S, 42 * S, 72 * S, 18 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Open foil bag body (crimson + gold stripe)
+    const bg = ctx.createLinearGradient(-64 * S, -40 * S, 64 * S, 40 * S);
+    bg.addColorStop(0, '#dc2626');
+    bg.addColorStop(0.5, '#ef4444');
+    bg.addColorStop(1, '#991b1b');
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.2 * S;
+    ctx.beginPath();
+    ctx.moveTo(-66 * S, -34 * S);
+    ctx.quadraticCurveTo(-56 * S, 10 * S, -58 * S, 46 * S);
+    ctx.lineTo(58 * S, 46 * S);
+    ctx.quadraticCurveTo(56 * S, 10 * S, 66 * S, -34 * S);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Silver inside bag opening
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.ellipse(0, -34 * S, 64 * S, 20 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Overflowing wavy ridged potato chips!
+    const chipCount = Math.ceil(16 * remain);
+    for (let i = 0; i < chipCount; i++) {
+      const angle = (i * 1.7) % (Math.PI * 2);
+      const layer = Math.floor(i / 5);
+      const px = Math.cos(angle) * (18 + (i % 4) * 9) * S;
+      const py = (-30 - layer * 10 * remain + Math.sin(angle) * 6) * S;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle * 0.4);
+      ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#eab308';
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 17 * S, 11 * S, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Ridged wave lines
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 1.4 * S;
+      for (let r = -8; r <= 8; r += 5) {
+        ctx.beginPath();
+        ctx.moveTo(r * S, -8 * S);
+        ctx.lineTo(r * S, 8 * S);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Front bag label
+    ctx.fillStyle = '#fde047';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.4 * S;
+    roundRect(-42 * S, -6 * S, 84 * S, 32 * S, 8 * S);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = `900 ${Math.round(13 * S)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('爆音ポテチ', 0, 10 * S);
+    ctx.restore();
+  }
+
+  function drawRamen(cx, cy, S, remain) {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 44 * S, 86 * S, 26 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red ceramic bowl exterior
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5 * S;
+    ctx.beginPath();
+    ctx.moveTo(cx - 92 * S, cy - 8 * S);
+    ctx.quadraticCurveTo(cx - 78 * S, cy + 54 * S, cx, cy + 54 * S);
+    ctx.quadraticCurveTo(cx + 78 * S, cy + 54 * S, cx + 92 * S, cy - 8 * S);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold key-fret pattern hint on bowl side
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.2 * S;
+    for (let x = -54; x <= 54; x += 27) {
+      ctx.strokeRect(cx + x * S - 7 * S, cy + 20 * S, 14 * S, 10 * S);
+    }
+
+    // Cream ceramic rim
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3 * S;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 8 * S, 92 * S, 42 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glossy shoyu broth
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 6 * S, 82 * S, 35 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2 * S;
+    ctx.stroke();
+
+    // Shimmering broth oil circles
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+    [[-40, 8, 6], [42, -12, 5], [14, 18, 7]].forEach((o) => {
+      ctx.beginPath();
+      ctx.arc(cx + o[0] * S, cy + o[1] * S, o[2] * S, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Wavy golden noodles
+    if (remain > 0.08) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 5 * S;
+      ctx.lineCap = 'round';
+      const lines = Math.ceil(6 * remain);
+      for (let i = 0; i < lines; i++) {
+        const yOff = (-22 + i * 7) * S;
+        ctx.beginPath();
+        ctx.moveTo(cx - 52 * S, cy + yOff);
+        ctx.bezierCurveTo(cx - 20 * S, cy + yOff - 10 * S, cx + 20 * S, cy + yOff + 10 * S, cx + 52 * S, cy + yOff);
+        ctx.stroke();
+      }
+    }
+
+    // 2 Nori sheets
+    if (remain > 0.25) {
+      [-1, 1].forEach((dir) => {
+        ctx.save();
+        ctx.translate(cx + dir * 56 * S, cy - 30 * S);
+        ctx.rotate(dir * 0.25);
+        ctx.fillStyle = '#0f172a';
+        roundRect(-14 * S, -16 * S, 28 * S, 24 * S, 3);
+        ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    // Chashu pork slices
+    if (remain > 0.22) {
+      [-30, -8].forEach((ox, idx) => {
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2 * S;
+        ctx.beginPath();
+        ctx.ellipse(cx + ox * S, cy - 14 * S + idx * 10 * S, 19 * S, 13 * S, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.ellipse(cx + ox * S, cy - 14 * S + idx * 10 * S, 9 * S, 5 * S, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Ajitama soft-boiled egg halves
+    if (remain > 0.35) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.ellipse(cx + 34 * S, cy - 12 * S, 15 * S, 11 * S, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(cx + 34 * S, cy - 12 * S, 6.5 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Naruto pink swirl
+    if (remain > 0.14) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#be185d';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.arc(cx + 12 * S, cy + 4 * S, 12 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.5 * S;
+      ctx.beginPath();
+      ctx.arc(cx + 12 * S, cy + 4 * S, 6 * S, 0, Math.PI * 1.65);
+      ctx.stroke();
+    }
+  }
+
+  function drawCurry(cx, cy, S, remain) {
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 16 * S, 108 * S, 54 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // White porcelain oval plate
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.2 * S;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 8 * S, 106 * S, 52 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8 * S;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 8 * S, 96 * S, 45 * S, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (remain > 0.04) {
+      // Rich dark curry roux on right half
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2 * S;
+      ctx.beginPath();
+      ctx.ellipse(cx + 22 * S, cy + 8 * S, 68 * S * (0.3 + 0.7 * remain), 36 * S * (0.3 + 0.7 * remain), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // White rice mound on left half
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.ellipse(cx - 42 * S, cy + 4 * S, 44 * S * (0.35 + 0.65 * remain), 32 * S * (0.35 + 0.65 * remain), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crispy sliced Tonkatsu across top!
+      const katsuPieces = Math.ceil(5 * remain);
+      for (let i = 0; i < katsuPieces; i++) {
+        const kx = cx + (-22 + i * 15) * S;
+        const ky = cy - 4 * S;
+        ctx.save();
+        ctx.translate(kx, ky);
+        ctx.rotate(0.28);
+        ctx.fillStyle = '#b45309';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2 * S;
+        roundRect(-7 * S, -17 * S, 14 * S, 34 * S, 4 * S);
+        ctx.fill();
+        ctx.stroke();
+        // Juicy pork cross section edge
+        ctx.fillStyle = '#fed7aa';
+        roundRect(-4 * S, -12 * S, 8 * S, 24 * S, 2 * S);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Crimson Fukujinzuke pickles
+      if (remain > 0.3) {
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.arc(cx - 72 * S, cy + 16 * S, 9 * S, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Metal spoon resting at front rim
+    ctx.save();
+    ctx.translate(cx + 62 * S, cy + 42 * S);
+    ctx.rotate(-0.35);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2 * S;
+    ctx.fillRect(0, -3 * S, 48 * S, 6 * S);
+    ctx.strokeRect(0, -3 * S, 48 * S, 6 * S);
+    ctx.beginPath();
+    ctx.ellipse(-8 * S, 0, 12 * S, 7 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawYakiniku(cx, cy, S, remain) {
+    // Portable gas cassette stove!
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    roundRect(cx - 105 * S, cy - 32 * S, 210 * S, 94 * S, 14 * S);
+    ctx.fill();
+
+    // Metallic stove chassis
+    ctx.fillStyle = '#d97706';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.2 * S;
+    roundRect(cx - 108 * S, cy - 36 * S, 206 * S, 88 * S, 12 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    // Right side gas canister cover + dial knob
+    ctx.fillStyle = '#b45309';
+    roundRect(cx + 52 * S, cy - 30 * S, 40 * S, 76 * S, 6 * S);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(cx + 72 * S, cy + 24 * S, 9 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Flickering blue gas flame glow underneath grill!
+    const flicker = 0.85 + Math.sin(state.timeElapsed * 28) * 0.15;
+    ctx.fillStyle = `rgba(56, 189, 248, ${0.8 * flicker})`;
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2 + state.timeElapsed * 2;
+      ctx.beginPath();
+      ctx.arc(cx - 26 * S + Math.cos(ang) * 44 * S, cy + 6 * S + Math.sin(ang) * 24 * S, 6 * S * flicker, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cast-iron sizzling grill plate
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3 * S;
+    ctx.beginPath();
+    ctx.ellipse(cx - 26 * S, cy + 2 * S, 76 * S, 42 * S, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Grill sear ribs + glowing ember tint
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2.5 * S;
+    for (let x = -78; x <= 26; x += 14) {
+      ctx.beginPath();
+      ctx.moveTo(cx + x * S, cy - 26 * S);
+      ctx.lineTo(cx + x * S, cy + 30 * S);
+      ctx.stroke();
+    }
+
+    // Sizzling marbled Kalbi strips, tongue, shiitake, green pepper
+    const meatItems = [
+      { type: 'kalbi', x: -54, y: -12, r: 0.2 },
+      { type: 'kalbi', x: -16, y: -16, r: -0.3 },
+      { type: 'kalbi', x: -38, y: 12, r: 0.1 },
+      { type: 'pepper', x: 10, y: -4, r: 0 },
+      { type: 'shiitake', x: -4, y: 16, r: 0.2 }
+    ];
+    meatItems.forEach((m, idx) => {
+      if (remain < 0.1 + idx * 0.17) return;
+      ctx.save();
+      ctx.translate(cx + m.x * S, cy + m.y * S);
+      ctx.rotate(m.r);
+      if (m.type === 'kalbi') {
+        ctx.fillStyle = '#991b1b';
+        ctx.strokeStyle = '#450a0a';
+        ctx.lineWidth = 2 * S;
+        roundRect(-18 * S, -9 * S, 36 * S, 18 * S, 5 * S);
+        ctx.fill();
+        ctx.stroke();
+        // Juicy fat marbling + sear marks
+        ctx.strokeStyle = '#fecaca';
+        ctx.lineWidth = 2 * S;
+        ctx.beginPath();
+        ctx.moveTo(-10 * S, -5 * S);
+        ctx.lineTo(-4 * S, 5 * S);
+        ctx.moveTo(4 * S, -5 * S);
+        ctx.lineTo(10 * S, 5 * S);
+        ctx.stroke();
+      } else if (m.type === 'pepper') {
+        ctx.strokeStyle = '#16a34a';
+        ctx.lineWidth = 6 * S;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11 * S, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#78350f';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2 * S;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11 * S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.moveTo(-5 * S, 0); ctx.lineTo(5 * S, 0);
+        ctx.moveTo(0, -5 * S); ctx.lineTo(0, 5 * S);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // Side rice bowl on far left of desk
+    if (cx - 135 * S > 10) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5 * S;
+      ctx.beginPath();
+      ctx.arc(cx - 132 * S, cy + 20 * S, 24 * S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(cx - 132 * S, cy + 16 * S, 19 * S, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawDish(L, cfg) {
+    const remain = Math.max(0, 1 - state.eatProgress);
+    const bounce = state.holding ? Math.sin(state.timeElapsed * 28) * 3 * L.S : 0;
+    const cx = L.dishX;
+    const cy = L.dishY + bounce;
+
+    if (cfg.dishId === 'bento') drawBento(cx, cy, L.S, remain);
+    else if (cfg.dishId === 'chips') drawChips(cx, cy, L.S, remain);
+    else if (cfg.dishId === 'ramen') drawRamen(cx, cy, L.S, remain);
+    else if (cfg.dishId === 'curry') drawCurry(cx, cy, L.S, remain);
+    else drawYakiniku(cx, cy, L.S, remain);
+
+    // Eating utensil animation (chopsticks / spoon / fingers) swooping between dish & mouth!
+    if (state.holding && state.hideBlend < 0.45 && state.phase === 'live') {
+      const cycle = (Math.sin(state.handBob) + 1) * 0.5; // 0 = at dish, 1 = at mouth
+      const ux = cx + 32 * L.S * (1 - cycle);
+      const uy = cy - 10 * L.S + cycle * (vh - cy + 20);
+      ctx.save();
+      ctx.strokeStyle = cfg.dishId === 'curry' ? '#cbd5e1' : '#78350f';
+      ctx.lineWidth = 5 * L.S;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ux + 72 * L.S, uy + 52 * L.S);
+      ctx.lineTo(ux, uy);
+      ctx.moveTo(ux + 80 * L.S, uy + 40 * L.S);
+      ctx.lineTo(ux - 4 * L.S, uy - 5 * L.S);
+      ctx.stroke();
+      // Food morsel on tip
+      ctx.fillStyle = cfg.dishId === 'ramen' ? '#fde047' : '#d97706';
+      ctx.beginPath();
+      ctx.arc(ux - 2 * SOr1(L.S), uy - 2 * SOr1(L.S), 7 * L.S, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  function SOr1(s) { return s; }
+
+  /* =========================================================
+     9. TEXTBOOK SHIELD, PEEKING EYES & FOREGROUND GAUGES
+  ========================================================= */
+  function drawTextbookShield(L, cfg) {
+    const b = state.hideBlend; // 0 = lowered, 1 = raised guarding dish
+    if (b <= 0.02) return;
+
+    const S = L.S;
+    const bookW = 248 * S;
+    const bookH = 152 * S;
+    const bx = L.dishX - bookW * 0.5;
+    const by = L.dishY + 84 * S - b * 144 * S;
+
+    ctx.save();
+    // Textbook shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    roundRect(bx + 6 * S, by + 8 * S, bookW, bookH, 10 * S);
+    ctx.fill();
+
+    // Open double-spread hardcover textbook
+    ctx.fillStyle = cfg.bookColor;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5 * S;
+    roundRect(bx, by, bookW, bookH, 10 * S);
+    ctx.fill();
+    ctx.stroke();
+
+    // Spine groove & accent band
+    ctx.fillStyle = cfg.bookAccent;
+    roundRect(bx + 14 * S, by + 18 * S, bookW - 28 * S, 36 * S, 6 * S);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(L.dishX - 5 * S, by + 2 * S, 10 * S, bookH - 4 * S);
+
+    // Textbook label
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${Math.round(21 * S)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(cfg.bookTitle, L.dishX, by + 36 * S);
+
+    // "真面目に勉強中" tiny badge
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    roundRect(L.dishX - 52 * S, by + 68 * S, 104 * S, 24 * S, 999);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = `900 ${Math.round(11 * S)}px sans-serif`;
+    ctx.fillText('📘 真面目に授業中', L.dishX, by + 80 * S);
+
+    // Cheeky eyes peeking over top of textbook!
+    if (b > 0.55 && state.screen === 'play') {
+      const eyeY = by - 8 * S;
+      [-22, 22].forEach((ox) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5 * S;
+        ctx.beginPath();
+        ctx.ellipse(L.dishX + ox * S, eyeY, 13 * S, 9 * S, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Pupil glancing up at teacher
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(L.dishX + ox * S + state.tWatchLookX * 3 * S, eyeY - 2 * S, 4.8 * S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(L.dishX + ox * S - 1.5 * S, eyeY - 4 * S, 1.8 * S, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Chubby chewing cheeks if digesting food!
+      if (state.cheekPuff > 0.15) {
+        const pr = (10 + state.cheekPuff * 9) * S;
+        ctx.fillStyle = '#fca5a5';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2 * S;
+        [-38, 38].forEach((cxOff) => {
+          ctx.beginPath();
+          ctx.arc(L.dishX + cxOff * S, eyeY + 12 * S, pr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+
+      // Sweat drop when danger/watching!
+      if (state.tState === 'watching' || state.noiseGauge > 0.65) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2 * S;
+        ctx.beginPath();
+        ctx.moveTo(L.dishX + 54 * S, eyeY - 10 * S);
+        ctx.quadraticCurveTo(L.dishX + 62 * S, eyeY + 4 * S, L.dishX + 54 * S, eyeY + 8 * S);
+        ctx.quadraticCurveTo(L.dishX + 46 * S, eyeY + 4 * S, L.dishX + 54 * S, eyeY - 10 * S);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawDeskGauges(L, cfg) {
+    if (state.screen !== 'play' || state.phase !== 'live' || IS_DEMO) return;
+    const S = L.S;
+
+    // 1. Meal Progress Bar (Top edge of desk, centered)
+    const barW = Math.min(vw * 0.82, 290 * S);
+    const barH = 16 * S;
+    const bx = L.cx - barW * 0.5;
+    const by = L.deskTopY + 12 * S;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15,23,42,0.88)';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.2 * S;
+    roundRect(bx, by, barW, barH, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    const eatW = Math.max(0, Math.min(1, state.eatProgress)) * (barW - 6 * S);
+    if (eatW > 2) {
+      const eg = ctx.createLinearGradient(bx, by, bx + barW, by);
+      eg.addColorStop(0, '#22c55e');
+      eg.addColorStop(1, state.feverTimer > 0 ? '#facc15' : '#4ade80');
+      ctx.fillStyle = eg;
+      roundRect(bx + 3 * S, by + 3 * S, eatW, barH - 6 * S, 999);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.round(11 * S)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${cfg.emoji} 完食ゲージ ${Math.round(state.eatProgress * 100)}%`, L.cx, by + barH * 0.5 + 0.5);
+
+    // 2. Noise / Choke / Smoke Gauge just below Meal Bar
+    const nby = by + barH + 7 * S;
+    const nH = 12 * S;
+    ctx.fillStyle = 'rgba(15,23,42,0.84)';
+    ctx.strokeStyle = state.noiseGauge > 0.72 || state.lingeringSmoke > 0.35 ? '#ef4444' : 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 2 * S;
+    roundRect(bx, nby, barW, nH, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    const ng = ctx.createLinearGradient(bx, nby, bx + barW, nby);
+    ng.addColorStop(0, '#38bdf8');
+    ng.addColorStop(0.6, '#facc15');
+    ng.addColorStop(1, '#ef4444');
+    ctx.fillStyle = ng;
+    const nw = Math.max(0, Math.min(1, state.noiseGauge)) * (barW - 4 * S);
+    if (nw > 2) {
+      roundRect(bx + 2 * S, nby + 2 * S, nw, nH - 4 * S, 999);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = state.lingeringSmoke > 0.35 ? '#fca5a5' : '#e2e8f0';
+    ctx.font = `900 ${Math.round(10 * S)}px sans-serif`;
+    const warnTxt = state.lingeringSmoke > 0.35
+      ? '💨 湯気・煙がまだ出てる！注意!!'
+      : (state.noiseGauge > 0.72 ? '🤢 むせ寸前!! 一旦離して!!' : `🔊 騒音・むせ ${Math.round(state.noiseGauge * 100)}%`);
+    ctx.fillText(warnTxt, L.cx, nby + nH + 10 * S);
+    ctx.restore();
+  }
+
+  function drawFoodSplatterItem(s) {
+    const r = s.r;
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(s.rot);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.4;
+
+    if (s.kind === 'karaage') {
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.78, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.ellipse(-r * 0.2, -r * 0.15, r * 0.48, r * 0.28, 0.2, 0, Math.PI * 2); ctx.fill();
+    } else if (s.kind === 'wiener') {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.25, r * 0.45, Math.PI, 0);
+      ctx.lineTo(r * 0.58, r * 0.65); ctx.lineTo(r * 0.2, r * 0.28);
+      ctx.lineTo(0, r * 0.7); ctx.lineTo(-r * 0.2, r * 0.28);
+      ctx.lineTo(-r * 0.58, r * 0.65); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-r * 0.16, -r * 0.25, 2.2, 0, Math.PI * 2); ctx.arc(r * 0.16, -r * 0.25, 2.2, 0, Math.PI * 2); ctx.fill();
+    } else if (s.kind === 'umeboshi') {
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe4e6';
+      ctx.beginPath(); ctx.arc(-r * 0.22, -r * 0.2, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    } else if (s.kind === 'tamago') {
+      ctx.fillStyle = '#facc15';
+      roundRect(-r * 0.85, -r * 0.52, r * 1.7, r * 1.04, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ca8a04';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 1.5); ctx.stroke();
+    } else if (s.kind === 'chip') {
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.6;
+      for (let x = -r * 0.5; x <= r * 0.5; x += r * 0.32) {
+        ctx.beginPath(); ctx.moveTo(x, -r * 0.42); ctx.lineTo(x, r * 0.42); ctx.stroke();
+      }
+    } else if (s.kind === 'naruto') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 1.65); ctx.stroke();
+    } else if (s.kind === 'ajitama') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.68, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.fill();
+    } else if (s.kind === 'chashu' || s.kind === 'tonkatsu') {
+      ctx.fillStyle = s.kind === 'chashu' ? '#d97706' : '#b45309';
+      roundRect(-r * 0.9, -r * 0.52, r * 1.8, r * 1.04, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fed7aa';
+      roundRect(-r * 0.55, -r * 0.25, r * 1.1, r * 0.5, 4); ctx.fill();
+    } else if (s.kind === 'kalbi') {
+      ctx.fillStyle = '#991b1b';
+      roundRect(-r * 0.95, -r * 0.5, r * 1.9, r * 1.0, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.45, -r * 0.28); ctx.lineTo(-r * 0.15, r * 0.28);
+      ctx.moveTo(r * 0.15, -r * 0.28); ctx.lineTo(r * 0.45, r * 0.28);
+      ctx.stroke();
+    } else if (s.kind === 'pepper') {
+      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+    } else if (s.kind === 'curry_splat') {
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.78, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = s.kind === 'pickle' ? '#e11d48' : (s.kind === 'noodle' ? '#fde047' : '#ffffff');
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.62, r * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFXAndDisaster(L, cfg) {
+    // Sound rings (chips crunch)
+    for (const r of state.soundRings) {
+      const a = Math.max(0, r.life / r.maxLife);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = a * 0.85;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Particles (smoke, crumbs, sparkles)
+    for (const p of state.particles) {
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = p.kind === 'smoke' ? a * 0.7 : a;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Flying Eraser Decoy FX
+    if (state.eraserFx) {
+      const p = Math.min(1, state.eraserFx.timer / state.eraserFx.dur);
+      const sx = L.dishX + 40 * L.S;
+      const sy = L.dishY - 10 * L.S;
+      const ex = Math.max(36, L.cx - 210 * L.S);
+      const ey = L.boardY + L.boardH * 0.45;
+      const x = sx + (ex - sx) * p;
+      const y = sy + (ey - sy) * p - Math.sin(p * Math.PI) * 110 * L.S;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p * 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.2 * L.S;
+      roundRect(-11 * L.S, -7 * L.S, 22 * L.S, 14 * L.S, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(-4 * L.S, -7 * L.S, 8 * L.S, 14 * L.S);
+      ctx.restore();
+
+      if (p > 0.68) {
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.fillStyle = '#fde047';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.4 * L.S;
+        roundRect(-34 * L.S, -14 * L.S, 68 * L.S, 28 * L.S, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 ${Math.round(13 * L.S)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('コンッ!!', 0, 0);
+        ctx.restore();
+      }
+    }
+
+    // Demo Touch / Gesture Visual Cue
+    if (IS_DEMO && state.demoGestureFx) {
+      if (state.demoGestureFx.kind === 'hold') {
+        const hx = L.dishX + 68 * L.S;
+        const hy = L.dishY + 62 * L.S;
+        const pulse = 0.5 + 0.5 * Math.sin(state.timeElapsed * 14);
+        ctx.save();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${(0.55 + pulse * 0.35).toFixed(2)})`;
+        ctx.lineWidth = 3.5 * L.S;
+        ctx.beginPath();
+        ctx.arc(hx, hy, (20 + pulse * 8) * L.S, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.beginPath();
+        ctx.arc(hx, hy, 14 * L.S, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (state.demoGestureFx.kind === 'swipe_up') {
+        const maxL = state.demoGestureFx.maxLife || 0.55;
+        const p = Math.min(1, 1 - state.demoGestureFx.life / maxL);
+        const sx = L.dishX + 58 * L.S;
+        const sy = L.dishY + 86 * L.S;
+        const ey = sy - 118 * L.S * p;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - p * 0.65);
+        const grad = ctx.createLinearGradient(sx, sy, sx, ey);
+        grad.addColorStop(0, 'rgba(96, 165, 250, 0)');
+        grad.addColorStop(1, 'rgba(96, 165, 250, 0.95)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 10 * L.S;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, ey);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3 * L.S;
+        ctx.beginPath();
+        ctx.moveTo(sx, ey - 16 * L.S);
+        ctx.lineTo(sx - 13 * L.S, ey + 5 * L.S);
+        ctx.lineTo(sx + 13 * L.S, ey + 5 * L.S);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // FEVER aura border
+    if (state.feverTimer > 0 && state.phase === 'live') {
+      const a = 0.28 + Math.sin(state.timeElapsed * 16) * 0.1;
+      ctx.strokeStyle = `rgba(250, 204, 21, ${a})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, vw - 10, vh - 10);
+    }
+
+    // Choking bloated warning bubble!
+    if (state.phase === 'choking') {
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      roundRect(L.cx - 120, L.dishY - 120, 240, 44, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🤢 ウップ… むせるッ!!', L.cx, L.dishY - 98);
+    }
+
+    // Caught sequence
+    if (state.phase === 'caught') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2 + state.timeElapsed * 4;
+        ctx.beginPath();
+        ctx.moveTo(L.cx + Math.cos(ang) * 110, L.teacherY - 40 + Math.sin(ang) * 110);
+        ctx.lineTo(L.cx + Math.cos(ang) * Math.max(vw, vh), L.teacherY - 40 + Math.sin(ang) * Math.max(vw, vh));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Chalk starburst on lens behind speech bubble
+      for (const m of state.chalkMarks) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const r = i % 2 === 0 ? m.r : m.r * 0.42;
+          if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const bw = Math.min(vw * 0.9, 340);
+      const shoutTxt = state.failReason === 'ERASER'
+        ? 'おい!! 今消しゴム投げたろ!!'
+        : cfg.caughtLine;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.5;
+      roundRect(L.cx - bw * 0.5, L.teacherY + 12 * L.S, bw, 46, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.font = `900 ${Math.round(Math.min(15, vw * 0.036))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`「${shoutTxt}」`, L.cx, L.teacherY + 12 * L.S + 23);
+
+      // Flying Chalk Missile
+      if (state.chalkFired && !state.chalkImpactDone) {
+        const p = state.chalkProg;
+        const cx = L.teacherX + (vw * 0.5 - L.teacherX) * p;
+        const cy = (L.teacherY - 45 * L.S) + (vh * 0.46 - (L.teacherY - 45 * L.S)) * p;
+        const scale = 0.6 + p * p * 9.5;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(p * 18);
+        ctx.strokeStyle = 'rgba(239,68,68,0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        roundRect(-5 * scale, -14 * scale, 10 * scale, 28 * scale, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const s of state.lensSplatters) {
+        drawFoodSplatterItem(s);
+      }
+    }
+
+    // Popups
+    for (const p of state.popups) {
+      const a = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.35)));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(p.x, p.y);
+      ctx.scale(p.scale, p.scale);
+      ctx.font = '900 14px sans-serif';
+      const w = Math.max(150, ctx.measureText(p.txt).width + 26);
+      const h = p.sub ? 44 : 30;
+      ctx.fillStyle = p.bg;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      roundRect(-w * 0.5, -h * 0.5, w, h, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = p.color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.txt, 0, p.sub ? -7 : 0);
+      if (p.sub) {
+        ctx.font = '900 11px sans-serif';
+        ctx.fillText(p.sub, 0, 10);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawScene() {
+    const L = getLayout();
+    const cfg = getCfg();
+    ctx.save();
+    if (state.shakeMag > 0.2) {
+      ctx.translate((Math.random() - 0.5) * state.shakeMag, (Math.random() - 0.5) * state.shakeMag);
+    }
+    drawClassroomBackground(L, cfg);
+    drawTeacher(L, cfg);
+    drawClassmates(L);
+    drawDish(L, cfg);
+    drawTextbookShield(L, cfg);
+    drawDeskGauges(L, cfg);
+    drawFXAndDisaster(L, cfg);
+    ctx.restore();
+  }
+
+  /* =========================================================
+     10. MAIN LOOP & SHORTS DEMO HOOKS (?demo=1)
+  ========================================================= */
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (!IS_DEMO || !demoScenario) {
+      stepSimulation(dt);
+      drawScene();
+    }
+    requestAnimationFrame(frame);
+  }
+  refreshRecordsUI();
+  showTitleScreen();
+  requestAnimationFrame(frame);
+
+  function prepareDemoWorld(periodIdx, endlessLv = 1) {
+    state.screen = 'play';
+    state.mode = endlessLv > 1 ? 'endless' : 'stages';
+    state.endlessLv = endlessLv;
+    document.body.classList.remove('on-title');
+    titleScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    resetRound(periodIdx, endlessLv > 1);
+  }
+
+  window.__HAYABEN_DEMO__ = {
+    isReady: () => ({ ready: true }),
+    getState: () => ({
+      screen: state.screen,
+      mode: state.mode,
+      phase: state.phase,
+      periodIdx: state.periodIdx,
+      eatProgress: state.eatProgress,
+      noiseGauge: state.noiseGauge,
+      lingeringSmoke: state.lingeringSmoke,
+      eraserStock: state.eraserStock,
+      holding: state.holding,
+      hideBlend: state.hideBlend,
+      tState: state.tState,
+      tWatchLookX: state.tWatchLookX,
+      combo: state.combo,
+      score: state.score
+    }),
+    startPeriod: (idx) => startStages(idx),
+    startEndless: () => startEndless(),
+    startTutorial: () => startTutorial(),
+    showTitle: () => showTitleScreen(),
+    triggerEraser: () => triggerEraserDecoy(),
+    startScenario: (name) => {
+      demoScenario = name;
+      demoElapsed = 0;
+      demoFlags = new Set();
+
+      if (name === 'hook_yakiniku_caught') {
+        prepareDemoWorld(4, 1);
+        state.eatProgress = 0.65;
+        state.holding = true;
+        state.hideBlend = 0;
+        state.tState = 'tell_hard';
+        state.tTimer = 0.10;
+        state.tDuration = 0.24;
+        state.tNextIsFake = false;
+        state.demoGestureFx = { kind: 'hold', life: 0.1 };
+      } else if (name === 'bento_pokerface_just') {
+        prepareDemoWorld(0, 1);
+        state.eatProgress = 0.22;
+        state.holding = true;
+        state.hideBlend = 0;
+        state.tState = 'writing';
+        state.tTimer = 0;
+        state.tDuration = 0.90;
+        state.tNextIsFake = false;
+        state.demoGestureFx = { kind: 'hold', life: 0.1 };
+      } else if (name === 'eraser_cancel_curry') {
+        prepareDemoWorld(3, 1);
+        state.eatProgress = 0.42;
+        state.combo = 2;
+        state.eraserStock = 2;
+        state.holding = true;
+        state.hideBlend = 0;
+        state.tState = 'writing';
+        state.tTimer = 0;
+        state.tDuration = 0.55;
+        state.tNextIsFake = false;
+        state.demoGestureFx = { kind: 'hold', life: 0.1 };
+      } else if (name === 'chips_choke_finale') {
+        prepareDemoWorld(1, 1);
+        state.eatProgress = 0.52;
+        state.noiseGauge = 0.72;
+        state.holding = true;
+        state.holdStreak = 1.4;
+        state.hideBlend = 0;
+        state.tState = 'writing';
+        state.tTimer = 0;
+        state.tDuration = 3.5;
+        state.tNextIsFake = false;
+        state.demoGestureFx = { kind: 'hold', life: 0.1 };
+      }
+      updateHUD();
+      drawScene();
+    },
+    step: (dt) => {
+      if (demoScenario === 'bento_pokerface_just') {
+        state.tNextIsFake = false;
+        if (state.tState === 'tell_soft' && !demoFlags.has('softFixed')) {
+          demoFlags.add('softFixed');
+          state.tDuration = 0.45;
+          state.tNextIsFake = false;
+        }
+        if (state.tState === 'tell_hard' && getCfg().tellHardDur - state.tTimer <= 0.05 && !demoFlags.has('rel')) {
+          demoFlags.add('rel');
+          handleEatRelease();
+        }
+        if (state.tState === 'watching' && !demoFlags.has('watchFixed')) {
+          demoFlags.add('watchFixed');
+          state.tDuration = 0.90;
+        }
+        if (demoElapsed >= 2.80 && state.tState === 'writing' && !demoFlags.has('resume')) {
+          demoFlags.add('resume');
+          handleEatStart();
+        }
+        if (state.holding && state.phase === 'live') {
+          state.demoGestureFx = { kind: 'hold', life: 0.1 };
+        }
+      } else if (demoScenario === 'eraser_cancel_curry') {
+        state.tNextIsFake = false;
+        if (state.tState === 'tell_soft' && !demoFlags.has('softFixed')) {
+          demoFlags.add('softFixed');
+          state.tDuration = 0.38;
+          state.tNextIsFake = false;
+        }
+        if (state.tState === 'tell_hard' && !demoFlags.has('hardFixed')) {
+          demoFlags.add('hardFixed');
+          state.tDuration = 0.40;
+        }
+        if (state.tState === 'tell_hard' && state.tTimer >= 0.18 && !demoFlags.has('eraser')) {
+          demoFlags.add('eraser');
+          triggerEraserDecoy();
+          state.demoGestureFx = { kind: 'swipe_up', life: 0.55, maxLife: 0.55 };
+        }
+        if (demoElapsed >= 1.55 && !demoFlags.has('feverEat')) {
+          demoFlags.add('feverEat');
+          state.feverTimer = 4.0;
+          state.eatProgress = Math.max(state.eatProgress, 0.55);
+          handleEatStart();
+        }
+        if (state.holding && state.phase === 'live' && (!state.demoGestureFx || state.demoGestureFx.kind !== 'swipe_up')) {
+          state.demoGestureFx = { kind: 'hold', life: 0.1 };
+        }
+      } else if (demoScenario === 'hook_yakiniku_caught' || demoScenario === 'chips_choke_finale') {
+        if (state.holding && state.phase === 'live') {
+          state.demoGestureFx = { kind: 'hold', life: 0.1 };
+        }
+      }
+
+      stepSimulation(dt);
+      demoElapsed += dt;
+      drawScene();
+    }
+  };
+})();
+</script>
+</body>
+</html>
