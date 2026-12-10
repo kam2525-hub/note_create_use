@@ -34,6 +34,11 @@ on:
         required: false
         default: false
         type: boolean
+      delete_video:
+        description: "When video_id is set, delete the existing YouTube video"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   render-and-upload:
@@ -108,7 +113,7 @@ jobs:
             $EXTRA_FLAG
 
       - name: Post comment only to existing video ${{ inputs.video_id }}
-        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && !inputs.update_metadata && !inputs.check_comments
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && !inputs.update_metadata && !inputs.check_comments && !inputs.delete_video
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -148,4 +153,15 @@ jobs:
         run: |
           python3 scripts/upload_youtube.py \
             --check-comments \
+            --video-id "${{ inputs.video_id }}"
+
+      - name: Delete existing video ${{ inputs.video_id }}
+        if: steps.check_secrets.outputs.ready == 'true' && inputs.video_id != '' && inputs.delete_video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python3 scripts/upload_youtube.py \
+            --delete-video \
             --video-id "${{ inputs.video_id }}"

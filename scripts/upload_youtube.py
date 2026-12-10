@@ -137,6 +137,7 @@ def main():
     parser.add_argument("--comment-only", action="store_true", help="Only post comment to --video-id without uploading a video")
     parser.add_argument("--update-metadata", action="store_true", help="Update title/description/tags of --video-id without uploading")
     parser.add_argument("--check-comments", action="store_true", help="List comments and moderation status for --video-id")
+    parser.add_argument("--delete-video", action="store_true", help="Delete existing YouTube --video-id")
     parser.add_argument("--tags", default="Shorts,ミニゲーム,ブラウザゲーム,個人開発", help="Comma-separated tags")
     parser.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     args = parser.parse_args()
@@ -161,6 +162,13 @@ def main():
         desc = Path(args.description_file).read_text(encoding="utf-8")
 
     youtube = get_youtube_service()
+
+    if args.delete_video:
+        if not args.video_id:
+            raise ValueError("--video-id is required with --delete-video")
+        youtube.videos().delete(id=args.video_id).execute()
+        print(f"Deleted YouTube video: {args.video_id}")
+        return
 
     if args.check_comments:
         if not args.video_id:
@@ -212,7 +220,7 @@ def main():
         return
 
     if not args.video:
-        raise ValueError("--video is required unless --comment-only or --update-metadata is set")
+        raise ValueError("--video is required unless --comment-only, --update-metadata, --check-comments, or --delete-video is set")
     if not title:
         raise ValueError("Video title is required via --title or --metadata-file")
 
