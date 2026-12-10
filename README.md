@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 26: 限界水切り（水面100回バウンド・神の石投げ）
+- ゲーム本体（WebGL 3D水切り物理・親指1本で18.0°発射＆着水タップ⚡GOD SKIP＆左右カーブ＆上フリックハイジャンプ・平石〜銀色冷蔵庫全5種＆全5ステージ＋エンドレス100回・ハスの葉＆黄金コイFEVER・リアル川のせせらぎ＆バブル着水音＋3ステップ実践入門）: [games/day26-mizukiri/index.html](games/day26-mizukiri/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day26/generate_shorts.py](shorts/day26/generate_shorts.py)
+- YouTube メタデータ: [shorts/day26/youtube_metadata.txt](shorts/day26/youtube_metadata.txt)
+
 ## Day 25: 限界早弁（授業中の限界早弁 / HAYABEN）
 - ゲーム本体（アニメセル画風教室ステルスアクション・親指1本長押し爆食い＆教科書早隠し＋上スワイプ✏️消しゴム陽動・全5限＋エンドレス＋3ステップ入門）: [games/day25-hayaben/index.html](games/day25-hayaben/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day25/generate_shorts.py](shorts/day25/generate_shorts.py)
