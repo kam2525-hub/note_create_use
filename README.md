@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 27: スライディング土下座（DOGEZA SLIDE 3D）
+- ゲーム本体（Three.js 3D極限摩擦アクション・親指1本で下に引っ張り5〜100%発射＆左右避け＆長押し額ブレーキで0.00m神ピタ止め・摩擦HEAT100%炎上＆九谷焼大壺・5段シャンパン・3段ケーキ粉砕弁償オチ・全5ステージ制覇＋限界エンドレス廊下＋3ステップ実践入門）: [games/day27-dogeza-slide/index.html](games/day27-dogeza-slide/index.html)
+- Shorts 生成スクリプト（60fps・14.4s）: [shorts/day27/generate_shorts.py](shorts/day27/generate_shorts.py)
+- YouTube メタデータ: [shorts/day27/youtube_metadata.txt](shorts/day27/youtube_metadata.txt)
+
 ## Day 26: 限界水切り（水面100回バウンド・神の石投げ）
 - ゲーム本体（WebGL 3D水切り物理・親指1本で18.0°発射＆着水タップ⚡GOD SKIP＆左右カーブ＆上フリックハイジャンプ・平石〜銀色冷蔵庫全5種＆全5ステージ＋エンドレス100回・ハスの葉＆黄金コイFEVER・リアル川のせせらぎ＆バブル着水音＋3ステップ実践入門）: [games/day26-mizukiri/index.html](games/day26-mizukiri/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day26/generate_shorts.py](shorts/day26/generate_shorts.py)
