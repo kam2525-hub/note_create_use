@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 29: 限界すき間駐車（GAP PARK 3D）
+- ゲーム本体（Three.js 3D極限バック駐車物理・親指1本押しっぱなし＆左右操舵＆離して急ブレーキ・2D OBB最近接レーザーで0.01mm神ピタ止め＆オーナー土下座称賛・岸壁東京湾ダイブ＆高級車玉突き全損＆シャンパン/九谷焼/メガヨット大惨事オチ・全5ステージ＋隙間鬼狭化エンドレス＋3ステップ教習）: [games/day29-gap-parking/index.html](games/day29-gap-parking/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day29/generate_shorts.py](shorts/day29/generate_shorts.py)
+- YouTube メタデータ: [shorts/day29/youtube_metadata.txt](shorts/day29/youtube_metadata.txt)
+
 ## Day 28: 限界餅つき（HYPER MOCHI RUSH 3D）
 - ゲーム本体（Three.js 3D超高速リズム物理・指1本タップで返し手が引いた0.00s隙に杵を叩き込む・BPM無限加速＆5コンボHYPER FEVER・ダブル返しフェイント＆水入れ・臼粉砕カメラ餅直撃¥480,000＆餅爆弾九谷焼大壺粉砕¥2,800,000オチ・全5ステージ＋BPM260超HYPER RUSH＋3ステップ実践入門）: [games/day28-hyper-mochi/index.html](games/day28-hyper-mochi/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・Google Flow Music「Hyper Rush」自動ハイライト解析＆-14 LUFSマスタリング）: [shorts/day28/generate_shorts.py](shorts/day28/generate_shorts.py)

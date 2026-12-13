@@ -308,6 +308,17 @@
       "core_mechanic": "指1本タップだけ！返し手が白い餅を返して手を引いた0.00秒の隙に3D木製杵を叩き込め！連続ヒットでBPMが無限加速＆5コンボでHYPER FEVER覚醒、フェイント「ダブル返し」や水入れを攻略！手が入っているのに叩くと臼粉砕＆もちがカメラレンズ直撃（弁償¥480,000）、モタつくと蒸しすぎ餅が膨張大爆発して金屏風＆九谷焼大壺を粉砕（弁償¥2,800,000）する大惨事オチ！全5ステージ＋BPM260超限界HYPER RUSH＋3ステップ実践入門搭載",
       "game_path": "games/day28-hyper-mochi/index.html",
       "shorts_script": "shorts/day28/generate_shorts.py"
+    },
+    {
+      "day": 29,
+      "date": "2026-12-13",
+      "slug": "day29-gap-parking",
+      "title": "限界すき間駐車（GAP PARK 3D）",
+      "type": "game",
+      "genre": "Three.js 3D極限バック駐車物理 / ミリ単位すき間アクション",
+      "core_mechanic": "親指1本で押しっぱなし＆左右ドラッグでステアリングバック、離すとABS急ブレーキ（上ドラッグで微前進修正）！正確な2D OBB最近接距離レーザーで0.01mm神ピタ止めを狙う！横浜岸壁→銀座5段シャンパンタワー→京都濡れ石畳＆九谷焼大壺→モナコF1＆8億円メガヨット→新宿300m屋上ヘリポートの全5ステージ＋隙間鬼狭化エンドレス＆3ステップ教習搭載。擦れば高級車玉突き全損、落ちれば東京湾ダイブ＆レンズ水しぶきオチ！",
+      "game_path": "games/day29-gap-parking/index.html",
+      "shorts_script": "shorts/day29/generate_shorts.py"
     }
   ]
 }
