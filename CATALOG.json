@@ -297,6 +297,17 @@
       "core_mechanic": "親指1本で下に引っ張り5〜100%パワーで時速100km爆走土下座発射→左右ドラッグで障害物回避＆長押し「額ブレーキ」で相手のつま先0.00m手前へ神ピタ止め（⚡ GOD DOGEZAで相手が驚愕土下座返し）！摩擦HEAT100%突破でアフロ頭爆発炎上、距離が遠いと門前払い、突っ込みすぎると鬼瓦社長・厳格な義父・三つ星鬼シェフ・敏腕P＆記者団・大魔神ごと九谷焼大壺や5段シャンパンタワー、3段ウエディングケーキ（クリーム顔面直撃）、8K機材を粉砕する大惨事弁償オチ！全5ステージ制覇＋ランダム床エンドレス廊下＋3ステップ実践入門搭載",
       "game_path": "games/day27-dogeza-slide/index.html",
       "shorts_script": "shorts/day27/generate_shorts.py"
+    },
+    {
+      "day": 28,
+      "date": "2026-12-13",
+      "slug": "day28-hyper-mochi",
+      "title": "限界餅つき（HYPER MOCHI RUSH 3D）",
+      "type": "game",
+      "genre": "Three.js 3D超高速リズム物理アクション / 限界餅つき",
+      "core_mechanic": "指1本タップだけ！返し手が白い餅を返して手を引いた0.00秒の隙に3D木製杵を叩き込め！連続ヒットでBPMが無限加速＆5コンボでHYPER FEVER覚醒、フェイント「ダブル返し」や水入れを攻略！手が入っているのに叩くと臼粉砕＆もちがカメラレンズ直撃（弁償¥480,000）、モタつくと蒸しすぎ餅が膨張大爆発して金屏風＆九谷焼大壺を粉砕（弁償¥2,800,000）する大惨事オチ！全5ステージ＋BPM260超限界HYPER RUSH＋3ステップ実践入門搭載",
+      "game_path": "games/day28-hyper-mochi/index.html",
+      "shorts_script": "shorts/day28/generate_shorts.py"
     }
   ]
 }

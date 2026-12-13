@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 28: 限界餅つき（HYPER MOCHI RUSH 3D）
+- ゲーム本体（Three.js 3D超高速リズム物理・指1本タップで返し手が引いた0.00s隙に杵を叩き込む・BPM無限加速＆5コンボHYPER FEVER・ダブル返しフェイント＆水入れ・臼粉砕カメラ餅直撃¥480,000＆餅爆弾九谷焼大壺粉砕¥2,800,000オチ・全5ステージ＋BPM260超HYPER RUSH＋3ステップ実践入門）: [games/day28-hyper-mochi/index.html](games/day28-hyper-mochi/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・Google Flow Music「Hyper Rush」自動ハイライト解析＆-14 LUFSマスタリング）: [shorts/day28/generate_shorts.py](shorts/day28/generate_shorts.py)
+- YouTube メタデータ: [shorts/day28/youtube_metadata.txt](shorts/day28/youtube_metadata.txt)
+
 ## Day 27: スライディング土下座（DOGEZA SLIDE 3D）
 - ゲーム本体（Three.js 3D極限摩擦アクション・親指1本で下に引っ張り5〜100%発射＆左右避け＆長押し額ブレーキで0.00m神ピタ止め・摩擦HEAT100%炎上＆九谷焼大壺・5段シャンパン・3段ケーキ粉砕弁償オチ・全5ステージ制覇＋限界エンドレス廊下＋3ステップ実践入門）: [games/day27-dogeza-slide/index.html](games/day27-dogeza-slide/index.html)
 - Shorts 生成スクリプト（60fps・14.4s）: [shorts/day27/generate_shorts.py](shorts/day27/generate_shorts.py)
