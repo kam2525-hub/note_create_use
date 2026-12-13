@@ -595,6 +595,162 @@
     font-weight: 800;
     cursor: pointer;
   }
+
+  /* ===== HUD CONTROL DOCK & TUNING MODAL ===== */
+  .hud-dock {
+    width: min(410px, 98%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .btn-gear-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 2px solid #f87171;
+    background: rgba(127, 29, 29, 0.92);
+    color: #fff;
+    border-radius: 14px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+  }
+  .btn-gear-toggle.drive {
+    border-color: #60a5fa;
+    background: rgba(30, 58, 138, 0.94);
+  }
+  .speed-mini-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(7, 19, 36, 0.88);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 5px 8px;
+  }
+  .btn-speed-step {
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.14);
+    color: #fde047;
+    border-radius: 9px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-tune-mini {
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.15);
+    color: #bae6fd;
+    border-radius: 9px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #tune-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(5, 10, 20, 0.72);
+    backdrop-filter: blur(5px);
+    pointer-events: auto;
+  }
+  .tune-card {
+    width: min(380px, 95%);
+    background: linear-gradient(180deg, #132238 0%, #091220 100%);
+    border: 2px solid #38bdf8;
+    border-radius: 20px;
+    padding: 18px 16px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+  }
+  .tune-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .tune-head h3 {
+    font-size: 18px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .tune-row {
+    margin-bottom: 14px;
+  }
+  .tune-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 6px;
+  }
+  .tune-lbl span {
+    color: #fde047;
+    font-weight: 900;
+  }
+  .tune-range {
+    width: 100%;
+    accent-color: #fde047;
+    height: 26px;
+    cursor: pointer;
+  }
+  .tune-presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .tune-chip {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tune-chip.active {
+    border-color: #fde047;
+    background: rgba(250, 204, 21, 0.2);
+    color: #fde047;
+  }
+  .tune-toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+  .btn-tune-done {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #090b0f;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -606,7 +762,10 @@
   <div id="title-screen">
     <div class="title-top-bar">
       <div class="demo-badge"><span class="demo-dot"></span>LIVE 3D 駐車デモ</div>
-      <button id="btn-sound" class="circle-btn" aria-label="サウンド切替">🔊</button>
+      <div style="display:flex;gap:8px;">
+        <button id="btn-title-tune" class="circle-btn" aria-label="速度・ハンドル調整">⚙️</button>
+        <button id="btn-sound" class="circle-btn" aria-label="サウンド切替">🔊</button>
+      </div>
     </div>
 
     <div class="title-hero">
@@ -630,10 +789,10 @@
       </div>
 
       <div class="how-row">
-        <span class="how-chip">👇 押しっぱなし＝バック</span>
+        <span class="how-chip">👇 押しっぱなし＝進行</span>
+        <span class="how-chip">☝️ 上下＝前進D / バックR</span>
         <span class="how-chip">↔️ 左右＝ハンドル</span>
         <span class="how-chip">✋ 離す＝ピタ止め</span>
-        <span class="how-chip">☝️ 上＝微前進</span>
       </div>
 
       <button id="btn-start" class="btn-start">🚗 駐車スタート！</button>
@@ -655,9 +814,10 @@
         </div>
         <div class="hud-right-group">
           <div class="timer-pill" id="timer-pill">
-            <div class="timer-val" id="timer-val">15.0</div>
+            <div class="timer-val" id="timer-val">18.0</div>
             <div class="timer-lbl">TIME</div>
           </div>
+          <button id="btn-hud-tune" class="circle-btn" aria-label="速度調整">⚙️</button>
           <button id="btn-hud-home" class="circle-btn" aria-label="タイトルへ">🏠</button>
         </div>
       </div>
@@ -683,9 +843,18 @@
         <span>🅿️ 枠内停車！確定中…</span>
         <div class="park-confirm-bar"><div class="park-confirm-fill" id="park-confirm-fill"></div></div>
       </div>
+      <div class="hud-dock">
+        <button id="btn-gear-toggle" class="btn-gear-toggle">
+          <span class="gear-badge" id="gear-badge">R</span>
+          <span id="gear-btn-label">バック (切替で前進D)</span>
+        </button>
+        <div class="speed-mini-wrap">
+          <button id="btn-speed-cycle" class="btn-speed-step">🚗 1.0×</button>
+          <button id="btn-dock-tune" class="btn-tune-mini">⚙️ 調整</button>
+        </div>
+      </div>
       <div class="gear-hint-pill">
-        <span class="gear-badge gear-p" id="gear-badge">P</span>
-        <span id="gear-hint-text">押しっぱなし＆左右でバック駐車／離すと急ブレーキ</span>
+        <span id="gear-hint-text">長押し＆左右で運転／上ドラッグでも前進D・離すと急停止</span>
       </div>
     </div>
   </div>
@@ -717,6 +886,34 @@
         <button id="btn-res-retry" class="btn-res-sec">🔄 もう一回</button>
         <button id="btn-res-home" class="btn-res-sec">🏠 タイトル</button>
       </div>
+    </div>
+  </div>
+
+  <!-- TUNING MODAL -->
+  <div id="tune-modal" class="hidden">
+    <div class="tune-card">
+      <div class="tune-head">
+        <h3>⚙️ 走行チューニング</h3>
+        <button id="btn-tune-close" class="tut-skip">✕ 閉じる</button>
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl">🚗 車のスピード倍率 <span id="lbl-speed-val">1.0×</span></div>
+        <input id="rng-speed" class="tune-range" type="range" min="0.4" max="1.8" step="0.1" value="1.0" />
+        <div class="tune-presets">
+          <button class="tune-chip" data-speed="0.5">🐢 超微速 0.5×</button>
+          <button class="tune-chip" data-speed="1.0">🚗 標準 1.0×</button>
+          <button class="tune-chip" data-speed="1.5">🏎️ 高速 1.5×</button>
+        </div>
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl">🛞 ハンドル感度 <span id="lbl-steer-val">1.0×</span></div>
+        <input id="rng-steer" class="tune-range" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+      </div>
+      <div class="tune-toggle-row">
+        <span>👆 引っ張り量で速度調整（アナログ操作）</span>
+        <input id="chk-analog" type="checkbox" checked style="width:20px;height:20px;accent-color:#fde047;" />
+      </div>
+      <button id="btn-tune-done" class="btn-tune-done">✓ この設定で走る！</button>
     </div>
   </div>
 </div>
@@ -1083,9 +1280,9 @@
 
       // Draw finger steering wheel arc
       if (touchState && touchState.active) {
-        const { sx, sy, cx, cy, steerNorm, gear } = touchState;
+        const { sx, sy, cx, cy, steerNorm, gear, throttlePct } = touchState;
         ctx.save();
-        ctx.strokeStyle = gear === 'D' ? 'rgba(59,130,246,0.75)' : 'rgba(250,204,21,0.75)';
+        ctx.strokeStyle = gear === 'D' ? 'rgba(59,130,246,0.78)' : 'rgba(250,204,21,0.78)';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(sx, sy, 34, 0, Math.PI * 2);
@@ -1105,7 +1302,10 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
         const sDeg = Math.round(steerNorm * 38);
-        ctx.fillText(gear === 'D' ? '▲ 前進' : (sDeg === 0 ? '▼ 直進バック' : (sDeg < 0 ? `◀ 左 ${Math.abs(sDeg)}°` : `右 ${sDeg}° ▶`)), sx, sy - 44);
+        const pctTxt = throttlePct ? ` ${throttlePct}%` : '';
+        const gearTxt = gear === 'D' ? `▲ 前進D${pctTxt}` : `▼ バックR${pctTxt}`;
+        const steerTxt = sDeg === 0 ? '' : (sDeg < 0 ? ` ◀${Math.abs(sDeg)}°` : ` ${sDeg}°▶`);
+        ctx.fillText(gearTxt + steerTxt, sx, sy - 44);
         ctx.restore();
       }
 
@@ -2252,7 +2452,7 @@
     streak: 0,
     bestMm: parseFloat(localStorage.getItem('gap_park_best_mm') || '9999'),
     bestStreak: parseInt(localStorage.getItem('gap_park_best_streak') || '0', 10),
-    timeLeft: 15.0,
+    timeLeft: 18.0,
     elapsed: 0,
     phase: 'DRIVING', // DRIVING | CRASHED | CLEARED
     crashType: null,
@@ -2262,6 +2462,11 @@
     usedForward: false,
     tutActive: false,
     tutStep: 0,
+    paused: false,
+    gearMode: 'R',
+    speedMult: parseFloat(localStorage.getItem('gap_park_speed_mult') || '1.0'),
+    steerMult: parseFloat(localStorage.getItem('gap_park_steer_mult') || '1.0'),
+    analogThrottle: localStorage.getItem('gap_park_analog') !== '0',
 
     // Player physics
     car: {
@@ -2604,6 +2809,10 @@
   // ===== Physics Step =====
   function stepPhysics(dt) {
     if (!worldData) return;
+    if (state.paused && state.screen === 'PLAY') {
+      updateCamera(dt);
+      return;
+    }
     state.simTime += dt;
 
     // Animated Ocean & Heli Rotor
@@ -2742,9 +2951,9 @@
     } else {
       const k = state.input.keys;
       if (k.down) throttle = -1;
-      else if (k.up) throttle = 0.55;
-      if (k.left) steerInput -= 1;
-      if (k.right) steerInput += 1;
+      else if (k.up) throttle = 0.85;
+      if (k.left) steerInput -= state.steerMult;
+      if (k.right) steerInput += state.steerMult;
       if (!k.down && !k.up) isBraking = true;
     }
 
@@ -2754,17 +2963,18 @@
     c.steerAngle += (targetSteer - c.steerAngle) * Math.min(1, dt * 14.0);
 
     const wet = worldData.stage.wet;
+    const sMult = state.demoCtrl ? 1.0 : state.speedMult;
     if (throttle < -0.05) {
       // Gentle controllable reverse for players; deterministic curve when Shorts demoCtrl drives
-      const initCreep = state.demoCtrl ? -1.35 : -0.65;
-      const topRev = state.demoCtrl ? -6.8 : -4.6;
-      const revRate = state.demoCtrl ? (wet ? 2.4 : 3.2) : (wet ? 1.65 : 2.10);
+      const initCreep = state.demoCtrl ? -1.35 : -0.55 * sMult;
+      const topRev = (state.demoCtrl ? -6.8 : -4.6) * sMult;
+      const revRate = state.demoCtrl ? (wet ? 2.4 : 3.2) : (wet ? 1.65 : 2.15);
       if (c.speed > initCreep) c.speed = Math.min(c.speed, initCreep);
       const maxRev = topRev * Math.abs(throttle);
       c.speed += (maxRev - c.speed) * Math.min(1, dt * revRate);
     } else if (throttle > 0.05) {
-      const initFwd = state.demoCtrl ? 1.1 : 0.65;
-      const topFwd = state.demoCtrl ? 4.2 : 3.4;
+      const initFwd = state.demoCtrl ? 1.1 : 0.55 * sMult;
+      const topFwd = (state.demoCtrl ? 4.2 : 3.8) * sMult;
       if (c.speed < initFwd) c.speed = Math.max(c.speed, initFwd);
       const maxFwd = topFwd * throttle;
       c.speed += (maxFwd - c.speed) * Math.min(1, dt * 3.0);
@@ -2788,6 +2998,11 @@
     c.z += c.speed * Math.cos(c.yaw) * dt;
     if (Math.abs(c.speed) > 0.1 && worldData.stage.wind) {
       c.x += worldData.stage.wind * 0.28 * dt;
+    }
+    if (!state.demoCtrl && state.phase === 'DRIVING') {
+      if (c.z > 9.4) { c.z = 9.4; if (c.speed > 0) c.speed = 0; }
+      if (c.x < -7.5) { c.x = -7.5; }
+      if (c.x > 7.5) { c.x = 7.5; }
     }
     c.wheelSpin += (c.speed / 0.33) * dt;
 
@@ -3002,16 +3217,21 @@
     setSonar('sonar-right', state.rightMm, false);
 
     const gb = document.getElementById('gear-badge');
-    const c = state.car;
-    if (c.speed < -0.05) {
-      gb.textContent = 'R';
-      gb.className = 'gear-badge';
-    } else if (c.speed > 0.05) {
-      gb.textContent = 'D';
-      gb.className = 'gear-badge gear-d';
-    } else {
-      gb.textContent = 'P';
-      gb.className = 'gear-badge gear-p';
+    const gearBtn = document.getElementById('btn-gear-toggle');
+    const gearLbl = document.getElementById('gear-btn-label');
+    const activeGear = state.input.active
+      ? (state.input.throttle > 0.05 ? 'D' : 'R')
+      : state.gearMode;
+    if (gearBtn && gearLbl) {
+      gearBtn.classList.toggle('drive', activeGear === 'D');
+      gb.textContent = activeGear;
+      gb.className = activeGear === 'D' ? 'gear-badge gear-d' : 'gear-badge';
+      gearLbl.textContent = activeGear === 'D' ? '前進D (タップでR)' : 'バックR (タップでD)';
+    }
+    const spBtn = document.getElementById('btn-speed-cycle');
+    if (spBtn) {
+      const icon = state.speedMult <= 0.7 ? '🐢' : (state.speedMult >= 1.3 ? '🏎️' : '🚗');
+      spBtn.textContent = `${icon} ${state.speedMult.toFixed(1)}×`;
     }
   }
 
@@ -3113,7 +3333,7 @@
 
   // ===== Input Handlers (Pointer + Keyboard) =====
   function onPointerDown(e) {
-    if (state.screen !== 'PLAY') return;
+    if (state.screen !== 'PLAY' || state.paused) return;
     if (e.target.closest('button')) return;
     global.ParkAudio.ensure();
     state.input.active = true;
@@ -3121,23 +3341,34 @@
     state.input.sy = e.clientY;
     state.input.cx = e.clientX;
     state.input.cy = e.clientY;
-    state.input.throttle = -1.0;
+    const initPower = state.analogThrottle ? 0.48 : 1.0;
+    state.input.throttle = state.gearMode === 'D' ? initPower : -initPower;
     state.input.steer = 0;
     state.input.brake = false;
-    global.ParkFX.setTouchVisual({ active: true, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, steerNorm: 0, gear: 'R' });
+    global.ParkFX.setTouchVisual({
+      active: true, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY,
+      steerNorm: 0, gear: state.gearMode, throttlePct: Math.round(initPower * state.speedMult * 100),
+    });
   }
 
   function onPointerMove(e) {
-    if (!state.input.active || state.screen !== 'PLAY') return;
+    if (!state.input.active || state.screen !== 'PLAY' || state.paused) return;
     state.input.cx = e.clientX;
     state.input.cy = e.clientY;
     const dx = e.clientX - state.input.sx;
     const dy = e.clientY - state.input.sy;
-    const steer = Math.max(-1, Math.min(1, dx / 85));
-    const gear = dy < -45 ? 'D' : 'R';
+    const steer = Math.max(-1, Math.min(1, (dx / 85) * state.steerMult));
+    let gear = state.gearMode;
+    if (dy < -24) gear = 'D';
+    else if (dy > 24) gear = 'R';
+
+    const mag = state.analogThrottle ? Math.min(1, Math.max(0.35, Math.abs(dy) / 95)) : 1.0;
     state.input.steer = steer;
-    state.input.throttle = gear === 'D' ? 0.55 : -1.0;
-    global.ParkFX.setTouchVisual({ active: true, sx: state.input.sx, sy: state.input.sy, cx: e.clientX, cy: e.clientY, steerNorm: steer, gear });
+    state.input.throttle = gear === 'D' ? mag : -mag;
+    global.ParkFX.setTouchVisual({
+      active: true, sx: state.input.sx, sy: state.input.sy, cx: e.clientX, cy: e.clientY,
+      steerNorm: steer, gear, throttlePct: Math.round(mag * state.speedMult * 100),
+    });
   }
 
   function onPointerUp() {
@@ -3155,11 +3386,15 @@
   global.addEventListener('pointercancel', onPointerUp);
 
   global.addEventListener('keydown', (e) => {
-    if (state.screen !== 'PLAY') return;
+    if (state.screen !== 'PLAY' || state.paused) return;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.keys.left = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.input.keys.right = true;
     if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === ' ') state.input.keys.down = true;
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.input.keys.up = true;
+    if (e.key === 'r' || e.key === 'R') {
+      state.gearMode = state.gearMode === 'R' ? 'D' : 'R';
+      updateHUD();
+    }
   });
   global.addEventListener('keyup', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.input.keys.left = false;
@@ -3168,16 +3403,99 @@
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') state.input.keys.up = false;
   });
 
+  // ===== Tuning Modal & Gear Controls =====
+  function syncTuningUI() {
+    const rngSp = document.getElementById('rng-speed');
+    const lblSp = document.getElementById('lbl-speed-val');
+    const rngSt = document.getElementById('rng-steer');
+    const lblSt = document.getElementById('lbl-steer-val');
+    const chkAn = document.getElementById('chk-analog');
+    if (rngSp) rngSp.value = state.speedMult.toFixed(1);
+    if (lblSp) lblSp.textContent = `${state.speedMult.toFixed(1)}×`;
+    if (rngSt) rngSt.value = state.steerMult.toFixed(1);
+    if (lblSt) lblSt.textContent = `${state.steerMult.toFixed(1)}×`;
+    if (chkAn) chkAn.checked = state.analogThrottle;
+    document.querySelectorAll('.tune-chip').forEach((ch) => {
+      ch.classList.toggle('active', Math.abs(parseFloat(ch.dataset.speed) - state.speedMult) < 0.05);
+    });
+    updateHUD();
+  }
+
+  function openTuningModal() {
+    global.ParkAudio.ensure();
+    global.ParkAudio.playClick();
+    state.paused = true;
+    onPointerUp();
+    syncTuningUI();
+    document.getElementById('tune-modal').classList.remove('hidden');
+  }
+
+  function closeTuningModal() {
+    global.ParkAudio.playClick();
+    state.paused = false;
+    document.getElementById('tune-modal').classList.add('hidden');
+  }
+
+  document.getElementById('btn-title-tune').addEventListener('click', openTuningModal);
+  document.getElementById('btn-hud-tune').addEventListener('click', openTuningModal);
+  document.getElementById('btn-dock-tune').addEventListener('click', openTuningModal);
+  document.getElementById('btn-tune-close').addEventListener('click', closeTuningModal);
+  document.getElementById('btn-tune-done').addEventListener('click', closeTuningModal);
+
+  document.getElementById('rng-speed').addEventListener('input', (e) => {
+    state.speedMult = parseFloat(e.target.value);
+    localStorage.setItem('gap_park_speed_mult', state.speedMult.toFixed(1));
+    syncTuningUI();
+  });
+  document.getElementById('rng-steer').addEventListener('input', (e) => {
+    state.steerMult = parseFloat(e.target.value);
+    localStorage.setItem('gap_park_steer_mult', state.steerMult.toFixed(1));
+    syncTuningUI();
+  });
+  document.getElementById('chk-analog').addEventListener('change', (e) => {
+    state.analogThrottle = !!e.target.checked;
+    localStorage.setItem('gap_park_analog', state.analogThrottle ? '1' : '0');
+  });
+  document.querySelectorAll('.tune-chip').forEach((ch) => {
+    ch.addEventListener('click', () => {
+      global.ParkAudio.playClick();
+      state.speedMult = parseFloat(ch.dataset.speed);
+      localStorage.setItem('gap_park_speed_mult', state.speedMult.toFixed(1));
+      syncTuningUI();
+    });
+  });
+
+  document.getElementById('btn-gear-toggle').addEventListener('click', () => {
+    global.ParkAudio.ensure();
+    global.ParkAudio.playClick();
+    state.gearMode = state.gearMode === 'R' ? 'D' : 'R';
+    updateHUD();
+  });
+
+  document.getElementById('btn-speed-cycle').addEventListener('click', () => {
+    global.ParkAudio.ensure();
+    global.ParkAudio.playClick();
+    const steps = [0.6, 1.0, 1.4];
+    let idx = steps.findIndex((v) => Math.abs(v - state.speedMult) < 0.15);
+    state.speedMult = steps[(idx + 1) % steps.length];
+    localStorage.setItem('gap_park_speed_mult', state.speedMult.toFixed(1));
+    syncTuningUI();
+  });
+
   // ===== UI Button Wiring =====
   function startGame(stageIdx, opts = {}) {
     global.ParkAudio.ensure();
     global.ParkAudio.playClick();
     state.screen = 'PLAY';
+    state.paused = false;
+    state.gearMode = 'R';
     state.stageIdx = stageIdx;
     document.getElementById('title-screen').classList.add('hidden');
     document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('tune-modal').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
     loadLevel(stageIdx, opts);
+    syncTuningUI();
     updateTutorialBanner();
   }
 
@@ -3185,10 +3503,12 @@
     global.ParkAudio.playClick();
     global.ParkAudio.updateEngine(0, false, false);
     state.screen = 'TITLE';
+    state.paused = false;
     state.tutActive = false;
     document.getElementById('title-screen').classList.remove('hidden');
     document.getElementById('hud').classList.add('hidden');
     document.getElementById('result-screen').classList.add('hidden');
+    document.getElementById('tune-modal').classList.add('hidden');
     document.getElementById('tut-banner').classList.add('hidden');
     loadLevel(state.stageIdx);
   }
@@ -3321,6 +3641,7 @@
 
   // Boot
   updateBestPill();
+  syncTuningUI();
   loadLevel(0, { carX: 1.35, carZ: 5.5, carYaw: 0.30 });
   renderer.render(scene, camera);
   if (!IS_DEMO_MODE) {
