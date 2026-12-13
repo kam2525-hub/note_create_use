@@ -2381,7 +2381,7 @@
     state.crashTitle = '';
     state.confirmTimer = 0;
     state.usedForward = false;
-    state.timeLeft = 15.0;
+    state.timeLeft = 18.0;
     state.elapsed = 0;
     state.camShake = 0;
     state.camPreset = opts.camPreset || 'DEFAULT';
@@ -2755,14 +2755,19 @@
 
     const wet = worldData.stage.wet;
     if (throttle < -0.05) {
-      // Reverse acceleration (instant crisp creep + smooth ramp)
-      if (c.speed > -1.35) c.speed = Math.min(c.speed, -1.35);
-      const maxRev = -6.8 * Math.abs(throttle);
-      c.speed += (maxRev - c.speed) * Math.min(1, dt * (wet ? 2.4 : 3.2));
+      // Gentle controllable reverse for players; deterministic curve when Shorts demoCtrl drives
+      const initCreep = state.demoCtrl ? -1.35 : -0.65;
+      const topRev = state.demoCtrl ? -6.8 : -4.6;
+      const revRate = state.demoCtrl ? (wet ? 2.4 : 3.2) : (wet ? 1.65 : 2.10);
+      if (c.speed > initCreep) c.speed = Math.min(c.speed, initCreep);
+      const maxRev = topRev * Math.abs(throttle);
+      c.speed += (maxRev - c.speed) * Math.min(1, dt * revRate);
     } else if (throttle > 0.05) {
-      if (c.speed < 1.1) c.speed = Math.max(c.speed, 1.1);
-      const maxFwd = 4.2 * throttle;
-      c.speed += (maxFwd - c.speed) * Math.min(1, dt * 3.5);
+      const initFwd = state.demoCtrl ? 1.1 : 0.65;
+      const topFwd = state.demoCtrl ? 4.2 : 3.4;
+      if (c.speed < initFwd) c.speed = Math.max(c.speed, initFwd);
+      const maxFwd = topFwd * throttle;
+      c.speed += (maxFwd - c.speed) * Math.min(1, dt * 3.0);
     } else {
       // Braking!
       const prevSpeed = Math.abs(c.speed);
