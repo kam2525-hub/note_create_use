@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1324" />
+<title>限界出前｜3D物理・10段剛体スラローム配達</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh;
+    overflow: hidden; overscroll-behavior: none;
+    background: #0b1324; color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #wrap { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1324; touch-action: none; }
+  #gl, #fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #gl { z-index: 1; }
+  #fx { z-index: 2; pointer-events: none; }
+  .hidden { display: none !important; }
+  body.demo-mode #ui-title, body.demo-mode #ui-hud, body.demo-mode #ui-res { display: none !important; }
+
+  .ui {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  #ui-hud.ui { justify-content: space-between; }
+  .row { width: 100%; max-width: 480px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pill {
+    background: rgba(11, 19, 36, 0.85);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px; font-weight: 900; color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .btn-ic {
+    pointer-events: auto;
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: rgba(11, 19, 36, 0.86); color: #fff;
+    font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-ic:active { transform: scale(0.92); }
+
+  .title-center { text-align: center; margin-top: 12px; }
+  .kicker {
+    display: inline-block;
+    background: linear-gradient(90deg, #dc2626, #f59e0b);
+    color: #fff; font-size: 11px; font-weight: 900;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 6px;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
+  }
+  .t-main {
+    font-size: clamp(42px, 11vw, 64px); font-weight: 900; line-height: 1.04; color: #fff;
+    text-shadow: 0 4px 0 #b91c1c, 0 8px 20px rgba(0, 0, 0, 0.75);
+  }
+  .t-sub {
+    margin-top: 6px; font-size: 13px; font-weight: 800; color: #fef3c7;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  }
+  .btm {
+    width: 100%; max-width: 400px; margin: auto auto 0;
+    display: flex; flex-direction: column; gap: 9px; pointer-events: auto;
+  }
+  .hint-strip { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+  .hint-chip {
+    background: rgba(11, 19, 36, 0.82); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: #e2e8f0;
+  }
+  .btn-go {
+    width: 100%; border: none; border-radius: 14px; padding: 14px 18px;
+    font-size: 17px; font-weight: 900; color: #111827;
+    background: linear-gradient(135deg, #fde047, #f59e0b 55%, #ef4444);
+    box-shadow: 0 5px 0 #9a3412, 0 10px 22px rgba(245, 158, 11, 0.38); cursor: pointer;
+  }
+  .btn-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #9a3412; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn-s {
+    border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 12px;
+    padding: 11px 10px; font-size: 13px; font-weight: 900;
+    color: #f8fafc; background: rgba(15, 23, 42, 0.88); cursor: pointer;
+  }
+  .btn-s:active { transform: scale(0.96); }
+  .best-line { text-align: center; font-size: 11px; font-weight: 800; color: #cbd5e1; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+
+  .ctrls-bottom { width: 100%; max-width: 480px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; }
+  .pedals { display: flex; gap: 8px; pointer-events: auto; }
+  .pedal-btn {
+    padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 900;
+    border: 2px solid rgba(255, 255, 255, 0.32); color: #fff; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .pedal-btn.brake { border-color: #f87171; background: rgba(153, 27, 27, 0.88); }
+  .pedal-btn.turbo { border-color: #38bdf8; background: rgba(3, 105, 161, 0.88); }
+
+  .res-bg {
+    position: absolute; inset: 0; z-index: 20;
+    background: rgba(6, 10, 20, 0.76); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .res-card {
+    width: min(94vw, 400px); background: linear-gradient(165deg, #162036, #0b1222);
+    border: 2.5px solid #fbbf24; border-radius: 20px; padding: 18px; text-align: center;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+  }
+  .res-card.fail { border-color: #ef4444; }
+  .r-rank { font-size: 40px; font-weight: 900; margin: 2px 0; }
+  .r-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+  .r-desc { font-size: 13px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.45; }
+  .r-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; font-size: 13px; }
+  .r-cell { background: rgba(30, 41, 59, 0.85); border-radius: 10px; padding: 8px; }
+  .r-cell span { display: block; font-size: 10px; color: #94a3b8; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+
+  <!-- TITLE -->
+  <div id="ui-title" class="ui">
+    <div class="row">
+      <div class="pill" style="border-color:#f59e0b;color:#fde68a;">● REAL 3D 物理演算</div>
+      <button class="btn-ic" id="snd1" aria-label="音声切替">🔊</button>
+    </div>
+    <div class="title-center">
+      <div class="kicker">DAY 30｜多段独立剛体・遠心力スラローム</div>
+      <h1 class="t-main">限界出前</h1>
+      <p class="t-sub">左右ステア＆加減速で10段ラーメンを守り抜け！</p>
+    </div>
+    <div class="btm">
+      <div class="hint-strip">
+        <span class="hint-chip">👆 左右ドラッグ：スラローム操舵</span>
+        <span class="hint-chip">🛑 減速 / ⚡ 加速：遠心力制御</span>
+      </div>
+      <button class="btn-go" id="go-story">🚴 全国出前制覇（全5ステージ）</button>
+      <div class="grid2">
+        <button class="btn-s" id="go-endless" style="border-color:#38bdf8;color:#bae6fd;">🔥 無限16段チャレンジ</button>
+        <button class="btn-s" id="go-free" style="border-color:#4ade80;color:#bbf7d0;">🍜 12段ゆる散歩</button>
+      </div>
+      <div class="best-line" id="best-line">最高記録：未挑戦</div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="ui-hud" class="ui hidden">
+    <div class="row">
+      <div class="pill" id="hud-course">STAGE 1｜残 230m</div>
+      <div class="pill" id="hud-bowls" style="border-color:#4ade80;color:#86efac;">残 10/10段</div>
+      <div style="display:flex;gap:6px;pointer-events:auto;">
+        <button class="btn-ic" id="snd2" aria-label="音声切替">🔊</button>
+        <button class="btn-ic" id="btn-home" aria-label="タイトル">🏠</button>
+      </div>
+    </div>
+    <div id="hud-warn" class="pill hidden" style="margin:0 auto;background:rgba(220,38,38,0.92);border-color:#fde047;">⚠️ 丼ズレ限界!! 減速または逆ステア!!</div>
+    <div class="ctrls-bottom">
+      <div class="pill" id="hud-spd">31 km/h</div>
+      <div class="pedals">
+        <button class="pedal-btn brake" id="btn-brake">🛑 減速</button>
+        <button class="pedal-btn turbo" id="btn-turbo">⚡ 加速</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="ui-res" class="res-bg hidden">
+    <div class="res-card" id="res-card">
+      <div class="r-rank" id="r-rank">S+</div>
+      <div class="r-title" id="r-title">神出前マスター!!</div>
+      <div class="r-desc" id="r-desc">10段すべて無傷でお届け完了！</div>
+      <div class="r-grid">
+        <div class="r-cell"><span>届けた丼数</span><b id="r-bowls">10 / 10段</b></div>
+        <div class="r-cell"><span>チップ / 弁償</span><b id="r-score">+¥50,000</b></div>
+      </div>
+      <div class="btm">
+        <button class="btn-go" id="btn-next">▶ 次のステージへ！</button>
+        <button class="btn-s" id="btn-rhome">🏠 タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const isDemoQuery = new URLSearchParams(location.search).get('demo') === '1';
+  if (isDemoQuery) document.body.classList.add('demo-mode');
+
+  const glCanvas = document.getElementById('gl');
+  const fxCanvas = document.getElementById('fx');
+  const fx = fxCanvas.getContext('2d');
+  const wrap = document.getElementById('wrap');
+  const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: isDemoQuery })
+    || glCanvas.getContext('experimental-webgl', { preserveDrawingBuffer: isDemoQuery });
+
+  const VS = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    uniform mat4 uModel;
+    varying vec3 vNorm;
+    varying vec3 vWorldPos;
+    void main() {
+      vec4 wp = uModel * vec4(aPos, 1.0);
+      vWorldPos = wp.xyz;
+      vNorm = mat3(uModel) * aNorm;
+      gl_Position = uProj * uView * wp;
+    }
+  `;
+  const FS = `
+    precision mediump float;
+    uniform vec3 uColor;
+    uniform vec3 uEmissive;
+    uniform vec3 uLightDir;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    uniform vec3 uCamPos;
+    varying vec3 vNorm;
+    varying vec3 vWorldPos;
+    void main() {
+      vec3 N = normalize(vNorm);
+      float diff = max(dot(N, normalize(uLightDir)), 0.0);
+      vec3 V = normalize(uCamPos - vWorldPos);
+      vec3 H = normalize(normalize(uLightDir) + V);
+      float spec = pow(max(dot(N, H), 0.0), 24.0) * 0.28;
+      vec3 lit = uColor * (0.44 + 0.66 * diff) + vec3(spec) + uEmissive;
+      float dist = length(uCamPos - vWorldPos);
+      float fog = clamp(1.0 - exp(-uFogDensity * dist * dist * 0.015), 0.0, 1.0);
+      gl_FragColor = vec4(mix(lit, uFogColor, fog), 1.0);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const loc = {
+    aPos: gl.getAttribLocation(prog, 'aPos'),
+    aNorm: gl.getAttribLocation(prog, 'aNorm'),
+    uProj: gl.getUniformLocation(prog, 'uProj'),
+    uView: gl.getUniformLocation(prog, 'uView'),
+    uModel: gl.getUniformLocation(prog, 'uModel'),
+    uColor: gl.getUniformLocation(prog, 'uColor'),
+    uEmissive: gl.getUniformLocation(prog, 'uEmissive'),
+    uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+    uFogColor: gl.getUniformLocation(prog, 'uFogColor'),
+    uFogDensity: gl.getUniformLocation(prog, 'uFogDensity'),
+    uCamPos: gl.getUniformLocation(prog, 'uCamPos')
+  };
+
+  function m4Persp(fov, asp, near, far) {
+    const f = 1 / Math.tan(fov * 0.5), nf = 1 / (near - far);
+    return new Float32Array([f/asp,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function m4LookAt(eye, ctr, up) {
+    let zx=eye[0]-ctr[0], zy=eye[1]-ctr[1], zz=eye[2]-ctr[2];
+    let zl = Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    let xl = Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+      -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+      -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+    ]);
+  }
+  function m4Model(tx, ty, tz, rx, ry, rz, sx=1, sy=1, sz=1) {
+    const cx=Math.cos(rx), sxr=Math.sin(rx), cy=Math.cos(ry), syr=Math.sin(ry), cz=Math.cos(rz), szr=Math.sin(rz);
+    const r00 = cy*cz + syr*sxr*szr, r01 = -cy*szr + syr*sxr*cz, r02 = syr*cx;
+    const r10 = cx*szr, r11 = cx*cz, r12 = -sxr;
+    const r20 = -syr*cz + cy*sxr*szr, r21 = syr*szr + cy*sxr*cz, r22 = cy*cx;
+    return new Float32Array([
+      r00*sx, r10*sx, r20*sx, 0,
+      r01*sy, r11*sy, r21*sy, 0,
+      r02*sz, r12*sz, r22*sz, 0,
+      tx, ty, tz, 1
+    ]);
+  }
+
+  function createMesh(verts, norms) {
+    const pb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+    const nb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nb);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(norms), gl.STATIC_DRAW);
+    return { pb, nb, count: verts.length / 3 };
+  }
+  function pushTri(v, n, a, b, c) {
+    const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
+    const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const l = Math.hypot(nx,ny,nz)||1; nx/=l; ny/=l; nz/=l;
+    v.push(...a,...b,...c);
+    n.push(nx,ny,nz, nx,ny,nz, nx,ny,nz);
+  }
+  function makeBoxMesh(w=1, h=1, d=1) {
+    const x=w*0.5, y=h*0.5, z=d*0.5, v=[], n=[];
+    const faces = [
+      [[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],
+      [[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],
+      [[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],
+      [[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]],
+      [[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],
+      [[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]]
+    ];
+    for (const f of faces) { pushTri(v,n,f[0],f[1],f[2]); pushTri(v,n,f[0],f[2],f[3]); }
+    return createMesh(v, n);
+  }
+  function makeCylMesh(rt, rb, h, seg=14) {
+    const v=[], n=[], y0=-h*0.5, y1=h*0.5;
+    for (let i=0; i<seg; i++) {
+      const a0=(i/seg)*Math.PI*2, a1=((i+1)/seg)*Math.PI*2;
+      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      const b0=[c0*rb,y0,s0*rb], b1=[c1*rb,y0,s1*rb], t0=[c0*rt,y1,s0*rt], t1=[c1*rt,y1,s1*rt];
+      pushTri(v,n,b0,t1,t0); pushTri(v,n,b0,b1,t1);
+      if (rt>0.001) pushTri(v,n,[0,y1,0],t0,t1);
+      if (rb>0.001) pushTri(v,n,[0,y0,0],b1,b0);
+    }
+    return createMesh(v, n);
+  }
+  function makeBowlMesh(seg=16) {
+    const prof = [[0.13,0],[0.21,0.06],[0.27,0.16],[0.28,0.20]];
+    const v=[], n=[];
+    for (let p=0; p<prof.length-1; p++) {
+      const [r0,y0]=prof[p], [r1,y1]=prof[p+1];
+      for (let i=0; i<seg; i++) {
+        const a0=(i/seg)*Math.PI*2, a1=((i+1)/seg)*Math.PI*2;
+        const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+        pushTri(v,n,[c0*r0,y0,s0*r0],[c1*r1,y1,s1*r1],[c0*r1,y1,s0*r1]);
+        pushTri(v,n,[c0*r0,y0,s0*r0],[c1*r0,y0,s1*r0],[c1*r1,y1,s1*r1]);
+      }
+    }
+    for (let i=0; i<seg; i++) {
+      const a0=(i/seg)*Math.PI*2, a1=((i+1)/seg)*Math.PI*2;
+      pushTri(v,n,[0,0.16,0],[Math.cos(a0)*0.24,0.16,Math.sin(a0)*0.24],[Math.cos(a1)*0.24,0.16,Math.sin(a1)*0.24]);
+    }
+    return createMesh(v, n);
+  }
+
+  const MESH = {
+    box: makeBoxMesh(1,1,1),
+    cyl: makeCylMesh(0.5,0.5,1,14),
+    cone: makeCylMesh(0.06,0.26,0.65,12),
+    bowl: makeBowlMesh(16),
+    sphere: makeCylMesh(0.28,0.28,0.42,12)
+  };
+
+  function drawMesh(mesh, modelMat, col, em=[0,0,0]) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.pb);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, mesh.nb);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(loc.aNorm);
+    gl.uniformMatrix4fv(loc.uModel, false, modelMat);
+    gl.uniform3fv(loc.uColor, col);
+    gl.uniform3fv(loc.uEmissive, em);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  let ac = null, soundOn = true;
+  function playSfx(freq, dur, type='sine', vol=0.14) {
+    if (!soundOn || isDemoQuery) return;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const now = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, now);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.45), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + dur + 0.01);
+    } catch (_) {}
+  }
+
+  const COURSES = [
+    { name: 'STAGE 1｜下町S字ストリート', dist: 230, tiers: 10, baseSpd: 13.5, curveAmp: 3.4, curveFreq: 0.032, sky: [0.46, 0.78, 0.98], fog: 0.09, pen: 480000, tip: 50000 },
+    { name: 'STAGE 2｜夕暮れ海岸ワインディング', dist: 270, tiers: 12, baseSpd: 15.0, curveAmp: 4.4, curveFreq: 0.036, sky: [0.95, 0.56, 0.30], fog: 0.10, pen: 980000, tip: 90000 },
+    { name: 'STAGE 3｜暴風レインボー橋', dist: 300, tiers: 13, baseSpd: 16.2, curveAmp: 4.8, curveFreq: 0.038, sky: [0.16, 0.40, 0.56], fog: 0.12, pen: 1600000, tip: 140000 },
+    { name: 'STAGE 4｜雪国温泉ナイトロード', dist: 320, tiers: 14, baseSpd: 17.0, curveAmp: 5.0, curveFreq: 0.040, sky: [0.09, 0.14, 0.28], fog: 0.12, pen: 2800000, tip: 220000 },
+    { name: 'STAGE 5｜深夜ネオン大激走', dist: 350, tiers: 16, baseSpd: 18.2, curveAmp: 5.4, curveFreq: 0.042, sky: [0.10, 0.05, 0.24], fog: 0.11, pen: 12000000, tip: 500000 }
+  ];
+
+  function roadCenterX(z, c) {
+    const d = Math.max(0, -z - 15);
+    return Math.sin(d * c.curveFreq) * c.curveAmp;
+  }
+
+  const S = {
+    mode: 'demo',
+    endless: false,
+    freeMode: false,
+    courseIdx: 0,
+    z: 0, x: 0, vx: 0,
+    speed: 13.5, steer: 0, wheelSpin: 0,
+    goal: 230, wind: 0, windT: 3.5,
+    t: 0, endT: 0, shake: 0,
+    brakeHold: false, turboHold: false,
+    bestStage: Number(localStorage.getItem('demae30_stage') || 0),
+    bestDist: Number(localStorage.getItem('demae30_dist') || 0),
+    tiers: [], falling: [], props: [], stamps: [], lensDrops: [], lensNoodles: [], confetti: []
+  };
+
+  function updateBestLine() {
+    const parts = [];
+    if (S.bestStage > 0) parts.push(`制覇 STAGE ${S.bestStage}/5`);
+    if (S.bestDist > 0) parts.push(`無限最長 ${S.bestDist}m`);
+    document.getElementById('best-line').textContent = parts.length ? `最高記録：${parts.join(' ｜ ')}` : '最高記録：未挑戦';
+  }
+  updateBestLine();
+
+  function buildTiers(n) {
+    S.tiers = [];
+    for (let i = 0; i < n; i++) {
+      S.tiers.push({ idx: i, isBowl: (i === n - 1 || i % 3 === 2), ox: 0, oz: 0, vx: 0, vz: 0, dropped: false });
+    }
+  }
+
+  function spawnRoadProps(c, dist) {
+    S.props = [];
+    for (let d = 32; d < dist - 22; d += 15 + Math.random() * 10) {
+      const z = -d;
+      const rcx = roadCenterX(z, c);
+      const r = Math.random();
+      const lane = (Math.random() - 0.5) * 5.4;
+      if (r < 0.34) {
+        for (let k = 0; k < 2; k++) S.props.push({ type: 'cone', x: rcx + lane + k * 0.75, z: z - k * 0.4, hit: false });
+      } else if (r < 0.62) {
+        S.props.push({ type: 'box', x: rcx + lane, z, hit: false });
+      } else if (r < 0.84) {
+        const side = Math.random() > 0.5 ? 2.1 : -2.1;
+        S.props.push({ type: 'car', x: rcx + side, z, hit: false });
+      } else {
+        S.props.push({ type: 'puddle', x: rcx + lane, z, hit: false });
+      }
+    }
+  }
+
+  function addStamp(txt, sub, col = '#fde047') {
+    S.stamps = [{ txt, sub, col, life: 1.35, sc: 1.55 }];
+  }
+
+  function spawnLensSplat(nCount = 8) {
+    const w = wrap.clientWidth || 360, h = wrap.clientHeight || 640;
+    for (let i = 0; i < 20; i++) {
+      S.lensDrops.push({ x: Math.random() * w, y: Math.random() * h * 0.85, r: 6 + Math.random() * 16, vy: 18 + Math.random() * 28, life: 4.0 });
+    }
+    for (let i = 0; i < nCount; i++) {
+      const cx = w * (0.2 + Math.random() * 0.6), cy = h * (0.2 + Math.random() * 0.55);
+      const pts = [];
+      for (let k = 0; k < 5; k++) pts.push({ x: cx + k * 16 - 32, y: cy + Math.sin(k * 1.5 + i) * 18 });
+      S.lensNoodles.push({ pts, vy: 8 + Math.random() * 10, life: 4.5 });
+    }
+  }
+
+  function dropTiersFrom(startIdx, kickVx, kickVz) {
+    let droppedNow = 0;
+    let curY = 1.85;
+    for (let i = 0; i < S.tiers.length; i++) {
+      const tr = S.tiers[i];
+      const hStep = tr.isBowl ? 0.21 : 0.14;
+      if (i >= startIdx && !tr.dropped) {
+        tr.dropped = true;
+        droppedNow++;
+        S.falling.push({
+          mesh: tr.isBowl ? MESH.bowl : MESH.box,
+          sx: tr.isBowl ? 1 : 0.44, sy: tr.isBowl ? 1 : 0.13, sz: tr.isBowl ? 1 : 0.44,
+          col: tr.isBowl ? [0.98, 0.96, 0.90] : [0.09, 0.11, 0.16],
+          x: S.x + tr.ox, y: curY, z: S.z + tr.oz,
+          vx: kickVx + (Math.random() - 0.5) * 4.5,
+          vy: 2.4 + Math.random() * 3.5,
+          vz: -S.speed * 0.4 + kickVz + (Math.random() - 0.5) * 3.0,
+          rx: 0, ry: 0, rz: 0,
+          vrx: (Math.random() - 0.5) * 11, vry: (Math.random() - 0.5) * 11, vrz: (Math.random() - 0.5) * 11
+        });
+      }
+      curY += hStep;
+    }
+    if (droppedNow > 0) {
+      S.shake = 0.28;
+      playSfx(190, 0.28, 'sawtooth', 0.22);
+      const rem = S.tiers.filter(t => !t.dropped).length;
+      document.getElementById('hud-bowls').textContent = `残 ${rem}/${S.tiers.length}段`;
+      if (rem > 0) {
+        addStamp(`💥 ${droppedNow}段落下!!`, `残り ${rem}段で走り抜け!!`, '#fb923c');
+      } else {
+        document.getElementById('hud-warn').classList.add('hidden');
+        triggerFullCrash('全段ぜんぶ吹っ飛んだ!!');
+      }
+    }
+  }
+
+  function triggerFullCrash(reason) {
+    if (S.mode === 'crash') return;
+    S.mode = 'crash'; S.endT = 0; S.shake = 0.55;
+    document.getElementById('hud-warn').classList.add('hidden');
+    document.getElementById('hud-bowls').textContent = `残 0/${S.tiers.length}段`;
+    playSfx(110, 0.5, 'sawtooth', 0.26);
+    spawnLensSplat(9);
+    addStamp('汁ブチまけ大惨事!!', reason, '#ef4444');
+    dropTiersFrom(0, (Math.random() - 0.5) * 5, 4);
+  }
+
+  function startRun(mode, cIdx, endless = false, freeMode = false) {
+    S.mode = mode; S.courseIdx = cIdx; S.endless = endless; S.freeMode = freeMode;
+    const c = COURSES[Math.min(cIdx, COURSES.length - 1)];
+    const nTiers = endless ? 16 : (freeMode ? 12 : c.tiers);
+    buildTiers(nTiers);
+    S.z = 0; S.x = 0; S.vx = 0;
+    S.speed = freeMode ? 11.5 : c.baseSpd;
+    S.steer = 0; S.goal = endless ? 99999 : c.dist;
+    S.wind = 0; S.windT = 4.0; S.endT = 0; S.shake = 0;
+    S.brakeHold = false; S.turboHold = false;
+    S.falling = []; S.stamps = []; S.lensDrops = []; S.lensNoodles = []; S.confetti = [];
+    spawnRoadProps(c, endless ? 1200 : c.dist);
+
+    document.getElementById('ui-title').classList.toggle('hidden', mode !== 'demo');
+    document.getElementById('ui-hud').classList.toggle('hidden', mode === 'demo');
+    document.getElementById('ui-res').classList.add('hidden');
+    if (mode !== 'demo') playSfx(1560, 0.14, 'sine', 0.14);
+  }
+
+  function showResult(win) {
+    if (isDemoQuery) return;
+    document.getElementById('ui-hud').classList.add('hidden');
+    document.getElementById('ui-res').classList.remove('hidden');
+    const c = COURSES[Math.min(S.courseIdx, COURSES.length - 1)];
+    const rem = S.tiers.filter(t => !t.dropped).length;
+    const tot = S.tiers.length;
+    const card = document.getElementById('res-card');
+    card.className = 'res-card' + (win ? '' : ' fail');
+    document.getElementById('r-bowls').textContent = `${rem} / ${tot}段`;
+    if (win) {
+      const rk = rem === tot ? 'S+' : (rem >= tot - 2 ? 'S' : 'A');
+      document.getElementById('r-rank').textContent = rk;
+      document.getElementById('r-rank').style.color = '#fde047';
+      document.getElementById('r-title').textContent = rem === tot ? '無傷の神出前!!' : 'なんとか配達完了!';
+      document.getElementById('r-desc').textContent = rem === tot
+        ? '1段も落とさずS字カーブを制覇！VIPが土下座で感謝！'
+        : `${tot - rem}段道端に落としたが、残りを無事お届け！`;
+      document.getElementById('r-score').textContent = `+¥${Math.round(c.tip * (rem / tot)).toLocaleString()}`;
+      if (!S.endless && !S.freeMode && S.courseIdx + 1 > S.bestStage) {
+        S.bestStage = S.courseIdx + 1;
+        localStorage.setItem('demae30_stage', S.bestStage);
+      }
+      document.getElementById('btn-next').textContent = (!S.endless && S.courseIdx < COURSES.length - 1) ? `▶ STAGE ${S.courseIdx + 2} へ進む！` : '🔥 無限16段へ！';
+    } else {
+      document.getElementById('r-rank').textContent = '💥';
+      document.getElementById('r-rank').style.color = '#f87171';
+      document.getElementById('r-title').textContent = '全段崩壊・弁償確定!!';
+      document.getElementById('r-desc').textContent = `ラーメンと麺が路上と高級車に大散乱!!`;
+      if (S.endless && Math.round(-S.z) > S.bestDist) {
+        S.bestDist = Math.round(-S.z);
+        localStorage.setItem('demae30_dist', S.bestDist);
+      }
+      document.getElementById('r-score').textContent = S.endless ? `${Math.round(-S.z)}m` : `弁償 ¥${c.pen.toLocaleString()}`;
+      document.getElementById('btn-next').textContent = '🔥 もう一回リベンジ！';
+    }
+    updateBestLine();
+  }
+
+  const inp = { active: false, pid: null, lastX: 0, lastY: 0, kL: false, kR: false, kU: false, kD: false };
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || S.mode !== 'play') return;
+    inp.active = true; inp.pid = e.pointerId;
+    inp.lastX = e.clientX; inp.lastY = e.clientY;
+  });
+  wrap.addEventListener('pointermove', (e) => {
+    if (!inp.active || e.pointerId !== inp.pid) return;
+    const dx = e.clientX - inp.lastX;
+    const dy = e.clientY - inp.lastY;
+    S.steer = Math.max(-1.6, Math.min(1.6, S.steer + dx * 0.022));
+    if (Math.abs(dy) > 4) S.speed = Math.max(6.5, Math.min(24.0, S.speed - dy * 0.04));
+    inp.lastX = e.clientX; inp.lastY = e.clientY;
+  });
+  function relPtr(e) {
+    if (!inp.active || e.pointerId !== inp.pid) return;
+    inp.active = false; inp.pid = null;
+  }
+  wrap.addEventListener('pointerup', relPtr);
+  wrap.addEventListener('pointercancel', relPtr);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') inp.kL = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') inp.kR = true;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') inp.kU = true;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') inp.kD = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') inp.kL = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') inp.kR = false;
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') inp.kU = false;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') inp.kD = false;
+  });
+
+  const btnBrake = document.getElementById('btn-brake');
+  const btnTurbo = document.getElementById('btn-turbo');
+  btnBrake.addEventListener('pointerdown', (e) => { e.stopPropagation(); S.brakeHold = true; });
+  btnBrake.addEventListener('pointerup', () => S.brakeHold = false);
+  btnBrake.addEventListener('pointerleave', () => S.brakeHold = false);
+  btnTurbo.addEventListener('pointerdown', (e) => { e.stopPropagation(); S.turboHold = true; });
+  btnTurbo.addEventListener('pointerup', () => S.turboHold = false);
+  btnTurbo.addEventListener('pointerleave', () => S.turboHold = false);
+
+  document.getElementById('go-story').onclick = () => startRun('play', 0, false, false);
+  document.getElementById('go-endless').onclick = () => startRun('play', 1, true, false);
+  document.getElementById('go-free').onclick = () => startRun('play', 0, false, true);
+  document.getElementById('btn-home').onclick = () => startRun('demo', 0, false, false);
+  document.getElementById('btn-rhome').onclick = () => startRun('demo', 0, false, false);
+  document.getElementById('btn-next').onclick = () => {
+    if (S.mode === 'win') {
+      if (!S.endless && S.courseIdx < COURSES.length - 1) startRun('play', S.courseIdx + 1, false, false);
+      else startRun('play', 1, true, false);
+    } else startRun('play', S.courseIdx, S.endless, S.freeMode);
+  };
+  function toggleSnd() {
+    soundOn = !soundOn;
+    const ic = soundOn ? '🔊' : '🔇';
+    document.getElementById('snd1').textContent = ic;
+    document.getElementById('snd2').textContent = ic;
+  }
+  document.getElementById('snd1').onclick = toggleSnd;
+  document.getElementById('snd2').onclick = toggleSnd;
+
+  function resize() {
+    const w = wrap.clientWidth || window.innerWidth || 360;
+    const h = wrap.clientHeight || window.innerHeight || 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    glCanvas.width = Math.round(w * dpr); glCanvas.height = Math.round(h * dpr);
+    fxCanvas.width = Math.round(w * dpr); fxCanvas.height = Math.round(h * dpr);
+    fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let demoCtrl = null;
+
+  function stepPhysics(dt) {
+    S.t += dt;
+    const c = COURSES[Math.min(S.courseIdx, COURSES.length - 1)];
+
+    if (S.mode === 'demo' || S.mode === 'play') {
+      const useBrake = demoCtrl ? !!demoCtrl.brake : (S.brakeHold || inp.kD);
+      const useTurbo = demoCtrl ? !!demoCtrl.turbo : (S.turboHold || inp.kU);
+      const targetSpd = useBrake ? 6.5 : (useTurbo ? c.baseSpd * 1.45 : (S.freeMode ? 11.0 : c.baseSpd));
+      const prevSpd = S.speed;
+      S.speed += (targetSpd - S.speed) * Math.min(1, dt * 4.5);
+      const accelZ = (S.speed - prevSpd) / Math.max(0.001, dt);
+
+      S.z -= S.speed * dt;
+      S.wheelSpin -= S.speed * dt * 2.5;
+
+      if (demoCtrl && demoCtrl.autoFollowRoad) {
+        const desiredX = roadCenterX(S.z - 5, c) + Math.sin(S.t * 2.4) * 0.65;
+        const targetSteer = Math.max(-0.55, Math.min(0.55, (desiredX - S.x) * 0.28));
+        S.steer += (targetSteer - S.steer) * Math.min(1, dt * 4.5);
+      } else if (demoCtrl && demoCtrl.steer !== undefined) {
+        S.steer = demoCtrl.steer;
+      } else if (S.mode === 'demo') {
+        const desiredX = roadCenterX(S.z - 4, c);
+        S.steer = Math.max(-1, Math.min(1, (desiredX - S.x) * 0.45));
+      } else {
+        if (inp.kL) S.steer = Math.max(-1.4, S.steer - dt * 3.5);
+        if (inp.kR) S.steer = Math.min(1.4, S.steer + dt * 3.5);
+        if (!inp.active && !inp.kL && !inp.kR) S.steer *= Math.pow(0.04, dt);
+      }
+
+      const prevVx = S.vx;
+      const targetVx = S.steer * (6.2 + S.speed * 0.18);
+      S.vx += (targetVx - S.vx) * Math.min(1, dt * 8.5);
+      const accelX = (S.vx - prevVx) / Math.max(0.001, dt);
+      S.x += S.vx * dt;
+
+      const rcx = roadCenterX(S.z, c);
+      const relX = S.x - rcx;
+      if (Math.abs(relX) > 3.6) {
+        S.x = rcx + Math.sign(relX) * 3.6;
+        S.vx *= -0.35;
+        if (S.mode === 'play') {
+          for (const tr of S.tiers) if (!tr.dropped) tr.vx -= Math.sign(relX) * 0.55;
+          playSfx(140, 0.12, 'triangle', 0.14);
+        }
+      }
+
+      if (S.mode === 'play' && !S.freeMode && !demoCtrl) {
+        S.windT -= dt;
+        if (S.windT <= 0) {
+          S.wind = (Math.random() > 0.5 ? 1 : -1) * 0.35;
+          S.windT = 5.5 + Math.random() * 3.0;
+        } else if (S.windT < 3.0) {
+          S.wind *= Math.pow(0.25, dt);
+        }
+      }
+
+      let prevOx = 0, prevOz = 0, maxOffset = 0;
+      for (let i = 0; i < S.tiers.length; i++) {
+        const tr = S.tiers[i];
+        if (tr.dropped) continue;
+        const heightGain = 0.022 + i * 0.011;
+        const inertiaX = -accelX * heightGain * (S.freeMode ? 0.55 : 0.90);
+        const inertiaZ = accelZ * heightGain * 0.40;
+        const dx = tr.ox - prevOx, dz = tr.oz - prevOz;
+        const distRim = Math.hypot(dx, dz);
+        const baseGrip = Math.max(18.0, 38.0 - i * 1.4);
+        const springK = distRim > 0.17 ? baseGrip * 0.45 : baseGrip;
+        const damp = 6.8;
+
+        const ax = inertiaX + S.wind * (0.14 + i * 0.04) - springK * dx - damp * tr.vx;
+        const az = inertiaZ - springK * dz - damp * tr.vz;
+        tr.vx += ax * dt; tr.vz += az * dt;
+        tr.ox += tr.vx * dt; tr.oz += tr.vz * dt;
+
+        if (distRim > maxOffset) maxOffset = distRim;
+        const dropLim = i < 3 ? 0.30 : 0.245;
+        if (S.mode === 'play' && distRim > dropLim) {
+          dropTiersFrom(i, tr.vx * 2.5, tr.vz * 2.5);
+          break;
+        }
+        prevOx = tr.ox; prevOz = tr.oz;
+      }
+
+      for (const p of S.props) {
+        if (p.hit) continue;
+        if (Math.abs(p.z - S.z) < 0.95 && Math.abs(p.x - S.x) < (p.type === 'car' ? 1.25 : 0.72)) {
+          p.hit = true;
+          if (p.type === 'cone' || p.type === 'box') {
+            S.falling.push({
+              mesh: p.type === 'cone' ? MESH.cone : MESH.box,
+              sx: p.type === 'cone' ? 1 : 0.85, sy: p.type === 'cone' ? 1 : 0.75, sz: p.type === 'cone' ? 1 : 0.85,
+              col: p.type === 'cone' ? [0.98, 0.45, 0.09] : [0.76, 0.56, 0.34],
+              x: p.x, y: 0.35, z: p.z,
+              vx: (p.x - S.x) * 8 + (Math.random() - 0.5) * 5,
+              vy: 4.5 + Math.random() * 3.5,
+              vz: -S.speed * 1.15,
+              rx: 0, ry: 0, rz: 0, vrx: 9, vry: 7, vrz: 11
+            });
+            const remList = S.tiers.filter(t => !t.dropped);
+            if (remList.length > 0) {
+              const kickDir = Math.sign(S.x - p.x) || 1;
+              for (let k = Math.floor(remList.length * 0.5); k < remList.length; k++) remList[k].vx += kickDir * 0.85;
+            }
+            S.shake = 0.22;
+            playSfx(240, 0.14, 'triangle', 0.18);
+            addStamp(p.type === 'cone' ? '🚧 コーン激突!!' : '📦 箱クラッシュ!!', 'タワーが揺れた!!', '#facc15');
+          } else if (p.type === 'puddle') {
+            S.vx *= 1.35;
+            playSfx(420, 0.15, 'sine', 0.12);
+            addStamp('💦 スリップ!!', '水たまりで横滑り!!', '#38bdf8');
+          } else if (p.type === 'car') {
+            if (S.mode === 'play') triggerFullCrash('駐車車両に正面衝突!!');
+          }
+        }
+      }
+
+      if (!isDemoQuery && S.mode === 'play' && !S.endless && -S.z >= S.goal) {
+        S.mode = 'win'; S.endT = 0;
+        playSfx(1046, 0.35, 'triangle', 0.18);
+        addStamp('🍜 3D神配達クリア!!', '見事なバランス走り!!', '#fde047');
+        setTimeout(() => { if (S.mode === 'win') showResult(true); }, 1100);
+      }
+
+      if (!isDemoQuery && S.mode === 'play') {
+        const rem = S.tiers.filter(t => !t.dropped).length;
+        document.getElementById('hud-course').textContent = S.endless ? `無限16段｜${Math.round(-S.z)}m` : `${c.name}｜残${Math.max(0, Math.round(S.goal + S.z))}m`;
+        const bEl = document.getElementById('hud-bowls');
+        bEl.textContent = `残 ${rem}/${S.tiers.length}段`;
+        bEl.style.borderColor = rem === S.tiers.length ? '#4ade80' : '#facc15';
+        document.getElementById('hud-spd').textContent = `${Math.round(S.speed * 2.3)} km/h`;
+        const wEl = document.getElementById('hud-warn');
+        if (maxOffset > 0.165) {
+          wEl.classList.remove('hidden');
+          wEl.textContent = '⚠️ 丼ズレ限界!! 減速または逆ステア!!';
+        } else if (Math.abs(S.wind) > 0.18) {
+          wEl.classList.remove('hidden');
+          wEl.textContent = S.wind > 0 ? '🌬️ 右へ横風注意!!' : '🌬️ 左へ横風注意!!';
+        } else wEl.classList.add('hidden');
+      }
+    } else if (S.mode === 'crash') {
+      S.endT += dt;
+      if (!isDemoQuery && S.endT > 1.75 && document.getElementById('ui-res').classList.contains('hidden')) showResult(false);
+    }
+
+    for (const f of S.falling) {
+      f.vy -= 18.0 * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+      f.rx += f.vrx * dt; f.ry += f.vry * dt; f.rz += f.vrz * dt;
+      if (f.y < 0.12) {
+        f.y = 0.12;
+        if (Math.abs(f.vy) > 1.5) playSfx(320, 0.06, 'sine', 0.06);
+        f.vy *= -0.42; f.vx *= 0.72; f.vz *= 0.72;
+        f.vrx *= 0.65; f.vry *= 0.65; f.vrz *= 0.65;
+      }
+    }
+    S.shake = Math.max(0, S.shake - dt * 1.5);
+  }
+
+  function renderFrame(dt) {
+    const c = COURSES[Math.min(S.courseIdx, COURSES.length - 1)];
+    const w = wrap.clientWidth || window.innerWidth || 360;
+    const h = wrap.clientHeight || window.innerHeight || 640;
+
+    gl.clearColor(c.sky[0], c.sky[1], c.sky[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    const proj = m4Persp((w < h ? 60 : 52) * Math.PI / 180, w / h, 0.2, 140);
+    const camX = S.x + (Math.random() - 0.5) * S.shake + 0.25;
+    const camY = 3.25 + (Math.random() - 0.5) * S.shake;
+    const camZ = S.z + 5.6;
+    const view = m4LookAt([camX, camY, camZ], [S.x * 0.65 + roadCenterX(S.z - 6, c) * 0.35, 1.85, S.z - 5.2], [0, 1, 0]);
+
+    gl.uniformMatrix4fv(loc.uProj, false, proj);
+    gl.uniformMatrix4fv(loc.uView, false, view);
+    gl.uniform3fv(loc.uLightDir, [0.45, 0.85, 0.35]);
+    gl.uniform3fv(loc.uFogColor, c.sky);
+    gl.uniform1f(loc.uFogDensity, c.fog);
+    gl.uniform3fv(loc.uCamPos, [camX, camY, camZ]);
+
+    const startSeg = Math.floor(-S.z / 4) - 2;
+    for (let s = startSeg; s < startSeg + 24; s++) {
+      const z0 = -s * 4, z1 = -(s + 1) * 4;
+      const x0 = roadCenterX(z0, c), x1 = roadCenterX(z1, c);
+      const xm = (x0 + x1) * 0.5;
+      const yaw = -Math.atan2(x1 - x0, 4);
+      drawMesh(MESH.box, m4Model(xm, -0.05, (z0 + z1) * 0.5, 0, yaw, 0, 8.2, 0.1, 4.7), [0.20, 0.24, 0.31]);
+      drawMesh(MESH.box, m4Model(xm - 5.5, 0.04, (z0 + z1) * 0.5, 0, yaw, 0, 3.0, 0.18, 4.7), [0.42, 0.48, 0.56]);
+      drawMesh(MESH.box, m4Model(xm + 5.5, 0.04, (z0 + z1) * 0.5, 0, yaw, 0, 3.0, 0.18, 4.7), [0.42, 0.48, 0.56]);
+      if (s % 2 === 0) drawMesh(MESH.box, m4Model(xm, 0.015, (z0 + z1) * 0.5, 0, yaw, 0, 0.18, 0.02, 2.2), [0.98, 0.78, 0.15], [0.2, 0.15, 0]);
+      if (s % 3 === 0) {
+        const bColL = (s % 2 === 0) ? [0.96, 0.94, 0.88] : [0.88, 0.91, 0.96];
+        const bColR = (s % 2 === 0) ? [0.98, 0.91, 0.72] : [0.93, 0.95, 0.98];
+        drawMesh(MESH.box, m4Model(xm - 8.2, 2.3, z0, 0, yaw, 0, 3.8, 4.6, 5.2), bColL);
+        drawMesh(MESH.box, m4Model(xm - 8.2, 4.9, z0, 0, yaw, 0, 4.4, 0.65, 5.6), [0.15, 0.20, 0.28]);
+        drawMesh(MESH.sphere, m4Model(xm - 6.0, 2.3, z0, 0, 0, 0, 0.8, 1.1, 0.8), [0.92, 0.22, 0.22], [0.45, 0.05, 0.05]);
+
+        drawMesh(MESH.box, m4Model(xm + 8.2, 2.6, z0, 0, yaw, 0, 3.8, 5.2, 5.2), bColR);
+        drawMesh(MESH.box, m4Model(xm + 8.2, 5.5, z0, 0, yaw, 0, 4.4, 0.65, 5.6), [0.52, 0.18, 0.10]);
+        drawMesh(MESH.sphere, m4Model(xm + 6.0, 2.3, z0, 0, 0, 0, 0.8, 1.1, 0.8), [0.92, 0.22, 0.22], [0.45, 0.05, 0.05]);
+      }
+    }
+
+    if (!S.endless) {
+      const gz = -S.goal, gx = roadCenterX(gz, c);
+      if (Math.abs(gz - S.z) < 85) {
+        drawMesh(MESH.cyl, m4Model(gx - 3.8, 2.2, gz, 0, 0, 0, 0.24, 4.4, 0.24), [0.98, 0.78, 0.15]);
+        drawMesh(MESH.cyl, m4Model(gx + 3.8, 2.2, gz, 0, 0, 0, 0.24, 4.4, 0.24), [0.98, 0.78, 0.15]);
+        drawMesh(MESH.box, m4Model(gx, 4.2, gz, 0, 0, 0, 8.0, 0.9, 0.25), [0.95, 0.22, 0.22], [0.2, 0, 0]);
+        drawMesh(MESH.box, m4Model(gx - 2.0, 0.45, gz - 4.0, 0, 0.2, 0, 1.8, 0.55, 3.8), [0.92, 0.16, 0.16]);
+        drawMesh(MESH.box, m4Model(gx - 2.0, 0.9, gz - 3.8, 0, 0.2, 0, 1.4, 0.45, 1.8), [0.08, 0.11, 0.16]);
+      }
+    }
+
+    for (const p of S.props) {
+      if (p.hit && p.type !== 'puddle' && p.type !== 'car') continue;
+      if (p.z < S.z - 80 || p.z > S.z + 6) continue;
+      if (p.type === 'cone') {
+        drawMesh(MESH.cone, m4Model(p.x, 0.34, p.z, 0, 0, 0, 1, 1, 1), [0.98, 0.45, 0.09], [0.15, 0.05, 0]);
+        drawMesh(MESH.box, m4Model(p.x, 0.03, p.z, 0, 0, 0, 0.56, 0.06, 0.56), [0.98, 0.45, 0.09]);
+      } else if (p.type === 'box') {
+        drawMesh(MESH.box, m4Model(p.x, 0.35, p.z, 0, 0.15, 0, 0.85, 0.7, 0.85), [0.76, 0.56, 0.34]);
+        drawMesh(MESH.box, m4Model(p.x + 0.08, 0.98, p.z, 0, -0.2, 0, 0.65, 0.55, 0.65), [0.82, 0.62, 0.38]);
+      } else if (p.type === 'car') {
+        drawMesh(MESH.box, m4Model(p.x, 0.52, p.z, 0, 0, 0, 1.9, 0.7, 4.0), [0.22, 0.42, 0.85]);
+        drawMesh(MESH.box, m4Model(p.x, 1.05, p.z + 0.2, 0, 0, 0, 1.55, 0.55, 2.0), [0.92, 0.95, 0.98]);
+        drawMesh(MESH.box, m4Model(p.x - 0.65, 0.58, p.z + 2.02, 0, 0, 0, 0.35, 0.18, 0.08), [0.95, 0.15, 0.15], [0.6, 0, 0]);
+        drawMesh(MESH.box, m4Model(p.x + 0.65, 0.58, p.z + 2.02, 0, 0, 0, 0.35, 0.18, 0.08), [0.95, 0.15, 0.15], [0.6, 0, 0]);
+      } else if (p.type === 'puddle') {
+        drawMesh(MESH.cyl, m4Model(p.x, 0.01, p.z, 0, 0, 0, 1.6, 0.02, 1.2), [0.06, 0.52, 0.82], [0, 0.12, 0.2]);
+      }
+    }
+
+    const lean = -S.steer * 0.22;
+    drawMesh(MESH.cyl, m4Model(S.x, 0.015, S.z, 0, 0, 0, 0.5, 0.01, 1.5), [0.08, 0.10, 0.14]);
+    drawMesh(MESH.cyl, m4Model(S.x, 0.36, S.z - 0.65, S.wheelSpin, 0, Math.PI * 0.5 + lean, 0.72, 0.10, 0.72), [0.08, 0.10, 0.14]);
+    drawMesh(MESH.cyl, m4Model(S.x, 0.36, S.z + 0.60, S.wheelSpin, 0, Math.PI * 0.5 + lean, 0.72, 0.10, 0.72), [0.08, 0.10, 0.14]);
+    drawMesh(MESH.box, m4Model(S.x, 0.68, S.z, 0, 0, lean, 0.10, 0.45, 1.25), [0.16, 0.22, 0.30]);
+    drawMesh(MESH.box, m4Model(S.x, 0.92, S.z - 0.62, 0, 0, lean, 0.52, 0.08, 0.12), [0.85, 0.88, 0.92]);
+    drawMesh(MESH.cyl, m4Model(S.x, 1.24, S.z + 0.12, 0.24, 0, lean, 0.38, 0.55, 0.28), [0.12, 0.24, 0.56]);
+    drawMesh(MESH.cyl, m4Model(S.x, 1.26, S.z + 0.26, 1.57 + 0.24, 0, lean, 0.22, 0.02, 0.22), [0.98, 0.94, 0.80]);
+    drawMesh(MESH.sphere, m4Model(S.x, 1.66, S.z - 0.02, 0, 0, lean, 0.55, 0.72, 0.55), [0.98, 0.74, 0.48]);
+    drawMesh(MESH.cyl, m4Model(S.x, 1.72, S.z - 0.02, 0, 0, lean, 0.34, 0.07, 0.34), [0.98, 0.98, 0.98]);
+    const handX = S.x + 0.28 - lean * 0.4;
+    drawMesh(MESH.cyl, m4Model(handX, 1.52, S.z + 0.02, 0, 0, lean - 0.15, 0.10, 0.55, 0.10), [0.12, 0.24, 0.56]);
+    drawMesh(MESH.box, m4Model(handX, 1.80, S.z, 0, 0, 0, 0.66, 0.04, 0.54), [0.70, 0.48, 0.26]);
+
+    let stackY = 1.83;
+    for (const tr of S.tiers) {
+      if (tr.dropped) continue;
+      const wx = handX + tr.ox, wz = S.z + tr.oz, tiltR = -tr.ox * 0.55;
+      if (tr.isBowl) {
+        drawMesh(MESH.bowl, m4Model(wx, stackY, wz, tr.oz * 0.4, 0, tiltR, 1, 1, 1), [0.98, 0.96, 0.90]);
+        drawMesh(MESH.cyl, m4Model(wx, stackY + 0.19, wz, tr.oz * 0.4, 0, tiltR, 0.55, 0.025, 0.55), [0.85, 0.15, 0.15]);
+        drawMesh(MESH.cyl, m4Model(wx, stackY + 0.17, wz, tr.oz * 0.4, 0, tiltR, 0.44, 0.03, 0.44), [0.88, 0.50, 0.06]);
+        stackY += 0.195;
+      } else {
+        drawMesh(MESH.box, m4Model(wx, stackY + 0.06, wz, tr.oz * 0.4, 0, tiltR, 0.42, 0.12, 0.42), [0.09, 0.11, 0.16]);
+        drawMesh(MESH.box, m4Model(wx, stackY + 0.125, wz, tr.oz * 0.4, 0, tiltR, 0.36, 0.02, 0.36), [0.76, 0.16, 0.16]);
+        stackY += 0.135;
+      }
+    }
+
+    for (const f of S.falling) {
+      drawMesh(f.mesh, m4Model(f.x, f.y, f.z, f.rx, f.ry, f.rz, f.sx, f.sy, f.sz), f.col);
+    }
+
+    fx.clearRect(0, 0, w, h);
+    for (let i = S.lensDrops.length - 1; i >= 0; i--) {
+      const d = S.lensDrops[i]; d.y += d.vy * dt; d.life -= dt;
+      if (d.life <= 0) { S.lensDrops.splice(i, 1); continue; }
+      fx.fillStyle = `rgba(217, 119, 6, ${0.52 * Math.min(1, d.life)})`;
+      fx.beginPath(); fx.arc(d.x, d.y, d.r, 0, Math.PI * 2); fx.fill();
+    }
+    for (let i = S.lensNoodles.length - 1; i >= 0; i--) {
+      const n = S.lensNoodles[i]; n.life -= dt;
+      for (const p of n.pts) p.y += n.vy * dt;
+      if (n.life <= 0) { S.lensNoodles.splice(i, 1); continue; }
+      fx.strokeStyle = '#fde047'; fx.lineWidth = 6; fx.lineCap = 'round';
+      fx.beginPath(); fx.moveTo(n.pts[0].x, n.pts[0].y);
+      for (let k = 1; k < n.pts.length; k++) fx.lineTo(n.pts[k].x, n.pts[k].y);
+      fx.stroke();
+    }
+    for (let i = S.confetti.length - 1; i >= 0; i--) {
+      const p = S.confetti[i];
+      p.vy += 820 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt;
+      if (p.life <= 0) { S.confetti.splice(i, 1); continue; }
+      fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = p.col;
+      fx.fillRect(-5, -3, 10, 6); fx.restore();
+    }
+    if (!isDemoQuery) {
+      for (let i = S.stamps.length - 1; i >= 0; i--) {
+        const s = S.stamps[i]; s.life -= dt; s.sc += (1 - s.sc) * Math.min(1, dt * 14);
+        if (s.life <= 0) { S.stamps.splice(i, 1); continue; }
+        fx.save(); fx.translate(w * 0.5, h * 0.30); fx.scale(s.sc, s.sc);
+        fx.textAlign = 'center'; fx.font = '900 28px sans-serif';
+        fx.lineWidth = 7; fx.strokeStyle = '#000'; fx.strokeText(s.txt, 0, 0);
+        fx.fillStyle = s.col; fx.fillText(s.txt, 0, 0);
+        fx.font = '900 15px sans-serif'; fx.lineWidth = 5;
+        fx.strokeText(s.sub, 0, 26); fx.fillStyle = '#fff'; fx.fillText(s.sub, 0, 26);
+        fx.restore();
+      }
+    }
+  }
+
+  // Headless Shorts Renderer API
+  window.__DEMAE_3D__ = {
+    setupDemoShot(opts) {
+      demoCtrl = { steer: opts.steer || 0, brake: !!opts.brake, turbo: !!opts.turbo, autoFollowRoad: !!opts.autoFollowRoad };
+      S.mode = 'play';
+      S.courseIdx = opts.courseIdx || 0;
+      const c = COURSES[Math.min(S.courseIdx, COURSES.length - 1)];
+      S.endless = false; S.freeMode = false;
+      buildTiers(opts.tiers || c.tiers);
+      S.z = opts.z || 0;
+      S.x = opts.x !== undefined ? opts.x : roadCenterX(S.z, c);
+      S.vx = opts.vx || 0;
+      S.speed = opts.speed || c.baseSpd;
+      S.steer = opts.steer || 0;
+      S.wind = opts.wind || 0;
+      S.goal = opts.goal || c.dist;
+      S.falling = []; S.stamps = []; S.lensDrops = []; S.lensNoodles = []; S.confetti = [];
+      spawnRoadProps(c, S.goal);
+      if (opts.clearAllProps) {
+        S.props = [];
+      } else if (opts.clearPropsNear) {
+        S.props = S.props.filter(p => Math.abs(p.z - S.z) > 14);
+      }
+      if (opts.placeCarAhead) {
+        const cz = S.z - opts.placeCarAhead;
+        S.props.push({ type: 'car', x: roadCenterX(cz, c) + (opts.carOffsetX || 0), z: cz, hit: false });
+      }
+      if (opts.placeConesAhead) {
+        const cz = S.z - opts.placeConesAhead;
+        const rx = roadCenterX(cz, c);
+        S.props.push({ type: 'cone', x: rx - 0.3, z: cz, hit: false });
+        S.props.push({ type: 'cone', x: rx + 0.4, z: cz - 0.4, hit: false });
+      }
+      renderFrame(1 / 60);
+    },
+    setControl(ctrl) {
+      demoCtrl = Object.assign(demoCtrl || {}, ctrl);
+    },
+    triggerDrop(startIdx, kickVx = 3.2) {
+      dropTiersFrom(startIdx, kickVx, 1.5);
+    },
+    triggerCrash(reason = '全段大散乱!!') {
+      triggerFullCrash(reason);
+    },
+    triggerClear() {
+      const w = wrap.clientWidth || 540, h = wrap.clientHeight || 960;
+      const cols = ['#fde047', '#38bdf8', '#f43f5e', '#4ade80'];
+      for (let i = 0; i < 65; i++) {
+        S.confetti.push({
+          x: w * (0.2 + Math.random() * 0.6), y: h * 0.38,
+          vx: (Math.random() - 0.5) * 580, vy: -220 - Math.random() * 420,
+          rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12,
+          col: cols[i % cols.length], life: 2.0
+        });
+      }
+    },
+    advance(dt) {
+      stepPhysics(dt);
+      renderFrame(dt);
+    },
+    getState() {
+      return {
+        mode: S.mode, z: S.z, x: S.x, speed: S.speed,
+        rem: S.tiers.filter(t => !t.dropped).length,
+        total: S.tiers.length, falling: S.falling.length
+      };
+    }
+  };
+
+  startRun('demo', 0, false, false);
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!isDemoQuery) {
+      stepPhysics(dt);
+      renderFrame(dt);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!isDemoQuery) requestAnimationFrame(loop);
+  else renderFrame(1 / 60);
+})();
+</script>
+</body>
+</html>

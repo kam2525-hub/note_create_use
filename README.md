@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 30: 限界出前（GENKAI DEMAE 3D）
+- ゲーム本体（WebGL 3D多段剛体物理・ジャンプ完全廃止の左右ステア＆加減速でS字カーブと遠心力を操り10〜16段独立剛体ラーメンタワーを配達・ズレ限界を超えた上段から1段ずつ落下バウンド＆残段続行・コーン＆段ボール3D衝突物理・全5ステージ＋無限16段チャレンジ＋12段ゆる散歩）: [games/day30-demae/index.html](games/day30-demae/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day30/generate_shorts.py](shorts/day30/generate_shorts.py)
+- YouTube メタデータ: [shorts/day30/youtube_metadata.txt](shorts/day30/youtube_metadata.txt)
+
 ## Day 29: 限界すき間駐車（GAP PARK 3D）
 - ゲーム本体（Three.js 3D極限バック駐車物理・親指1本押しっぱなし＆左右操舵＆離して急ブレーキ・2D OBB最近接レーザーで0.01mm神ピタ止め＆オーナー土下座称賛・岸壁東京湾ダイブ＆高級車玉突き全損＆シャンパン/九谷焼/メガヨット大惨事オチ・全5ステージ＋隙間鬼狭化エンドレス＋3ステップ教習）: [games/day29-gap-parking/index.html](games/day29-gap-parking/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day29/generate_shorts.py](shorts/day29/generate_shorts.py)
