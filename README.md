@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 31: 限界カレーうどん（NO-SPLASH SLURP 3D）
+- ゲーム本体（Three.js 3D Verlet麺ロープ物理・長押しすすり＆離して鎮静＆左右ドラッグ箸相殺で純白衣装を0滴防衛・ムチ暴発＆ポチャン落下で白シャツ染み＋カメラレンズ直撃弁償最大¥1,200,000オチ・醤油ラーメン〜イカスミ×純白ウェディングドレス全5コース＋無限おかわり＋3ステップ入門＋Web AudioすすりASMR）: [games/day31-curry-udon/index.html](games/day31-curry-udon/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day31/generate_shorts.py](shorts/day31/generate_shorts.py)
+- YouTube メタデータ: [shorts/day31/youtube_metadata.txt](shorts/day31/youtube_metadata.txt)
+
 ## Day 30: 限界出前（GENKAI DEMAE 3D）
 - ゲーム本体（WebGL 3D多段剛体物理・ジャンプ完全廃止の左右ステア＆加減速でS字カーブと遠心力を操り10〜16段独立剛体ラーメンタワーを配達・ズレ限界を超えた上段から1段ずつ落下バウンド＆残段続行・コーン＆段ボール3D衝突物理・全5ステージ＋無限16段チャレンジ＋12段ゆる散歩）: [games/day30-demae/index.html](games/day30-demae/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day30/generate_shorts.py](shorts/day30/generate_shorts.py)
