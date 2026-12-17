@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 32: 限界プリンタワー（PUDDING TOWER 3D）
+- ゲーム本体（Three.js 3D多段プリン積み上げ物理・Day 14続編・12溝リブ＆艶カラメルドリップ造形・1.10mm以内✨GOD FIT揺れ鎮静・カラメル滑り＆累積重心崩壊カメラ直撃ベチャァオチ・限界タワー＋5大喫茶コース＋3ステップ入門＋結果画像保存＆Xシェア＆OGP対応）: [games/day32-pudding-tower/index.html](games/day32-pudding-tower/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・冒頭0.00s崩壊フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day32/generate_shorts.py](shorts/day32/generate_shorts.py)
+- YouTube メタデータ: [shorts/day32/youtube_metadata.txt](shorts/day32/youtube_metadata.txt)
+
 ## Day 31: 限界カレーうどん（NO-SPLASH SLURP 3D）
 - ゲーム本体（Three.js 3D Verlet麺ロープ物理・長押しすすり＆離して鎮静＆左右ドラッグ箸相殺で純白衣装を0滴防衛・ムチ暴発＆ポチャン落下で白シャツ染み＋カメラレンズ直撃弁償最大¥1,200,000オチ・醤油ラーメン〜イカスミ×純白ウェディングドレス全5コース＋無限おかわり＋3ステップ入門＋Web AudioすすりASMR）: [games/day31-curry-udon/index.html](games/day31-curry-udon/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・-14 LUFSマスタリング）: [shorts/day31/generate_shorts.py](shorts/day31/generate_shorts.py)

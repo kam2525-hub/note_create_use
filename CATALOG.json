@@ -341,6 +341,24 @@
       "core_mechanic": "親指1本の長押しすすり＋離して揺れ鎮静（止めすぎでポチャン落下）＋左右ドラッグで箸先カウンター相殺！Verlet麺ロープ物理により麺が短くなるほど先端のムチ暴れが激化し、限界を超えると純白衣装（動的染みテクスチャ）＆カメラレンズへスープが直撃（最大弁償¥1,200,000）大惨事オチ！醤油ラーメン→濃厚カレーうどん→ミートソース→激辛麻婆麺→純白ウェディングドレス×イカスミパスタの全5コース＋無限おかわり＋3ステップ入門＋Web AudioすすりASMR搭載",
       "game_path": "games/day31-curry-udon/index.html",
       "shorts_script": "shorts/day31/generate_shorts.py"
+    },
+    {
+      "day": 32,
+      "date": "2026-12-17",
+      "slug": "day32-pudding-tower",
+      "title": "限界プリンタワー（PUDDING TOWER 3D）",
+      "type": "game",
+      "genre": "Three.js 多段プリン積み上げ物理（Day 14続編）",
+      "sequel_of": "day14-pudding-3d",
+      "topic_score": {
+        "total": 30,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 10
+      },
+      "core_mechanic": "Day 14プリンの続編！親指1本のタップ（または長押し微調整→離す）でカップのツメをパキッと折り、揺れるお皿の上へ全7種（カスタード・ホイップ苺・宇治抹茶黒蜜・濃厚いちご・黄金マンゴー・ジャンボ王様・伝説ゴールド）の12溝リブ付きプルプルプリンを限界段数まで積み上げる！1.10mm以内の✨GOD FITでタワー全体の揺れが完全鎮静し、ズレが大きいとカラメル滑り＆累積重心崩壊で0.58秒のグラグラ寸前からカメラレンズ直撃ベチャァ!!（弁償オチ）が発生。結果PNG画像保存・Xシェア・OGP対応・限界タワー＆5大喫茶コース＋3ステップ入門搭載",
+      "game_path": "games/day32-pudding-tower/index.html",
+      "shorts_script": "shorts/day32/generate_shorts.py"
     }
   ]
 }
