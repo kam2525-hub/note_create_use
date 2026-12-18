@@ -376,6 +376,17 @@
       "core_mechanic": "クリスマスあと7日！親指1本の長押し（息を吹く）＋左右スワイプ（風向き振り）＋離してストップだけで3Dクリスマスケーキ上の10〜100本ロウソクを一息吹き消し！風圧62〜88%の緑ゾーンで✨GOD BREATH発動、100%を超えると生クリーム・苺・サンタごとカメラレンズへ直撃ベチャァ!!（弁償最大¥1,200,000）、時間切れでケーキ大炎上オチ！10〜100本5大クリスマス＋復活トリックロウソク＋限界エンドレス＋3ステップ入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day33-candle-blowout/index.html",
       "shorts_script": "shorts/day33/generate_shorts.py"
+    },
+    {
+      "day": 34,
+      "date": "2026-12-19",
+      "slug": "day34-strike-break-3d",
+      "title": "STRIKE BREAK 3D（一人称3D・バナナ魔球＆100本ピン爆砕ボウリング）",
+      "type": "game",
+      "genre": "Three.js＋Blender 4.5 一人称3Dコズミックボウリング",
+      "core_mechanic": "Blender 4.5 PBR制作のコズミックボウリング場（鏡面メイプルレーン・頭上4Kテレビ・3穴マーブル球・USBC＆クリスタルピン・赤い障害物バンパー・VIPシャンパンタワー）×オイル滑走→ドライ急カーブ3段階物理！親指スワイプ（＋スマホ実機ブン振り対応）でバナナ魔球を放ち、0.00mm GOD POCKET（0.16秒ヒットストップ＋黄金衝撃波）＆LV.5/100本ピンモードのFEVERメテオ100本大爆砕を狙え！力みすぎファウルライン滑りで『4Kスコアテレビ粉砕 弁償¥580,000!!』・跳ね返りレンズ粉砕・シャンパンタワー全損100万円オチ搭載",
+      "game_path": "games/day34-strike-break-3d/index.html",
+      "shorts_script": "shorts/day34/generate_shorts.py"
     }
   ]
 }

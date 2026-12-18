@@ -39,6 +39,10 @@ on:
         required: false
         default: false
         type: boolean
+      release_tag:
+        description: "Optional GitHub Release tag containing pre-rendered PC Blender MP4 (skips CI render)"
+        required: false
+        default: ""
 
 jobs:
   render-and-upload:
@@ -65,7 +69,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install system dependencies (ffmpeg & Noto CJK fonts)
-        if: inputs.video_id == ''
+        if: inputs.video_id == '' && inputs.release_tag == ''
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
@@ -80,9 +84,21 @@ jobs:
           pip install pillow numpy edge-tts gTTS google-api-python-client google-auth-oauthlib
 
       - name: Render Short MP4 for Day ${{ inputs.day }}
-        if: inputs.video_id == ''
+        if: inputs.video_id == '' && inputs.release_tag == ''
         run: |
           python3 "shorts/day${{ inputs.day }}/generate_shorts.py"
+
+      - name: Download pre-rendered PC Short MP4 from Release ${{ inputs.release_tag }}
+        if: inputs.video_id == '' && inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "shorts/day${{ inputs.day }}/output"
+          gh release download "${{ inputs.release_tag }}" \
+            --pattern "day${{ inputs.day }}_short.mp4" \
+            --dir "shorts/day${{ inputs.day }}/output" \
+            --clobber
+          ls -lh "shorts/day${{ inputs.day }}/output/day${{ inputs.day }}_short.mp4"
 
       - name: Upload Short MP4 as Workflow Artifact (always available)
         if: inputs.video_id == ''

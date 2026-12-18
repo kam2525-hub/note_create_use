@@ -10,6 +10,12 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 34: STRIKE BREAK 3D（一人称3D・バナナ魔球＆100本ピン爆砕ボウリング）
+- Blender 4.5 3Dアセット生成スクリプト（鏡面メイプルレーン・ネオンアーチ・頭上4Kテレビ・3穴マーブル球・USBC/クリスタルピン・赤い障害物バンパー・VIPシャンパンタワー PBR GLB出力）: [scripts/blender/day34_bowling_assets.py](scripts/blender/day34_bowling_assets.py)
+- ゲーム本体（親指スワイプ魔球カーブ＆スマホ実機ブン振り・60fps HOOK-SCOPE・オイル/ドライ3段階物理・0.00mm GOD POCKETヒットストップ・100本ピンFEVERメテオ大爆砕・4Kテレビ粉砕弁償58万＆レンズ粉砕オチ・LV.1〜6+＆100本ピンモード＆3段入門）: [games/day34-strike-break-3d/index.html](games/day34-strike-break-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.6s・Blender 4.5 RTX冒頭フック＋共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯＋中盤二択＋100日カウントダウン＆-14 LUFSマスタリング）: [shorts/day34/generate_shorts.py](shorts/day34/generate_shorts.py) / [shorts/day34/blender_hook_render.py](shorts/day34/blender_hook_render.py)
+- YouTube メタデータ: [shorts/day34/youtube_metadata.txt](shorts/day34/youtube_metadata.txt)
+
 ## Day 33: 限界ロウソク吹き消し（CANDLE BLOWOUT 3D）
 - ゲーム本体（Three.js 3Dクリスマスケーキ一息吹き消し物理・InstancedMesh 100本ロウソク＆砂糖サンタ＆苺シード造形・62〜88% GOD BREATH・100%超過でサンタごとレンズ直撃ベチャァ＆時間切れ大炎上オチ・10〜100本5大クリスマス＋限界エンドレス＋3ステップ入門＋結果画像保存＆Xシェア＆OGP対応）: [games/day33-candle-blowout/index.html](games/day33-candle-blowout/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・冒頭0.00s爆散フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day33/generate_shorts.py](shorts/day33/generate_shorts.py)

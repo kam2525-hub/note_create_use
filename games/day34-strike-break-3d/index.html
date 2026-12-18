@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050814" />
+<title>STRIKE BREAK 3D｜バナナ魔球＆100本ピン爆砕ボウリング</title>
+<meta name="description" content="親指スワイプ＆スマホ実機ブン振り対応の一人称3Dコズミックボウリング！バナナ魔球で0.00mm GOD POCKET＆100本ピン爆砕！ファウルライン滑りで4Kテレビ粉砕弁償58万！" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #050814; color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #050814; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 6; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== TITLE OVERLAY (CARDLESS COSMIC BROADCAST) ===== */
+  #title-overlay {
+    position: absolute; inset: 0; z-index: 28; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #title-overlay.sliced { opacity: 0; transform: scale(1.05) skewX(-4deg); pointer-events: none; }
+  .title-top { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .live-bug {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(6, 12, 30, 0.90); border: 1px solid rgba(34, 211, 238, 0.72);
+    padding: 3px 12px; transform: skewX(-12deg);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.30); margin-bottom: 6px;
+  }
+  .live-bug > * { transform: skewX(12deg); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ec4899; box-shadow: 0 0 8px #ec4899; animation: pulseDot 1.05s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .live-txt { font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; color: #e0f2fe; }
+  .title-logo {
+    font-size: clamp(32px, 8.8vw, 48px); font-weight: 900; font-style: italic;
+    line-height: 0.90; letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 4px 0 #0e7490, 0 0 28px rgba(34, 211, 238, 0.65), 0 8px 22px rgba(0, 0, 0, 0.9);
+  }
+  .title-logo .pink {
+    color: #ffe259;
+    text-shadow: 0 4px 0 #9d174d, 0 0 26px rgba(236, 72, 153, 0.85), 0 8px 22px rgba(0, 0, 0, 0.92);
+  }
+  .title-sub {
+    margin-top: 6px; font-size: clamp(10.5px, 2.8vw, 12.5px); font-weight: 900;
+    color: #bae6fd; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  .title-bottom { width: 100%; max-width: 408px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mode-strip { pointer-events: auto; display: flex; gap: 6px; width: 100%; }
+  .mode-pill {
+    flex: 1; height: 35px; border: 1.5px solid rgba(148, 163, 184, 0.55);
+    background: rgba(6, 12, 30, 0.88); color: #cbd5e1;
+    transform: skewX(-10deg); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s ease; backdrop-filter: blur(6px);
+  }
+  .mode-pill > span { transform: skewX(10deg); font-size: 10.5px; font-weight: 900; white-space: nowrap; }
+  .mode-pill.active {
+    background: linear-gradient(90deg, rgba(6, 182, 212, 0.95), rgba(37, 99, 235, 0.95));
+    border-color: #fde047; color: #fff; box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+  }
+  .mode-pill.blitz.active {
+    background: linear-gradient(90deg, rgba(219, 39, 119, 0.95), rgba(234, 88, 12, 0.95));
+    border-color: #fde047; box-shadow: 0 0 18px rgba(236, 72, 153, 0.55);
+  }
+  .play-btn {
+    pointer-events: auto; width: 100%; height: 54px; border: 2px solid #fde047;
+    background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 50%, #ec4899 100%);
+    color: #fff; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.08em;
+    transform: skewX(-10deg); cursor: pointer;
+    box-shadow: 0 5px 0 #1e1b4b, 0 0 28px rgba(56, 189, 248, 0.55);
+    transition: transform 0.08s ease;
+  }
+  .play-btn > span { display: inline-block; transform: skewX(10deg); text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+  .play-btn:active { transform: skewX(-10deg) translateY(3px); box-shadow: 0 2px 0 #1e1b4b; }
+  .title-meta-row {
+    pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 6px #000;
+  }
+  .gyro-chip {
+    background: rgba(6, 14, 34, 0.85); border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+  .gyro-chip.on { border-color: #4ade80; color: #86efac; box-shadow: 0 0 10px rgba(74, 222, 128, 0.4); }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute; inset: 0; z-index: 14; pointer-events: none;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-card {
+    background: rgba(6, 12, 30, 0.82); border: 1px solid rgba(56, 189, 248, 0.48);
+    padding: 5px 10px; transform: skewX(-10deg); backdrop-filter: blur(5px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .hud-card > div { transform: skewX(10deg); }
+  .hud-lbl { font-size: 8.5px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc; }
+  .hud-val { font-size: 18px; font-weight: 900; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+  .hud-val.gold { color: #fde047; }
+  .hud-val.pink { color: #f472b6; }
+  .hud-stage {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.88), rgba(168, 85, 247, 0.88));
+    border: 1.5px solid #fde047; padding: 4px 12px; transform: skewX(-10deg);
+    text-align: center; box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+  }
+  .hud-stage > div { transform: skewX(10deg); }
+  .hud-stage-lv { font-size: 11px; font-weight: 900; color: #fde047; letter-spacing: 0.08em; }
+  .hud-stage-name { font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; }
+
+  .hud-mid-banner {
+    position: absolute; top: 24%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0; pointer-events: none; z-index: 20; text-align: center; width: 92%;
+    transition: opacity 0.16s ease, transform 0.16s cubic-bezier(.2,1.5,.4,1);
+  }
+  .hud-mid-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+  .banner-big {
+    font-size: clamp(28px, 8.2vw, 48px); font-weight: 900; font-style: italic;
+    line-height: 1.02; color: #fde047;
+    text-shadow: 0 4px 0 #7f1d1d, 0 0 26px rgba(250, 204, 21, 0.9), 0 8px 24px rgba(0, 0, 0, 0.95);
+    letter-spacing: -0.02em;
+  }
+  .banner-big.danger {
+    color: #fff;
+    text-shadow: 0 4px 0 #9f1239, 0 0 28px rgba(244, 63, 94, 0.95), 0 8px 24px #000;
+  }
+  .banner-sub {
+    display: inline-block; margin-top: 6px; padding: 3px 14px;
+    background: rgba(5, 8, 20, 0.88); border: 1.5px solid #38bdf8;
+    font-size: 13px; font-weight: 900; color: #e0f2fe; transform: skewX(-10deg);
+  }
+  .banner-sub.danger { border-color: #fb7185; color: #fecdd3; }
+
+  .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .scope-box {
+    width: 146px; background: rgba(6, 12, 30, 0.86); border: 1px solid rgba(56, 189, 248, 0.52);
+    border-radius: 8px; padding: 5px 6px; backdrop-filter: blur(5px);
+  }
+  .scope-hdr { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px; }
+  #hook-scope { width: 132px; height: 40px; display: block; border-radius: 4px; background: rgba(2, 6, 20, 0.9); }
+  .scope-nums { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 900; color: #fde047; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .slip-wrap { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .swipe-hint {
+    font-size: 10px; font-weight: 900; color: #bae6fd; background: rgba(6, 12, 30, 0.8);
+    padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45);
+    text-align: center;
+  }
+  .slip-bar-bg {
+    width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.5);
+  }
+  .slip-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #fde047 68%, #f43f5e 100%); transition: width 0.05s linear; }
+  .hud-btn-row { display: flex; gap: 6px; pointer-events: auto; }
+  .mini-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.5);
+    background: rgba(6, 12, 30, 0.85); color: #f1f5f9; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== TUTORIAL PILL ===== */
+  #tut-pill {
+    position: absolute; top: 68px; left: 50%; transform: translateX(-50%); z-index: 22;
+    background: rgba(6, 12, 32, 0.92); border: 1.5px solid #fde047; border-radius: 999px;
+    padding: 5px 14px; font-size: 11px; font-weight: 900; color: #fef08a;
+    white-space: nowrap; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65); pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #tut-skip { font-size: 9.5px; color: #94a3b8; text-decoration: underline; cursor: pointer; background: none; border: none; }
+
+  /* ===== RESULT CARD ===== */
+  #result-overlay {
+    position: absolute; inset: 0; z-index: 32; display: flex; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(3, 6, 18, 0.55); backdrop-filter: blur(4px);
+  }
+  .res-card {
+    width: 100%; max-width: 356px; background: rgba(8, 14, 34, 0.95);
+    border: 2px solid #38bdf8; border-radius: 16px; padding: 18px; text-align: center;
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.35), 0 18px 40px rgba(0, 0, 0, 0.8);
+  }
+  .res-card.fail { border-color: #fb7185; box-shadow: 0 0 34px rgba(244, 63, 94, 0.45), 0 18px 40px rgba(0, 0, 0, 0.8); }
+  .res-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.16em; color: #7dd3fc; }
+  .res-title { font-size: 26px; font-weight: 900; font-style: italic; color: #fde047; margin: 4px 0 8px; }
+  .res-card.fail .res-title { color: #fb7185; }
+  .res-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .res-stat { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px; padding: 8px; }
+  .res-stat .lbl { font-size: 9px; font-weight: 800; color: #94a3b8; }
+  .res-stat .val { font-size: 19px; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; }
+  .res-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .res-btn {
+    flex: 1; height: 46px; border: none; border-radius: 10px; font-size: 14px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(90deg, #06b6d4, #2563eb); color: #fff;
+  }
+  .res-btn.alt { background: #1e293b; color: #cbd5e1; flex: 0.65; }
+  .res-btn.retry { background: linear-gradient(90deg, #ec4899, #f97316); }
+
+  /* ===== FEVER GLOW BORDER ===== */
+  #fever-frame {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; opacity: 0;
+    box-shadow: inset 0 0 38px rgba(251, 146, 60, 0.85), inset 0 0 18px rgba(250, 204, 21, 0.9);
+    transition: opacity 0.25s ease;
+  }
+  #fever-frame.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fever-frame"></div>
+
+  <!-- TITLE OVERLAY -->
+  <div id="title-overlay">
+    <div class="title-top">
+      <div class="live-bug"><span class="live-dot"></span><span class="live-txt">DAY 34 • COSMIC PRO BOWLING</span></div>
+      <div class="title-logo">STRIKE<br /><span class="pink">BREAK 3D</span></div>
+      <div class="title-sub">バナナ魔球 ＆ 100本ピン爆砕ボウリング</div>
+    </div>
+    <div class="title-bottom">
+      <div class="mode-strip">
+        <button class="mode-pill active" data-mode="challenge"><span>🏆 チャレンジ</span></button>
+        <button class="mode-pill blitz" data-mode="blitz100"><span>🔥 100本ピン</span></button>
+        <button class="mode-pill" data-mode="tutorial"><span>🎯 入門3段</span></button>
+      </div>
+      <button id="play-btn" class="play-btn"><span>🎳 PLAY STRIKE!</span></button>
+      <div class="title-meta-row">
+        <span id="best-label">BEST: 0 PTS | 連続: 0X</span>
+        <button id="gyro-btn" class="gyro-chip">📱 スマホ振り: OFF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-lbl">SCORE</div>
+        <div class="hud-val gold" id="hud-score">0</div>
+      </div>
+      <div class="hud-stage">
+        <div class="hud-stage-lv" id="hud-lv">LV.1</div>
+        <div class="hud-stage-name" id="hud-stage-name">PRO 10-PIN</div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:5px;">
+        <div class="hud-card">
+          <div class="hud-lbl">PINS</div>
+          <div class="hud-val pink" id="hud-pins">0/10</div>
+        </div>
+        <div class="hud-btn-row">
+          <button id="mute-btn" class="mini-btn" title="Mute">🔊</button>
+          <button id="home-btn" class="mini-btn" title="Title">⌂</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tut-pill" class="hidden">
+      <span id="tut-text">STEP 1/3: まっすぐ上へスワイプ！</span>
+      <button id="tut-skip">SKIP</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="scope-box">
+        <div class="scope-hdr"><span>HOOK-SCOPE</span><span id="streak-badge">0X</span></div>
+        <canvas id="hook-scope" width="132" height="40"></canvas>
+        <div class="scope-nums">
+          <span id="spd-txt">0.0 km/h</span>
+          <span id="rpm-txt">0 RPM</span>
+        </div>
+      </div>
+      <div class="slip-wrap">
+        <div class="swipe-hint" id="swipe-hint" style="white-space:nowrap;">上スワイプ＋横ズレで魔球!</div>
+        <div class="slip-bar-bg"><div class="slip-bar-fill" id="slip-fill"></div></div>
+        <div style="font-size:8.5px;font-weight:900;color:#fca5a5;text-shadow:0 1px 4px #000;" id="slip-label">OVERDRIVE / SLIP 警戒</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER IMPACT BANNER -->
+  <div id="mid-banner" class="hud-mid-banner">
+    <div class="banner-big" id="banner-big">GOD POCKET!!</div>
+    <div class="banner-sub" id="banner-sub">0.00mm PRECISION</div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="result-overlay" class="hidden">
+    <div class="res-card" id="res-card">
+      <div class="res-kicker" id="res-kicker">STAGE RESULT</div>
+      <div class="res-title" id="res-title">STRIKE!!</div>
+      <div class="res-stats">
+        <div class="res-stat"><div class="lbl">倒したピン</div><div class="val" id="res-pins">10/10</div></div>
+        <div class="res-stat"><div class="lbl">球速 / 回転</div><div class="val" id="res-speed">42km/h</div></div>
+        <div class="res-stat"><div class="lbl">SCORE</div><div class="val" id="res-score">1,200</div></div>
+        <div class="res-stat"><div class="lbl">損害額 / 記録</div><div class="val" id="res-damage">¥0</div></div>
+      </div>
+      <div class="res-actions">
+        <button id="res-home" class="res-btn alt">タイトル</button>
+        <button id="res-action" class="res-btn">次へ！</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* =========================================================================
+   0. QUERY / DEMO MODE & STORAGE
+   ========================================================================= */
+const URL_PARAMS = new URLSearchParams(location.search);
+const IS_DEMO = URL_PARAMS.get('demo') === '1';
+const STORAGE_KEY = 'strike_break_3d_day34_v1';
+const records = { bestScore: 0, bestStreak: 0, totalStrikes: 0, totalDamageYen: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (saved && typeof saved === 'object') {
+    records.bestScore = Number(saved.bestScore) || 0;
+    records.bestStreak = Number(saved.bestStreak) || 0;
+    records.totalStrikes = Number(saved.totalStrikes) || 0;
+    records.totalDamageYen = Number(saved.totalDamageYen) || 0;
+  }
+} catch (_) {}
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
+}
+
+/* =========================================================================
+   1. MULTI-LAYER ASMR WEB AUDIO SYNTHESIZER
+   ========================================================================= */
+class BowlingAudio {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.muted = false;
+    this.rollGain = null;
+    this.rollFilter = null;
+    this.noiseBuf = null;
+  }
+  unlock() {
+    if (IS_DEMO) return;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.72;
+      this.master.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate * 2;
+      this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = this.noiseBuf.getChannelData(0);
+      let b0 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.94 * b0 + white * 0.06;
+        data[i] = b0 * 2.2 + white * 0.25;
+      }
+      // Persistent urethane roll loop
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      this.rollFilter = this.ctx.createBiquadFilter();
+      this.rollFilter.type = 'bandpass';
+      this.rollFilter.frequency.value = 180;
+      this.rollFilter.Q.value = 1.6;
+      this.rollGain = this.ctx.createGain();
+      this.rollGain.gain.value = 0;
+      src.connect(this.rollFilter).connect(this.rollGain).connect(this.master);
+      src.start();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.72, this.ctx.currentTime, 0.04);
+  }
+  setRoll(active, speed01, onDry) {
+    if (!this.rollGain || !this.ctx || this.muted) return;
+    const t = this.ctx.currentTime;
+    const target = active ? (0.08 + speed01 * 0.22) * (onDry ? 1.45 : 0.9) : 0.0;
+    this.rollGain.gain.setTargetAtTime(target, t, 0.05);
+    this.rollFilter.frequency.setTargetAtTime(onDry ? (340 + speed01 * 280) : (165 + speed01 * 180), t, 0.06);
+  }
+  _burst(delay, dur, freq, q, gainVal, endFreq) {
+    if (this.muted || !this.ctx || !this.noiseBuf) return;
+    const t = this.ctx.currentTime + delay;
+    const s = this.ctx.createBufferSource();
+    s.buffer = this.noiseBuf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.setValueAtTime(freq, t);
+    if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    f.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(this.master);
+    s.start(t);
+    s.stop(t + dur + 0.02);
+  }
+  playThrowWhoosh(power01) {
+    this._burst(0, 0.24, 380 + power01 * 480, 1.1, 0.26, 1200 + power01 * 700);
+  }
+  playPinImpact(pinCount, isGod, isCrystal) {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    // Heavy sub-bass thump
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(isGod ? 170 : 130, t);
+    o.frequency.exponentialRampToValueAtTime(36, t + (isGod ? 0.34 : 0.16));
+    g.gain.setValueAtTime(isGod ? 0.62 : 0.38, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (isGod ? 0.36 : 0.18));
+    o.connect(g).connect(this.master);
+    o.start(t); o.stop(t + 0.38);
+
+    // Multi-tap maple-wood pin clatter cascade scaled by pin count!
+    const taps = Math.min(18, Math.max(4, Math.floor(pinCount * 0.45) + 4));
+    for (let i = 0; i < taps; i++) {
+      const delay = i * (pinCount > 20 ? 0.026 : 0.032) + Math.random() * 0.015;
+      const baseF = isCrystal ? (2200 + Math.random() * 2400) : (980 + Math.random() * 1450);
+      this._burst(delay, 0.08 + Math.random() * 0.06, baseF, isCrystal ? 4.5 : 2.1, (0.28 + (isGod ? 0.12 : 0)) * (1 - i / (taps + 5)), baseF * 0.7);
+    }
+    if (isGod) {
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const og = this.ctx.createGain();
+        osc.type = 'triangle';
+        const st = t + 0.05 + idx * 0.04;
+        osc.frequency.setValueAtTime(f, st);
+        og.gain.setValueAtTime(0.0001, st);
+        og.gain.linearRampToValueAtTime(0.14, st + 0.01);
+        og.gain.exponentialRampToValueAtTime(0.0001, st + 0.45);
+        osc.connect(og).connect(this.master);
+        osc.start(st); osc.stop(st + 0.48);
+      });
+    }
+  }
+  playTVSmash() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._burst(0, 0.48, 3600, 1.2, 0.56, 1400);
+    this._burst(0.06, 0.34, 5800, 2.0, 0.42, 2400);
+    // Cash register "¥580,000!" double chime
+    [1318.5, 1760].forEach((f, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = 'sine';
+      const st = t + 0.28 + i * 0.11;
+      o.frequency.setValueAtTime(f, st);
+      g.gain.setValueAtTime(0.16, st);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.35);
+      o.connect(g).connect(this.master);
+      o.start(st); o.stop(st + 0.38);
+    });
+  }
+  playLensCrack() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(195, t);
+    o.frequency.exponentialRampToValueAtTime(34, t + 0.26);
+    g.gain.setValueAtTime(0.66, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g).connect(this.master);
+    o.start(t); o.stop(t + 0.3);
+    this._burst(0, 0.32, 4200, 1.9, 0.52, 1200);
+  }
+  playBumperBoom() {
+    this._burst(0, 0.20, 420, 1.0, 0.44, 140);
+  }
+}
+const audio = new BowlingAudio();
+
+/* =========================================================================
+   2. THREE.JS SCENE, LIGHTING, PMREM & BLENDER 4.5 GLB LOADING
+   ========================================================================= */
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+const scopeCanvas = document.getElementById('hook-scope');
+const scopeCtx = scopeCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_DEMO ? 2 : 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.96;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#040714');
+scene.fog = new THREE.FogExp2('#040714', 0.015);
+
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 140);
+const CAM_BASE_POS = new THREE.Vector3(0, 1.48, 2.75);
+const CAM_BASE_LOOK = new THREE.Vector3(0, 0.72, -13.5);
+camera.position.copy(CAM_BASE_POS);
+camera.lookAt(CAM_BASE_LOOK);
+
+// Procedural cosmic PMREM environment map for real specular reflections
+(function buildEnvMap() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color('#0b1028');
+  const stripMatC = new THREE.MeshBasicMaterial({ color: '#22d3ee' });
+  const stripMatM = new THREE.MeshBasicMaterial({ color: '#ec4899' });
+  const stripMatG = new THREE.MeshBasicMaterial({ color: '#fde047' });
+  const top1 = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 24), stripMatC);
+  top1.position.set(-4.5, 5, 0); envScene.add(top1);
+  const top2 = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 24), stripMatM);
+  top2.position.set(4.5, 5, 0); envScene.add(top2);
+  const top3 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 16), stripMatG);
+  top3.position.set(0, 6, -4); envScene.add(top3);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  pmrem.dispose();
+})();
+
+// Balanced cosmic bowling lighting (rich deep navy contrast matching Blender RTX hero!)
+scene.add(new THREE.AmbientLight('#5b7ec8', 0.28));
+scene.add(new THREE.HemisphereLight('#38bdf8', '#09071a', 0.38));
+const keyDir = new THREE.DirectionalLight('#fff6e5', 1.25);
+keyDir.position.set(2.5, 7.5, 3.0);
+keyDir.castShadow = true;
+keyDir.shadow.mapSize.set(1024, 1024);
+keyDir.shadow.camera.near = 1;
+keyDir.shadow.camera.far = 36;
+keyDir.shadow.camera.left = -4; keyDir.shadow.camera.right = 4;
+keyDir.shadow.camera.top = 12; keyDir.shadow.camera.bottom = -12;
+scene.add(keyDir);
+
+const pinSpot = new THREE.PointLight('#fff8e6', 2.8, 12, 1.5);
+pinSpot.position.set(0, 3.0, -16.8);
+scene.add(pinSpot);
+const laneCyan = new THREE.PointLight('#22d3ee', 2.0, 18, 1.6);
+laneCyan.position.set(-2.2, 2.8, -7.5);
+scene.add(laneCyan);
+const laneMag = new THREE.PointLight('#ec4899', 1.8, 18, 1.6);
+laneMag.position.set(2.2, 2.8, -7.5);
+scene.add(laneMag);
+const ballGlow = new THREE.PointLight('#38bdf8', 1.6, 5.5, 1.6);
+scene.add(ballGlow);
+
+// Anchors & reusable template objects from GLBs
+const alleyAnchor = new THREE.Group();
+const pinsAnchor = new THREE.Group();
+const propsAnchor = new THREE.Group();
+const fx3dAnchor = new THREE.Group();
+scene.add(alleyAnchor, pinsAnchor, propsAnchor, fx3dAnchor);
+
+// Extra widened illuminated deck shown automatically on 100-Pin Mega Alley
+const megaDeckMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(5.6, 0.04, 6.2),
+  new THREE.MeshStandardMaterial({ color: '#1b264a', roughness: 0.25, metalness: 0.55, emissive: '#0c4a6e', emissiveIntensity: 0.35 })
+);
+megaDeckMesh.position.set(0, -0.025, -17.3);
+megaDeckMesh.visible = false;
+megaDeckMesh.receiveShadow = true;
+scene.add(megaDeckMesh);
+
+// Ball visual holder
+const ballRoot = new THREE.Group();
+scene.add(ballRoot);
+const ballSpinGroup = new THREE.Group();
+ballRoot.add(ballSpinGroup);
+const feverAura = new THREE.Mesh(
+  new THREE.SphereGeometry(0.195, 18, 14),
+  new THREE.MeshBasicMaterial({ color: '#ff6b00', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+ballRoot.add(feverAura);
+
+// 3D glowing trajectory aim arc
+const AIM_SEGMENTS = 34;
+const aimGeo = new THREE.BufferGeometry();
+const aimPositions = new Float32Array(AIM_SEGMENTS * 3);
+aimGeo.setAttribute('position', new THREE.BufferAttribute(aimPositions, 3));
+const aimLine = new THREE.Line(
+  aimGeo,
+  new THREE.LineBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+);
+aimLine.frustumCulled = false;
+scene.add(aimLine);
+
+// Asset registry
+const assetState = {
+  ready: false,
+  loadedCount: 0,
+  total: 3,
+  overheadTV: null,
+  overheadTVHomePos: new THREE.Vector3(),
+  overheadTVHomeRot: new THREE.Euler(),
+  pinTemplate: null,
+  crystalPinTemplate: null,
+  bumperTemplate: null,
+  vipTowerTemplate: null,
+};
+
+function enableShadows(obj) {
+  obj.traverse((n) => {
+    if (n.isMesh) {
+      n.castShadow = true;
+      n.receiveShadow = true;
+    }
+  });
+}
+
+function buildFallbackProxies() {
+  // Minimal lane/ball/pin fallbacks so app is always playable even before GLBs arrive
+  const lane = new THREE.Mesh(
+    new THREE.BoxGeometry(1.84, 0.04, 22),
+    new THREE.MeshStandardMaterial({ color: '#c89b60', roughness: 0.2 })
+  );
+  lane.position.set(0, -0.02, -7.5);
+  alleyAnchor.add(lane);
+
+  const bMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.145, 22, 16),
+    new THREE.MeshStandardMaterial({ color: '#2563eb', roughness: 0.14, metalness: 0.3 })
+  );
+  ballSpinGroup.add(bMesh);
+
+  const pMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.056, 0.381, 12),
+    new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.18 })
+  );
+  pMesh.position.y = 0.1905;
+  const pG = new THREE.Group(); pG.add(pMesh);
+  assetState.pinTemplate = pG;
+  assetState.crystalPinTemplate = pG.clone(true);
+}
+buildFallbackProxies();
+
+function loadGLB(key, url, onLoaded) {
+  const loader = new THREE.GLTFLoader();
+  const embedded = window.__EMBEDDED_GLBS__ && window.__EMBEDDED_GLBS__[key];
+  const ok = (gltf) => {
+    enableShadows(gltf.scene);
+    onLoaded(gltf.scene);
+    assetState.loadedCount++;
+    if (assetState.loadedCount >= assetState.total) {
+      assetState.ready = true;
+      setupStage(state.level);
+    }
+  };
+  const fail = (err) => {
+    console.warn('[STRIKE] Fallback for', key, err && err.message ? err.message : err);
+    assetState.loadedCount++;
+    if (assetState.loadedCount >= assetState.total) {
+      assetState.ready = true;
+      setupStage(state.level);
+    }
+  };
+  if (embedded) loader.parseBase64(embedded, ok, fail);
+  else loader.load(url, ok, undefined, fail);
+}
+
+function loadAllAssets() {
+  loadGLB('alley', './assets/alley.glb', (obj) => {
+    while (alleyAnchor.children.length) alleyAnchor.remove(alleyAnchor.children[0]);
+    alleyAnchor.add(obj);
+    const tv = obj.getObjectByName('Overhead_TV');
+    if (tv) {
+      assetState.overheadTV = tv;
+      assetState.overheadTVHomePos.copy(tv.position);
+      assetState.overheadTVHomeRot.copy(tv.rotation);
+    }
+  });
+  loadGLB('bowling_gear', './assets/bowling_gear.glb', (obj) => {
+    const proPin = obj.getObjectByName('Pro_Pin');
+    const crystalPin = obj.getObjectByName('Crystal_Pin');
+    const proBall = obj.getObjectByName('Pro_Ball');
+    if (proPin) {
+      const wrap = new THREE.Group();
+      const c = proPin.clone(true); c.position.set(0, 0, 0); wrap.add(c);
+      assetState.pinTemplate = wrap;
+    }
+    if (crystalPin) {
+      const wrap = new THREE.Group();
+      const c = crystalPin.clone(true); c.position.set(0, 0, 0); wrap.add(c);
+      assetState.crystalPinTemplate = wrap;
+    }
+    if (proBall) {
+      while (ballSpinGroup.children.length) ballSpinGroup.remove(ballSpinGroup.children[0]);
+      const bc = proBall.clone(true); bc.position.set(0, 0, 0);
+      ballSpinGroup.add(bc);
+    }
+  });
+  loadGLB('props', './assets/props.glb', (obj) => {
+    const bumper = obj.getObjectByName('Hazard_Bumper');
+    const vip = obj.getObjectByName('VIP_Champagne_Tower');
+    if (bumper) {
+      const w = new THREE.Group(); const c = bumper.clone(true); c.position.set(0, 0, 0); w.add(c);
+      assetState.bumperTemplate = w;
+    }
+    if (vip) {
+      const w = new THREE.Group(); const c = vip.clone(true); c.position.set(0, 0, 0); w.add(c);
+      assetState.vipTowerTemplate = w;
+    }
+  });
+}
+
+/* =========================================================================
+   3. 3D PARTICLE SHARDS & SHOCKWAVE RINGS
+   ========================================================================= */
+const shards = [];
+const shardGeo = new THREE.BoxGeometry(0.068, 0.052, 0.024);
+const shardMatGold = new THREE.MeshBasicMaterial({ color: '#facc15' });
+const shardMatCyan = new THREE.MeshBasicMaterial({ color: '#22d3ee' });
+const shardMatGlass = new THREE.MeshBasicMaterial({ color: '#bae6fd' });
+const shardMatRed = new THREE.MeshBasicMaterial({ color: '#f43f5e' });
+const shardMatFire = new THREE.MeshBasicMaterial({ color: '#ff6b00' });
+
+function spawnBurst3D(pos, count, speed, mat) {
+  for (let i = 0; i < count; i++) {
+    if (shards.length > 140) break;
+    const m = new THREE.Mesh(shardGeo, mat);
+    m.position.copy(pos);
+    m.scale.setScalar(0.5 + Math.random() * 1.3);
+    const a = Math.random() * Math.PI * 2;
+    const elev = Math.random() * 0.85 + 0.15;
+    const sp = speed * (0.4 + Math.random() * 0.9);
+    const v = new THREE.Vector3(Math.cos(a) * sp, elev * sp, Math.sin(a) * sp * 0.85);
+    fx3dAnchor.add(m);
+    shards.push({ m, v, rv: new THREE.Vector3(Math.random()*14, Math.random()*14, Math.random()*14), life: 1.0 + Math.random() * 0.65 });
+  }
+}
+
+const shockRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.30, 0.36, 36),
+  new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+fx3dAnchor.add(shockRing);
+let shockT = -1;
+
+function triggerShockwave(pos, color) {
+  shockRing.position.copy(pos);
+  shockRing.position.y = Math.max(0.25, shockRing.position.y);
+  shockRing.material.color.set(color || '#fde047');
+  shockT = 0;
+}
+
+/* =========================================================================
+   4. GAME STATE, STAGES & PHYSICS
+   ========================================================================= */
+const BALL_R = 0.145;
+const PIN_R = 0.062;
+const LANE_HALF_W = 0.90;
+const OIL_END_Z = -12.5;
+const PIN_DECK_Z = -17.3;
+
+const STAGES = [
+  { lv: 1, name: 'PRO 10-PIN', type: 'std10', bumper: null, vip: null, moving: false },
+  { lv: 2, name: 'HAZARD CURVE', type: 'std10', bumper: { x: 0.0, z: -9.8 }, vip: null, moving: false },
+  { lv: 3, name: '7-10 SPLIT!!', type: 'split710', bumper: null, vip: null, moving: false },
+  { lv: 4, name: 'CRYSTAL × VIP', type: 'crystal10', bumper: null, vip: { x: 0.58, z: -14.8 }, moving: false },
+  { lv: 5, name: '100-PIN MEGA!!', type: 'mega100', bumper: null, vip: null, moving: false },
+  { lv: 6, name: 'LIMIT BREAK ∞', type: 'mega100', bumper: { x: 0.0, z: -10.4 }, vip: null, moving: true },
+];
+
+const state = {
+  screen: 'title',       // 'title' | 'aim' | 'rolling' | 'settling' | 'result'
+  mode: 'challenge',     // 'challenge' | 'blitz100' | 'tutorial'
+  level: 1,
+  tutStep: 1,
+  score: 0,
+  streak: 0,
+  fever: false,
+  aimX: 0.0,
+  aimSpin: 0.0,          // -680 .. +680 RPM preview
+  slipCharge: 0.0,       // 0 .. 1.0 (over 0.88 = SLIP!!)
+  lastSpeedKmh: 0,
+  lastSpinRpm: 0,
+  gyroEnabled: false,
+  gyroSwingPeakG: 0,
+  elapsed: 0,
+  phaseTimer: 0,
+  hitstop: 0,
+  slowMo: 1.0,
+  shake: 0,
+  flashAlpha: 0,
+  lensCrack: 0,          // 0..1 spiderweb overlay
+  bannerTimer: 0,
+  tvBroken: false,
+  tvVel: new THREE.Vector3(),
+  tvRotVel: new THREE.Vector3(),
+  vipBroken: false,
+  vipObj: null,
+  bumperObj: null,
+  bumperBaseX: 0,
+  godPocketTriggered: false,
+  wobblePin: null,
+  wobbleTimer: 0,
+  failReason: null,      // null | 'tv' | 'lens' | 'vip'
+  damageYen: 0,
+  camMode: 'bowler',     // 'bowler' | 'chase' | 'pindeck' | 'tv'
+  ball: {
+    pos: new THREE.Vector3(0, BALL_R, 0.85),
+    vel: new THREE.Vector3(0, 0, 0),
+    spinRpm: 0,
+    omega: new THREE.Vector3(0, 0, 0),
+    active: false,
+    slipped: false,
+    boomeranged: false,
+    hitPocket: false,
+    isMeteor: false,
+    inGutter: false,
+  },
+  pins: [],
+  scopeHistory: new Float32Array(44),
+  // Active scripted demo state
+  demoScenario: null,
+  demoT: 0,
+};
+
+function getStageDef(lv) {
+  if (state.mode === 'blitz100') return STAGES[4];
+  if (state.mode === 'tutorial') return { lv: 0, name: `TUTORIAL ${state.tutStep}/3`, type: 'std10', bumper: null, vip: null, moving: false };
+  const idx = Math.min(STAGES.length - 1, Math.max(0, lv - 1));
+  return STAGES[idx];
+}
+
+function clearPinsAndProps() {
+  while (pinsAnchor.children.length) pinsAnchor.remove(pinsAnchor.children[0]);
+  while (propsAnchor.children.length) propsAnchor.remove(propsAnchor.children[0]);
+  state.pins = [];
+  state.bumperObj = null;
+  state.vipObj = null;
+  state.vipBroken = false;
+  state.wobblePin = null;
+  state.wobbleTimer = 0;
+}
+
+function addPin(x, z, isCrystal) {
+  const tpl = isCrystal ? (assetState.crystalPinTemplate || assetState.pinTemplate) : assetState.pinTemplate;
+  const mesh = tpl.clone(true);
+  mesh.position.set(x, 0, z);
+  mesh.rotation.set(0, Math.random() * Math.PI * 2, 0);
+  pinsAnchor.add(mesh);
+  state.pins.push({
+    mesh,
+    pos: new THREE.Vector3(x, 0, z),
+    vel: new THREE.Vector3(0, 0, 0),
+    tiltX: 0, tiltZ: 0,
+    angX: 0, angZ: 0,
+    fallen: false,
+    hit: false,
+    isCrystal: Boolean(isCrystal),
+  });
+}
+
+function resetOverheadTV() {
+  state.tvBroken = false;
+  state.tvVel.set(0, 0, 0);
+  state.tvRotVel.set(0, 0, 0);
+  if (assetState.overheadTV) {
+    assetState.overheadTV.visible = true;
+    assetState.overheadTV.position.copy(assetState.overheadTVHomePos);
+    assetState.overheadTV.rotation.copy(assetState.overheadTVHomeRot);
+  }
+}
+
+function setupStage(lv) {
+  state.level = lv;
+  const def = getStageDef(lv);
+  clearPinsAndProps();
+  resetOverheadTV();
+
+  megaDeckMesh.visible = (def.type === 'mega100');
+
+  if (def.type === 'std10' || def.type === 'crystal10') {
+    const isC = (def.type === 'crystal10');
+    for (let row = 0; row < 4; row++) {
+      const zp = PIN_DECK_Z - row * 0.27;
+      for (let k = 0; k <= row; k++) {
+        const xp = (k - row * 0.5) * 0.305;
+        addPin(xp, zp, isC);
+      }
+    }
+  } else if (def.type === 'split710') {
+    addPin(-0.62, PIN_DECK_Z - 0.85, false);
+    addPin(0.62, PIN_DECK_Z - 0.85, false);
+  } else if (def.type === 'mega100') {
+    // EXACT 100 bowling pins on the widened mega-deck! (Rows of 1..13 = 91 + 9 bonus rear row = 100!)
+    let count = 0;
+    for (let row = 0; row < 13 && count < 100; row++) {
+      const zp = -15.35 - row * 0.26;
+      const num = row + 1;
+      for (let k = 0; k < num && count < 100; k++) {
+        const xp = (k - row * 0.5) * 0.245;
+        addPin(xp, zp, (row % 3 === 2));
+        count++;
+      }
+    }
+    const rem = 100 - count;
+    for (let k = 0; k < rem; k++) {
+      addPin((k - (rem - 1) * 0.5) * 0.26, -15.35 - 13 * 0.26, true);
+    }
+  }
+
+  if (def.bumper) {
+    let b;
+    if (assetState.bumperTemplate) b = assetState.bumperTemplate.clone(true);
+    else {
+      b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 0.24), new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 0.7 }));
+      b.position.y = 0.17;
+    }
+    b.position.set(def.bumper.x, 0, def.bumper.z);
+    propsAnchor.add(b);
+    state.bumperObj = b;
+    state.bumperBaseX = def.bumper.x;
+  }
+
+  if (def.vip) {
+    let v;
+    if (assetState.vipTowerTemplate) v = assetState.vipTowerTemplate.clone(true);
+    else {
+      v = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.75, 0.45), new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.9, roughness: 0.15 }));
+      v.position.y = 0.375;
+    }
+    v.position.set(def.vip.x, 0, def.vip.z);
+    propsAnchor.add(v);
+    state.vipObj = v;
+  }
+
+  resetBallForAim();
+  updateHUD();
+}
+
+function resetBallForAim() {
+  state.aimX = Math.max(-0.55, Math.min(0.55, state.aimX));
+  state.ball.pos.set(state.aimX, BALL_R, 0.85);
+  state.ball.vel.set(0, 0, 0);
+  state.ball.omega.set(0, 0, 0);
+  state.ball.spinRpm = 0;
+  state.ball.active = false;
+  state.ball.slipped = false;
+  state.ball.boomeranged = false;
+  state.ball.hitPocket = false;
+  state.ball.inGutter = false;
+  state.ball.isMeteor = (state.fever || state.streak >= 2);
+  state.godPocketTriggered = false;
+  state.failReason = null;
+  state.damageYen = 0;
+  state.slipCharge = 0;
+  state.camMode = 'bowler';
+  state.slowMo = 1.0;
+  ballRoot.position.copy(state.ball.pos);
+  ballSpinGroup.rotation.set(0.3, 0.1, 0);
+  feverAura.material.opacity = state.ball.isMeteor ? 0.55 : 0.0;
+  aimLine.visible = (state.screen === 'aim');
+  document.getElementById('fever-frame').classList.toggle('on', state.ball.isMeteor && state.screen !== 'title');
+  updateAimArc();
+}
+
+function computeLaunchTrajectory(startX, speedKmh, spinRpm) {
+  const speedMs = speedKmh / 3.6;
+  const sideBias = -spinRpm * 0.00058; // right hook aims right slightly then snaps left
+  const pts = [];
+  let px = startX, pz = 0.85;
+  let vx = sideBias, vz = -speedMs;
+  const dt = 0.045;
+  for (let i = 0; i < AIM_SEGMENTS; i++) {
+    pts.push(new THREE.Vector3(px, 0.03, pz));
+    const onDry = pz < OIL_END_Z;
+    const hookAccel = (onDry ? -1.0 : -0.14) * (spinRpm / 160.0) * (speedMs / 10.5);
+    vx += hookAccel * dt;
+    px += vx * dt;
+    pz += vz * dt;
+    if (pz < -17.5) break;
+  }
+  return pts;
+}
+
+function updateAimArc() {
+  const spd = Math.max(26, Math.min(54, 34 + state.slipCharge * 20));
+  const pts = computeLaunchTrajectory(state.aimX, spd, state.aimSpin);
+  const attr = aimGeo.attributes.position;
+  for (let i = 0; i < AIM_SEGMENTS; i++) {
+    const p = pts[Math.min(i, pts.length - 1)];
+    attr.setXYZ(i, p.x, p.y, p.z);
+  }
+  attr.needsUpdate = true;
+  aimLine.material.color.set(state.slipCharge > 0.82 ? '#fb7185' : (state.ball.isMeteor ? '#fb923c' : '#22d3ee'));
+}
+
+function launchBall(startX, speedKmh, spinRpm, forceSlip = false, forceMeteor = false) {
+  const clampedSpd = Math.max(22, Math.min(58, speedKmh));
+  const speedMs = clampedSpd / 3.6;
+  state.lastSpeedKmh = clampedSpd;
+  state.lastSpinRpm = spinRpm;
+  state.screen = 'rolling';
+  state.phaseTimer = 0;
+  aimLine.visible = false;
+
+  const isSlip = forceSlip || state.slipCharge >= 0.90;
+  const b = state.ball;
+  b.pos.set(startX, BALL_R, 0.85);
+  b.active = true;
+  b.slipped = isSlip;
+  b.boomeranged = false;
+  b.hitPocket = false;
+  b.inGutter = false;
+  b.isMeteor = forceMeteor || state.fever || state.streak >= 2;
+  b.spinRpm = spinRpm;
+
+  if (isSlip) {
+    // Hilarious foul-line slip: ball launches steeply UP straight toward Overhead_TV (0, 3.65, -7.2)!
+    const dx = -startX;
+    const dz = -7.2 - 0.85;
+    const flightT = 0.56;
+    b.vel.set(dx / flightT, (3.55 - BALL_R + 0.5 * 9.8 * flightT * flightT) / flightT, dz / flightT);
+    b.omega.set(-14, 4, 8);
+    state.camMode = 'tv';
+    showBanner('うわっ!! 滑った!!', 'SLIP LAUNCH → 4Kテレビ直撃コース!!', true, 1.2);
+    audio.playThrowWhoosh(1.0);
+  } else {
+    const sideLaunch = -spinRpm * 0.00058;
+    b.vel.set(sideLaunch, 0, -speedMs);
+    b.omega.set(-speedMs / BALL_R, 0, spinRpm * 0.032);
+    state.camMode = 'chase';
+    audio.playThrowWhoosh(Math.min(1, (clampedSpd - 22) / 32));
+  }
+  feverAura.material.opacity = b.isMeteor ? 0.68 : 0.0;
+}
+
+function showBanner(big, sub, isDanger = false, dur = 1.6) {
+  const el = document.getElementById('mid-banner');
+  const bEl = document.getElementById('banner-big');
+  const sEl = document.getElementById('banner-sub');
+  bEl.textContent = big;
+  bEl.classList.toggle('danger', isDanger);
+  sEl.textContent = sub;
+  sEl.classList.toggle('danger', isDanger);
+  el.classList.add('show');
+  state.bannerTimer = dur;
+}
+
+function countFallenPins() {
+  let n = 0;
+  for (const p of state.pins) if (p.fallen) n++;
+  return n;
+}
+
+function triggerTVExplosion(impactPos) {
+  if (state.tvBroken) return;
+  state.tvBroken = true;
+  state.failReason = 'tv';
+  state.damageYen += 580000;
+  records.totalDamageYen += 580000;
+  saveRecords();
+  state.tvVel.set((Math.random() - 0.5) * 1.4, -0.6, -2.6);
+  state.tvRotVel.set(2.2, 0.8, 1.4);
+  state.shake = 1.0;
+  state.flashAlpha = 0.85;
+  spawnBurst3D(impactPos, 38, 6.2, shardMatGlass);
+  spawnBurst3D(impactPos, 24, 5.5, shardMatCyan);
+  spawnBurst3D(impactPos, 18, 5.0, shardMatGold);
+  triggerShockwave(impactPos, '#fb7185');
+  audio.playTVSmash();
+  showBanner('弁償 ¥580,000!!', '4Kスコアテレビ粉砕!!', true, 2.2);
+}
+
+function triggerLensCrack() {
+  state.lensCrack = 1.0;
+  state.failReason = 'lens';
+  state.shake = 1.25;
+  state.flashAlpha = 0.92;
+  audio.playLensCrack();
+  showBanner('ゴツンッ!!', 'カメラレンズ蜘蛛の巣粉砕!!', true, 2.3);
+}
+
+function triggerVIPExplosion(pos) {
+  if (state.vipBroken) return;
+  state.vipBroken = true;
+  state.failReason = 'vip';
+  state.damageYen += 1000000;
+  records.totalDamageYen += 1000000;
+  saveRecords();
+  if (state.vipObj) state.vipObj.visible = false;
+  spawnBurst3D(pos, 32, 5.2, shardMatGold);
+  spawnBurst3D(pos, 18, 4.4, shardMatRed);
+  state.shake = 0.95;
+  state.flashAlpha = 0.80;
+  audio.playTVSmash();
+  showBanner('弁償 ¥1,000,000!!', 'VIPシャンパンタワー崩壊!!', true, 2.2);
+}
+
+function stepPhysics(dt) {
+  // Hitstop freeze-frame for GOD POCKET impact punch!
+  if (state.hitstop > 0) {
+    state.hitstop = Math.max(0, state.hitstop - dt);
+    return;
+  }
+
+  const sdt = dt * state.slowMo;
+  if (state.slowMo < 1.0 && !state.demoScenario) {
+    state.slowMo = Math.min(1.0, state.slowMo + dt * 0.55);
+  }
+
+  // Moving bumper on LV.6+
+  const def = getStageDef(state.level);
+  if (state.bumperObj && def.moving) {
+    state.bumperObj.position.x = state.bumperBaseX + Math.sin(state.elapsed * 2.1) * 0.56;
+  }
+
+  // Overhead TV falling physics when broken
+  if (state.tvBroken && assetState.overheadTV) {
+    state.tvVel.y -= 9.8 * sdt;
+    assetState.overheadTV.position.addScaledVector(state.tvVel, sdt);
+    assetState.overheadTV.rotation.x += state.tvRotVel.x * sdt;
+    assetState.overheadTV.rotation.z += state.tvRotVel.z * sdt;
+    if (assetState.overheadTV.position.y < 0.72) {
+      assetState.overheadTV.position.y = 0.72;
+      state.tvVel.y *= -0.3;
+      state.tvVel.z *= 0.6;
+      state.tvRotVel.multiplyScalar(0.75);
+    }
+  }
+
+  // Ball physics
+  const b = state.ball;
+  if (b.active) {
+    const onDry = b.pos.z < OIL_END_Z;
+
+    if (b.slipped) {
+      b.vel.y -= 9.8 * sdt;
+      b.pos.addScaledVector(b.vel, sdt);
+      // Hit Overhead_TV!
+      if (!state.tvBroken && Math.abs(b.pos.z - (-7.2)) < 0.55 && Math.abs(b.pos.y - 3.65) < 0.95 && Math.abs(b.pos.x) < 1.5) {
+        triggerTVExplosion(b.pos.clone());
+        b.vel.z = Math.abs(b.vel.z) * 0.55;
+        b.vel.y = 1.6;
+        if (state.demoScenario === 'tv_smash_lens_crack') {
+          // Guarantee dramatic straight boomerang toward the lens in demo!
+          b.slipped = false;
+          b.vel.set(-b.pos.x * 0.4, -0.85, 11.2);
+        }
+        b.boomeranged = true;
+      }
+      if (b.pos.y < BALL_R && b.pos.z < -7.5) {
+        b.pos.y = BALL_R;
+        b.vel.y = Math.abs(b.vel.y) * 0.4;
+      }
+    } else if (b.boomeranged) {
+      b.pos.addScaledVector(b.vel, sdt);
+      if (b.pos.z >= 1.85 && state.lensCrack <= 0) {
+        triggerLensCrack();
+        b.active = false;
+        state.screen = 'settling';
+        state.phaseTimer = 0;
+      }
+    } else {
+      // Normal 3-phase lane physics: Oil skid -> Dry backend banana hook!
+      const speedMs = Math.max(0.1, Math.abs(b.vel.z));
+      if (!b.inGutter && b.pos.y <= BALL_R + 0.05) {
+        const hookAccel = (onDry ? -1.0 : -0.14) * (b.spinRpm / 160.0) * (speedMs / 10.5);
+        b.vel.x += hookAccel * sdt;
+        b.vel.z *= (1.0 - (onDry ? 0.045 : 0.015) * sdt);
+      }
+      b.pos.addScaledVector(b.vel, sdt);
+      b.pos.y = BALL_R;
+
+      // Gutter drop
+      if (!megaDeckMesh.visible && Math.abs(b.pos.x) > LANE_HALF_W + 0.05 && b.pos.z > -18.2) {
+        b.inGutter = true;
+        b.pos.x = Math.sign(b.pos.x) * (LANE_HALF_W + 0.20);
+        b.vel.x = 0;
+        b.pos.y = BALL_R - 0.06;
+      }
+
+      // Meteor flame embers
+      if (b.isMeteor && Math.random() < 0.85) {
+        spawnBurst3D(b.pos.clone().add(new THREE.Vector3(0, 0.05, 0.14)), 1, 1.8, shardMatFire);
+      }
+
+      // Hazard Bumper collision (slightly narrower visual hitbox on side edges so banana hook feels awesome!)
+      if (state.bumperObj) {
+        const bp = state.bumperObj.position;
+        if (Math.abs(b.pos.z - bp.z) < 0.18 + BALL_R && Math.abs(b.pos.x - bp.x) < 0.42 + BALL_R) {
+          audio.playBumperBoom();
+          spawnBurst3D(b.pos.clone(), 16, 4.5, shardMatRed);
+          b.vel.z = 13.5;
+          b.vel.x = -b.pos.x * 0.4;
+          b.vel.y = 0.72;
+          b.boomeranged = true;
+          state.camMode = 'bowler';
+          showBanner('直撃リバウンド!!', '危険!! ボールが戻ってくる!!', true, 1.0);
+        }
+      }
+
+      // VIP Champagne Tower collision!
+      if (state.vipObj && !state.vipBroken) {
+        const vp = state.vipObj.position;
+        if (Math.hypot(b.pos.x - vp.x, b.pos.z - vp.z) < 0.34 + BALL_R) {
+          triggerVIPExplosion(vp.clone().add(new THREE.Vector3(0, 0.45, 0)));
+        }
+      }
+
+      // Switch camera smoothly to pin-deck dramatic view approaching pins
+      if (b.pos.z < -11.5 && state.camMode === 'chase') {
+        state.camMode = 'pindeck';
+      }
+    }
+
+    // Visual 3-axis roll so gold-rimmed finger holes spin convincingly!
+    ballRoot.position.copy(b.pos);
+    ballSpinGroup.rotation.x += b.omega.x * sdt;
+    ballSpinGroup.rotation.y += b.omega.y * sdt;
+    ballSpinGroup.rotation.z += b.omega.z * sdt;
+    ballGlow.position.copy(b.pos).add(new THREE.Vector3(0, 0.28, 0.15));
+    ballGlow.color.set(b.isMeteor ? '#fb923c' : '#22d3ee');
+
+    // Audio roll feedback
+    audio.setRoll(!b.slipped && !b.boomeranged && b.pos.z > -18.5, Math.min(1, Math.abs(b.vel.z) / 14), onDry);
+
+    // Ball -> Pin collisions
+    let hitAny = false;
+    const hitCountBefore = countFallenPins();
+    const blastMult = b.isMeteor ? 2.15 : 1.0;
+    const checkR = BALL_R + PIN_R + (b.isMeteor ? 0.16 : 0.03);
+    for (let i = 0; i < state.pins.length; i++) {
+      const p = state.pins[i];
+      const dx = p.pos.x - b.pos.x;
+      const dz = p.pos.z - b.pos.z;
+      const dy = (p.pos.y + 0.18) - b.pos.y;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < checkR * checkR && Math.abs(dy) < 0.48) {
+        const d = Math.max(0.01, Math.sqrt(d2));
+        const nx = dx / d, nz = dz / d;
+        const speedMag = Math.max(6.0, b.vel.length());
+        p.vel.x += (nx * speedMag * 0.95 + b.vel.x * 0.35 + (Math.random() - 0.5) * 2.2) * blastMult;
+        p.vel.y += (2.4 + Math.random() * 2.8) * blastMult;
+        p.vel.z += (nz * speedMag * 0.92 + b.vel.z * 0.55) * blastMult;
+        p.angX += (Math.random() - 0.5) * 18 * blastMult;
+        p.angZ += (Math.random() - 0.5) * 18 * blastMult;
+        p.hit = true;
+        p.fallen = true;
+        hitAny = true;
+
+        // First pocket impact detection -> GOD POCKET HITSTOP!
+        if (!b.hitPocket) {
+          b.hitPocket = true;
+          const isGod = (Math.abs(b.pos.x - 0.12) < 0.22 || Math.abs(b.pos.x + 0.12) < 0.22 || b.isMeteor || state.pins.length >= 50);
+          state.godPocketTriggered = isGod;
+          if (isGod) {
+            state.hitstop = 0.16;
+            state.slowMo = 0.46;
+            state.shake = b.isMeteor ? 1.05 : 0.72;
+            state.flashAlpha = b.isMeteor ? 0.42 : 0.34;
+            triggerShockwave(p.pos.clone(), b.isMeteor ? '#ff6b00' : '#fde047');
+            spawnBurst3D(p.pos.clone().add(new THREE.Vector3(0, 0.22, 0)), b.isMeteor ? 28 : 18, b.isMeteor ? 7.2 : 5.2, b.isMeteor ? shardMatFire : shardMatGold);
+            showBanner(
+              state.pins.length >= 50 ? '100本ピン大爆砕!!' : '0.00mm GOD POCKET!!',
+              b.isMeteor ? 'FEVER メテオストライク!!' : '完璧なポケット着弾!!',
+              false, 1.4
+            );
+          } else {
+            state.shake = 0.32;
+            spawnBurst3D(p.pos.clone().add(new THREE.Vector3(0, 0.2, 0)), 10, 4.0, shardMatCyan);
+          }
+          audio.playPinImpact(state.pins.length, isGod, p.isCrystal);
+        }
+        // In 100-pin meteor mode, trigger explosive chain impulse outward!
+        if (b.isMeteor && state.pins.length >= 50 && d < 0.65) {
+          b.vel.multiplyScalar(0.996);
+        }
+      }
+    }
+    if (hitAny && state.pins.length >= 50 && countFallenPins() - hitCountBefore > 2) {
+      // Extra shockwave bloom as the meteor rips deeper into the 100-pin pyramid!
+      state.shake = Math.max(state.shake, 0.65);
+    }
+
+    // End rolling once ball clears deep deck or timed out
+    state.phaseTimer += dt;
+    if (b.pos.z < -23.0 || (b.slipped && state.tvBroken && state.phaseTimer > 1.8 && !b.boomeranged) || state.phaseTimer > 4.2) {
+      audio.setRoll(false, 0, false);
+      b.active = false;
+      state.screen = 'settling';
+      state.phaseTimer = 0;
+    }
+  }
+
+  // Pin-to-pin domino collisions (fast radius cull: 100 pins update effortlessly @ 60fps!)
+  const np = state.pins.length;
+  for (let i = 0; i < np; i++) {
+    const a = state.pins[i];
+    if (!a.hit && a.vel.lengthSq() < 0.04) continue;
+    for (let j = 0; j < np; j++) {
+      if (i === j) continue;
+      const bPin = state.pins[j];
+      const dx = bPin.pos.x - a.pos.x;
+      if (Math.abs(dx) > 0.30) continue;
+      const dz = bPin.pos.z - a.pos.z;
+      if (Math.abs(dz) > 0.30) continue;
+      const d2 = dx * dx + dz * dz;
+      const colR = 0.215;
+      if (d2 < colR * colR && Math.abs(bPin.pos.y - a.pos.y) < 0.38) {
+        const d = Math.max(0.02, Math.sqrt(d2));
+        const nx = dx / d, nz = dz / d;
+        const speed = a.vel.length();
+        if (speed > 0.45) {
+          bPin.vel.x += nx * speed * 0.72;
+          bPin.vel.z += nz * speed * 0.72;
+          bPin.vel.y += 0.75 + Math.random() * 0.85;
+          bPin.angX += (Math.random() - 0.5) * 14;
+          bPin.angZ += (Math.random() - 0.5) * 14;
+          bPin.hit = true;
+          if (speed > 1.0) bPin.fallen = true;
+          a.vel.x *= 0.78;
+          a.vel.z *= 0.78;
+        }
+      }
+    }
+  }
+
+  // Integrate pins
+  const sideBound = megaDeckMesh.visible ? 2.8 : 1.08;
+  for (let i = 0; i < np; i++) {
+    const p = state.pins[i];
+    if (p.hit || p.vel.lengthSq() > 0.002) {
+      p.vel.y -= 10.5 * sdt;
+      p.pos.addScaledVector(p.vel, sdt);
+      p.tiltX += p.angX * sdt;
+      p.tiltZ += p.angZ * sdt;
+      if (p.pos.y < 0.0) {
+        p.pos.y = 0.0;
+        p.vel.y *= -0.32;
+        p.vel.x *= 0.78;
+        p.vel.z *= 0.78;
+        p.angX *= 0.76;
+        p.angZ *= 0.76;
+      }
+      if (Math.abs(p.pos.x) > sideBound && p.pos.z > -19.2) {
+        p.pos.x = Math.sign(p.pos.x) * sideBound;
+        p.vel.x *= -0.55;
+      }
+      p.mesh.position.copy(p.pos);
+      p.mesh.rotation.x = p.tiltX;
+      p.mesh.rotation.z = p.tiltZ;
+    }
+  }
+
+  // Settle transition -> evaluate score / result
+  if (state.screen === 'settling' && !state.demoScenario) {
+    state.phaseTimer += dt;
+    if (state.phaseTimer > 1.15) {
+      finishThrow();
+    }
+  }
+
+  // Update 3D shards
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i];
+    s.life -= sdt;
+    if (s.life <= 0) {
+      fx3dAnchor.remove(s.m);
+      shards.splice(i, 1);
+      continue;
+    }
+    s.v.y -= 11.2 * sdt;
+    s.m.position.addScaledVector(s.v, sdt);
+    s.m.rotation.x += s.rv.x * sdt;
+    s.m.rotation.y += s.rv.y * sdt;
+    s.m.scale.multiplyScalar(0.985);
+  }
+
+  // Shockwave ring animation
+  if (shockT >= 0) {
+    shockT += dt * 2.8;
+    const sc = 1 + shockT * 9.5;
+    shockRing.scale.set(sc, sc, 1);
+    shockRing.material.opacity = 0.75 * Math.max(0, 1.0 - shockT * 1.15);
+    if (shockT > 1.0) shockT = -1;
+  }
+}
+
+function finishThrow() {
+  audio.setRoll(false, 0, false);
+  const fallen = countFallenPins();
+  const total = state.pins.length;
+  const isStrike = fallen >= total && !state.failReason;
+  const pts = fallen * (state.godPocketTriggered ? 160 : 100) * (state.ball.isMeteor ? 2 : 1);
+  if (!state.failReason) {
+    state.score += pts;
+    if (isStrike) {
+      state.streak++;
+      state.fever = (state.streak >= 2);
+      records.totalStrikes++;
+      if (state.streak > records.bestStreak) records.bestStreak = state.streak;
+    } else {
+      state.streak = 0;
+      state.fever = false;
+    }
+    if (state.score > records.bestScore) records.bestScore = state.score;
+    saveRecords();
+  } else {
+    state.streak = 0;
+    state.fever = false;
+  }
+
+  state.screen = 'result';
+  updateHUD();
+  const card = document.getElementById('res-card');
+  const titleEl = document.getElementById('res-title');
+  const kickerEl = document.getElementById('res-kicker');
+  const actionBtn = document.getElementById('res-action');
+
+  card.classList.toggle('fail', Boolean(state.failReason));
+  if (state.failReason === 'tv') {
+    kickerEl.textContent = 'CATASTROPHIC FOUL!';
+    titleEl.textContent = '4Kテレビ粉砕!!';
+    actionBtn.textContent = 'リトライ！';
+    actionBtn.className = 'res-btn retry';
+  } else if (state.failReason === 'lens') {
+    kickerEl.textContent = 'DIRECT HEADSHOT!';
+    titleEl.textContent = 'レンズ粉砕!!';
+    actionBtn.textContent = 'リトライ！';
+    actionBtn.className = 'res-btn retry';
+  } else if (state.failReason === 'vip') {
+    kickerEl.textContent = 'VIP DISASTER!';
+    titleEl.textContent = 'シャンパン全損!!';
+    actionBtn.textContent = 'リトライ！';
+    actionBtn.className = 'res-btn retry';
+  } else if (isStrike) {
+    kickerEl.textContent = state.godPocketTriggered ? '0.00mm GOD POCKET!!' : 'PERFECT CLEAR!';
+    titleEl.textContent = total >= 50 ? '100本全壊!!' : 'STRIKE!!';
+    actionBtn.textContent = state.mode === 'tutorial' ? (state.tutStep < 3 ? '次の入門へ' : '本番へ!!') : '次のLVへ!!';
+    actionBtn.className = 'res-btn';
+  } else {
+    kickerEl.textContent = `${fallen} / ${total} PINS`;
+    titleEl.textContent = fallen === 0 ? 'GUTTER...' : `${fallen}本ダウン!`;
+    actionBtn.textContent = 'もう一度！';
+    actionBtn.className = 'res-btn retry';
+  }
+
+  document.getElementById('res-pins').textContent = `${fallen}/${total}`;
+  document.getElementById('res-speed').textContent = `${state.lastSpeedKmh.toFixed(0)}km/h`;
+  document.getElementById('res-score').textContent = state.score.toLocaleString();
+  document.getElementById('res-damage').textContent = `¥${state.damageYen.toLocaleString()}`;
+  document.getElementById('result-overlay').classList.remove('hidden');
+}
+
+/* =========================================================================
+   5. CAMERA, HUD, HOOK-SCOPE & 2D FX OVERLAY
+   ========================================================================= */
+function updateCamera(dt) {
+  const b = state.ball;
+  let tx = CAM_BASE_POS.x, ty = CAM_BASE_POS.y, tz = CAM_BASE_POS.z;
+  let lx = CAM_BASE_LOOK.x, ly = CAM_BASE_LOOK.y, lz = CAM_BASE_LOOK.z;
+
+  if (state.screen === 'title') {
+    tx = Math.sin(state.elapsed * 0.42) * 0.65;
+    ty = 1.45 + Math.sin(state.elapsed * 0.65) * 0.08;
+    tz = 2.65;
+    lx = 0; ly = 0.72; lz = -14.5;
+  } else if (state.camMode === 'chase') {
+    tx = b.pos.x * 0.55;
+    ty = 1.25;
+    tz = Math.min(2.75, b.pos.z + 2.85);
+    lx = b.pos.x * 0.4;
+    ly = 0.38;
+    lz = b.pos.z - 6.5;
+  } else if (state.camMode === 'pindeck') {
+    tx = b.pos.x * 0.45 + 0.35;
+    ty = 0.92;
+    tz = -12.6;
+    lx = 0; ly = 0.32; lz = -17.5;
+  } else if (state.camMode === 'tv') {
+    tx = 0.0; ty = 1.85; tz = -0.8;
+    lx = 0.0; ly = 3.25; lz = -7.2;
+  }
+
+  const lerpK = IS_DEMO ? 0.14 : Math.min(1, dt * 6.8);
+  camera.position.x += (tx - camera.position.x) * lerpK;
+  camera.position.y += (ty - camera.position.y) * lerpK;
+  camera.position.z += (tz - camera.position.z) * lerpK;
+
+  if (state.shake > 0.01) {
+    camera.position.x += (Math.random() - 0.5) * 0.24 * state.shake;
+    camera.position.y += (Math.random() - 0.5) * 0.24 * state.shake;
+    state.shake = Math.max(0, state.shake - dt * 2.6);
+  }
+  camera.lookAt(lx, ly, lz);
+}
+
+function drawFXOverlay(dt) {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+
+  // Impact white flash
+  if (state.flashAlpha > 0.01) {
+    fxCtx.fillStyle = `rgba(255,255,255,${state.flashAlpha * 0.55})`;
+    fxCtx.fillRect(0, 0, w, h);
+    state.flashAlpha = Math.max(0, state.flashAlpha - dt * 3.8);
+  }
+
+  // Dynamic speed lines during fast rolling/meteor
+  if (state.ball.active && (state.ball.isMeteor || state.lastSpeedKmh >= 42)) {
+    const cx = w * 0.5, cy = h * 0.45;
+    fxCtx.strokeStyle = state.ball.isMeteor ? 'rgba(251,146,60,0.28)' : 'rgba(56,189,248,0.20)';
+    fxCtx.lineWidth = Math.max(2, w * 0.004);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + state.elapsed * 3.5;
+      const r0 = Math.min(w, h) * 0.34;
+      const r1 = Math.max(w, h) * 0.72;
+      fxCtx.beginPath();
+      fxCtx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      fxCtx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      fxCtx.stroke();
+    }
+  }
+
+  // Full-screen spiderweb camera lens crack!
+  if (state.lensCrack > 0.01) {
+    const cx = w * 0.50, cy = h * 0.46;
+    const maxR = Math.hypot(w, h) * 0.58;
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.min(1, state.lensCrack);
+    // Frosted impact halo
+    const rg = fxCtx.createRadialGradient(cx, cy, 8, cx, cy, maxR * 0.35);
+    rg.addColorStop(0, 'rgba(255,255,255,0.68)');
+    rg.addColorStop(0.4, 'rgba(224,242,254,0.18)');
+    rg.addColorStop(1, 'rgba(224,242,254,0)');
+    fxCtx.fillStyle = rg;
+    fxCtx.fillRect(0, 0, w, h);
+
+    // 14 jagged radial fracture rays
+    fxCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+    for (let i = 0; i < 14; i++) {
+      const baseA = (i / 14) * Math.PI * 2 + Math.sin(i * 4.3) * 0.14;
+      fxCtx.lineWidth = (i % 2 === 0 ? 3.2 : 1.8) * (w / 540);
+      fxCtx.beginPath();
+      fxCtx.moveTo(cx, cy);
+      let r = 0;
+      for (let step = 1; step <= 6; step++) {
+        r += maxR / 6.2;
+        const ja = baseA + Math.sin(i * 7.1 + step * 2.4) * 0.09;
+        fxCtx.lineTo(cx + Math.cos(ja) * r, cy + Math.sin(ja) * r);
+      }
+      fxCtx.stroke();
+    }
+    // 4 concentric spiderweb glass rings
+    for (let ring = 1; ring <= 4; ring++) {
+      const rr = ring * maxR * 0.125;
+      fxCtx.lineWidth = (1.6 + (4 - ring) * 0.4) * (w / 540);
+      fxCtx.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const a = (i / 14) * Math.PI * 2 + Math.sin(i * 4.3) * 0.14;
+        const rad = rr * (0.86 + 0.24 * Math.abs(Math.sin(i * 3.1 + ring)));
+        const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+        if (i === 0) fxCtx.moveTo(px, py); else fxCtx.lineTo(px, py);
+      }
+      fxCtx.stroke();
+    }
+    fxCtx.restore();
+  }
+}
+
+function drawHookScope() {
+  const ctx = scopeCtx;
+  const w = scopeCanvas.width, h = scopeCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(56,189,248,0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, h * 0.5); ctx.lineTo(w, h * 0.5); ctx.stroke();
+
+  const hist = state.scopeHistory;
+  for (let i = 0; i < hist.length - 1; i++) hist[i] = hist[i + 1];
+  const sample = state.ball.active
+    ? Math.max(-1, Math.min(1, state.ball.spinRpm / 600))
+    : Math.max(-1, Math.min(1, state.aimSpin / 600 + state.gyroSwingPeakG * 0.2));
+  hist[hist.length - 1] = sample;
+
+  ctx.strokeStyle = state.ball.isMeteor ? '#fb923c' : (state.slipCharge > 0.82 ? '#fb7185' : '#22d3ee');
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 0; i < hist.length; i++) {
+    const px = (i / (hist.length - 1)) * w;
+    const py = h * 0.5 - hist[i] * (h * 0.4);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  document.getElementById('spd-txt').textContent = `${state.lastSpeedKmh.toFixed(1)} km/h`;
+  document.getElementById('rpm-txt').textContent = `${Math.round(state.ball.active ? state.ball.spinRpm : state.aimSpin)} RPM`;
+  document.getElementById('slip-fill').style.width = `${Math.min(100, Math.round(state.slipCharge * 100))}%`;
+}
+
+function updateHUD() {
+  const def = getStageDef(state.level);
+  document.getElementById('hud-score').textContent = state.score.toLocaleString();
+  document.getElementById('hud-lv').textContent = state.mode === 'blitz100' ? 'BLITZ' : `LV.${def.lv}`;
+  document.getElementById('hud-stage-name').textContent = def.name;
+  document.getElementById('hud-pins').textContent = `${countFallenPins()}/${state.pins.length}`;
+  document.getElementById('streak-badge').textContent = `${state.streak}X`;
+  document.getElementById('best-label').textContent = `BEST: ${records.bestScore.toLocaleString()} PTS | 連続: ${records.bestStreak}X`;
+  const tutEl = document.getElementById('tut-pill');
+  if (state.mode === 'tutorial' && state.screen === 'aim') {
+    tutEl.classList.remove('hidden');
+    const msgs = [
+      'STEP 1/3: まっすぐ上へスワイプして投げよう！',
+      'STEP 2/3: 横へ曲げながらスワイプでバナナ魔球！',
+      'STEP 3/3: 赤いSLIP警戒ゾーン手前で離してストライク！',
+    ];
+    document.getElementById('tut-text').textContent = msgs[Math.min(2, state.tutStep - 1)];
+  } else tutEl.classList.add('hidden');
+}
+
+/* =========================================================================
+   6. 1-THUMB SWIPE + REAL PHONE GYRO SWING INPUT
+   ========================================================================= */
+let ptr = { active: false, startX: 0, startY: 0, startT: 0, curX: 0, curY: 0, samples: [] };
+
+glCanvas.addEventListener('pointerdown', (e) => {
+  if (IS_DEMO || state.screen !== 'aim') return;
+  audio.unlock();
+  ptr.active = true;
+  ptr.startX = e.clientX; ptr.startY = e.clientY;
+  ptr.curX = e.clientX; ptr.curY = e.clientY;
+  ptr.startT = performance.now();
+  ptr.samples = [{ x: e.clientX, y: e.clientY, t: ptr.startT }];
+});
+
+glCanvas.addEventListener('pointermove', (e) => {
+  if (!ptr.active || state.screen !== 'aim') return;
+  const now = performance.now();
+  ptr.curX = e.clientX; ptr.curY = e.clientY;
+  ptr.samples.push({ x: e.clientX, y: e.clientY, t: now });
+  if (ptr.samples.length > 8) ptr.samples.shift();
+
+  const dx = e.clientX - ptr.startX;
+  const dy = ptr.startY - e.clientY; // positive when swiping UP
+  if (dy < 26) {
+    // Sliding horizontally positions bowler on approach
+    state.aimX = Math.max(-0.55, Math.min(0.55, dx / 220));
+    state.ball.pos.x = state.aimX;
+    ballRoot.position.x = state.aimX;
+  } else {
+    // Curve angle from horizontal offset during upward swipe
+    state.aimSpin = Math.max(-680, Math.min(680, -dx * 4.2));
+    state.slipCharge = Math.max(0, Math.min(1.0, (dy - 40) / 290));
+  }
+  updateAimArc();
+});
+
+glCanvas.addEventListener('pointerup', (e) => {
+  if (!ptr.active || state.screen !== 'aim') return;
+  ptr.active = false;
+  const dy = ptr.startY - e.clientY;
+  const dx = e.clientX - ptr.startX;
+  const dtMs = Math.max(40, performance.now() - ptr.startT);
+  if (dy >= 42) {
+    const velPxS = (dy / dtMs) * 1000;
+    const speedKmh = Math.max(26, Math.min(58, 22 + velPxS * 0.022));
+    const spinRpm = Math.max(-680, Math.min(680, -dx * 4.6));
+    const isSlip = state.slipCharge >= 0.90 || velPxS > 1650;
+    launchBall(state.aimX, speedKmh, spinRpm, isSlip, false);
+  } else {
+    state.slipCharge = 0;
+    updateAimArc();
+  }
+});
+
+// Optional DeviceMotion real phone swing sensor
+let lastGyroLaunch = 0;
+function onDeviceMotion(e) {
+  if (!state.gyroEnabled || state.screen !== 'aim') return;
+  const acc = e.accelerationIncludingGravity || e.acceleration;
+  if (!acc) return;
+  const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0) / 9.81;
+  state.gyroSwingPeakG = Math.max(state.gyroSwingPeakG * 0.9, Math.abs(mag - 1.0));
+  const now = performance.now();
+  if (mag > 2.65 && now - lastGyroLaunch > 1200) {
+    lastGyroLaunch = now;
+    const rot = e.rotationRate || {};
+    const spin = Math.max(-680, Math.min(680, (rot.gamma || 0) * 2.2));
+    const spd = Math.max(30, Math.min(58, 24 + mag * 7.5));
+    launchBall(state.aimX, spd, spin, mag > 4.9, false);
+  }
+}
+
+document.getElementById('gyro-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('gyro-btn');
+  if (state.gyroEnabled) {
+    state.gyroEnabled = false;
+    window.removeEventListener('devicemotion', onDeviceMotion);
+    btn.classList.remove('on'); btn.textContent = '📱 スマホ振り: OFF';
+    return;
+  }
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      const res = await DeviceMotionEvent.requestPermission();
+      if (res !== 'granted') return;
+    }
+    window.addEventListener('devicemotion', onDeviceMotion);
+    state.gyroEnabled = true;
+    btn.classList.add('on'); btn.textContent = '📱 スマホ振り: ON';
+  } catch (_) {}
+});
+
+/* =========================================================================
+   7. UI BUTTONS
+   ========================================================================= */
+document.querySelectorAll('.mode-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+  });
+});
+
+document.getElementById('play-btn').addEventListener('click', () => {
+  audio.unlock();
+  document.getElementById('title-overlay').classList.add('sliced');
+  document.getElementById('hud').classList.remove('hidden');
+  state.score = 0; state.streak = 0; state.fever = false; state.tutStep = 1;
+  state.screen = 'aim';
+  setupStage(state.mode === 'blitz100' ? 5 : 1);
+});
+
+document.getElementById('home-btn').addEventListener('click', () => {
+  audio.setRoll(false, 0, false);
+  state.screen = 'title';
+  state.lensCrack = 0;
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('result-overlay').classList.add('hidden');
+  document.getElementById('title-overlay').classList.remove('sliced');
+  aimLine.visible = false;
+  updateHUD();
+});
+
+document.getElementById('mute-btn').addEventListener('click', () => {
+  audio.setMuted(!audio.muted);
+  document.getElementById('mute-btn').textContent = audio.muted ? '🔇' : '🔊';
+});
+
+document.getElementById('tut-skip').addEventListener('click', () => {
+  state.mode = 'challenge';
+  state.screen = 'aim';
+  setupStage(1);
+});
+
+document.getElementById('res-home').addEventListener('click', () => document.getElementById('home-btn').click());
+document.getElementById('res-action').addEventListener('click', () => {
+  document.getElementById('result-overlay').classList.add('hidden');
+  state.lensCrack = 0;
+  state.screen = 'aim';
+  if (state.failReason || countFallenPins() < state.pins.length) {
+    setupStage(state.level);
+  } else if (state.mode === 'tutorial') {
+    if (state.tutStep < 3) { state.tutStep++; setupStage(1); }
+    else { state.mode = 'challenge'; setupStage(1); }
+  } else if (state.mode === 'blitz100') {
+    setupStage(5);
+  } else {
+    setupStage(state.level + 1);
+  }
+});
+
+/* =========================================================================
+   8. RESIZE & MAIN LOOP
+   ========================================================================= */
+function handleResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.round(w * dpr);
+  fxCanvas.height = Math.round(h * dpr);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', handleResize);
+handleResize();
+
+function tickFrame(dt) {
+  state.elapsed += dt;
+  if (state.bannerTimer > 0) {
+    state.bannerTimer -= dt;
+    if (state.bannerTimer <= 0) document.getElementById('mid-banner').classList.remove('show');
+  }
+  if (state.demoScenario) stepDemoScenario(dt);
+  stepPhysics(dt);
+  updateCamera(dt);
+  drawHookScope();
+  updateHUD();
+  renderer.render(scene, camera);
+  drawFXOverlay(dt);
+}
+
+let lastRaf = performance.now();
+function animate(now) {
+  if (IS_DEMO) return; // Driven deterministically by window.__STRIKE_DEMO__.step(dt)
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastRaf) / 1000));
+  lastRaf = now;
+  tickFrame(dt);
+}
+
+/* =========================================================================
+   9. DETERMINISTIC HEADLESS SHORTS API (window.__STRIKE_DEMO__)
+   ========================================================================= */
+function startDemoScenario(name) {
+  state.demoScenario = name;
+  state.demoT = 0;
+  state.lensCrack = 0;
+  state.flashAlpha = 0;
+  state.shake = 0;
+  state.hitstop = 0;
+  state.slowMo = 1.0;
+  state.score = 12800;
+  state.streak = 3;
+  document.getElementById('title-overlay').classList.add('sliced');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('result-overlay').classList.add('hidden');
+
+  if (name === 'ci_hook_fallback') {
+    state.mode = 'blitz100';
+    state.fever = true;
+    setupStage(5);
+    state.screen = 'aim';
+    camera.position.set(0.0, 1.35, 1.85);
+    camera.lookAt(0, 0.55, -16.5);
+  } else if (name === 'god_pocket_curve') {
+    state.mode = 'challenge';
+    state.fever = false;
+    state.streak = 1;
+    setupStage(2); // Hazard Bumper center lane!
+    state.aimX = 0.52;
+    state.aimSpin = 620;
+    state.screen = 'aim';
+    camera.position.set(0.28, 1.40, 2.35);
+    camera.lookAt(0.0, 0.65, -12.0);
+  } else if (name === 'mega_100pin_fever') {
+    state.mode = 'blitz100';
+    state.fever = true;
+    state.streak = 4;
+    setupStage(5); // 100-PIN MEGA ALLEY!
+    state.aimX = 0.08;
+    state.aimSpin = 280;
+    state.screen = 'aim';
+    camera.position.set(0.0, 1.55, 2.60);
+    camera.lookAt(0.0, 0.55, -15.5);
+  } else if (name === 'tv_smash_lens_crack') {
+    state.mode = 'challenge';
+    state.fever = false;
+    state.streak = 0;
+    setupStage(1);
+    state.aimX = 0.0;
+    state.slipCharge = 0.96;
+    state.screen = 'aim';
+    camera.position.set(0.0, 1.55, 2.55);
+    camera.lookAt(0.0, 2.35, -8.5);
+  }
+}
+
+function stepDemoScenario(dt) {
+  const prevT = state.demoT;
+  state.demoT += dt;
+  const t = state.demoT;
+  const sc = state.demoScenario;
+
+  if (sc === 'ci_hook_fallback') {
+    if (prevT < 0.22 && t >= 0.22) {
+      launchBall(0.18, 50, 420, false, true);
+    }
+  } else if (sc === 'god_pocket_curve') {
+    if (prevT < 0.30 && t >= 0.30) {
+      // Dramatic banana curve sweeping cleanly OUTSIDE the red Hazard Bumper -> whipping into 1-3 pocket!
+      launchBall(0.70, 44, 680, false, false);
+      state.ball.vel.x = 0.05;
+      state.ball.vel.z = -12.6;
+      state.ball.spinRpm = 0; // hold straight line outside bumper until dry break zone!
+    }
+    if (state.ball.active && !state.ball.hitPocket) {
+      if (state.ball.pos.z < -10.4) {
+        // Hard backend banana snap straight into the 1-3 pocket!
+        state.ball.spinRpm = 720;
+        const targetX = 0.08;
+        const errX = targetX - state.ball.pos.x;
+        state.ball.vel.x += (errX * 9.5 - state.ball.vel.x * 2.8) * dt;
+      } else {
+        state.ball.vel.x += (0.72 - state.ball.pos.x) * 4.0 * dt;
+      }
+    }
+  } else if (sc === 'mega_100pin_fever') {
+    if (prevT < 0.30 && t >= 0.30) {
+      launchBall(0.08, 54, 240, false, true);
+      state.ball.vel.x = 0.0;
+      state.ball.vel.z = -15.0;
+    }
+  } else if (sc === 'tv_smash_lens_crack') {
+    if (prevT < 0.26 && t >= 0.26) {
+      state.slipCharge = 1.0;
+      launchBall(0.0, 56, 0, true, false);
+    }
+    if (prevT < 1.95 && t >= 1.95 && state.lensCrack <= 0) {
+      triggerLensCrack();
+    }
+  }
+}
+
+window.__STRIKE_DEMO__ = {
+  isReady: () => ({ ready: assetState.ready, loaded: assetState.loadedCount, total: assetState.total, pins: state.pins.length }),
+  startScenario: (name) => startDemoScenario(name),
+  step: (dtSec) => tickFrame(dtSec || 1 / 60),
+  getState: () => ({
+    screen: state.screen,
+    pinsFallen: countFallenPins(),
+    pinsTotal: state.pins.length,
+    tvBroken: state.tvBroken,
+    lensCrack: state.lensCrack,
+    godPocket: state.godPocketTriggered,
+    ballPos: [state.ball.pos.x, state.ball.pos.y, state.ball.pos.z],
+  }),
+};
+
+loadAllAssets();
+updateHUD();
+if (!IS_DEMO) requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
