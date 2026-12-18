@@ -359,6 +359,23 @@
       "core_mechanic": "Day 14プリンの続編！親指1本のタップ（または長押し微調整→離す）でカップのツメをパキッと折り、揺れるお皿の上へ全7種（カスタード・ホイップ苺・宇治抹茶黒蜜・濃厚いちご・黄金マンゴー・ジャンボ王様・伝説ゴールド）の12溝リブ付きプルプルプリンを限界段数まで積み上げる！1.10mm以内の✨GOD FITでタワー全体の揺れが完全鎮静し、ズレが大きいとカラメル滑り＆累積重心崩壊で0.58秒のグラグラ寸前からカメラレンズ直撃ベチャァ!!（弁償オチ）が発生。結果PNG画像保存・Xシェア・OGP対応・限界タワー＆5大喫茶コース＋3ステップ入門搭載",
       "game_path": "games/day32-pudding-tower/index.html",
       "shorts_script": "shorts/day32/generate_shorts.py"
+    },
+    {
+      "day": 33,
+      "date": "2026-12-18",
+      "slug": "day33-candle-blowout",
+      "title": "限界ロウソク吹き消し（CANDLE BLOWOUT 3D）",
+      "type": "game",
+      "genre": "Three.js 3Dクリスマスケーキ・一息ロウソク吹き消し物理",
+      "topic_score": {
+        "total": 28,
+        "familiarity": 10,
+        "fail_impact": 9,
+        "simplicity": 9
+      },
+      "core_mechanic": "クリスマスあと7日！親指1本の長押し（息を吹く）＋左右スワイプ（風向き振り）＋離してストップだけで3Dクリスマスケーキ上の10〜100本ロウソクを一息吹き消し！風圧62〜88%の緑ゾーンで✨GOD BREATH発動、100%を超えると生クリーム・苺・サンタごとカメラレンズへ直撃ベチャァ!!（弁償最大¥1,200,000）、時間切れでケーキ大炎上オチ！10〜100本5大クリスマス＋復活トリックロウソク＋限界エンドレス＋3ステップ入門＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day33-candle-blowout/index.html",
+      "shorts_script": "shorts/day33/generate_shorts.py"
     }
   ]
 }

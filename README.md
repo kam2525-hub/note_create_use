@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 33: 限界ロウソク吹き消し（CANDLE BLOWOUT 3D）
+- ゲーム本体（Three.js 3Dクリスマスケーキ一息吹き消し物理・InstancedMesh 100本ロウソク＆砂糖サンタ＆苺シード造形・62〜88% GOD BREATH・100%超過でサンタごとレンズ直撃ベチャァ＆時間切れ大炎上オチ・10〜100本5大クリスマス＋限界エンドレス＋3ステップ入門＋結果画像保存＆Xシェア＆OGP対応）: [games/day33-candle-blowout/index.html](games/day33-candle-blowout/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・冒頭0.00s爆散フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day33/generate_shorts.py](shorts/day33/generate_shorts.py)
+- YouTube メタデータ: [shorts/day33/youtube_metadata.txt](shorts/day33/youtube_metadata.txt)
+
 ## Day 32: 限界プリンタワー（PUDDING TOWER 3D）
 - ゲーム本体（Three.js 3D多段プリン積み上げ物理・Day 14続編・12溝リブ＆艶カラメルドリップ造形・1.10mm以内✨GOD FIT揺れ鎮静・カラメル滑り＆累積重心崩壊カメラ直撃ベチャァオチ・限界タワー＋5大喫茶コース＋3ステップ入門＋結果画像保存＆Xシェア＆OGP対応）: [games/day32-pudding-tower/index.html](games/day32-pudding-tower/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・冒頭0.00s崩壊フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day32/generate_shorts.py](shorts/day32/generate_shorts.py)
