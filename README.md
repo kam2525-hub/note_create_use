@@ -10,6 +10,12 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 35: 限界スウィッシュ 3D（SWISH BREAK 3D｜一人称3D・0.00mm神スウィッシュ＆10連バスケゴール貫通）
+- Blender 4.5 3Dアセット生成スクリプト（シボ革＆8パネル溝スカルプト球・強化ガラスバックボード＆3Dシューター枠・オレンジ＆黄金リム・ハードウッドアリーナ・頭上4Kビジョン・巨大赤BLOCKハンド・8K放送カメラ＆VIPシャンパン席 PBR GLB出力）: [scripts/blender/day35_basketball_assets.py](scripts/blender/day35_basketball_assets.py)
+- ゲーム本体（親指1本スワイプ魔球スピン＆スマホ実機振り・立体編み目ナイロン布ネット揺れ物理・多層ネットASMR「シュパァァッ!!」・0.00mm GOD SWISHヒットストップ・縦10連ゴール一気貫通・バックボード強化ガラス大粉砕弁償148万＆頭上4Kビジョン撃墜280万＆レンズ粉砕オチ・結果PNG保存＆Xシェア＆OGP対応）: [games/day35-swish-break-3d/index.html](games/day35-swish-break-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.6s・Blender 4.5 RTX冒頭0.00sガラス大粉砕フック＋共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯＋中盤二択＋100日カウントダウン＆-14 LUFSマスタリング）: [shorts/day35/generate_shorts.py](shorts/day35/generate_shorts.py) / [shorts/day35/blender_hook_render.py](shorts/day35/blender_hook_render.py)
+- YouTube メタデータ: [shorts/day35/youtube_metadata.txt](shorts/day35/youtube_metadata.txt)
+
 ## Day 34: STRIKE BREAK 3D（一人称3D・バナナ魔球＆100本ピン爆砕ボウリング）
 - Blender 4.5 3Dアセット生成スクリプト（鏡面メイプルレーン・ネオンアーチ・頭上4Kテレビ・3穴マーブル球・USBC/クリスタルピン・赤い障害物バンパー・VIPシャンパンタワー PBR GLB出力）: [scripts/blender/day34_bowling_assets.py](scripts/blender/day34_bowling_assets.py)
 - ゲーム本体（親指スワイプ魔球カーブ＆スマホ実機ブン振り・60fps HOOK-SCOPE・オイル/ドライ3段階物理・0.00mm GOD POCKETヒットストップ・100本ピンFEVERメテオ大爆砕・4Kテレビ粉砕弁償58万＆レンズ粉砕オチ・LV.1〜6+＆100本ピンモード＆3段入門）: [games/day34-strike-break-3d/index.html](games/day34-strike-break-3d/index.html)

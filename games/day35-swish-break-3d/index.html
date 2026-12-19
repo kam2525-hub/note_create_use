@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050918" />
+<title>限界スウィッシュ 3D（SWISH BREAK 3D）｜0.00mm神スウィッシュ＆10連バスケゴール貫通</title>
+<meta name="description" content="親指1本スワイプ＆魔球スピンで0.00mmノータッチGOD SWISH＆10連バスケゴール一気貫通！力みすぎると強化ガラスのバックボード大粉砕で弁償148万円！" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="限界スウィッシュ 3D（SWISH BREAK 3D）【Day 35】" />
+<meta property="og:description" content="10連バスケゴール全部抜ける!? 0.00mm神スウィッシュASMR×バックボード大粉砕バカ物理バスケ！" />
+<meta property="og:image" content="https://kam2525-hub.github.io/note_create_use/games/day35-swish-break-3d/ogp.png" />
+<meta property="og:url" content="https://kam2525-hub.github.io/note_create_use/games/day35-swish-break-3d/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #050918; color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #050918; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 6; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== FEVER BORDER ===== */
+  #fever-frame {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; opacity: 0;
+    box-shadow: inset 0 0 42px rgba(249, 115, 22, 0.88), inset 0 0 18px rgba(253, 224, 71, 0.92);
+    transition: opacity 0.24s ease;
+  }
+  #fever-frame.on { opacity: 1; }
+
+  /* ===== TITLE OVERLAY ===== */
+  #title-overlay {
+    position: absolute; inset: 0; z-index: 28; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #title-overlay.sliced { opacity: 0; transform: scale(1.05) skewX(-4deg); pointer-events: none; }
+  .title-top { width: 100%; max-width: 430px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .live-bug {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(6, 12, 32, 0.90); border: 1px solid rgba(251, 146, 60, 0.78);
+    padding: 3px 12px; transform: skewX(-12deg);
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.35); margin-bottom: 6px;
+  }
+  .live-bug > * { transform: skewX(12deg); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #f97316; box-shadow: 0 0 9px #f97316; animation: pulseDot 1.05s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .live-txt { font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; color: #ffedd5; }
+  .title-logo {
+    font-size: clamp(32px, 8.8vw, 48px); font-weight: 900; font-style: italic;
+    line-height: 0.92; letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 4px 0 #0c4a6e, 0 0 28px rgba(56, 189, 248, 0.65), 0 8px 22px rgba(0, 0, 0, 0.92);
+  }
+  .title-logo .gold {
+    color: #fde047;
+    text-shadow: 0 4px 0 #9a3412, 0 0 28px rgba(249, 115, 22, 0.92), 0 8px 22px rgba(0, 0, 0, 0.95);
+  }
+  .title-sub {
+    margin-top: 6px; font-size: clamp(11px, 2.9vw, 13px); font-weight: 900;
+    color: #fed7aa; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96);
+  }
+
+  .title-bottom { width: 100%; max-width: 412px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mode-strip { pointer-events: auto; display: flex; gap: 6px; width: 100%; }
+  .mode-pill {
+    flex: 1; height: 36px; border: 1.5px solid rgba(148, 163, 184, 0.55);
+    background: rgba(6, 12, 30, 0.88); color: #cbd5e1;
+    transform: skewX(-10deg); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s ease; backdrop-filter: blur(6px);
+  }
+  .mode-pill > span { transform: skewX(10deg); font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .mode-pill.active {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.95), rgba(37, 99, 235, 0.95));
+    border-color: #fde047; color: #fff; box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+  }
+  .mode-pill.tower.active {
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.96), rgba(225, 29, 72, 0.96));
+    border-color: #fde047; box-shadow: 0 0 18px rgba(249, 115, 22, 0.6);
+  }
+  .play-btn {
+    pointer-events: auto; width: 100%; height: 54px; border: 2px solid #fde047;
+    background: linear-gradient(90deg, #f97316 0%, #ea580c 48%, #0284c7 100%);
+    color: #fff; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.08em;
+    transform: skewX(-10deg); cursor: pointer;
+    box-shadow: 0 5px 0 #1e1b4b, 0 0 28px rgba(249, 115, 22, 0.6);
+    transition: transform 0.08s ease;
+  }
+  .play-btn > span { display: inline-block; transform: skewX(10deg); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+  .play-btn:active { transform: skewX(-10deg) translateY(3px); box-shadow: 0 2px 0 #1e1b4b; }
+  .title-meta-row {
+    pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 6px #000;
+  }
+  .gyro-chip {
+    background: rgba(6, 14, 34, 0.88); border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+  .gyro-chip.on { border-color: #4ade80; color: #86efac; box-shadow: 0 0 10px rgba(74, 222, 128, 0.45); }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute; inset: 0; z-index: 14; pointer-events: none;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-card {
+    background: rgba(6, 12, 30, 0.84); border: 1px solid rgba(56, 189, 248, 0.50);
+    padding: 5px 10px; transform: skewX(-10deg); backdrop-filter: blur(5px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .hud-card > div { transform: skewX(10deg); }
+  .hud-lbl { font-size: 8.5px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc; }
+  .hud-val { font-size: 18px; font-weight: 900; line-height: 1.08; color: #fff; font-variant-numeric: tabular-nums; }
+  .hud-val.gold { color: #fde047; }
+  .hud-val.orange { color: #fb923c; }
+  .hud-stage {
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.90), rgba(37, 99, 235, 0.90));
+    border: 1.5px solid #fde047; padding: 4px 12px; transform: skewX(-10deg);
+    text-align: center; box-shadow: 0 0 14px rgba(249, 115, 22, 0.45);
+  }
+  .hud-stage > div { transform: skewX(10deg); }
+  .hud-stage-lv { font-size: 11px; font-weight: 900; color: #fde047; letter-spacing: 0.08em; }
+  .hud-stage-name { font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; }
+
+  .wind-pill {
+    align-self: center; margin-top: 4px;
+    background: rgba(6, 14, 34, 0.85); border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 999px; padding: 2px 12px; font-size: 10.5px; font-weight: 900; color: #bae6fd;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  }
+
+  /* Vertical Power Meter on Right Side */
+  #power-gauge-wrap {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    z-index: 16; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    opacity: 0.92;
+  }
+  .pg-lbl { font-size: 9px; font-weight: 900; color: #fde047; text-shadow: 0 1px 4px #000; letter-spacing: 0.06em; }
+  .pg-track {
+    position: relative; width: 16px; height: 186px; border-radius: 999px; overflow: hidden;
+    background: rgba(8, 14, 32, 0.90); border: 1.5px solid rgba(148, 163, 184, 0.65);
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.65);
+  }
+  /* Zones inside 0..130% track (top=130%, bottom=0%) */
+  .pg-zone-break {
+    position: absolute; left: 0; right: 0; top: 0%; height: 23.1%; /* 100..130% */
+    background: repeating-linear-gradient(135deg, rgba(244,63,94,0.55), rgba(244,63,94,0.55) 5px, rgba(136,19,55,0.65) 5px, rgba(136,19,55,0.65) 10px);
+    border-bottom: 1.5px solid #fb7185;
+  }
+  .pg-zone-sweet {
+    position: absolute; left: 0; right: 0; bottom: 55.4%; height: 12.3%; /* 72..88% of 130% */
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.45), rgba(250, 204, 21, 0.62), rgba(74, 222, 128, 0.45));
+    border-top: 1.5px solid #fde047; border-bottom: 1.5px solid #4ade80;
+  }
+  .pg-fill {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+    background: linear-gradient(0deg, #38bdf8 0%, #4ade80 58%, #fde047 78%, #f43f5e 95%);
+    transition: height 0.02s linear;
+  }
+  .pg-sweet-tag {
+    position: absolute; right: 20px; bottom: 59%;
+    font-size: 9px; font-weight: 900; color: #fde047; white-space: nowrap;
+    background: rgba(6, 12, 28, 0.88); border: 1px solid #fde047; border-radius: 4px; padding: 1px 5px;
+  }
+  .pg-break-tag {
+    position: absolute; right: 20px; top: 4%;
+    font-size: 8.5px; font-weight: 900; color: #fda4af; white-space: nowrap;
+    background: rgba(45, 6, 20, 0.88); border: 1px solid #fb7185; border-radius: 4px; padding: 1px 5px;
+  }
+  .pg-pct { font-size: 11px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
+
+  /* Center Impact Banner */
+  .hud-mid-banner {
+    position: absolute; top: 23%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0; pointer-events: none; z-index: 20; text-align: center; width: 92%;
+    transition: opacity 0.15s ease, transform 0.16s cubic-bezier(.2,1.5,.4,1);
+  }
+  .hud-mid-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+  .banner-big {
+    font-size: clamp(28px, 8.2vw, 48px); font-weight: 900; font-style: italic;
+    line-height: 1.02; color: #fde047;
+    text-shadow: 0 4px 0 #7c2d12, 0 0 28px rgba(250, 204, 21, 0.92), 0 8px 24px rgba(0, 0, 0, 0.95);
+    letter-spacing: -0.02em;
+  }
+  .banner-big.danger {
+    color: #fff;
+    text-shadow: 0 4px 0 #9f1239, 0 0 28px rgba(244, 63, 94, 0.95), 0 8px 24px #000;
+  }
+  .banner-sub {
+    display: inline-block; margin-top: 6px; padding: 3px 14px;
+    background: rgba(5, 8, 22, 0.90); border: 1.5px solid #38bdf8;
+    font-size: 13px; font-weight: 900; color: #e0f2fe; transform: skewX(-10deg);
+  }
+  .banner-sub.danger { border-color: #fb7185; color: #fecdd3; }
+
+  /* HUD Bottom */
+  .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .scope-box {
+    width: 148px; background: rgba(6, 12, 30, 0.86); border: 1px solid rgba(56, 189, 248, 0.52);
+    border-radius: 8px; padding: 5px 6px; backdrop-filter: blur(5px);
+  }
+  .scope-hdr { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px; }
+  #arc-scope { width: 134px; height: 38px; display: block; border-radius: 4px; background: rgba(2, 6, 20, 0.92); }
+  .scope-nums { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 900; color: #fde047; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .ctrl-wrap { flex: 1; max-width: 185px; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .balls-row { display: flex; gap: 5px; align-items: center; background: rgba(6, 12, 30, 0.84); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(251, 146, 60, 0.5); font-size: 12px; font-weight: 900; color: #fed7aa; }
+  .swipe-hint {
+    font-size: 10px; font-weight: 900; color: #bae6fd; background: rgba(6, 12, 30, 0.84);
+    padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45);
+    text-align: center;
+  }
+  .hud-btn-row { display: flex; gap: 6px; pointer-events: auto; }
+  .mini-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.55);
+    background: rgba(6, 12, 30, 0.88); color: #f1f5f9; font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== TUTORIAL PILL ===== */
+  #tut-pill {
+    position: absolute; top: 66px; left: 50%; transform: translateX(-50%); z-index: 22;
+    background: rgba(6, 12, 32, 0.94); border: 1.5px solid #fde047; border-radius: 999px;
+    padding: 5px 14px; font-size: 11px; font-weight: 900; color: #fef08a;
+    max-width: 94vw; text-align: center; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.68); pointer-events: auto;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #tut-skip { font-size: 9.5px; color: #94a3b8; text-decoration: underline; cursor: pointer; background: none; border: none; white-space: nowrap; }
+
+  /* ===== RESULT OVERLAY (Day 32+ Share & PNG Save Standard) ===== */
+  #result-overlay {
+    position: absolute; inset: 0; z-index: 32; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(3, 6, 18, 0.58); backdrop-filter: blur(5px);
+  }
+  .res-card {
+    width: 100%; max-width: 368px; background: rgba(8, 14, 34, 0.96);
+    border: 2px solid #38bdf8; border-radius: 18px; padding: 16px; text-align: center;
+    box-shadow: 0 0 36px rgba(56, 189, 248, 0.35), 0 18px 40px rgba(0, 0, 0, 0.85);
+  }
+  .res-card.fail { border-color: #fb7185; box-shadow: 0 0 36px rgba(244, 63, 94, 0.48), 0 18px 40px rgba(0, 0, 0, 0.85); }
+  .res-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.16em; color: #7dd3fc; }
+  .res-title { font-size: 24px; font-weight: 900; font-style: italic; color: #fde047; margin: 3px 0 4px; line-height: 1.12; }
+  .res-card.fail .res-title { color: #fb7185; }
+  .res-hero-metric {
+    font-size: 28px; font-weight: 900; color: #ffffff; margin: 4px 0 8px;
+    text-shadow: 0 0 18px rgba(253, 224, 71, 0.55); font-variant-numeric: tabular-nums;
+  }
+  .res-card.fail .res-hero-metric { color: #fecdd3; text-shadow: 0 0 18px rgba(244, 63, 94, 0.7); }
+  .res-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0 10px; }
+  .res-stat { background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px; padding: 7px; }
+  .res-stat .lbl { font-size: 9px; font-weight: 800; color: #94a3b8; }
+  .res-stat .val { font-size: 17px; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; }
+  .res-share-row { display: flex; gap: 7px; margin-bottom: 8px; }
+  .res-share-btn {
+    flex: 1; height: 38px; border-radius: 9px; font-size: 12px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    border: 1.5px solid rgba(251, 191, 36, 0.6); background: rgba(245, 158, 11, 0.18); color: #fef08a;
+  }
+  .res-share-btn.xbtn { border-color: rgba(56, 189, 248, 0.6); background: rgba(14, 165, 233, 0.18); color: #e0f2fe; }
+  #save-toast { min-height: 15px; font-size: 10.5px; font-weight: 800; color: #86efac; margin-bottom: 4px; }
+  .res-actions { display: flex; gap: 8px; }
+  .res-btn {
+    flex: 1; height: 46px; border: none; border-radius: 10px; font-size: 15px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(90deg, #f97316, #0284c7); color: #fff;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+  }
+  .res-btn.alt { background: #1e293b; color: #cbd5e1; flex: 0.58; box-shadow: none; }
+  .res-btn.retry { background: linear-gradient(90deg, #e11d48, #f97316); }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fever-frame"></div>
+
+  <!-- TITLE OVERLAY -->
+  <div id="title-overlay">
+    <div class="title-top">
+      <div class="live-bug"><span class="live-dot"></span><span class="live-txt">DAY 35 • PURE SWISH ARENA</span></div>
+      <div class="title-logo">限界<span class="gold">SWISH 3D</span></div>
+      <div class="title-sub">0.00mm ノータッチ神スウィッシュ ＆ 10連ゴール一気貫通</div>
+    </div>
+    <div class="title-bottom">
+      <div class="mode-strip">
+        <button class="mode-pill active" data-mode="challenge"><span>🏆 チャレンジ</span></button>
+        <button class="mode-pill tower" data-mode="tower10"><span>🔥 10連リング</span></button>
+        <button class="mode-pill" data-mode="tutorial"><span>🎯 3球入門</span></button>
+      </div>
+      <button id="play-btn" class="play-btn"><span>🏀 PLAY SWISH!</span></button>
+      <div class="title-meta-row">
+        <span id="best-label">BEST: 0 PTS | 最精密: --mm</span>
+        <button id="gyro-btn" class="gyro-chip">📱 スマホ振り: OFF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE HUD -->
+  <div id="hud" class="hidden">
+    <div>
+      <div class="hud-top">
+        <div class="hud-card">
+          <div class="hud-lbl">SCORE</div>
+          <div class="hud-val gold" id="hud-score">0</div>
+        </div>
+        <div class="hud-stage">
+          <div class="hud-stage-lv" id="hud-lv">LV.1</div>
+          <div class="hud-stage-name" id="hud-stage-name">PURE COURT</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-lbl">SWISH STREAK</div>
+          <div class="hud-val orange" id="hud-streak">0🔥</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;">
+        <div id="wind-pill" class="wind-pill hidden">🌬️ 無風 0.0m/s</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="scope-box">
+        <div class="scope-hdr"><span>SPIN &amp; ARC</span><span id="scope-tag">READY</span></div>
+        <canvas id="arc-scope" width="134" height="38"></canvas>
+        <div class="scope-nums"><span id="scope-err">ズレ --mm</span><span id="scope-spin">SPIN 0.0</span></div>
+      </div>
+      <div class="ctrl-wrap">
+        <div class="hud-btn-row">
+          <button id="btn-mute" class="mini-btn" title="音量切替">🔊</button>
+          <button id="btn-retry-quick" class="mini-btn" title="やり直し">↻</button>
+          <button id="btn-home-quick" class="mini-btn" title="タイトル">🏠</button>
+        </div>
+        <div class="balls-row" id="balls-row">🏀 🏀 🏀</div>
+        <div class="swipe-hint" id="swipe-hint">↑上ドラッグ＆横カーブで離す！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT POWER GAUGE -->
+  <div id="power-gauge-wrap" class="hidden">
+    <div class="pg-lbl">POWER</div>
+    <div class="pg-track">
+      <div class="pg-zone-break"></div>
+      <div class="pg-zone-sweet"></div>
+      <div class="pg-fill" id="pg-fill"></div>
+    </div>
+    <div class="pg-sweet-tag">✨80%神</div>
+    <div class="pg-break-tag">💥粉砕</div>
+    <div class="pg-pct" id="pg-pct">0%</div>
+  </div>
+
+  <!-- TUTORIAL PILL -->
+  <div id="tut-pill" class="hidden">
+    <span id="tut-text">STEP 1/3: 上にドラッグして金色80%ゾーンで離そう！</span>
+    <button id="tut-skip">スキップ</button>
+  </div>
+
+  <!-- CENTER IMPACT BANNER -->
+  <div id="mid-banner" class="hud-mid-banner">
+    <div class="banner-big" id="banner-big">✨ GOD SWISH!!</div>
+    <div class="banner-sub" id="banner-sub">中心ズレ 0.00mm</div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="result-overlay" class="hidden">
+    <div class="res-card" id="res-card">
+      <div class="res-kicker" id="res-kicker">STAGE CLEAR</div>
+      <div class="res-title" id="res-title">✨ GOD SWISH!!</div>
+      <div class="res-hero-metric" id="res-hero">中心ズレ 0.00mm</div>
+      <div class="res-stats">
+        <div class="res-stat"><div class="lbl">リング貫通数</div><div class="val" id="res-rings">1 / 1連</div></div>
+        <div class="res-stat"><div class="lbl">最精密ズレ</div><div class="val" id="res-best-mm">0.00mm</div></div>
+        <div class="res-stat"><div class="lbl">SCORE</div><div class="val" id="res-score">2,400</div></div>
+        <div class="res-stat"><div class="lbl" id="res-dmg-lbl">ボーナス / 弁償</div><div class="val" id="res-damage">¥0</div></div>
+      </div>
+      <div class="res-share-row">
+        <button id="btn-save-img" class="res-share-btn">📸 結果を画像で保存</button>
+        <button id="btn-share-x" class="res-share-btn xbtn">𝕏 Xでシェア</button>
+      </div>
+      <div id="save-toast"></div>
+      <div class="res-actions">
+        <button id="res-home" class="res-btn alt">タイトル</button>
+        <button id="res-action" class="res-btn">次のステージへ！</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* =========================================================================
+   0. CONFIG, URL & PERSISTENT RECORDS
+   ========================================================================= */
+const GAME_URL = 'https://kam2525-hub.github.io/note_create_use/games/day35-swish-break-3d/';
+const URL_PARAMS = new URLSearchParams(location.search);
+const IS_DEMO = URL_PARAMS.get('demo') === '1';
+const STORAGE_KEY = 'swish_break_3d_day35_v1';
+
+const records = { bestScore: 0, bestMm: null, bestStreak: 0, totalSwishes: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (saved && typeof saved === 'object') {
+    records.bestScore = Number(saved.bestScore) || 0;
+    records.bestMm = (typeof saved.bestMm === 'number' && isFinite(saved.bestMm)) ? saved.bestMm : null;
+    records.bestStreak = Number(saved.bestStreak) || 0;
+    records.totalSwishes = Number(saved.totalSwishes) || 0;
+  }
+} catch (_) {}
+
+function saveRecords() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (_) {}
+}
+function updateBestLabel() {
+  const mmTxt = records.bestMm !== null ? `${records.bestMm.toFixed(2)}mm` : '--mm';
+  document.getElementById('best-label').textContent = `BEST: ${records.bestScore.toLocaleString()} | 最精密: ${mmTxt}`;
+}
+updateBestLabel();
+
+/* =========================================================================
+   1. MULTI-LAYER ASMR SWISH & SHATTER AUDIO SYNTHESIZER
+   ========================================================================= */
+class SwishAudio {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.muted = false;
+    this.noiseBuf = null;
+  }
+  unlock() {
+    if (IS_DEMO) return;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.76;
+      this.master.connect(this.ctx.destination);
+      const sr = this.ctx.sampleRate;
+      const len = sr * 2;
+      this.noiseBuf = this.ctx.createBuffer(1, len, sr);
+      const d = this.noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.92 * b0 + w * 0.08;
+        b1 = 0.65 * b1 + w * 0.35;
+        d[i] = b0 * 1.3 + b1 * 0.55 + w * 0.22;
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+  setMuted(m) {
+    this.muted = m;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(m ? 0 : 0.76, this.ctx.currentTime, 0.03);
+    }
+  }
+  _noiseBurst(delay, dur, fStart, fEnd, q, gainVal, type = 'bandpass') {
+    if (this.muted || !this.ctx || !this.noiseBuf) return;
+    const t = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.playbackRate.value = 0.92 + Math.random() * 0.16;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = type;
+    flt.frequency.setValueAtTime(Math.max(40, fStart), t);
+    if (fEnd) flt.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), t + dur);
+    flt.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + Math.min(0.012, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt).connect(g).connect(this.master);
+    src.start(t);
+    src.stop(t + dur + 0.03);
+  }
+  _tone(delay, dur, fStart, fEnd, gainVal, wave = 'sine') {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(Math.max(20, fStart), t);
+    if (fEnd && fEnd !== fStart) osc.frequency.exponentialRampToValueAtTime(Math.max(20, fEnd), t + dur);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainVal, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g).connect(this.master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+  playRelease(power01, spinMag) {
+    // Crisp leather finger snap + aerodynamic spin whoosh
+    this._noiseBurst(0, 0.19, 320 + power01 * 340, 1150 + spinMag * 700, 1.2, 0.24);
+    this._tone(0, 0.08, 195 + power01 * 90, 120, 0.14, 'triangle');
+  }
+  playSwish(chainIndex, isGod, isClean) {
+    if (this.muted || !this.ctx) return;
+    // 1. Heavenly crisp braided-nylon whip ("シュパァァッ!!")
+    const pitchMul = Math.pow(1.05946, Math.min(14, chainIndex)); // Semitone climb on 10-ring cascade!
+    this._noiseBurst(0.0, 0.21, 1850 * Math.min(1.4, pitchMul), 5400, 1.45, isClean ? 0.52 : 0.36, 'bandpass');
+    this._noiseBurst(0.028, 0.17, 4600, 2600, 2.2, isGod ? 0.38 : 0.24, 'highpass');
+    // 2. Hollow net air-pocket pop + arena chest sub-drop
+    this._tone(0.0, 0.11, 290 * Math.min(1.3, pitchMul), 96, isClean ? 0.30 : 0.18, 'sine');
+    if (isGod || chainIndex >= 2) {
+      this._tone(0.0, 0.30, 148, 38, 0.46, 'sine');
+    }
+    // 3. Ascending harmonic dopamine chime
+    const baseFreq = 523.25 * pitchMul;
+    const notes = isGod ? [1.0, 1.25, 1.5, 2.0] : [1.0, 1.5];
+    notes.forEach((mul, idx) => {
+      this._tone(0.015 + idx * 0.032, isGod ? 0.42 : 0.24, baseFreq * mul, baseFreq * mul * 1.003, isGod ? 0.14 : 0.09, 'triangle');
+    });
+  }
+  playRimClank(strength01) {
+    const g = 0.14 + 0.26 * Math.min(1, strength01);
+    this._tone(0, 0.14, 472, 452, g, 'triangle');
+    this._tone(0, 0.09, 1185, 1090, g * 0.55, 'sine');
+    this._noiseBurst(0, 0.06, 2200, 1100, 3.2, g * 0.45);
+  }
+  playBankThud() {
+    this._tone(0, 0.13, 185, 62, 0.36, 'sine');
+    this._noiseBurst(0, 0.07, 920, 420, 1.8, 0.22);
+  }
+  playBlockSlap() {
+    this._tone(0, 0.15, 240, 75, 0.45, 'sawtooth');
+    this._noiseBurst(0, 0.14, 1400, 500, 1.1, 0.38);
+  }
+  playFloorBounce(vel) {
+    const v01 = Math.min(1, Math.abs(vel) / 9);
+    if (v01 < 0.06) return;
+    this._tone(0, 0.10, 165 + v01 * 45, 68, 0.26 * v01, 'sine');
+    this._noiseBurst(0, 0.04, 1600, 900, 2.0, 0.12 * v01);
+  }
+  playGlassShatter() {
+    // Massive tempered-glass explosion + cascading crystal shards + compensation register!
+    this._tone(0, 0.42, 175, 32, 0.65, 'sine');
+    this._noiseBurst(0, 0.48, 3800, 1600, 0.9, 0.62, 'bandpass');
+    this._noiseBurst(0.03, 0.55, 6800, 3200, 1.6, 0.48, 'highpass');
+    for (let i = 0; i < 12; i++) {
+      const d = 0.06 + i * 0.042 + Math.random() * 0.02;
+      const f = 2800 + Math.random() * 4400;
+      this._noiseBurst(d, 0.07, f, f * 0.75, 5.5, 0.22 * (1 - i / 14));
+      this._tone(d, 0.06, f * 0.8, f * 0.78, 0.06 * (1 - i / 14), 'sine');
+    }
+    // Cash-register compensation double-bell ("チャリン♪")
+    this._tone(0.32, 0.22, 1318.5, 1318.5, 0.18, 'sine');
+    this._tone(0.43, 0.38, 1760.0, 1760.0, 0.22, 'sine');
+  }
+  playLensCrack() {
+    this._tone(0, 0.26, 210, 34, 0.68, 'sine');
+    this._noiseBurst(0, 0.30, 4800, 1400, 1.5, 0.58);
+  }
+}
+const audio = new SwishAudio();
+
+/* =========================================================================
+   2. THREE.JS ARENA, PMREM LIGHTING & BLENDER 4.5 GLB LOADING
+   ========================================================================= */
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+const scopeCanvas = document.getElementById('arc-scope');
+const scopeCtx = scopeCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: glCanvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#040816');
+scene.fog = new THREE.FogExp2('#040816', 0.014);
+
+const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 140);
+const camPos = new THREE.Vector3(0, 1.80, 1.85);
+const camLook = new THREE.Vector3(0, 3.05, -6.80);
+const camHomePos = new THREE.Vector3(0, 1.80, 1.85);
+const camHomeLook = new THREE.Vector3(0, 3.05, -6.80);
+camera.position.copy(camPos);
+camera.lookAt(camLook);
+
+// Procedural Arena PMREM Environment Map for crisp leather, glass & court reflections
+(function buildArenaEnv() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color('#0a1128');
+  const mGold = new THREE.MeshBasicMaterial({ color: '#fde047' });
+  const mCyan = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
+  const mWarm = new THREE.MeshBasicMaterial({ color: '#fb923c' });
+  const l1 = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 18), mGold);
+  l1.position.set(0, 7, -4); envScene.add(l1);
+  const l2 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 18), mCyan);
+  l2.position.set(-5, 5, -3); envScene.add(l2);
+  const l3 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 18), mWarm);
+  l3.position.set(5, 5, -3); envScene.add(l3);
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+  pmrem.dispose();
+})();
+
+// Balanced Championship Arena Lighting
+scene.add(new THREE.AmbientLight('#6b8ad8', 0.36));
+scene.add(new THREE.HemisphereLight('#7dd3fc', '#120c1c', 0.44));
+
+const keyDir = new THREE.DirectionalLight('#fff7e8', 1.32);
+keyDir.position.set(3.2, 10.5, 4.2);
+keyDir.castShadow = true;
+keyDir.shadow.mapSize.set(1024, 1024);
+keyDir.shadow.camera.near = 1;
+keyDir.shadow.camera.far = 36;
+keyDir.shadow.camera.left = -5.5;
+keyDir.shadow.camera.right = 5.5;
+keyDir.shadow.camera.top = 11;
+keyDir.shadow.camera.bottom = -4;
+scene.add(keyDir);
+
+const hoopSpot = new THREE.PointLight('#fff3d6', 2.4, 16, 1.4);
+hoopSpot.position.set(0, 5.8, -5.2);
+scene.add(hoopSpot);
+
+const sideCyan = new THREE.PointLight('#22d3ee', 1.7, 20, 1.5);
+sideCyan.position.set(-4.6, 3.8, -5.5);
+scene.add(sideCyan);
+
+const sideOrange = new THREE.PointLight('#fb923c', 1.7, 20, 1.5);
+sideOrange.position.set(4.6, 3.8, -5.5);
+scene.add(sideOrange);
+
+const ballLight = new THREE.PointLight('#f97316', 1.4, 5.0, 1.6);
+scene.add(ballLight);
+
+// Anchors
+const arenaAnchor = new THREE.Group();
+const hoopsAnchor = new THREE.Group();
+const propsAnchor = new THREE.Group();
+const shardsAnchor = new THREE.Group();
+const fx3dAnchor = new THREE.Group();
+scene.add(arenaAnchor, hoopsAnchor, propsAnchor, shardsAnchor, fx3dAnchor);
+
+// Basketball Root + Spin Mesh + Fever Meteor Aura
+const ballRoot = new THREE.Group();
+const ballSpinGroup = new THREE.Group();
+ballRoot.add(ballSpinGroup);
+
+const feverCoreAura = new THREE.Mesh(
+  new THREE.SphereGeometry(0.158, 18, 14),
+  new THREE.MeshBasicMaterial({ color: '#ff7b00', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+const feverOuterAura = new THREE.Mesh(
+  new THREE.SphereGeometry(0.205, 18, 14),
+  new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+ballRoot.add(feverCoreAura, feverOuterAura);
+scene.add(ballRoot);
+
+// Live 3D Trajectory Ribbon (crisp 3D glowing beads)
+const AIM_DOTS = 24;
+const aimBeads = [];
+const aimGroup = new THREE.Group();
+const aimBeadGeo = new THREE.SphereGeometry(0.018, 8, 6);
+for (let i = 0; i < AIM_DOTS; i++) {
+  const mat = new THREE.MeshBasicMaterial({
+    color: '#38bdf8',
+    transparent: true,
+    opacity: 0.90 * (1 - i / (AIM_DOTS + 3)),
+    depthWrite: false
+  });
+  const m = new THREE.Mesh(aimBeadGeo, mat);
+  m.visible = false;
+  aimGroup.add(m);
+  aimBeads.push(m);
+}
+scene.add(aimGroup);
+
+/* =========================================================================
+   3. DYNAMIC 3D WOVEN DIAMOND BASKETBALL NET (Thick Quad-Cord Cloth Physics!)
+   ========================================================================= */
+class WovenHoopNet {
+  constructor(isGold) {
+    this.nCols = 12;
+    this.nRings = 6;
+    this.baseR = [0.228, 0.194, 0.164, 0.146, 0.140, 0.152];
+    this.baseY = [-0.014, -0.094, -0.180, -0.268, -0.354, -0.436];
+    this.swishTime = 99;
+    this.swishAmp = 0;
+    this.swishGod = false;
+    this.pushX = 0;
+    this.pushZ = 0;
+
+    // 12 * 5 * 2 = 120 braided diagonal cord segments + 12 bottom loop ties = 132 thick 3D quad ribbons
+    this.segments = [];
+    for (let r = 0; r < this.nRings - 1; r++) {
+      for (let c = 0; c < this.nCols; c++) {
+        this.segments.push([r, c, r + 1, (c + 1) % this.nCols]);
+        this.segments.push([r, (c + 1) % this.nCols, r + 1, c]);
+      }
+    }
+    const segCount = this.segments.length;
+    this.positions = new Float32Array(segCount * 4 * 3);
+    const indices = [];
+    for (let s = 0; s < segCount; s++) {
+      const b = s * 4;
+      indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.geo.setIndex(indices);
+
+    this.baseColor = new THREE.Color(isGold ? '#fff3c4' : '#f8fafc');
+    this.flashColor = new THREE.Color('#fde047');
+    this.mat = new THREE.MeshBasicMaterial({
+      color: this.baseColor.clone(),
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.94
+    });
+    this.mesh = new THREE.Mesh(this.geo, this.mat);
+    this.mesh.frustumCulled = false;
+
+    this.nodePos = [];
+    for (let r = 0; r < this.nRings; r++) {
+      const row = [];
+      for (let c = 0; c < this.nCols; c++) row.push(new THREE.Vector3());
+      this.nodePos.push(row);
+    }
+    this.update(0.016);
+  }
+
+  triggerSwish(amp, isGod, offX, offZ) {
+    this.swishTime = 0;
+    this.swishAmp = Math.max(this.swishAmp * 0.4, amp);
+    this.swishGod = !!isGod;
+    this.pushX = offX * 0.55;
+    this.pushZ = offZ * 0.55;
+  }
+
+  update(dt) {
+    if (this.swishTime < 10) this.swishTime += dt;
+    const t = this.swishTime;
+    const env = t < 2.2 ? Math.exp(-t * 3.1) * this.swishAmp : 0;
+
+    if (this.swishGod && t < 0.35) {
+      this.mat.color.copy(this.baseColor).lerp(this.flashColor, (1 - t / 0.35) * 0.9);
+    } else {
+      this.mat.color.copy(this.baseColor);
+    }
+
+    // Compute deformed 3D node positions for each ring & column
+    for (let r = 0; r < this.nRings; r++) {
+      const frac = r / (this.nRings - 1); // 0 at rim hooks, 1 at net bottom
+      let rad = this.baseR[r];
+      let yy = this.baseY[r];
+      let ox = 0, oz = 0;
+
+      if (env > 0.002) {
+        // Phase 1 (0..0.11s): Ball plunges down, pinching upper net & flaring lower net
+        // Phase 2 (0.11..0.42s): Classic NBA "Net Flip" — lower net whips UPWARD & flutters!
+        const pinch = Math.sin(t * 24 - frac * 2.4) * env;
+        const upwardWhip = (t > 0.07 && t < 0.52)
+          ? Math.sin(Math.min(Math.PI, ((t - 0.07) / 0.34) * Math.PI)) * (frac * frac) * 0.34 * Math.min(1.35, this.swishAmp)
+          : 0;
+        rad += pinch * 0.068 * frac + upwardWhip * 0.16;
+        yy += upwardWhip;
+        ox = this.pushX * Math.cos(t * 15) * env * frac;
+        oz = this.pushZ * Math.cos(t * 15) * env * frac;
+      }
+
+      for (let c = 0; c < this.nCols; c++) {
+        const ang = (c / this.nCols) * Math.PI * 2;
+        const flutter = env > 0.002 ? Math.sin(ang * 3 + t * 28) * 0.014 * env * frac : 0;
+        const rr = Math.max(0.055, rad + flutter);
+        this.nodePos[r][c].set(
+          Math.cos(ang) * rr + ox,
+          yy,
+          Math.sin(ang) * rr + oz
+        );
+      }
+    }
+
+    // Write thick 4.6mm braided nylon ribbon quads
+    const halfW = 0.0026;
+    const arr = this.positions;
+    let ptr = 0;
+    for (let s = 0; s < this.segments.length; s++) {
+      const seg = this.segments[s];
+      const p0 = this.nodePos[seg[0]][seg[1]];
+      const p1 = this.nodePos[seg[2]][seg[3]];
+      // Outward tangent perpendicular in XZ so cords stay thick from every viewing angle!
+      let tx = -(p0.z + p1.z) * 0.5;
+      let tz = (p0.x + p1.x) * 0.5;
+      const tl = Math.hypot(tx, tz) || 1;
+      tx = (tx / tl) * halfW;
+      tz = (tz / tl) * halfW;
+
+      arr[ptr++] = p0.x - tx; arr[ptr++] = p0.y; arr[ptr++] = p0.z - tz;
+      arr[ptr++] = p0.x + tx; arr[ptr++] = p0.y; arr[ptr++] = p0.z + tz;
+      arr[ptr++] = p1.x + tx; arr[ptr++] = p1.y; arr[ptr++] = p1.z + tz;
+      arr[ptr++] = p1.x - tx; arr[ptr++] = p1.y; arr[ptr++] = p1.z - tz;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+  }
+}
+
+/* =========================================================================
+   4. ASSET REGISTRY & GLB LOADER (Supports Base64 Inline & External .glb)
+   ========================================================================= */
+const assets = {
+  loaded: 0,
+  total: 3,
+  ready: false,
+  jumbotron: null,
+  jumbotronHomePos: new THREE.Vector3(),
+  jumbotronHomeRot: new THREE.Euler(),
+  stanchionTpl: null,
+  bbFrameTpl: null,
+  bbGlassTpl: null,
+  proRimTpl: null,
+  goldRimTpl: null,
+  blockerTpl: null,
+  vipRigTpl: null,
+  shardTpl: null
+};
+
+function enableShadows(root) {
+  root.traverse((n) => {
+    if (n.isMesh) {
+      n.castShadow = true;
+      n.receiveShadow = true;
+    }
+  });
+}
+
+function buildFallbackTemplates() {
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(15, 18),
+    new THREE.MeshStandardMaterial({ color: '#c88d52', roughness: 0.22 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  arenaAnchor.add(floor);
+
+  const bMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.122, 24, 18),
+    new THREE.MeshStandardMaterial({ color: '#ea580c', roughness: 0.38 })
+  );
+  ballSpinGroup.add(bMesh);
+
+  const rimM = new THREE.Mesh(
+    new THREE.TorusGeometry(0.235, 0.012, 10, 28),
+    new THREE.MeshStandardMaterial({ color: '#f97316', metalness: 0.4, roughness: 0.24 })
+  );
+  rimM.rotation.x = Math.PI / 2;
+  const rg = new THREE.Group(); rg.add(rimM);
+  assets.proRimTpl = rg;
+  assets.goldRimTpl = rg.clone(true);
+
+  const fg = new THREE.Group();
+  const fBox = new THREE.Mesh(new THREE.BoxGeometry(1.82, 1.06, 0.05), new THREE.MeshStandardMaterial({ color: '#1e293b' }));
+  fg.add(fBox);
+  assets.bbFrameTpl = fg;
+
+  const gg = new THREE.Group();
+  const gBox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.72, 0.96, 0.025),
+    new THREE.MeshStandardMaterial({ color: '#bae6fd', transparent: true, opacity: 0.34, roughness: 0.08 })
+  );
+  gg.add(gBox);
+  assets.bbGlassTpl = gg;
+
+  const sg = new THREE.Group();
+  const sPole = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 0.35), new THREE.MeshStandardMaterial({ color: '#1e3a8a' }));
+  sPole.position.set(0, 1.6, 0.8);
+  sg.add(sPole);
+  assets.stanchionTpl = sg;
+
+  const sh = new THREE.Mesh(
+    new THREE.TetrahedronGeometry(0.085),
+    new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.06, metalness: 0.3 })
+  );
+  assets.shardTpl = sh;
+}
+buildFallbackTemplates();
+
+function loadGLB(key, url, onLoaded) {
+  const loader = new THREE.GLTFLoader();
+  const embedded = window.__EMBEDDED_GLBS__ && window.__EMBEDDED_GLBS__[key];
+  const done = () => {
+    assets.loaded++;
+    if (assets.loaded >= assets.total) {
+      assets.ready = true;
+      setupStage(state.level);
+    }
+  };
+  const ok = (gltf) => {
+    enableShadows(gltf.scene);
+    onLoaded(gltf.scene);
+    done();
+  };
+  const fail = (err) => {
+    console.warn('[SWISH] Fallback used for', key, err);
+    done();
+  };
+  if (embedded) loader.parseBase64(embedded, ok, fail);
+  else loader.load(url, ok, undefined, fail);
+}
+
+function wrapCenteredClone(node) {
+  const g = new THREE.Group();
+  const c = node.clone(true);
+  c.position.set(0, 0, 0);
+  c.rotation.set(0, 0, 0);
+  g.add(c);
+  return g;
+}
+
+function loadAllAssets() {
+  loadGLB('arena', './assets/arena.glb', (obj) => {
+    while (arenaAnchor.children.length) arenaAnchor.remove(arenaAnchor.children[0]);
+    arenaAnchor.add(obj);
+    const jb = obj.getObjectByName('Overhead_Jumbotron');
+    if (jb) {
+      assets.jumbotron = jb;
+      assets.jumbotronHomePos.copy(jb.position);
+      assets.jumbotronHomeRot.copy(jb.rotation);
+    }
+  });
+
+  loadGLB('hoop_gear', './assets/hoop_gear.glb', (obj) => {
+    const bball = obj.getObjectByName('Pro_Basketball');
+    const proRim = obj.getObjectByName('Pro_Rim');
+    const goldRim = obj.getObjectByName('Gold_Rim');
+    const bbFrame = obj.getObjectByName('Backboard_Frame');
+    const bbGlass = obj.getObjectByName('Backboard_Glass');
+    const stanchion = obj.getObjectByName('Stanchion_Base');
+
+    if (bball) {
+      while (ballSpinGroup.children.length) ballSpinGroup.remove(ballSpinGroup.children[0]);
+      const bc = bball.clone(true);
+      bc.position.set(0, 0, 0);
+      ballSpinGroup.add(bc);
+    }
+    if (proRim) assets.proRimTpl = wrapCenteredClone(proRim);
+    if (goldRim) assets.goldRimTpl = wrapCenteredClone(goldRim);
+    if (bbFrame) assets.bbFrameTpl = wrapCenteredClone(bbFrame);
+    if (bbGlass) {
+      // Upgrade tempered glass material for crisp arena transparency & specular gleam!
+      bbGlass.traverse((n) => {
+        if (n.isMesh && n.material && n.name.toLowerCase().includes('glass')) {
+          n.material = n.material.clone();
+          n.material.transparent = true;
+          n.material.opacity = 0.32;
+          n.material.roughness = 0.06;
+          n.material.metalness = 0.15;
+          n.material.depthWrite = false;
+        }
+      });
+      assets.bbGlassTpl = wrapCenteredClone(bbGlass);
+    }
+    if (stanchion) assets.stanchionTpl = wrapCenteredClone(stanchion);
+  });
+
+  loadGLB('props', './assets/props.glb', (obj) => {
+    const blk = obj.getObjectByName('Defender_Blocker');
+    const vip = obj.getObjectByName('Courtside_VIP_Rig');
+    const shd = obj.getObjectByName('Glass_Shard');
+    if (blk) assets.blockerTpl = wrapCenteredClone(blk);
+    if (vip) assets.vipRigTpl = wrapCenteredClone(vip);
+    if (shd) assets.shardTpl = wrapCenteredClone(shd);
+  });
+}
+
+/* =========================================================================
+   5. STAGE DEFINITIONS, HOOP TOWERS & GAME STATE
+   ========================================================================= */
+const HOOP_Z = -6.80;
+const BALL_R = 0.122;
+const RIM_R = 0.235;
+const RIM_TUBE_R = 0.013;
+
+function getStageSpec(mode, lv) {
+  if (mode === 'tower10') {
+    return {
+      lvLabel: '10X TOWER',
+      name: '10連リング・メガタワー',
+      ringCount: 10,
+      topY: 6.95,
+      ringStepY: 0.50,
+      startZ: 2.35,
+      windX: 0.0,
+      moveAmpX: 0.0,
+      moveSpeed: 0.0,
+      blocker: null,
+      balls: 5
+    };
+  }
+  if (mode === 'tutorial') {
+    if (lv === 1) {
+      return {
+        lvLabel: 'STEP 1/3', name: '基本スウィッシュ',
+        ringCount: 1, topY: 3.05, ringStepY: 0.55, startZ: 0.85,
+        windX: 0, moveAmpX: 0, moveSpeed: 0, blocker: null, balls: 99,
+        tutMsg: 'STEP 1/3: 上へドラッグして金色80%ゾーンで指を離そう！'
+      };
+    }
+    if (lv === 2) {
+      return {
+        lvLabel: 'STEP 2/3', name: '魔球スピンカーブ',
+        ringCount: 1, topY: 3.05, ringStepY: 0.55, startZ: 1.35,
+        windX: 0, moveAmpX: 0, moveSpeed: 0,
+        blocker: { x: 0.0, y: 2.95, z: -3.85, ampX: 0.0, speed: 0 },
+        balls: 99,
+        tutMsg: 'STEP 2/3: 上＋右か左へドラッグして魔球カーブでBLOCKをかわそう！'
+      };
+    }
+    return {
+      lvLabel: 'STEP 3/3', name: '3連リング一気貫通',
+      ringCount: 3, topY: 4.15, ringStepY: 0.55, startZ: 1.55,
+      windX: 0, moveAmpX: 0, moveSpeed: 0, blocker: null, balls: 99,
+      tutMsg: 'STEP 3/3: 3連リングを一気に貫通！（100%赤超えはガラス粉砕！）'
+    };
+  }
+
+  // Challenge Mode: LV.1 .. LV.5 + LV.6+ Endless
+  if (lv === 1) {
+    return {
+      lvLabel: 'LV.1', name: 'PURE FREE THROW',
+      ringCount: 1, topY: 3.05, ringStepY: 0.55, startZ: 0.95,
+      windX: 0.0, moveAmpX: 0.0, moveSpeed: 0.0, blocker: null, balls: 3
+    };
+  }
+  if (lv === 2) {
+    return {
+      lvLabel: 'LV.2', name: 'TRIPLE RING STACK',
+      ringCount: 3, topY: 4.15, ringStepY: 0.55, startZ: 1.55,
+      windX: 0.0, moveAmpX: 0.0, moveSpeed: 0.0, blocker: null, balls: 3
+    };
+  }
+  if (lv === 3) {
+    return {
+      lvLabel: 'LV.3', name: 'GIANT BLOCKER',
+      ringCount: 1, topY: 3.05, ringStepY: 0.55, startZ: 1.65,
+      windX: 0.0, moveAmpX: 0.0, moveSpeed: 0.0,
+      blocker: { x: 0.0, y: 2.95, z: -4.10, ampX: 0.72, speed: 1.65 },
+      balls: 3
+    };
+  }
+  if (lv === 4) {
+    return {
+      lvLabel: 'LV.4', name: 'WINDY 5-RING',
+      ringCount: 5, topY: 5.05, ringStepY: 0.52, startZ: 1.95,
+      windX: 2.6, moveAmpX: 0.52, moveSpeed: 1.15, blocker: null, balls: 3
+    };
+  }
+  if (lv === 5) {
+    return {
+      lvLabel: 'LV.5 FINAL', name: '10-RING MEGA TOWER',
+      ringCount: 10, topY: 6.95, ringStepY: 0.50, startZ: 2.35,
+      windX: 0.0, moveAmpX: 0.0, moveSpeed: 0.0, blocker: null, balls: 3
+    };
+  }
+  // LV.6+ Endless Escalation
+  const extra = lv - 5;
+  const rCount = extra % 2 === 0 ? 10 : 6;
+  return {
+    lvLabel: `LV.${lv} 極限`, name: rCount === 10 ? '10連×強風ブロック' : '動く6連×守護神',
+    ringCount: rCount,
+    topY: rCount === 10 ? 6.95 : 5.45,
+    ringStepY: 0.50,
+    startZ: 2.25,
+    windX: (extra % 2 === 0 ? 1 : -1) * Math.min(4.5, 2.2 + extra * 0.45),
+    moveAmpX: Math.min(0.85, 0.38 + extra * 0.08),
+    moveSpeed: Math.min(2.1, 1.1 + extra * 0.14),
+    blocker: { x: 0.0, y: 3.75, z: -4.20, ampX: 0.92, speed: Math.min(2.4, 1.5 + extra * 0.15) },
+    balls: 3
+  };
+}
+
+const state = {
+  screen: 'title', // 'title' | 'aim' | 'flight' | 'disaster' | 'result'
+  mode: 'challenge',
+  level: 1,
+  spec: null,
+  score: 0,
+  streak: 0,
+  fever: false,
+  ballsLeft: 3,
+  shotsTakenInMode: 0,
+  bestMmThisRun: null,
+  maxChainThisShot: 0,
+  totalRingsClearedInTowerMode: 0,
+  clock: 0,
+  hitstop: 0,
+  shake: 0,
+  lensCracked: false,
+  lensCrackPos: { x: 0.5, y: 0.48 },
+  disasterTimer: 0,
+  pendingResult: null,
+  gyroEnabled: false,
+
+  // Active Drag / Aim Telemetry
+  dragging: false,
+  dragStartX: 0,
+  dragStartY: 0,
+  dragStartTime: 0,
+  power: 0,        // 0.0 .. 1.30 (0.80 = dead-center sweet spot!)
+  aimX: 0,         // -1.4 .. +1.4 lateral target offset (m)
+  curveSpin: 0,    // -1.0 .. +1.0 Magnus banana curve
+
+  // Live Ball Physics
+  ball: {
+    pos: new THREE.Vector3(0, 1.52, 1.0),
+    vel: new THREE.Vector3(),
+    angVel: new THREE.Vector3(-12, 0, 0),
+    spinAccelX: 0,
+    powerAtLaunch: 0.80,
+    rimTouches: 0,
+    banked: false,
+    flightTime: 0,
+    postHoopTimer: 0,
+    reboundingToLens: false
+  }
+};
+
+// Active Stage Scene Objects
+let activeHoops = [];   // [{ group, rimHinge, net, baseY, index, passed, rimFlex, rimFlexVel, bbFrame, bbGlass, shattered }]
+let activeStanchion = null;
+let stanchionCollapse = { active: false, ang: 0, vel: 0 };
+let jumbotronCrash = { active: false, vy: 0, dropY: 0, tiltZ: 0 };
+let activeBlocker = null;
+let activeVipRig = null;
+let vipSmashed = false;
+let hoopTowerX = 0;
+
+// 3D Particles & Flying Shards
+const flyingShards = [];
+const haloRings = [];
+const sparks2d = [];
+const scopeHistory = [];
+let lastResultData = null;
+
+function clearGroup(g) {
+  while (g.children.length) g.remove(g.children[0]);
+}
+
+function setupStage(lv) {
+  state.level = lv;
+  const spec = getStageSpec(state.mode, lv);
+  state.spec = spec;
+  state.ballsLeft = spec.balls;
+  state.lensCracked = false;
+  state.hitstop = 0;
+  state.shake = 0;
+  state.dragging = false;
+  state.power = 0;
+  state.aimX = 0;
+  state.curveSpin = 0;
+  hoopTowerX = 0;
+  vipSmashed = false;
+  stanchionCollapse = { active: false, ang: 0, vel: 0 };
+  jumbotronCrash = { active: false, vy: 0, dropY: 0, tiltZ: 0 };
+  if (assets.jumbotron) {
+    assets.jumbotron.position.copy(assets.jumbotronHomePos);
+    if (spec.ringCount >= 5) {
+      assets.jumbotron.position.y = assets.jumbotronHomePos.y + 2.75;
+    }
+    assets.jumbotron.rotation.copy(assets.jumbotronHomeRot);
+  }
+
+  clearGroup(hoopsAnchor);
+  clearGroup(propsAnchor);
+  clearGroup(shardsAnchor);
+  clearGroup(fx3dAnchor);
+  flyingShards.length = 0;
+  haloRings.length = 0;
+  activeHoops = [];
+  activeBlocker = null;
+  activeVipRig = null;
+
+  // 1. Stanchion Base behind baseline
+  if (assets.stanchionTpl) {
+    activeStanchion = assets.stanchionTpl.clone(true);
+    activeStanchion.position.set(0, 0, -8.55);
+    hoopsAnchor.add(activeStanchion);
+  }
+
+  // 2. Build 1..10 Stacked Hoops!
+  // On multi-ring stacks, place backboards cleanly (top, middle, bottom or every 2nd tier on 10-ring so all 10 golden/orange rims & nets read crystal-clear without overlapping frames!)
+  for (let i = 0; i < spec.ringCount; i++) {
+    const ry = spec.topY - i * spec.ringStepY;
+    const isGold = (spec.ringCount > 1 && (i === 0 || i === spec.ringCount - 1 || i % 2 === 1));
+    const hGroup = new THREE.Group();
+    hGroup.position.set(0, ry, HOOP_Z);
+
+    let bbFrame = null, bbGlass = null;
+    const hasBackboard = (spec.ringCount === 1) || (i === 0) || (spec.ringCount <= 3 && i === spec.ringCount - 1) || (spec.ringCount >= 5 && i % 3 === 0);
+    if (hasBackboard && assets.bbFrameTpl && assets.bbGlassTpl) {
+      bbFrame = assets.bbFrameTpl.clone(true);
+      bbFrame.position.set(0, 0.33, -0.32);
+      bbGlass = assets.bbGlassTpl.clone(true);
+      bbGlass.position.set(0, 0.33, -0.32);
+      if (spec.ringCount > 1 && i > 0) {
+        bbFrame.scale.set(0.88, 0.72, 1.0);
+        bbGlass.scale.set(0.88, 0.72, 1.0);
+      }
+      hGroup.add(bbFrame, bbGlass);
+    } else if (spec.ringCount > 1) {
+      // Sleek rear vertical support spine connecting intermediate tower hoops to stanchion column
+      const strut = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, spec.ringStepY + 0.06, 0.11),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.8, roughness: 0.25 })
+      );
+      strut.position.set(0, 0.12, -0.34);
+      hGroup.add(strut);
+    }
+
+    // Breakaway Rim Hinge at back of torus (z = -0.24)
+    const rimHinge = new THREE.Group();
+    rimHinge.position.set(0, 0, -0.24);
+    const rimMesh = (isGold ? assets.goldRimTpl : assets.proRimTpl).clone(true);
+    rimMesh.position.set(0, 0, 0.24);
+    rimHinge.add(rimMesh);
+
+    const net = new WovenHoopNet(isGold);
+    net.mesh.position.set(0, 0, 0.24);
+    rimHinge.add(net.mesh);
+
+    hGroup.add(rimHinge);
+    hoopsAnchor.add(hGroup);
+
+    activeHoops.push({
+      group: hGroup,
+      rimHinge,
+      net,
+      baseY: ry,
+      index: i,
+      passed: false,
+      rimFlex: 0,
+      rimFlexVel: 0,
+      bbFrame,
+      bbGlass,
+      shattered: false
+    });
+  }
+
+  // 3. Optional Defender Blocker Hand
+  if (spec.blocker && assets.blockerTpl) {
+    activeBlocker = assets.blockerTpl.clone(true);
+    activeBlocker.position.set(spec.blocker.x, spec.blocker.y, spec.blocker.z);
+    propsAnchor.add(activeBlocker);
+  }
+
+  // 4. Always place Courtside 8K Cinema Camera & VIP Champagne Rig on right baseline!
+  if (assets.vipRigTpl) {
+    activeVipRig = assets.vipRigTpl.clone(true);
+    activeVipRig.position.set(2.45, 0, -7.85);
+    activeVipRig.rotation.y = -0.35;
+    propsAnchor.add(activeVipRig);
+  }
+
+  // 5. Camera Framing tailored cleanly to single hoop vs tall 10-Ring Mega Tower
+  const midHoopY = spec.ringCount >= 8 ? 4.85 : (spec.ringCount >= 3 ? (spec.topY + (spec.topY - (spec.ringCount - 1) * spec.ringStepY)) * 0.5 : 3.08);
+  camHomePos.set(0, spec.ringCount >= 8 ? 2.25 : 1.78, spec.startZ + (spec.ringCount >= 8 ? 1.85 : 1.10));
+  camHomeLook.set(0, midHoopY, HOOP_Z);
+
+  resetBallForAim();
+  updateHUD();
+}
+
+function resetBallForAim() {
+  const spec = state.spec || getStageSpec(state.mode, state.level);
+  state.ball.pos.set(0, spec.ringCount >= 8 ? 1.92 : 1.50, spec.startZ);
+  state.ball.vel.set(0, 0, 0);
+  state.ball.angVel.set(-3.2, 0.5, 0);
+  state.ball.spinAccelX = 0;
+  state.ball.rimTouches = 0;
+  state.ball.banked = false;
+  state.ball.flightTime = 0;
+  state.ball.postHoopTimer = 0;
+  state.ball.reboundingToLens = false;
+  state.maxChainThisShot = 0;
+  state.power = 0;
+  state.aimX = 0;
+  state.curveSpin = 0;
+  for (const h of activeHoops) h.passed = false;
+  if (state.screen !== 'title') state.screen = 'aim';
+  updateAimPreview(false);
+  updatePowerUI(0);
+}
+
+function updateHUD() {
+  const spec = state.spec;
+  if (!spec) return;
+  document.getElementById('hud-score').textContent = state.score.toLocaleString();
+  document.getElementById('hud-lv').textContent = spec.lvLabel;
+  document.getElementById('hud-stage-name').textContent = spec.name;
+  document.getElementById('hud-streak').textContent = state.fever ? `${state.streak}🔥FEVER` : `${state.streak}🔥`;
+  document.getElementById('fever-frame').classList.toggle('on', state.fever);
+
+  const windEl = document.getElementById('wind-pill');
+  if (Math.abs(spec.windX) > 0.05) {
+    windEl.classList.remove('hidden');
+    const dir = spec.windX > 0 ? '右風 →' : '← 左風';
+    windEl.textContent = `🌬️ ${dir} ${Math.abs(spec.windX).toFixed(1)}m/s`;
+  } else {
+    windEl.classList.add('hidden');
+  }
+
+  const ballsEl = document.getElementById('balls-row');
+  if (state.mode === 'tutorial') {
+    ballsEl.textContent = '🏀 ∞ 入門';
+  } else {
+    ballsEl.textContent = '🏀 '.repeat(Math.max(0, Math.min(6, state.ballsLeft))).trim() || 'LAST SHOT!';
+  }
+
+  const tutPill = document.getElementById('tut-pill');
+  if (state.mode === 'tutorial' && spec.tutMsg && state.screen !== 'title') {
+    tutPill.classList.remove('hidden');
+    document.getElementById('tut-text').textContent = spec.tutMsg;
+  } else {
+    tutPill.classList.add('hidden');
+  }
+}
+
+function updatePowerUI(pwr) {
+  const pct = Math.round(Math.max(0, Math.min(1.30, pwr)) * 100);
+  document.getElementById('pg-pct').textContent = `${pct}%`;
+  document.getElementById('pg-fill').style.height = `${Math.min(100, (pwr / 1.30) * 100)}%`;
+}
+
+let bannerTimer = null;
+function showBanner(bigText, subText, isDanger = false, durMs = 1550) {
+  const wrap = document.getElementById('mid-banner');
+  const big = document.getElementById('banner-big');
+  const sub = document.getElementById('banner-sub');
+  big.textContent = bigText;
+  sub.textContent = subText;
+  big.classList.toggle('danger', isDanger);
+  sub.classList.toggle('danger', isDanger);
+  wrap.classList.add('show');
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => wrap.classList.remove('show'), durMs);
+}
+
+/* =========================================================================
+   6. EXACT ANALYTIC PARABOLA SOLVER & LIVE 3D AIM RIBBON
+   ========================================================================= */
+const GRAVITY = -13.6;
+
+/**
+ * Maps player (power [0..1.30], aimX [-1.6..1.6], curveSpin [-1..1]) into exact 3D initial velocity
+ * and lateral Magnus acceleration so that:
+ *   - power = 0.80 lands at exact z = HOOP_Z (-6.80) at height topY with a crisp steep 66° entry!
+ *   - 0.72..0.88 = Swish sweet spot!
+ *   - 0.89..0.99 = Clean glass Bank Shot!
+ *   - 1.00..1.15 = Screaming Backboard Shatter Rocket!
+ *   - > 1.15     = Sky-piercing Overhead 4K Jumbotron Smash!
+ */
+function computeShotKinematics(power, aimX, curveSpin) {
+  const spec = state.spec;
+  const p0 = state.ball.pos;
+  const p = Math.max(0.18, Math.min(1.30, power));
+
+  let targetZ, targetY, apexExtra;
+  if (p > 1.155) {
+    // Ultra Overdrive -> Aim straight up into Overhead 4K Jumbotron!
+    const jbY = assets.jumbotron ? assets.jumbotron.position.y : 8.65;
+    targetZ = -6.75;
+    targetY = jbY - 0.10;
+    apexExtra = 0.45;
+  } else if (p >= 1.00) {
+    // Red Overdrive Brick Rocket -> Slam directly into Tempered Glass Backboard!
+    targetZ = HOOP_Z - 0.30;
+    targetY = spec.topY + 0.24;
+    apexExtra = 0.32;
+  } else if (p <= 0.80) {
+    // 0.18 .. 0.80 -> Short airball up to dead-center 0.00mm hoop center!
+    const t01 = (p - 0.18) / (0.80 - 0.18);
+    const shortStart = p0.z - 2.35;
+    targetZ = shortStart + (HOOP_Z - shortStart) * Math.pow(t01, 0.86);
+    targetY = spec.topY;
+    apexExtra = 0.75 + 0.88 * t01;
+  } else {
+    // 0.80 .. 0.999 -> Hoop center (-6.80) back to Shooter's Square (-7.10) for crisp Bank Shots!
+    const over = (p - 0.80) / 0.20;
+    targetZ = HOOP_Z - over * 0.33;
+    targetY = spec.topY + Math.max(0, over - 0.42) * 0.36;
+    apexExtra = 1.63 - over * 0.25;
+  }
+
+  const apexY = Math.max(p0.y + 0.45, targetY + apexExtra);
+  const vy = Math.sqrt(Math.max(0.5, 2 * Math.abs(GRAVITY) * (apexY - p0.y)));
+  const tUp = vy / Math.abs(GRAVITY);
+  const tDown = Math.sqrt(Math.max(0.01, 2 * Math.max(0.05, apexY - targetY) / Math.abs(GRAVITY)));
+  const T = Math.max(0.35, tUp + tDown);
+
+  const vz = (targetZ - p0.z) / T;
+  const spinAx = curveSpin * 6.4; // Mid-air Magnus side-spin curve!
+  // Exact boundary condition: ball swings wide in mid-air via spinAx and hooks back to aimX at t = T!
+  const vx = (aimX - p0.x) / T - 0.5 * spinAx * T;
+
+  return { vx, vy, vz, spinAx, T };
+}
+
+function updateAimPreview(visible) {
+  if (!visible || !state.spec) {
+    for (const b of aimBeads) b.visible = false;
+    return;
+  }
+  const kin = computeShotKinematics(Math.max(0.28, state.power), state.aimX, state.curveSpin);
+  const p0 = state.ball.pos;
+  const windAx = state.spec.windX * 0.42;
+  const isDanger = state.power >= 1.00;
+  const isSweet = state.power >= 0.725 && state.power <= 0.875;
+  const colHex = isDanger ? '#fb7185' : (isSweet ? '#fde047' : '#38bdf8');
+
+  // Show first 84% of flight arc starting slightly outside the ball radius
+  const tStart = Math.min(0.09, kin.T * 0.12);
+  const previewDur = kin.T * 0.84;
+  for (let i = 0; i < AIM_DOTS; i++) {
+    const t = tStart + (i / (AIM_DOTS - 1)) * Math.max(0.08, previewDur - tStart);
+    const bx = p0.x + kin.vx * t + 0.5 * (kin.spinAx + windAx) * t * t;
+    const by = p0.y + kin.vy * t + 0.5 * GRAVITY * t * t;
+    const bz = p0.z + kin.vz * t;
+    const bead = aimBeads[i];
+    bead.position.set(bx, by, bz);
+    bead.material.color.set(colHex);
+    const s = (isSweet ? 1.15 : 0.95) * (1 - (i / AIM_DOTS) * 0.35);
+    bead.scale.setScalar(s);
+    bead.visible = true;
+  }
+}
+
+/* =========================================================================
+   7. LAUNCH, SHATTER EXPLOSIONS & COLLISION PHYSICS (240Hz SUB-STEPPED)
+   ========================================================================= */
+function launchShot(power, aimX, curveSpin) {
+  if (state.screen !== 'aim') return;
+  audio.unlock();
+
+  const p = Math.max(0.22, Math.min(1.30, power));
+  // Subtle fever homing assist when inside the sweet spot!
+  let finalAimX = aimX;
+  let finalPower = p;
+  if (state.fever && p >= 0.73 && p <= 0.87) {
+    finalPower = 0.80 + (p - 0.80) * 0.55;
+    finalAimX = hoopTowerX + (aimX - hoopTowerX) * 0.65;
+  }
+
+  const kin = computeShotKinematics(finalPower, finalAimX, curveSpin);
+  state.ball.vel.set(kin.vx, kin.vy, kin.vz);
+  state.ball.spinAccelX = kin.spinAx;
+  state.ball.powerAtLaunch = finalPower;
+  // Crisp NBA backspin (-X rotation) + side-spin (Y/Z rotation)
+  state.ball.angVel.set(-22 - finalPower * 10, -curveSpin * 18, curveSpin * 8);
+  state.ball.rimTouches = 0;
+  state.ball.banked = false;
+  state.ball.flightTime = 0;
+  state.ball.postHoopTimer = 0;
+  state.ball.reboundingToLens = false;
+  state.maxChainThisShot = 0;
+  state.shotsTakenInMode++;
+  if (state.mode !== 'tutorial') state.ballsLeft = Math.max(0, state.ballsLeft - 1);
+
+  state.screen = 'flight';
+  updateAimPreview(false);
+  audio.playRelease(Math.min(1, finalPower), Math.abs(curveSpin));
+  document.getElementById('scope-tag').textContent = finalPower >= 1.0 ? 'DANGER!!' : 'IN FLIGHT';
+  updateHUD();
+}
+
+function spawnHaloShockwave(x, y, z, colorHex, scaleMax = 2.4) {
+  const geo = new THREE.RingGeometry(0.18, 0.27, 28);
+  const mat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.rotation.x = Math.PI / 2;
+  fx3dAnchor.add(m);
+  haloRings.push({ mesh: m, age: 0, dur: 0.42, scaleMax });
+}
+
+function spawn2DSparks(worldPos, count, colorStr) {
+  const v = worldPos.clone().project(camera);
+  if (v.z > 1) return;
+  const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 90 + Math.random() * 340;
+    sparks2d.push({
+      x: sx, y: sy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 60,
+      life: 0,
+      maxLife: 0.35 + Math.random() * 0.32,
+      size: 2.5 + Math.random() * 4.2,
+      color: colorStr
+    });
+  }
+}
+
+function triggerBackboardShatterDisaster(hitHoop, impactPos, allTowerShatter = false) {
+  if (state.screen === 'disaster' || state.screen === 'result') return;
+  state.screen = 'disaster';
+  state.hitstop = 0.09;
+  state.shake = 0.65;
+  state.streak = 0;
+  state.fever = false;
+  audio.playGlassShatter();
+
+  const targets = allTowerShatter ? activeHoops : [hitHoop];
+  let brokenBoards = 0;
+  for (const h of targets) {
+    if (!h || h.shattered) continue;
+    h.shattered = true;
+    if (h.bbGlass) h.bbGlass.visible = false;
+    h.rimFlexVel = 9.5;
+    brokenBoards++;
+
+    const wp = new THREE.Vector3();
+    h.group.getWorldPosition(wp);
+    const shardCount = allTowerShatter ? 14 : 44;
+    for (let i = 0; i < shardCount; i++) {
+      const sh = assets.shardTpl.clone(true);
+      const ox = (Math.random() - 0.5) * 1.55;
+      const oy = 0.33 + (Math.random() - 0.5) * 0.85;
+      sh.position.set(wp.x + ox, wp.y + oy, wp.z - 0.30);
+      sh.scale.setScalar(0.65 + Math.random() * 0.95);
+      shardsAnchor.add(sh);
+      flyingShards.push({
+        mesh: sh,
+        vel: new THREE.Vector3(ox * 3.6 + (Math.random() - 0.5) * 3.5, 1.8 + Math.random() * 4.2, 1.8 + Math.random() * 5.2),
+        rotVel: new THREE.Vector3((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16)
+      });
+    }
+  }
+  stanchionCollapse.active = true;
+  stanchionCollapse.vel = 1.6;
+
+  spawnHaloShockwave(impactPos.x, impactPos.y, impactPos.z, '#fb7185', 3.6);
+  spawn2DSparks(impactPos, 38, '#fda4af');
+
+  const compensation = (state.spec.ringCount >= 10 && allTowerShatter) ? 14800000 : 1480000;
+  showBanner('💥 バックボード大粉砕!!', `弁償 ¥${compensation.toLocaleString()}!!`, true, 2300);
+
+  // Launch basketball ricochet straight back at camera lens!
+  startLensRebound(compensation, '💥 バックボード大粉砕!!', '強化ガラス＆ゴール全損');
+}
+
+function triggerJumbotronDisaster(impactPos) {
+  if (state.screen === 'disaster' || state.screen === 'result') return;
+  state.screen = 'disaster';
+  state.hitstop = 0.09;
+  state.shake = 0.72;
+  state.streak = 0;
+  state.fever = false;
+  jumbotronCrash.active = true;
+  jumbotronCrash.vy = -1.5;
+  audio.playGlassShatter();
+  spawnHaloShockwave(impactPos.x, impactPos.y, impactPos.z, '#38bdf8', 4.2);
+  spawn2DSparks(impactPos, 42, '#fde047');
+
+  for (let i = 0; i < 28; i++) {
+    const sh = assets.shardTpl.clone(true);
+    sh.position.copy(impactPos).add(new THREE.Vector3((Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 1.1, 0.4));
+    shardsAnchor.add(sh);
+    flyingShards.push({
+      mesh: sh,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 6, 1 + Math.random() * 3, 2 + Math.random() * 5),
+      rotVel: new THREE.Vector3(9, 12, -8)
+    });
+  }
+
+  const yen = 2800000;
+  showBanner('📺 頭上4Kビジョン撃墜!!', `弁償 ¥${yen.toLocaleString()}!!`, true, 2300);
+  startLensRebound(yen, '📺 頭上4Kビジョン粉砕!!', '天井スコアボード落下事故');
+}
+
+function triggerVipCameraDisaster(impactPos) {
+  if (state.screen === 'disaster' || state.screen === 'result') return;
+  state.screen = 'disaster';
+  vipSmashed = true;
+  state.hitstop = 0.08;
+  state.shake = 0.60;
+  state.streak = 0;
+  state.fever = false;
+  audio.playGlassShatter();
+  spawn2DSparks(impactPos, 36, '#fde047');
+
+  for (let i = 0; i < 24; i++) {
+    const sh = assets.shardTpl.clone(true);
+    sh.position.copy(impactPos).add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.6, (Math.random() - 0.5) * 0.5));
+    shardsAnchor.add(sh);
+    flyingShards.push({
+      mesh: sh,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 5, 2.5 + Math.random() * 4, 1.5 + Math.random() * 4),
+      rotVel: new THREE.Vector3(11, -9, 14)
+    });
+  }
+
+  const yen = 3200000;
+  showBanner('🎥 8K放送カメラ＆VIP席全損!!', `弁償 ¥${yen.toLocaleString()}!!`, true, 2300);
+  startLensRebound(yen, '🎥 8K放送機材＆VIP全損!!', 'コート脇カメラ＆高級シャンパン粉砕');
+}
+
+function startLensRebound(yen, failTitle, failKicker) {
+  state.ball.reboundingToLens = true;
+  const target = camera.position.clone().add(new THREE.Vector3(0, -0.04, -0.28));
+  const flightT = 0.38;
+  state.ball.vel.set(
+    (target.x - state.ball.pos.x) / flightT,
+    (target.y - state.ball.pos.y) / flightT - 0.5 * GRAVITY * flightT,
+    (target.z - state.ball.pos.z) / flightT
+  );
+  state.disasterTimer = 1.38;
+  state.pendingResult = {
+    isClear: false,
+    kicker: failKicker,
+    title: failTitle,
+    heroText: `弁償 ¥${yen.toLocaleString()}`,
+    ringsCleared: state.maxChainThisShot,
+    ringsTotal: state.spec.ringCount,
+    mm: state.bestMmThisRun,
+    score: state.score,
+    yen
+  };
+}
+
+function stepPhysics(dt) {
+  const spec = state.spec;
+  if (!spec) return;
+
+  // Animate moving hoops & blocker
+  if (spec.moveAmpX > 0) {
+    hoopTowerX = Math.sin(state.clock * spec.moveSpeed) * spec.moveAmpX;
+    for (const h of activeHoops) h.group.position.x = hoopTowerX;
+  } else {
+    hoopTowerX = 0;
+  }
+
+  if (activeBlocker && spec.blocker) {
+    if (spec.blocker.ampX > 0) {
+      activeBlocker.position.x = spec.blocker.x + Math.sin(state.clock * spec.blocker.speed) * spec.blocker.ampX;
+    }
+    activeBlocker.position.y = spec.blocker.y + Math.sin(state.clock * 3.2) * 0.08;
+  }
+
+  // Spring-damper rim flex & woven cloth net physics on every hoop
+  for (const h of activeHoops) {
+    h.rimFlexVel += (-h.rimFlex * 135 - h.rimFlexVel * 12) * dt;
+    h.rimFlex = Math.max(-0.08, Math.min(0.45, h.rimFlex + h.rimFlexVel * dt));
+    h.rimHinge.rotation.x = h.rimFlex;
+    h.net.update(dt);
+  }
+
+  // Collapsing stanchion / falling Jumbotron / toppled VIP rig animations
+  if (stanchionCollapse.active && activeStanchion) {
+    stanchionCollapse.vel += 2.8 * dt;
+    stanchionCollapse.ang = Math.min(0.52, stanchionCollapse.ang + stanchionCollapse.vel * dt);
+    activeStanchion.rotation.x = stanchionCollapse.ang;
+    for (const h of activeHoops) {
+      if (h.shattered) {
+        h.group.position.y = Math.max(0.45, h.group.position.y - stanchionCollapse.vel * 1.45 * dt);
+        h.group.rotation.x = stanchionCollapse.ang * 0.85;
+      }
+    }
+  }
+  if (jumbotronCrash.active && assets.jumbotron) {
+    const baseJbY = assets.jumbotronHomePos.y + (spec.ringCount >= 5 ? 2.75 : 0);
+    jumbotronCrash.vy += GRAVITY * 0.55 * dt;
+    jumbotronCrash.dropY = Math.max(-5.2, jumbotronCrash.dropY + jumbotronCrash.vy * dt);
+    jumbotronCrash.tiltZ = Math.min(0.48, jumbotronCrash.tiltZ + 0.65 * dt);
+    assets.jumbotron.position.y = baseJbY + jumbotronCrash.dropY;
+    assets.jumbotron.rotation.z = jumbotronCrash.tiltZ;
+  }
+  if (vipSmashed && activeVipRig) {
+    activeVipRig.rotation.x = Math.min(1.35, activeVipRig.rotation.x + 4.5 * dt);
+    activeVipRig.rotation.z = Math.min(0.65, activeVipRig.rotation.z + 2.2 * dt);
+  }
+
+  // Flying glass shards physics
+  for (const s of flyingShards) {
+    s.vel.y += GRAVITY * dt;
+    s.mesh.position.addScaledVector(s.vel, dt);
+    s.mesh.rotation.x += s.rotVel.x * dt;
+    s.mesh.rotation.y += s.rotVel.y * dt;
+    s.mesh.rotation.z += s.rotVel.z * dt;
+    if (s.mesh.position.y < 0.03) {
+      s.mesh.position.y = 0.03;
+      s.vel.y = Math.abs(s.vel.y) * 0.36;
+      s.vel.x *= 0.76;
+      s.vel.z *= 0.76;
+      s.rotVel.multiplyScalar(0.68);
+    }
+  }
+
+  // Expanding 3D golden/crimson halo shockwave rings
+  for (let i = haloRings.length - 1; i >= 0; i--) {
+    const hr = haloRings[i];
+    hr.age += dt;
+    const p = hr.age / hr.dur;
+    if (p >= 1) {
+      fx3dAnchor.remove(hr.mesh);
+      hr.mesh.geometry.dispose();
+      hr.mesh.material.dispose();
+      haloRings.splice(i, 1);
+    } else {
+      hr.mesh.scale.setScalar(1 + p * hr.scaleMax);
+      hr.mesh.material.opacity = (1 - p) * (1 - p);
+    }
+  }
+
+  // Idle ball gentle hover & spin in aim/title state
+  if (state.screen === 'title') {
+    state.ball.pos.set(
+      Math.sin(state.clock * 0.55) * 0.35,
+      1.78 + Math.sin(state.clock * 2.2) * 0.05,
+      0.55
+    );
+    ballSpinGroup.rotation.x += state.ball.angVel.x * dt * 0.25;
+    ballSpinGroup.rotation.y += 1.05 * dt;
+    return;
+  }
+  if (state.screen === 'aim') {
+    ballSpinGroup.rotation.x += state.ball.angVel.x * dt * 0.25;
+    ballSpinGroup.rotation.y += 0.85 * dt;
+    return;
+  }
+
+  // Disaster countdown & incoming lens crack check
+  if (state.screen === 'disaster') {
+    const b = state.ball;
+    if (b.reboundingToLens && !state.lensCracked) {
+      b.vel.y += GRAVITY * dt;
+      b.pos.addScaledVector(b.vel, dt);
+      ballSpinGroup.rotation.x += 22 * dt;
+      ballSpinGroup.rotation.z += 15 * dt;
+      if (b.pos.z >= camera.position.z - 0.52 || b.pos.distanceTo(camera.position) < 0.62) {
+        state.lensCracked = true;
+        b.reboundingToLens = false;
+        state.shake = 0.85;
+        state.hitstop = 0.08;
+        audio.playLensCrack();
+      }
+    }
+    state.disasterTimer -= dt;
+    if (state.disasterTimer <= 0 && state.pendingResult) {
+      presentResult(state.pendingResult);
+      state.pendingResult = null;
+    }
+    return;
+  }
+
+  if (state.screen !== 'flight') return;
+
+  // 4x Sub-Stepped Ball Flight & Torus Rim / Backboard / Blocker / Jumbotron Collisions (240Hz)
+  const SUB = 4;
+  const sdt = dt / SUB;
+  const b = state.ball;
+  const windAx = spec.windX * 0.42;
+
+  for (let step = 0; step < SUB; step++) {
+    if (state.screen !== 'flight') break;
+    const prevX = b.pos.x;
+    const prevY = b.pos.y;
+    const prevZ = b.pos.z;
+
+    b.flightTime += sdt;
+    // Exact Velocity-Verlet integration (zero discrete Euler drift!)
+    const activeSpin = state.maxChainThisShot > 0 ? 0 : b.spinAccelX;
+    const activeWind = state.maxChainThisShot > 0 ? 0 : windAx;
+    const ax = activeSpin + activeWind;
+    b.pos.x += b.vel.x * sdt + 0.5 * ax * sdt * sdt;
+    b.pos.y += b.vel.y * sdt + 0.5 * GRAVITY * sdt * sdt;
+    b.pos.z += b.vel.z * sdt;
+    b.vel.x += ax * sdt;
+    b.vel.y += GRAVITY * sdt;
+
+    ballSpinGroup.rotation.x += b.angVel.x * sdt;
+    ballSpinGroup.rotation.y += b.angVel.y * sdt;
+    ballSpinGroup.rotation.z += b.angVel.z * sdt;
+
+    // A) Overhead 4K Jumbotron Impact Check
+    const jbCenterY = assets.jumbotron ? assets.jumbotron.position.y : (8.65 + (spec.ringCount >= 5 ? 2.75 : 0));
+    if (b.pos.y > jbCenterY - 0.85 && Math.abs(b.pos.x) < 1.62 && Math.abs(b.pos.z - (-6.80)) < 1.25) {
+      triggerJumbotronDisaster(b.pos.clone());
+      break;
+    }
+
+    // B) Courtside 8K Broadcast Camera & VIP Champagne Rig Check (2.45, 0..1.65, -7.85)
+    if (!vipSmashed && activeVipRig && Math.abs(b.pos.x - 2.65) < 0.78 && b.pos.y < 1.62 && Math.abs(b.pos.z - (-7.85)) < 0.72) {
+      triggerVipCameraDisaster(b.pos.clone());
+      break;
+    }
+
+    // C) Defender Blocker Foam Hand Check
+    if (activeBlocker && b.vel.z < 0) {
+      const bx = activeBlocker.position.x;
+      const by = activeBlocker.position.y;
+      const bz = activeBlocker.position.z;
+      if (prevZ >= bz + BALL_R * 0.4 && b.pos.z <= bz + BALL_R && Math.abs(b.pos.x - bx) < 0.36 && Math.abs(b.pos.y - by) < 0.48) {
+        b.pos.z = bz + BALL_R + 0.02;
+        b.vel.z = Math.abs(b.vel.z) * 0.55;
+        b.vel.y = 2.2;
+        b.vel.x += (b.pos.x - bx) * 4.5;
+        b.spinAccelX = 0;
+        state.shake = 0.28;
+        audio.playBlockSlap();
+        showBanner('🖐️ BLOCKED!!', '横ドラッグで魔球カーブをかけろ！', true, 1200);
+      }
+    }
+
+    // D) Backboard Glass Collision & Overdrive Shatter!
+    const bbFaceZ = HOOP_Z - 0.305;
+    if (prevZ - BALL_R >= bbFaceZ && b.pos.z - BALL_R <= bbFaceZ) {
+      // Check against any hoop's backboard range
+      const topBBY = spec.topY + 0.85;
+      const botBBY = (spec.topY - (spec.ringCount - 1) * spec.ringStepY) - 0.25;
+      if (Math.abs(b.pos.x - hoopTowerX) <= 0.92 && b.pos.y >= botBBY && b.pos.y <= topBBY) {
+        if (b.powerAtLaunch >= 0.995) {
+          // 100%+ OVERDRIVE -> SHATTER THE TEMPERED GLASS BACKBOARD!!
+          const nearestHoop = activeHoops.reduce((best, cur) =>
+            Math.abs(cur.baseY - b.pos.y) < Math.abs(best.baseY - b.pos.y) ? cur : best, activeHoops[0]);
+          triggerBackboardShatterDisaster(nearestHoop, b.pos.clone(), spec.ringCount >= 5 && b.powerAtLaunch >= 1.06);
+          break;
+        } else {
+          // Clean Basketball Bank Shot Rebound off Shooter's Square!
+          b.pos.z = bbFaceZ + BALL_R + 0.004;
+          b.vel.z = Math.abs(b.vel.z) * 0.42;
+          b.vel.x *= 0.65;
+          b.vel.y *= 0.82;
+          if (!b.banked) {
+            b.banked = true;
+            audio.playBankThud();
+          }
+        }
+      }
+    }
+
+    // E) 3D Torus Rim Collision & Hoop Swish Plane Detection for all stacked hoops!
+    for (const h of activeHoops) {
+      const rx = hoopTowerX;
+      const ry = h.baseY;
+      const rz = HOOP_Z;
+      const dx = b.pos.x - rx;
+      const dy = b.pos.y - ry;
+      const dz = b.pos.z - rz;
+      const radialXZ = Math.hypot(dx, dz);
+
+      // 3D Torus closest ring point on circle of radius RIM_R in XZ plane
+      if (Math.abs(dy) < BALL_R + RIM_TUBE_R + 0.04 && radialXZ > 0.001 && radialXZ < RIM_R + BALL_R + RIM_TUBE_R + 0.04) {
+        const cx = (dx / radialXZ) * RIM_R;
+        const cz = (dz / radialXZ) * RIM_R;
+        const nx = b.pos.x - (rx + cx);
+        const ny = dy;
+        const nz = b.pos.z - (rz + cz);
+        const distTube = Math.hypot(nx, ny, nz);
+        const minDist = BALL_R + RIM_TUBE_R;
+
+        if (distTube < minDist && distTube > 1e-5) {
+          // If Overdrive >= 100% slams hard into the rim iron, shatter backboard & break rim too!
+          if (b.powerAtLaunch >= 1.00) {
+            triggerBackboardShatterDisaster(h, b.pos.clone(), spec.ringCount >= 5);
+            break;
+          }
+          const ux = nx / distTube, uy = ny / distTube, uz = nz / distTube;
+          const pen = minDist - distTube;
+          b.pos.x += ux * pen;
+          b.pos.y += uy * pen;
+          b.pos.z += uz * pen;
+          const vn = b.vel.x * ux + b.vel.y * uy + b.vel.z * uz;
+          if (vn < 0) {
+            const restitution = 0.46;
+            b.vel.x -= (1 + restitution) * vn * ux;
+            b.vel.y -= (1 + restitution) * vn * uy;
+            b.vel.z -= (1 + restitution) * vn * uz;
+            b.vel.x *= 0.88;
+            b.vel.z *= 0.88;
+            b.rimTouches++;
+            h.rimFlexVel += Math.min(5.5, Math.abs(vn) * 0.48);
+            if (Math.abs(vn) > 0.75) audio.playRimClank(Math.abs(vn) / 9);
+          }
+        }
+      }
+
+      // Check downward crossing through hoop plane (y = ry) inside rim radius using exact interpolated crossing!
+      if (!h.passed && prevY >= ry && b.pos.y < ry && b.vel.y < 0) {
+        const fracY = (prevY - ry) / Math.max(1e-6, prevY - b.pos.y);
+        const crossX = prevX + (b.pos.x - prevX) * fracY;
+        const crossZ = prevZ + (b.pos.z - prevZ) * fracY;
+        const crossDx = crossX - rx;
+        const crossDz = crossZ - rz;
+        const crossRadial = Math.hypot(crossDx, crossDz);
+        if (crossRadial >= (RIM_R - BALL_R * 0.38)) continue;
+
+        h.passed = true;
+        state.maxChainThisShot++;
+        const rawMm = crossRadial * 1000;
+        const isNoTouch = b.rimTouches === 0;
+        const errMm = (isNoTouch && rawMm < 2.6) ? 0.00 : Number(rawMm.toFixed(2));
+        const isGod = isNoTouch && errMm <= 24.0;
+
+        if (state.bestMmThisRun === null || errMm < state.bestMmThisRun) state.bestMmThisRun = errMm;
+        if (records.bestMm === null || errMm < records.bestMm) records.bestMm = errMm;
+        records.totalSwishes++;
+
+        // Nylon Net Funnel Physics! Smoothly centers & channels ball straight down the vertical net column!
+        b.pos.x = THREE.MathUtils.lerp(b.pos.x, rx, 0.78);
+        b.pos.z = THREE.MathUtils.lerp(b.pos.z, rz, 0.82);
+        b.vel.x *= 0.12;
+        b.vel.z *= 0.08;
+        b.vel.y = Math.max(-10.8, Math.min(-4.8, b.vel.y * 0.86));
+
+        h.net.triggerSwish(isGod ? 1.28 : 0.96, isGod, dx, dz);
+        audio.playSwish(state.maxChainThisShot - 1, isGod, isNoTouch);
+
+        const ptsBase = isGod ? 1200 : (isNoTouch ? 750 : 420);
+        const mult = (state.fever ? 2 : 1) * state.maxChainThisShot;
+        state.score += ptsBase * mult;
+        if (state.score > records.bestScore) records.bestScore = state.score;
+
+        document.getElementById('scope-err').textContent = `ズレ ${errMm.toFixed(2)}mm`;
+        spawnHaloShockwave(rx, ry, rz, isGod ? '#fde047' : '#38bdf8', isGod ? 2.6 : 1.7);
+        spawn2DSparks(new THREE.Vector3(rx, ry, rz), isGod ? 26 : 14, isGod ? '#fde047' : '#7dd3fc');
+
+        // Hit-stop on single-hoop GOD SWISH, or first & final hoop of multi-ring cascade!
+        if (isGod && (spec.ringCount === 1 || state.maxChainThisShot === 1 || state.maxChainThisShot === spec.ringCount)) {
+          state.hitstop = spec.ringCount > 1 ? 0.08 : 0.14;
+          state.shake = 0.22;
+        }
+
+        if (spec.ringCount > 1) {
+          showBanner(
+            state.maxChainThisShot === spec.ringCount ? `🔥 ${spec.ringCount}連完全貫通!!` : `⚡ ${state.maxChainThisShot} / ${spec.ringCount} 貫通!`,
+            isGod ? `✨ GOD SWISH!! 中心ズレ ${errMm.toFixed(2)}mm` : `ズレ ${errMm.toFixed(2)}mm`,
+            false,
+            1350
+          );
+        } else if (isGod) {
+          showBanner('✨ GOD SWISH!!', `ノータッチ中心ズレ ${errMm.toFixed(2)}mm`, false, 1500);
+        } else if (b.banked && b.rimTouches === 0) {
+          showBanner('🎯 CLEAN BANK!!', `美しいバンクショット (${errMm.toFixed(1)}mm)`, false, 1350);
+        } else if (isNoTouch) {
+          showBanner('💧 PURE SWISH!', `ノータッチ (${errMm.toFixed(1)}mm)`, false, 1300);
+        } else {
+          showBanner('🏀 RIM IN!', 'リングに当たってねじ込んだ！', false, 1200);
+        }
+        updateHUD();
+      }
+    }
+
+    // F) Hardwood Court Floor Bounce
+    if (b.pos.y < BALL_R) {
+      b.pos.y = BALL_R;
+      if (b.vel.y < -0.6) {
+        audio.playFloorBounce(b.vel.y);
+        b.vel.y = -b.vel.y * 0.56;
+        b.vel.x *= 0.78;
+        b.vel.z *= 0.78;
+      } else {
+        b.vel.y = 0;
+      }
+      b.postHoopTimer += sdt * 2.2;
+    }
+  }
+
+  // End-of-shot settlement check
+  const lowestHoopY = spec.topY - (spec.ringCount - 1) * spec.ringStepY;
+  if (b.pos.y < lowestHoopY - 0.85 || b.flightTime > 2.6 || b.pos.z < -11.5) {
+    b.postHoopTimer += dt;
+  }
+  if (b.postHoopTimer > 0.52 || b.flightTime > 3.6) {
+    concludeShot();
+  }
+}
+
+function concludeShot() {
+  const spec = state.spec;
+  const clearedAll = state.maxChainThisShot >= spec.ringCount;
+  const madeAny = state.maxChainThisShot > 0;
+
+  if (clearedAll) {
+    state.streak++;
+    if (state.streak > records.bestStreak) records.bestStreak = state.streak;
+    if (state.streak >= 2 && !state.fever) {
+      state.fever = true;
+    }
+    saveRecords();
+    updateBestLabel();
+
+    // Tutorial mode advances steps seamlessly!
+    if (state.mode === 'tutorial') {
+      if (state.level < 3) {
+        setupStage(state.level + 1);
+        return;
+      }
+      presentResult({
+        isClear: true,
+        kicker: 'TUTORIAL COMPLETE',
+        title: '🎓 3球入門マスター!!',
+        heroText: `最精密 ${(state.bestMmThisRun ?? 0).toFixed(2)}mm`,
+        ringsCleared: spec.ringCount,
+        ringsTotal: spec.ringCount,
+        mm: state.bestMmThisRun ?? 0,
+        score: state.score,
+        yen: 0
+      });
+      return;
+    }
+
+    if (state.mode === 'tower10') {
+      state.totalRingsClearedInTowerMode += state.maxChainThisShot;
+      if (state.ballsLeft > 0) {
+        resetBallForAim();
+        updateHUD();
+        return;
+      }
+      presentResult({
+        isClear: true,
+        kicker: '10-RING TOWER COMPLETE',
+        title: '🔥 10連タワー制覇!!',
+        heroText: `累計 ${state.totalRingsClearedInTowerMode}リング貫通`,
+        ringsCleared: state.totalRingsClearedInTowerMode,
+        ringsTotal: 50,
+        mm: state.bestMmThisRun ?? 0,
+        score: state.score,
+        yen: 0
+      });
+      return;
+    }
+
+    // Challenge Mode Stage Clear -> Show Result Card with Next Stage button!
+    presentResult({
+      isClear: true,
+      kicker: `${spec.lvLabel} CLEAR`,
+      title: (state.bestMmThisRun !== null && state.bestMmThisRun <= 24) ? '✨ GOD SWISH CLEAR!!' : '🏀 STAGE CLEAR!!',
+      heroText: `中心ズレ ${(state.bestMmThisRun ?? 0).toFixed(2)}mm`,
+      ringsCleared: state.maxChainThisShot,
+      ringsTotal: spec.ringCount,
+      mm: state.bestMmThisRun ?? 0,
+      score: state.score,
+      yen: 0
+    });
+    return;
+  }
+
+  // Missed (or partial rings in multi-tower)
+  state.streak = 0;
+  state.fever = false;
+  if (!madeAny) {
+    showBanner('💨 AIRBALL / MISS', state.ballsLeft > 0 ? `残り ${state.ballsLeft}球！` : '球切れ終了！', true, 1050);
+  }
+  if (state.mode === 'tower10') {
+    state.totalRingsClearedInTowerMode += state.maxChainThisShot;
+  }
+
+  if (state.mode === 'tutorial' || state.ballsLeft > 0) {
+    resetBallForAim();
+    updateHUD();
+  } else {
+    saveRecords();
+    updateBestLabel();
+    if (state.mode === 'tower10') {
+      presentResult({
+        isClear: state.totalRingsClearedInTowerMode >= 10,
+        kicker: '10-RING CHALLENGE',
+        title: state.totalRingsClearedInTowerMode >= 10 ? '🔥 10連チャレンジ完走!!' : '🏀 もう1回10連挑戦！',
+        heroText: `累計 ${state.totalRingsClearedInTowerMode}リング貫通`,
+        ringsCleared: state.totalRingsClearedInTowerMode,
+        ringsTotal: 50,
+        mm: state.bestMmThisRun,
+        score: state.score,
+        yen: 0
+      });
+    } else {
+      presentResult({
+        isClear: false,
+        kicker: `${spec.lvLabel} FAILED`,
+        title: '💦 持ち球終了…',
+        heroText: `SCORE ${state.score.toLocaleString()}`,
+        ringsCleared: state.maxChainThisShot,
+        ringsTotal: spec.ringCount,
+        mm: state.bestMmThisRun,
+        score: state.score,
+        yen: 0
+      });
+    }
+  }
+}
+
+/* =========================================================================
+   8. RESULT OVERLAY, PNG IMAGE EXPORT & X SHARE (Day 32+ Mandatory Standard)
+   ========================================================================= */
+function presentResult(data) {
+  state.screen = 'result';
+  lastResultData = data;
+  saveRecords();
+  updateBestLabel();
+
+  const overlay = document.getElementById('result-overlay');
+  const card = document.getElementById('res-card');
+  card.classList.toggle('fail', !data.isClear);
+  document.getElementById('res-kicker').textContent = data.kicker;
+  document.getElementById('res-title').textContent = data.title;
+  document.getElementById('res-hero').textContent = data.heroText;
+  document.getElementById('res-rings').textContent = `${data.ringsCleared} / ${data.ringsTotal}連`;
+  document.getElementById('res-best-mm').textContent = (typeof data.mm === 'number') ? `${data.mm.toFixed(2)}mm` : '--mm';
+  document.getElementById('res-score').textContent = data.score.toLocaleString();
+  document.getElementById('res-dmg-lbl').textContent = data.yen > 0 ? '損害弁償額' : '連続記録';
+  document.getElementById('res-damage').textContent = data.yen > 0 ? `¥${data.yen.toLocaleString()}` : `${records.bestStreak}🔥`;
+  document.getElementById('save-toast').textContent = '';
+
+  const actBtn = document.getElementById('res-action');
+  if (state.mode === 'challenge' && data.isClear) {
+    actBtn.textContent = `LV.${state.level + 1} へ進む！`;
+    actBtn.classList.remove('retry');
+  } else {
+    actBtn.textContent = 'もう一度撃つ！';
+    actBtn.classList.toggle('retry', !data.isClear);
+  }
+  overlay.classList.remove('hidden');
+}
+
+async function exportResultImage() {
+  if (!lastResultData) return;
+  const toast = document.getElementById('save-toast');
+  toast.textContent = '📸 結果画像を生成中...';
+
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+
+  const bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#060c22');
+  bg.addColorStop(1, lastResultData.isClear ? '#1e3a8a' : '#4c0519');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, W, H);
+
+  // Render live 3D court + cracked lens overlay into card frame
+  renderer.render(scene, camera);
+  const snapW = 960, snapH = 740;
+  const sx = (W - snapW) / 2, sy = 195;
+  c.save();
+  c.beginPath();
+  if (c.roundRect) c.roundRect(sx, sy, snapW, snapH, 28);
+  else c.rect(sx, sy, snapW, snapH);
+  c.clip();
+  const srcRatio = glCanvas.width / Math.max(1, glCanvas.height);
+  const dstRatio = snapW / snapH;
+  let dw = snapW, dh = snapH, dx = sx, dy = sy;
+  if (srcRatio > dstRatio) {
+    dw = snapH * srcRatio;
+    dx = sx - (dw - snapW) / 2;
+  } else {
+    dh = snapW / srcRatio;
+    dy = sy - (dh - snapH) / 2;
+  }
+  c.drawImage(glCanvas, dx, dy, dw, dh);
+  c.drawImage(fxCanvas, dx, dy, dw, dh);
+  c.restore();
+
+  c.strokeStyle = lastResultData.isClear ? '#fde047' : '#fb7185';
+  c.lineWidth = 6;
+  c.beginPath();
+  if (c.roundRect) c.roundRect(sx, sy, snapW, snapH, 28);
+  else c.rect(sx, sy, snapW, snapH);
+  c.stroke();
+
+  c.textAlign = 'center';
+  c.fillStyle = '#fde047';
+  c.font = '900 30px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  c.fillText('DAY 35 // 限界スウィッシュ 3D (SWISH BREAK 3D)', W / 2, 78);
+
+  c.fillStyle = '#ffffff';
+  c.font = '900 50px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  c.fillText(lastResultData.title, W / 2, 150);
+
+  c.fillStyle = lastResultData.isClear ? '#fde047' : '#fda4af';
+  c.font = '900 68px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  c.fillText(lastResultData.heroText, W / 2, 1028);
+
+  const mmStr = typeof lastResultData.mm === 'number' ? `${lastResultData.mm.toFixed(2)}mm` : '--mm';
+  c.fillStyle = '#f8fafc';
+  c.font = '800 31px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  c.fillText(
+    `SCORE: ${lastResultData.score.toLocaleString()}   |   貫通: ${lastResultData.ringsCleared}/${lastResultData.ringsTotal}連   |   最精密: ${mmStr}`,
+    W / 2,
+    1104
+  );
+
+  c.fillStyle = '#94a3b8';
+  c.font = '700 23px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+  c.fillText('100日後にバズるゲームを作る男 — スマホ・PCブラウザで無料プレイ', W / 2, 1270);
+
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  if (!blob) {
+    toast.textContent = '画像生成に失敗しました';
+    return;
+  }
+  const fname = `swish-break-3d-day35-${lastResultData.score}.png`;
+  const file = new File([blob], fname, { type: 'image/png' });
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: '限界スウィッシュ 3D',
+        text: `『限界スウィッシュ 3D』で【${lastResultData.heroText} / SCORE ${lastResultData.score.toLocaleString()}】を記録！🏀`
+      });
+      toast.textContent = '共有シートを開きました！';
+      return;
+    } catch (_) {}
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast.textContent = '📸 結果PNG画像を保存しました！';
+}
+
+function shareToX() {
+  if (!lastResultData) return;
+  const mmStr = typeof lastResultData.mm === 'number' ? `${lastResultData.mm.toFixed(2)}mm` : '--';
+  const text = lastResultData.yen > 0
+    ? `🏀『限界スウィッシュ 3D』で力みすぎてバックボード大粉砕ｗ 【${lastResultData.heroText}】請求された💥（SCORE: ${lastResultData.score.toLocaleString()}）`
+    : `🏀『限界スウィッシュ 3D』で【${lastResultData.heroText}】（最精密ズレ ${mmStr} / SCORE ${lastResultData.score.toLocaleString()}）を達成✨ シュパッの音が気持ちよすぎる！`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&hashtags=${encodeURIComponent('限界スウィッシュ3D,バスケ,バカゲー,個人開発')}&url=${encodeURIComponent(GAME_URL)}`;
+  window.open(shareUrl, '_blank', 'noopener,noreferrer');
+}
+
+/* =========================================================================
+   9. 1-THUMB HYBRID SWIPE / DRAG-AIM INPUT + GYRO FLICK SUPPORT
+   ========================================================================= */
+function applyPointerDrag(clientX, clientY) {
+  const dragRangeY = Math.max(175, Math.min(265, window.innerHeight * 0.33));
+  const dragRangeX = Math.max(120, Math.min(200, window.innerWidth * 0.36));
+  // Support natural UPWARD swipe/drag (or downward slingshot pull if dragged downward!)
+  const rawUp = state.dragStartY - clientY;
+  const distY = rawUp >= -14 ? Math.max(0, rawUp) : Math.max(0, -rawUp);
+  const dx = (clientX - state.dragStartX) / dragRangeX; // -1.3 .. +1.3
+
+  state.power = Math.min(1.30, (distY / dragRangeY) * 1.04);
+  // Horizontal drag smoothly sets aim offset AND opposing inward banana spin so shots curve around blockers!
+  const clampedDx = Math.max(-1.35, Math.min(1.35, dx));
+  const hasBlocker = !!(state.spec && state.spec.blocker);
+  if (hasBlocker) {
+    // Curve wide around blocker hand via banana spin while keeping hoop center easy to target!
+    state.aimX = hoopTowerX + clampedDx * 0.14;
+    state.curveSpin = -clampedDx * 0.95;
+  } else {
+    state.aimX = clampedDx * 1.15;
+    state.curveSpin = -clampedDx * 0.38;
+  }
+
+  document.getElementById('scope-spin').textContent = `SPIN ${state.curveSpin >= 0 ? '+' : ''}${state.curveSpin.toFixed(2)}`;
+  scopeHistory.push({ p: state.power, c: state.curveSpin });
+  if (scopeHistory.length > 44) scopeHistory.shift();
+
+  updatePowerUI(state.power);
+  updateAimPreview(state.power > 0.14);
+}
+
+glCanvas.addEventListener('pointerdown', (e) => {
+  if (state.screen !== 'aim') return;
+  audio.unlock();
+  state.dragging = true;
+  state.dragStartX = e.clientX;
+  state.dragStartY = e.clientY;
+  state.dragStartTime = performance.now();
+  try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+  applyPointerDrag(e.clientX, e.clientY);
+});
+
+glCanvas.addEventListener('pointermove', (e) => {
+  if (!state.dragging || state.screen !== 'aim') return;
+  applyPointerDrag(e.clientX, e.clientY);
+});
+
+function finishPointerGesture(e) {
+  if (!state.dragging) return;
+  state.dragging = false;
+  if (state.screen !== 'aim') return;
+
+  const elapsedMs = Math.max(16, performance.now() - state.dragStartTime);
+  const dyPx = Math.abs(state.dragStartY - e.clientY);
+  let launchPwr = state.power;
+
+  // Fast quick-flick assist (< 210ms): map flick velocity naturally so quick flickers hit sweet spot or overdrive!
+  if (elapsedMs < 210 && dyPx > 26) {
+    const pxPerSec = (dyPx / elapsedMs) * 1000;
+    const flickPwr = Math.min(1.28, 0.56 + (pxPerSec / 2600) * 0.54);
+    launchPwr = Math.max(launchPwr, flickPwr);
+  }
+
+  if (launchPwr < 0.16) {
+    state.power = 0;
+    updatePowerUI(0);
+    updateAimPreview(false);
+    return;
+  }
+  launchShot(launchPwr, state.aimX, state.curveSpin);
+}
+
+glCanvas.addEventListener('pointerup', finishPointerGesture);
+glCanvas.addEventListener('pointercancel', () => {
+  state.dragging = false;
+  state.power = 0;
+  updatePowerUI(0);
+  updateAimPreview(false);
+});
+
+// Optional Smartphone Real-World Wrist Flick (DeviceMotion)
+let gyroCooldown = 0;
+window.addEventListener('devicemotion', (ev) => {
+  if (!state.gyroEnabled || state.screen !== 'aim' || gyroCooldown > 0) return;
+  const acc = ev.acceleration || ev.accelerationIncludingGravity;
+  if (!acc) return;
+  const mag = Math.hypot(acc.y || 0, acc.z || 0);
+  if (mag > 14.5) {
+    gyroCooldown = 0.85;
+    const pwr = Math.min(1.26, 0.62 + (mag - 14.5) / 26);
+    const side = Math.max(-1, Math.min(1, (acc.x || 0) / 10));
+    launchShot(pwr, side * 0.8, -side * 0.65);
+  }
+});
+
+/* =========================================================================
+   10. UI WIRING & NAVIGATION
+   ========================================================================= */
+function startRunFromTitle() {
+  audio.unlock();
+  state.score = 0;
+  state.streak = 0;
+  state.fever = false;
+  state.bestMmThisRun = null;
+  state.shotsTakenInMode = 0;
+  state.totalRingsClearedInTowerMode = 0;
+
+  document.getElementById('title-overlay').classList.add('sliced');
+  setTimeout(() => document.getElementById('title-overlay').classList.add('hidden'), 200);
+  document.getElementById('result-overlay').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('power-gauge-wrap').classList.remove('hidden');
+
+  state.screen = 'aim';
+  setupStage(1);
+}
+
+function goHome() {
+  state.screen = 'title';
+  state.fever = false;
+  document.getElementById('fever-frame').classList.remove('on');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('power-gauge-wrap').classList.add('hidden');
+  document.getElementById('tut-pill').classList.add('hidden');
+  document.getElementById('result-overlay').classList.add('hidden');
+  const tOv = document.getElementById('title-overlay');
+  tOv.classList.remove('hidden');
+  requestAnimationFrame(() => tOv.classList.remove('sliced'));
+  setupStage(1);
+}
+
+document.querySelectorAll('.mode-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    setupStage(1);
+    state.screen = 'title';
+  });
+});
+
+document.getElementById('play-btn').addEventListener('click', startRunFromTitle);
+document.getElementById('btn-home-quick').addEventListener('click', goHome);
+document.getElementById('res-home').addEventListener('click', goHome);
+
+document.getElementById('btn-retry-quick').addEventListener('click', () => {
+  state.lensCracked = false;
+  setupStage(state.level);
+});
+
+document.getElementById('tut-skip').addEventListener('click', () => {
+  state.mode = 'challenge';
+  document.querySelectorAll('.mode-pill').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'challenge'));
+  state.score = 0;
+  setupStage(1);
+});
+
+document.getElementById('res-action').addEventListener('click', () => {
+  document.getElementById('result-overlay').classList.add('hidden');
+  if (state.mode === 'challenge' && lastResultData && lastResultData.isClear) {
+    setupStage(state.level + 1);
+  } else {
+    if (state.mode === 'tower10') {
+      state.score = 0;
+      state.totalRingsClearedInTowerMode = 0;
+      state.bestMmThisRun = null;
+    } else if (state.mode === 'challenge') {
+      state.score = 0;
+      state.bestMmThisRun = null;
+    }
+    setupStage(state.mode === 'tutorial' ? 1 : state.level);
+  }
+});
+
+document.getElementById('btn-mute').addEventListener('click', (e) => {
+  audio.setMuted(!audio.muted);
+  e.currentTarget.textContent = audio.muted ? '🔇' : '🔊';
+});
+
+document.getElementById('gyro-btn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  if (!state.gyroEnabled && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    try {
+      const p = await DeviceMotionEvent.requestPermission();
+      if (p !== 'granted') return;
+    } catch (_) { return; }
+  }
+  state.gyroEnabled = !state.gyroEnabled;
+  btn.classList.toggle('on', state.gyroEnabled);
+  btn.textContent = state.gyroEnabled ? '📱 スマホ振り: ON' : '📱 スマホ振り: OFF';
+});
+
+document.getElementById('btn-save-img').addEventListener('click', exportResultImage);
+document.getElementById('btn-share-x').addEventListener('click', shareToX);
+
+/* =========================================================================
+   11. 2D FX OVERLAY (SPIDERWEB LENS CRACK, COMET SPARKS & TELEMETRY SCOPE)
+   ========================================================================= */
+function drawSpiderwebCrack(ctx, W, H, cxNorm, cyNorm) {
+  const cx = cxNorm * W;
+  const cy = cyNorm * H;
+  ctx.save();
+  // Frosty shattered impact core
+  const radG = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(W, H) * 0.65);
+  radG.addColorStop(0, 'rgba(255,255,255,0.72)');
+  radG.addColorStop(0.09, 'rgba(186,230,253,0.34)');
+  radG.addColorStop(0.35, 'rgba(244,63,94,0.16)');
+  radG.addColorStop(1, 'rgba(4,8,20,0.42)');
+  ctx.fillStyle = radG;
+  ctx.fillRect(0, 0, W, H);
+
+  const rays = 18;
+  const maxR = Math.hypot(W, H) * 0.85;
+  const rayPts = [];
+  ctx.strokeStyle = 'rgba(248, 250, 252, 0.92)';
+  for (let i = 0; i < rays; i++) {
+    const baseAng = (i / rays) * Math.PI * 2 + Math.sin(i * 3.7) * 0.11;
+    const pts = [{ x: cx, y: cy }];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineWidth = (i % 3 === 0) ? 3.2 : 1.7;
+    for (let s = 1; s <= 7; s++) {
+      const r = (s / 7) * maxR;
+      const jit = Math.sin(i * 7.1 + s * 2.9) * 0.065;
+      const px = cx + Math.cos(baseAng + jit) * r;
+      const py = cy + Math.sin(baseAng + jit) * r;
+      pts.push({ x: px, y: py });
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    rayPts.push(pts);
+  }
+  // Concentric spiderweb fracture rings
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(224, 242, 254, 0.78)';
+  for (let ring = 1; ring <= 6; ring++) {
+    ctx.beginPath();
+    for (let i = 0; i <= rays; i++) {
+      const p = rayPts[i % rays][ring];
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render2DOverlays(dt) {
+  const W = fxCanvas.width;
+  const H = fxCanvas.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCtx.clearRect(0, 0, W, H);
+  fxCtx.save();
+  fxCtx.scale(dpr, dpr);
+  const cssW = W / dpr, cssH = H / dpr;
+
+  for (let i = sparks2d.length - 1; i >= 0; i--) {
+    const sp = sparks2d[i];
+    sp.life += dt;
+    if (sp.life >= sp.maxLife) {
+      sparks2d.splice(i, 1);
+      continue;
+    }
+    sp.vy += 460 * dt;
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    const alpha = 1 - sp.life / sp.maxLife;
+    fxCtx.globalAlpha = alpha;
+    fxCtx.fillStyle = sp.color;
+    fxCtx.beginPath();
+    fxCtx.arc(sp.x, sp.y, sp.size * alpha, 0, Math.PI * 2);
+    fxCtx.fill();
+  }
+  fxCtx.globalAlpha = 1;
+
+  if (state.lensCracked) {
+    drawSpiderwebCrack(fxCtx, cssW, cssH, state.lensCrackPos.x, state.lensCrackPos.y);
+  }
+  fxCtx.restore();
+
+  // Bottom-left 60fps Spin & Power Telemetry Scope
+  const sw = scopeCanvas.width, sh = scopeCanvas.height;
+  scopeCtx.clearRect(0, 0, sw, sh);
+  // Sweet spot horizontal band
+  const ySweetTop = sh - (0.88 / 1.30) * sh;
+  const ySweetBot = sh - (0.72 / 1.30) * sh;
+  scopeCtx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+  scopeCtx.fillRect(0, ySweetTop, sw, ySweetBot - ySweetTop);
+  if (scopeHistory.length > 1) {
+    scopeCtx.strokeStyle = state.power >= 1.0 ? '#fb7185' : '#38bdf8';
+    scopeCtx.lineWidth = 2;
+    scopeCtx.beginPath();
+    for (let i = 0; i < scopeHistory.length; i++) {
+      const x = (i / 43) * sw;
+      const y = sh - Math.min(1, scopeHistory[i].p / 1.30) * (sh - 4) - 2;
+      if (i === 0) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
+  }
+}
+
+/* =========================================================================
+   12. MAIN 60FPS ANIMATION LOOP & DETERMINISTIC SHORTS/TEST API
+   ========================================================================= */
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  camera.aspect = w / Math.max(1, h);
+  // Slightly wider vertical clearance on narrow portrait phones so 10-Ring Tower fits majestically!
+  camera.fov = camera.aspect < 0.72 ? 64 : 54;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  fxCanvas.width = Math.floor(w * dpr);
+  fxCanvas.height = Math.floor(h * dpr);
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+let prevTime = performance.now();
+function stepFrame(rawDt) {
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
+  state.clock += dt;
+  if (gyroCooldown > 0) gyroCooldown = Math.max(0, gyroCooldown - dt);
+
+  if (state.hitstop > 0) {
+    state.hitstop = Math.max(0, state.hitstop - dt);
+  } else {
+    stepPhysics(dt);
+  }
+
+  // Sync 3D Ball & Fever Meteor Aura
+  ballRoot.position.copy(state.ball.pos);
+  ballLight.position.copy(state.ball.pos).add(new THREE.Vector3(0, 0.3, 0.3));
+  const showAura = state.fever || state.ball.powerAtLaunch >= 1.0 && state.screen === 'flight';
+  if (showAura) {
+    const isOver = state.ball.powerAtLaunch >= 1.0 && state.screen === 'flight';
+    feverCoreAura.material.color.set(isOver ? '#f43f5e' : '#ff6b00');
+    feverOuterAura.material.color.set(isOver ? '#fda4af' : '#fde047');
+    const pulse = 0.92 + Math.sin(state.clock * 24) * 0.14;
+    feverCoreAura.scale.setScalar(pulse);
+    feverOuterAura.scale.setScalar(pulse * 1.12);
+    feverCoreAura.material.opacity = 0.42;
+    feverOuterAura.material.opacity = 0.22;
+    if (state.screen === 'flight' && Math.random() < 0.65) {
+      spawn2DSparks(state.ball.pos, 1, isOver ? '#fb7185' : '#fde047');
+    }
+  } else {
+    feverCoreAura.material.opacity = 0;
+    feverOuterAura.material.opacity = 0;
+  }
+
+  // Dynamic Camera Tracking (follows high rainbow arc & dives down 10-Ring Tower Cascade!)
+  const targetPos = camHomePos.clone();
+  const targetLook = camHomeLook.clone();
+
+  if (state.screen === 'title') {
+    targetPos.x = Math.sin(state.clock * 0.55) * 1.65;
+    targetPos.y = 2.05 + Math.sin(state.clock * 0.35) * 0.22;
+    targetPos.z = 2.25;
+    targetLook.set(0, 3.25, HOOP_Z);
+  } else if (state.screen === 'flight' && state.spec) {
+    const b = state.ball.pos;
+    if (state.spec.ringCount >= 5) {
+      // Smoothly track the ball up to the top ring and dive alongside the 10-Ring cascade!
+      targetLook.y = THREE.MathUtils.clamp(b.y - 0.15, 2.55, state.spec.topY + 0.35);
+      targetPos.y = THREE.MathUtils.clamp(1.85 + (b.y - 2.2) * 0.46, 1.80, 5.40);
+      targetPos.z = THREE.MathUtils.lerp(camHomePos.z, 0.35, THREE.MathUtils.clamp((camHomePos.z - b.z) / 9.5, 0, 0.68));
+    } else {
+      targetLook.x = b.x * 0.32;
+      targetLook.y = THREE.MathUtils.clamp(THREE.MathUtils.lerp(3.05, b.y, 0.34), 2.5, 4.4);
+      targetPos.z = camHomePos.z - Math.min(0.65, state.ball.flightTime * 0.45);
+    }
+  }
+
+  const camLerp = 1 - Math.exp(-dt * 7.5);
+  camPos.lerp(targetPos, camLerp);
+  camLook.lerp(targetLook, camLerp);
+
+  if (state.shake > 0.002) {
+    state.shake = Math.max(0, state.shake - dt * 1.85);
+    const s = state.shake * 0.22;
+    camera.position.set(
+      camPos.x + (Math.random() - 0.5) * s,
+      camPos.y + (Math.random() - 0.5) * s,
+      camPos.z + (Math.random() - 0.5) * s
+    );
+  } else {
+    camera.position.copy(camPos);
+  }
+  camera.lookAt(camLook);
+
+  renderer.render(scene, camera);
+  render2DOverlays(dt);
+}
+
+let manualClockMode = false;
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (manualClockMode) return;
+  const dt = (now - prevTime) / 1000;
+  prevTime = now;
+  stepFrame(dt);
+}
+
+// Deterministic Automation & 60fps Shorts Capture API
+window.__SWISH_GAME__ = {
+  setManualClock(on) { manualClockMode = !!on; },
+  step(dt) { stepFrame(dt); },
+  start(mode = 'challenge', lv = 1, fever = false) {
+    state.mode = mode;
+    state.score = 0;
+    state.streak = fever ? 3 : 0;
+    state.fever = !!fever;
+    state.bestMmThisRun = null;
+    state.totalRingsClearedInTowerMode = 0;
+    document.getElementById('scope-err').textContent = 'ズレ --mm';
+    document.getElementById('title-overlay').classList.add('hidden');
+    document.getElementById('result-overlay').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('power-gauge-wrap').classList.remove('hidden');
+    state.screen = 'aim';
+    setupStage(lv);
+    camPos.copy(camHomePos);
+    camLook.copy(camHomeLook);
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  },
+  previewAim(power, aimX = 0, curveSpin = 0) {
+    state.power = power;
+    state.aimX = aimX;
+    state.curveSpin = curveSpin;
+    updatePowerUI(power);
+    updateAimPreview(true);
+  },
+  shoot(power = 0.80, aimX = 0.0, curveSpin = 0.0) {
+    launchShot(power, aimX, curveSpin);
+  },
+  getState() {
+    return {
+      ready: assets.ready,
+      screen: state.screen,
+      mode: state.mode,
+      level: state.level,
+      score: state.score,
+      streak: state.streak,
+      fever: state.fever,
+      maxChainThisShot: state.maxChainThisShot,
+      bestMmThisRun: state.bestMmThisRun,
+      lensCracked: state.lensCracked,
+      hoopCount: activeHoops.length
+    };
+  }
+};
+
+loadAllAssets();
+requestAnimationFrame(animate);
+
+})();
+</script>
+</body>
+</html>

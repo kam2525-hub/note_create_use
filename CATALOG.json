@@ -387,6 +387,23 @@
       "core_mechanic": "Blender 4.5 PBR制作のコズミックボウリング場（鏡面メイプルレーン・頭上4Kテレビ・3穴マーブル球・USBC＆クリスタルピン・赤い障害物バンパー・VIPシャンパンタワー）×オイル滑走→ドライ急カーブ3段階物理！親指スワイプ（＋スマホ実機ブン振り対応）でバナナ魔球を放ち、0.00mm GOD POCKET（0.16秒ヒットストップ＋黄金衝撃波）＆LV.5/100本ピンモードのFEVERメテオ100本大爆砕を狙え！力みすぎファウルライン滑りで『4Kスコアテレビ粉砕 弁償¥580,000!!』・跳ね返りレンズ粉砕・シャンパンタワー全損100万円オチ搭載",
       "game_path": "games/day34-strike-break-3d/index.html",
       "shorts_script": "shorts/day34/generate_shorts.py"
+    },
+    {
+      "day": 35,
+      "date": "2026-12-20",
+      "slug": "day35-swish-break-3d",
+      "title": "限界スウィッシュ 3D（SWISH BREAK 3D）",
+      "type": "game",
+      "genre": "Three.js＋Blender 4.5 一人称3D極限スウィッシュ＆10連ゴール貫通バスケ",
+      "topic_score": {
+        "total": 29,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 9
+      },
+      "core_mechanic": "Blender 4.5 PBR制作のバスケアリーナ（シボ革＆8パネル溝スカルプト球・強化ガラスバックボード・スプリングリム・ハードウッドコート・頭上4Kビジョン・巨大赤BLOCKハンド・8K放送カメラ＆VIP席）×立体編み目ナイロン布ネット揺れ物理！親指1本の上ドラッグ＋横スピンカーブ（＋スマホ実機振り対応）でリングに1ミリも触れない中心ズレ0.00mm『✨GOD SWISH!!』（0.14秒ヒットストップ＋多層ネット摩擦ASMR「シュパァァッ!!」）＆縦10連バスケットゴール一気貫通を狙え！100%超過暴投で強化ガラス44破片大粉砕＆ゴール倒壊（弁償¥1,480,000〜¥14,800,000）・頭上4Kビジョン撃墜（¥2,800,000）・8KカメラVIP席全損（¥3,200,000）＋跳ね返りレンズ粉砕オチ・結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day35-swish-break-3d/index.html",
+      "shorts_script": "shorts/day35/generate_shorts.py"
     }
   ]
 }
