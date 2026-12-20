@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 36: 限界ポテチ袋あけ（POTECHI POP 3D）
+- ゲーム本体（Three.js 28×36カスタム変形3Dピロー袋＆ギザギザ銀ヒートシール・1024×1024高精細5フレーバーパッケージ・120枚InstancedMesh鞍型ポテチ＆200粒粉塵・頑固シール急抜けスパイク物理・緑帯58〜84%✨GOD PEEL・100%超過バァァンッ大爆発＆弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day36-potechi-pop/index.html](games/day36-potechi-pop/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・冒頭0.00s爆発フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day36/generate_shorts.py](shorts/day36/generate_shorts.py)
+- YouTube メタデータ: [shorts/day36/youtube_metadata.txt](shorts/day36/youtube_metadata.txt)
+
 ## Day 35: 限界スウィッシュ 3D（SWISH BREAK 3D｜一人称3D・0.00mm神スウィッシュ＆10連バスケゴール貫通）
 - Blender 4.5 3Dアセット生成スクリプト（シボ革＆8パネル溝スカルプト球・強化ガラスバックボード＆3Dシューター枠・オレンジ＆黄金リム・ハードウッドアリーナ・頭上4Kビジョン・巨大赤BLOCKハンド・8K放送カメラ＆VIPシャンパン席 PBR GLB出力）: [scripts/blender/day35_basketball_assets.py](scripts/blender/day35_basketball_assets.py)
 - ゲーム本体（親指1本スワイプ魔球スピン＆スマホ実機振り・立体編み目ナイロン布ネット揺れ物理・多層ネットASMR「シュパァァッ!!」・0.00mm GOD SWISHヒットストップ・縦10連ゴール一気貫通・バックボード強化ガラス大粉砕弁償148万＆頭上4Kビジョン撃墜280万＆レンズ粉砕オチ・結果PNG保存＆Xシェア＆OGP対応）: [games/day35-swish-break-3d/index.html](games/day35-swish-break-3d/index.html)
