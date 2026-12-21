@@ -10,6 +10,10 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 37: 限界たまご割り（EGG CRACK 3D）
+- ゲーム本体（Three.js カスタムヒンジ開閉3D卵殻・丸みのある両手・青海波茶碗TKG／中華鍋／コック服／そば猪口／有田焼＆純白着物＆8Kカメラ全5コース＋限界エンドレス＋30秒入門・①長押し／下スワイプ「コンッ！」＆②左右ドラッグ「パカッ！」・握り潰し大爆散＆弁償最大¥3,200,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day37-egg-crack-3d/index.html](games/day37-egg-crack-3d/index.html)
+- Shorts ルール改訂（ナレーション途切れ完全防止ルール セクション8 追加済み）: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
+
 ## Day 36: 限界ポテチ袋あけ（POTECHI POP 3D）
 - ゲーム本体（Three.js 28×36カスタム変形3Dピロー袋＆ギザギザ銀ヒートシール・1024×1024高精細5フレーバーパッケージ・120枚InstancedMesh鞍型ポテチ＆200粒粉塵・頑固シール急抜けスパイク物理・緑帯58〜84%✨GOD PEEL・100%超過バァァンッ大爆発＆弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day36-potechi-pop/index.html](games/day36-potechi-pop/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・冒頭0.00s爆発フック＋中盤二択＋100日カウントダウン＆ループ構成・-14 LUFSマスタリング）: [shorts/day36/generate_shorts.py](shorts/day36/generate_shorts.py)
