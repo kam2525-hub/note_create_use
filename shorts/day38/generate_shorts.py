@@ -916,7 +916,7 @@ def _launch_chrome_cdp(worker_id: int, browser: str, port: int):
         raise RuntimeError(f"Worker {worker_id}: Failed to connect to Chrome DevTools")
 
     cdp = SimpleCDP(ws_url, timeout=120.0)
-    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 540, "height": 960, "deviceScaleFactor": 2.0, "mobile": True})
+    cdp.call("Emulation.setDeviceMetricsOverride", {"width": 540, "height": 960, "deviceScaleFactor": 1.25, "mobile": True})
     cdp.call("Page.enable")
     cdp.call("Page.navigate", {"url": f"http://127.0.0.1:{port}/games/day38-door-punch-3d/index.html?demo=1"})
 
@@ -972,6 +972,20 @@ def render_chrome_worker(
     proc, profile_dir, cdp = _launch_chrome_cdp(worker_id, browser, port)
     try:
         cdp.eval_js(f"window.__DOOR_3D__.setupDemoShot({json.dumps(setup)});")
+        cdp.eval_js("""
+          window.__CAP_C__ = document.createElement('canvas');
+          window.__CAP_X__ = window.__CAP_C__.getContext('2d');
+          window.__CAP_GRAB__ = () => {
+            const g = document.getElementById('gl-canvas');
+            const f = document.getElementById('fx-canvas');
+            if (window.__CAP_C__.width !== g.width || window.__CAP_C__.height !== g.height) {
+              window.__CAP_C__.width = g.width; window.__CAP_C__.height = g.height;
+            }
+            window.__CAP_X__.drawImage(g, 0, 0);
+            window.__CAP_X__.drawImage(f, 0, 0);
+            return window.__CAP_C__.toDataURL('image/jpeg', 0.94);
+          };
+        """)
         s1_triggered = False
         s2_notched = False
         s2_god = False
@@ -1060,11 +1074,14 @@ def render_chrome_worker(
             if not is_captured:
                 continue
 
-            res = cdp.call("Page.captureScreenshot", {"format": "jpeg", "quality": 95})
-            raw_img = Image.open(io.BytesIO(base64.b64decode(res["data"]))).convert("RGB")
+            data_url = cdp.eval_js("window.__CAP_GRAB__()")
+            b64 = data_url.split(",", 1)[1]
+            raw_img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
             frame = draw_overlay(raw_img, t, TOTAL_DUR, segments, font_path, font_idx, fonts, brand_layer)
             out_name = f"preview_{f_idx:04d}_{t:.2f}s.jpg" if capture_frames_set is not None else f"frame_{f_idx:04d}.jpg"
             frame.save(frames_dir / out_name, quality=94)
+            if capture_frames_set is None and ((f_idx - f_start + 1) % 60 == 0 or f_idx == f_end - 1):
+                print(f"[Chrome Worker {worker_id}] progress {f_idx - f_start + 1}/{f_end - f_start}", flush=True)
 
         st = cdp.eval_js("window.__DOOR_3D__.getState()")
         print(f"[Chrome Worker {worker_id} ({scenario})] Rendered {f_start}..{f_end - 1} | final={st}", flush=True)

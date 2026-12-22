@@ -1384,7 +1384,7 @@
       renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, preserveDrawingBuffer: true });
     }
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = DEMO_MODE ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
 
@@ -1399,7 +1399,7 @@
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
     keyLight.position.set(4.5, 9.0, 3.8);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.mapSize.set(DEMO_MODE ? 512 : 1024, DEMO_MODE ? 512 : 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 26;
     const sc = 7;
