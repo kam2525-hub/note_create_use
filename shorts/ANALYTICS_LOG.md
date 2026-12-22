@@ -23,7 +23,7 @@
 ## Day 32–38 実測ログ（Week 1：48時間後計測）
 
 <!-- ANALYTICS_SYNC_STATUS_START -->
-> **自動計測ステータス**：最終更新 `2026-12-23 07:15 JST`｜Data API: ✅取得済｜Analytics API: ❌未許可（`yt-analytics.readonly` スコープ追加の再認証待ちのため、エンゲージド関連・平均視聴割合・登録者増は空欄）
+> **自動計測ステータス**：最終更新 `2026-12-23 07:17 JST`｜Data API: ✅取得済｜Analytics API: ❌未許可（`yt-analytics.readonly` スコープ追加の再認証待ちのため、エンゲージド関連・平均視聴割合・登録者増は空欄）
 <!-- ANALYTICS_SYNC_STATUS_END -->
 
 ※ 数値欄は公開48時間後に YouTube Studio / vidIQ の実測値を記入する。
