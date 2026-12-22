@@ -39,6 +39,7 @@
      - **失敗オチの絵の強さ（10点）**：失敗した瞬間に何が起きるか見ただけで想像でき、映像として強烈に映えるか。
      - **操作の単純さ（10点）**：親指1本・説明ゼロで初見1秒から遊べるか。
    - 採点結果（合計点および3項目の内訳）は必ず [CATALOG.md](CATALOG.md) と [CATALOG.json](CATALOG.json) に記録する。
+   - **制作前の実測チェック（毎日必須）**：題材選定の前に `python3 scripts/update_analytics.py`（認証のないリモート環境では `gh workflow run update_analytics.yml` → 完了後 `git pull`）を実行して最新数値を `shorts/analytics.json` / `shorts/ANALYTICS_LOG.md` に取り込みコミットする（APIエラーやクォータ超過時は失敗理由をログに残し、制作は止めない）。採点時は直近7本の実測（特にエンゲージド率と48h再生数）を参照し、事前承認ゲートに「直近の実測から見た根拠」を1行添える。
 6. **重複禁止ルールと「当たり続編」例外（Day 32〜改訂）**
    - 原則として制作前に [CATALOG.md](CATALOG.md) と [CATALOG.json](CATALOG.json) を確認し、既存の `core_mechanic`・テーマとの重複を避ける。
    - **【例外・優先ルール】週1本は過去の上位動画（エンゲージド再生率 45% 以上）の続編・派生を許可し、むしろ優先的に制作する。**
@@ -76,7 +77,7 @@
 **作成するもの（ワンセット）：**
 1. ゲーム本体：`games/dayXX-<slug>/index.html`（3Dの場合は `three.min.js` インライン同梱または同ディレクトリ同梱）＋ `ogp.png`（Day 32〜）
 2. Shorts 生成スクリプト＆メタデータ：`shorts/dayXX/generate_shorts.py`、`shorts/dayXX/youtube_metadata.txt`
-3. カタログ・ポータル・計測ログ更新：[CATALOG.md](CATALOG.md)（Day 32〜は題材スコア記録含む）、[CATALOG.json](CATALOG.json)、[index.html](index.html)、[README.md](README.md)、[shorts/ANALYTICS_LOG.md](shorts/ANALYTICS_LOG.md)
+3. カタログ・ポータル・計測ログ更新：[CATALOG.md](CATALOG.md)（Day 32〜は題材スコア記録含む）、[CATALOG.json](CATALOG.json)、[index.html](index.html)、[README.md](README.md)、[shorts/analytics.json](shorts/analytics.json)、[shorts/ANALYTICS_LOG.md](shorts/ANALYTICS_LOG.md)
 
 ---
 

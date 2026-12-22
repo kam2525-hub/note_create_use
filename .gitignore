@@ -14,3 +14,10 @@ assets_raw/
 shorts/**/render_cache/
 shorts/**/output/*.mov
 shorts/**/output/*.mkv
+
+# Defensive credential exclusions
+scripts/*secret*.json
+scripts/*token*.json
+.env
+.env.*
+

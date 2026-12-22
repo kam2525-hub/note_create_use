@@ -1,0 +1,81 @@
+name: Update YouTube Analytics Log
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_write:
+        description: "Write shorts/analytics.json even if only sync timestamps changed"
+        required: false
+        default: true
+        type: boolean
+  schedule:
+    # Every 6 hours (UTC) to hit 24h / 48h / 7d windows within ±6h tolerance
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-youtube-analytics
+  cancel-in-progress: false
+
+jobs:
+  update-analytics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check YouTube Secrets
+        id: check_secrets
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$YOUTUBE_CLIENT_ID" ] || [ -z "$YOUTUBE_CLIENT_SECRET" ] || [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "[WARN] YouTube Secrets are not fully configured. Skipping analytics update."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check_secrets.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: |
+          pip install google-api-python-client google-auth google-auth-oauthlib
+
+      - name: Fetch YouTube Analytics and update log
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_write }}" = "true" ]; then
+            EXTRA_ARGS="--force-write"
+          fi
+          python3 scripts/update_analytics.py $EXTRA_ARGS
+
+      - name: Commit and push updated analytics
+        if: steps.check_secrets.outputs.ready == 'true'
+        run: |
+          if [ -n "$(git status --porcelain shorts/analytics.json shorts/ANALYTICS_LOG.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add shorts/analytics.json shorts/ANALYTICS_LOG.md
+            git commit -m "chore(analytics): update YouTube Shorts analytics log"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "[INFO] No analytics changes to commit."
+          fi
