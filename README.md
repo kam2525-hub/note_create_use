@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 38: 限界ドア開け（DOOR PUNCH 3D｜Day 29 続編）
+- ゲーム本体（Three.js 3Dドアパンチ0.00mm回避物理・親指1本「長押し＝押し開ける／離す＝手ブレーキ」・段階ストッパーノッチ「ガコンッ！」＋突風＋急坂傾斜・スーパー屋上／銀座VIP地下／横浜強風岸壁／京都急坂石畳／モナコ超VIP3台玉突き全5コース＋限界エンドレス＋30秒教習・リアルタイムmmレーザー計測・サイドミラー吹き飛び＆レンズヒビ＆激怒オーナー・弁償最大¥150,000,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day38-door-punch-3d/index.html](games/day38-door-punch-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day38/generate_shorts.py](shorts/day38/generate_shorts.py)
+- YouTube メタデータ: [shorts/day38/youtube_metadata.txt](shorts/day38/youtube_metadata.txt)
+
 ## Day 37: 限界たまご割り（EGG CRACK 3D）
 - ゲーム本体（Three.js カスタムヒンジ開閉3D卵殻・丸みのある両手・青海波茶碗TKG／中華鍋／コック服／そば猪口／有田焼＆純白着物＆8Kカメラ全5コース＋限界エンドレス＋30秒入門・①長押し／下スワイプ「コンッ！」＆②左右ドラッグ「パカッ！」・握り潰し大爆散＆弁償最大¥3,200,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day37-egg-crack-3d/index.html](games/day37-egg-crack-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day37/generate_shorts.py](shorts/day37/generate_shorts.py)
