@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 39: 限界ケーキ切り（CAKE CUT 3D｜CHRISTMAS EVE SPECIAL）
+- ゲーム本体（Three.js リアルタイム3D二分割ホールケーキ＆層状苺断面・親指1本「①左右ドラッグで50.00%位置合わせ＆ロック → ②長押し＝押し切る／離す＝力抜き」・圧力弾力変形＆硬質チョコ急抜けスパイク・自宅イブ／銀座VIP／氷結苺／京都晩餐／8K生放送純金箔3段特大の全5コース＋限界エンドレス＋30秒入門・クリーム＆苺ソース飛沫レンズ直撃＆高級皿3D破片18枚大粉砕・弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day39-cake-cut-3d/index.html](games/day39-cake-cut-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day39/generate_shorts.py](shorts/day39/generate_shorts.py)
+- YouTube メタデータ: [shorts/day39/youtube_metadata.txt](shorts/day39/youtube_metadata.txt)
+
 ## Day 38: 限界ドア開け（DOOR PUNCH 3D｜Day 29 続編）
 - ゲーム本体（Three.js 3Dドアパンチ0.00mm回避物理・親指1本「長押し＝押し開ける／離す＝手ブレーキ」・段階ストッパーノッチ「ガコンッ！」＋突風＋急坂傾斜・スーパー屋上／銀座VIP地下／横浜強風岸壁／京都急坂石畳／モナコ超VIP3台玉突き全5コース＋限界エンドレス＋30秒教習・リアルタイムmmレーザー計測・サイドミラー吹き飛び＆レンズヒビ＆激怒オーナー・弁償最大¥150,000,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day38-door-punch-3d/index.html](games/day38-door-punch-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day38/generate_shorts.py](shorts/day38/generate_shorts.py)
