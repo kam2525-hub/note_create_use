@@ -6,9 +6,12 @@
 2. **YouTube Shorts / TikTok / Reels 用 縦型ショート動画（1080×1920 60fps MP4）＆ メタデータ**（`shorts/`）
 
 ## 制作ルール・カタログ
+- エージェント運用指針: [AGENTS.md](AGENTS.md)（ワークスペース・スキル: `.agents/skills/`）
 - ゲーム制作方針（方針B）: [GAME_RULES.md](GAME_RULES.md)
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
+- 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
+- Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
 ## Day 40: 限界シャンパン注ぎ（CHAMPAGNE POUR 3D｜CHRISTMAS SPECIAL）
 - ゲーム本体（Three.js 内側曲線フィット14段階Lathe液面＆表面張力ドーム・親指1本「長押し＝注ぐ／離す＝泡を落ち着かせる／左右ドラッグ＝傾き中央キープ」・炭酸スパイク物理・自宅クリスマス／銀座ビストロ／東京夜景VIP／京都ロゼ晩餐／モナコ純金王宮5段55脚タワーの全5コース＋限界エンドレス＋30秒入門・全段ドミノ崩壊＆ガラス粉砕＆泡レンズ直撃・弁償最大¥10,000,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day40-champagne-pour-3d/index.html](games/day40-champagne-pour-3d/index.html)
