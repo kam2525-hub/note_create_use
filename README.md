@@ -10,6 +10,11 @@
 - Shorts制作ルール: [shorts/SHORTS_RULES.md](shorts/SHORTS_RULES.md)
 - 重複防止カタログ: [CATALOG.md](CATALOG.md) / [CATALOG.json](CATALOG.json)
 
+## Day 40: 限界シャンパン注ぎ（CHAMPAGNE POUR 3D｜CHRISTMAS SPECIAL）
+- ゲーム本体（Three.js 内側曲線フィット14段階Lathe液面＆表面張力ドーム・親指1本「長押し＝注ぐ／離す＝泡を落ち着かせる／左右ドラッグ＝傾き中央キープ」・炭酸スパイク物理・自宅クリスマス／銀座ビストロ／東京夜景VIP／京都ロゼ晩餐／モナコ純金王宮5段55脚タワーの全5コース＋限界エンドレス＋30秒入門・全段ドミノ崩壊＆ガラス粉砕＆泡レンズ直撃・弁償最大¥10,000,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day40-champagne-pour-3d/index.html](games/day40-champagne-pour-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day40/generate_shorts.py](shorts/day40/generate_shorts.py)
+- YouTube メタデータ: [shorts/day40/youtube_metadata.txt](shorts/day40/youtube_metadata.txt)
+
 ## Day 39: 限界ケーキ切り（CAKE CUT 3D｜CHRISTMAS EVE SPECIAL）
 - ゲーム本体（Three.js リアルタイム3D二分割ホールケーキ＆層状苺断面・親指1本「①左右ドラッグで50.00%位置合わせ＆ロック → ②長押し＝押し切る／離す＝力抜き」・圧力弾力変形＆硬質チョコ急抜けスパイク・自宅イブ／銀座VIP／氷結苺／京都晩餐／8K生放送純金箔3段特大の全5コース＋限界エンドレス＋30秒入門・クリーム＆苺ソース飛沫レンズ直撃＆高級皿3D破片18枚大粉砕・弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day39-cake-cut-3d/index.html](games/day39-cake-cut-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day39/generate_shorts.py](shorts/day39/generate_shorts.py)

@@ -474,6 +474,24 @@
       "core_mechanic": "親指1本の2ステップ（①左右ドラッグでリアルタイム比率50.0% : 50.0%位置合わせ＆ロック → ②長押し＝押し切る／離す＝力抜き）で苺を潰さず美しい断面パカァッ！を狙うクリスマスイブ極限3D物理！実際にカット位置で3Dケーキが2半体に分割＆層状スポンジ/クリーム/苺スライス断面が出現！圧力100%超過でクリーム＆苺ソース飛沫がカメラレンズ直撃ベチャァ!!・硬質チョコ急抜けで高級皿ごと3D破片18枚大粉砕（弁償最大¥3,800,000）！自宅イブ〜銀座VIP〜氷結苺〜京都晩餐〜8K生放送純金箔3段特大の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day39-cake-cut-3d/index.html",
       "shorts_script": "shorts/day39/generate_shorts.py"
+    },
+    {
+      "day": 40,
+      "date": "2026-12-25",
+      "type": "game",
+      "slug": "day40-champagne-pour-3d",
+      "title": "限界シャンパン注ぎ（CHAMPAGNE POUR 3D）",
+      "genre": "Three.js 3Dシャンパンタワー表面張力物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 29,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 9
+      },
+      "core_mechanic": "親指1本の「長押し＝注ぐ／離す＝泡を落ち着かせる／左右ドラッグ＝多段タワーの傾き中央キープ」だけで表面張力ドーム+0.00mmギリギリ（✨GOD POUR）を狙うクリスマス極限物理！内側曲線フィット14段階Lathe液面・泡シズル＆炭酸スパイク・自宅クリスマス〜銀座ビストロ〜東京夜景VIP〜京都ロゼ晩餐〜モナコ純金王宮5段55脚タワーの全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応！注ぎすぎ／傾きすぎで全55脚ドミノ崩壊＆ガラス粉砕＆泡レンズ直撃（弁償最大¥10,000,000）",
+      "game_path": "games/day40-champagne-pour-3d/index.html",
+      "shorts_script": "shorts/day40/generate_shorts.py"
     }
   ]
 }
