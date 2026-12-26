@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#071530" />
+<title>限界スキージャンプ 3D（SKY JUMP BREAK 3D）｜0.00m神踏切×実況ブース大粉砕</title>
+<meta name="description" content="親指1本で時速100km超のジャンプ台から大飛行！0.00m神踏切＆V字飛行＆テレマーク着地を決めろ！失敗すると巨大雪だるま化して実況ブースと4K電光掲示板を大粉砕（弁償¥8,500,000）！" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="限界スキージャンプ 3D（SKY JUMP BREAK 3D）【Day 41】" />
+<meta property="og:description" content="踏切0.00mから大飛行！失敗で巨大雪だるま化して実況ブース＆電光掲示板をドミノ粉砕！" />
+<meta property="og:image" content="https://kam2525-hub.github.io/note_create_use/games/day41-ski-jump-3d/ogp.png" />
+<meta property="og:url" content="https://kam2525-hub.github.io/note_create_use/games/day41-ski-jump-3d/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #071530; color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #071530; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 6; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  /* ===== FEVER / BOOST BORDER ===== */
+  #fever-frame {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; opacity: 0;
+    box-shadow: inset 0 0 48px rgba(56, 189, 248, 0.92), inset 0 0 20px rgba(253, 224, 71, 0.92);
+    transition: opacity 0.22s ease;
+  }
+  #fever-frame.on { opacity: 1; }
+  #fever-frame.danger {
+    opacity: 1;
+    box-shadow: inset 0 0 56px rgba(244, 63, 94, 0.95), inset 0 0 20px rgba(251, 146, 60, 0.92);
+  }
+
+  /* ===== TITLE OVERLAY ===== */
+  #title-overlay {
+    position: absolute; inset: 0; z-index: 28; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .title-top { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .live-bug {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(6, 16, 40, 0.90); border: 1px solid rgba(56, 189, 248, 0.85);
+    padding: 3px 12px; transform: skewX(-12deg);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.40); margin-bottom: 6px;
+  }
+  .live-bug > * { transform: skewX(12deg); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 9px #ef4444; animation: pulseDot 1.0s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.28; } }
+  .live-txt { font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; color: #e0f2fe; }
+  .title-logo {
+    font-size: clamp(30px, 8.2vw, 48px); font-weight: 900; font-style: italic;
+    line-height: 0.95; letter-spacing: -0.02em; color: #ffffff;
+    text-shadow: 0 4px 0 #0c4a6e, 0 0 28px rgba(56, 189, 248, 0.72), 0 8px 22px rgba(0, 0, 0, 0.92);
+  }
+  .title-logo .gold {
+    color: #fde047;
+    text-shadow: 0 4px 0 #9a3412, 0 0 28px rgba(249, 115, 22, 0.92), 0 8px 22px rgba(0, 0, 0, 0.95);
+  }
+  .title-sub {
+    margin-top: 6px; font-size: clamp(11px, 2.9vw, 13px); font-weight: 900;
+    color: #bae6fd; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.96);
+  }
+
+  .title-bottom { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mode-strip { pointer-events: auto; display: flex; gap: 6px; width: 100%; }
+  .mode-pill {
+    flex: 1; height: 38px; border: 1.5px solid rgba(148, 163, 184, 0.55);
+    background: rgba(6, 16, 40, 0.88); color: #cbd5e1;
+    transform: skewX(-10deg); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s ease; backdrop-filter: blur(6px);
+  }
+  .mode-pill > span { transform: skewX(10deg); font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .mode-pill.active {
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.96), rgba(37, 99, 235, 0.96));
+    border-color: #fde047; color: #fff; box-shadow: 0 0 18px rgba(56, 189, 248, 0.62);
+  }
+  .mode-pill.hyper.active {
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.96), rgba(225, 29, 72, 0.96));
+    border-color: #fde047; box-shadow: 0 0 18px rgba(249, 115, 22, 0.62);
+  }
+  .play-btn {
+    pointer-events: auto; width: 100%; height: 56px; border: 2px solid #fde047;
+    background: linear-gradient(90deg, #0284c7 0%, #2563eb 48%, #f97316 100%);
+    color: #fff; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.08em;
+    transform: skewX(-10deg); cursor: pointer;
+    box-shadow: 0 5px 0 #1e1b4b, 0 0 28px rgba(56, 189, 248, 0.65);
+    transition: transform 0.08s ease;
+  }
+  .play-btn > span { display: inline-block; transform: skewX(10deg); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+  .play-btn:active { transform: skewX(-10deg) translateY(3px); box-shadow: 0 2px 0 #1e1b4b; }
+  .title-meta-row {
+    pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 6px #000;
+  }
+  .sound-chip {
+    background: rgba(6, 16, 40, 0.88); border: 1px solid rgba(56, 189, 248, 0.6);
+    color: #7dd3fc; padding: 4px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute; inset: 0; z-index: 14; pointer-events: none;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-card {
+    background: rgba(6, 16, 40, 0.86); border: 1px solid rgba(56, 189, 248, 0.56);
+    padding: 5px 10px; transform: skewX(-10deg); backdrop-filter: blur(5px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .hud-card > div { transform: skewX(10deg); }
+  .hud-lbl { font-size: 8.5px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc; }
+  .hud-val { font-size: clamp(16px, 4.4vw, 21px); font-weight: 900; font-style: italic; color: #fff; line-height: 1.05; }
+  .hud-val.gold { color: #fde047; }
+  .hud-val.red { color: #fb7185; }
+  .hud-center-badge {
+    text-align: center; background: rgba(6, 16, 40, 0.86); border: 1px solid rgba(253, 224, 71, 0.65);
+    padding: 4px 12px; transform: skewX(-10deg);
+  }
+  .hud-center-badge > div { transform: skewX(10deg); }
+
+  /* ===== MID-SCREEN INTERACTIVE CUE ===== */
+  .phase-banner {
+    position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 16; pointer-events: none;
+    text-align: center; width: 92%; max-width: 420px;
+  }
+  .cue-pill {
+    display: inline-block; padding: 6px 18px; border-radius: 999px;
+    background: rgba(6, 16, 40, 0.88); border: 2px solid #fde047;
+    font-size: clamp(13px, 3.6vw, 17px); font-weight: 900; color: #fde047;
+    text-shadow: 0 2px 8px #000; box-shadow: 0 0 22px rgba(253, 224, 71, 0.35);
+  }
+  .cue-pill.urgent {
+    background: rgba(190, 18, 60, 0.92); border-color: #fde047; color: #fff;
+    animation: pulseCue 0.36s infinite alternate;
+  }
+  @keyframes pulseCue { from { transform: scale(1.0); } to { transform: scale(1.07); } }
+
+  /* ===== FLIGHT V-BALANCE HUD ===== */
+  #v-balance-wrap {
+    position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 16; pointer-events: none;
+    width: min(310px, 84vw); display: flex; flex-direction: column; align-items: center; gap: 5px;
+  }
+  .bal-track {
+    position: relative; width: 100%; height: 18px; border-radius: 999px;
+    background: rgba(6, 14, 34, 0.88); border: 1.5px solid rgba(125, 211, 252, 0.65); overflow: hidden;
+  }
+  .bal-sweet {
+    position: absolute; top: 0; bottom: 0; left: 32%; width: 36%;
+    background: linear-gradient(90deg, rgba(250, 204, 21, 0.15), rgba(74, 222, 128, 0.55), rgba(250, 204, 21, 0.15));
+    border-left: 2px solid #fde047; border-right: 2px solid #fde047;
+  }
+  .bal-needle {
+    position: absolute; top: -1px; bottom: -1px; width: 10px; left: 50%;
+    transform: translateX(-50%); border-radius: 4px; background: #fff;
+    box-shadow: 0 0 12px #38bdf8, 0 0 4px #000;
+  }
+  .bal-label { font-size: 10.5px; font-weight: 900; color: #e0f2fe; text-shadow: 0 1px 6px #000; letter-spacing: 0.06em; }
+
+  /* ===== TAKEOFF DISTANCE METER ===== */
+  #takeoff-wrap {
+    position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom));
+    transform: translateX(-50%); z-index: 16; pointer-events: none;
+    width: min(310px, 84vw); text-align: center;
+  }
+  .to-dist {
+    font-size: clamp(28px, 7.5vw, 40px); font-weight: 900; font-style: italic;
+    color: #fff; text-shadow: 0 3px 0 #0c4a6e, 0 0 18px rgba(56, 189, 248, 0.85);
+  }
+  .to-dist.god { color: #fde047; text-shadow: 0 3px 0 #9a3412, 0 0 22px rgba(253, 224, 71, 0.95); }
+  .to-bar {
+    margin-top: 4px; position: relative; width: 100%; height: 14px; border-radius: 999px;
+    background: rgba(6, 14, 34, 0.88); border: 1.5px solid rgba(253, 224, 71, 0.72); overflow: hidden;
+  }
+  .to-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #4ade80 72%, #fde047 88%, #f43f5e 100%); }
+
+  /* ===== BIG POP CALLOUT ===== */
+  #callout {
+    position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(0.8);
+    z-index: 22; pointer-events: none; opacity: 0; text-align: center;
+    transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+  .co-main {
+    font-size: clamp(26px, 7.6vw, 44px); font-weight: 900; font-style: italic;
+    color: #fde047; white-space: nowrap;
+    text-shadow: 0 4px 0 #9a3412, 0 0 28px rgba(249, 115, 22, 0.95), 0 8px 20px rgba(0, 0, 0, 0.95);
+  }
+  .co-main.crash {
+    color: #fb7185;
+    text-shadow: 0 4px 0 #881337, 0 0 30px rgba(244, 63, 94, 0.95), 0 8px 20px rgba(0, 0, 0, 0.95);
+  }
+  .co-sub {
+    margin-top: 2px; font-size: clamp(13px, 3.6vw, 17px); font-weight: 900; color: #fff;
+    text-shadow: 0 2px 10px #000;
+  }
+
+  /* ===== TUTORIAL BANNER ===== */
+  #tut-banner {
+    position: absolute; top: max(62px, calc(env(safe-area-inset-top) + 52px)); left: 50%; transform: translateX(-50%);
+    z-index: 18; pointer-events: none; width: min(390px, 92vw);
+    background: rgba(6, 16, 40, 0.92); border: 1.5px solid #38bdf8;
+    border-radius: 10px; padding: 7px 12px; text-align: center;
+    font-size: 12px; font-weight: 900; color: #e0f2fe;
+  }
+
+  /* ===== RESULT OVERLAY ===== */
+  #result-overlay {
+    position: absolute; inset: 0; z-index: 34;
+    background: radial-gradient(circle at 50% 42%, rgba(8, 18, 44, 0.72), rgba(4, 8, 22, 0.92));
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+    backdrop-filter: blur(4px);
+  }
+  .res-card {
+    width: 100%; max-width: 392px;
+    background: linear-gradient(160deg, rgba(10, 24, 58, 0.96), rgba(8, 14, 34, 0.98));
+    border: 2px solid #fde047; border-radius: 16px; padding: 16px 16px 14px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(56, 189, 248, 0.25);
+    text-align: center;
+  }
+  .res-card.crash { border-color: #fb7185; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 32px rgba(244, 63, 94, 0.42); }
+  .res-badge {
+    display: inline-block; padding: 3px 12px; border-radius: 999px;
+    background: #0284c7; color: #fff; font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em;
+  }
+  .res-badge.crash { background: #e11d48; }
+  .res-title { margin-top: 6px; font-size: clamp(22px, 6.2vw, 28px); font-weight: 900; font-style: italic; color: #fde047; }
+  .res-title.crash { color: #fda4af; }
+  .res-big {
+    margin: 6px 0 10px; font-size: clamp(36px, 10vw, 48px); font-weight: 900; font-style: italic; color: #fff;
+    text-shadow: 0 3px 0 #0c4a6e, 0 0 18px rgba(56, 189, 248, 0.65); line-height: 1.0;
+  }
+  .res-big.crash { color: #fb7185; font-size: clamp(28px, 8vw, 38px); text-shadow: 0 3px 0 #881337; }
+  .res-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+  }
+  .res-cell {
+    background: rgba(15, 32, 68, 0.85); border: 1px solid rgba(125, 211, 252, 0.35);
+    border-radius: 10px; padding: 7px 4px;
+  }
+  .res-cell .k { font-size: 9px; font-weight: 800; color: #7dd3fc; }
+  .res-cell .v { margin-top: 2px; font-size: 14px; font-weight: 900; color: #fff; }
+  .res-btns { display: flex; flex-direction: column; gap: 7px; }
+  .res-row { display: flex; gap: 7px; }
+  .r-btn {
+    flex: 1; height: 42px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, 0.3);
+    font-size: 13px; font-weight: 900; color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none;
+  }
+  .r-btn.primary {
+    height: 48px; font-size: 16px; border-color: #fde047;
+    background: linear-gradient(90deg, #0284c7, #2563eb, #f97316);
+  }
+  .r-btn.save { background: rgba(16, 185, 129, 0.25); border-color: #34d399; color: #a7f3d0; }
+  .r-btn.x { background: rgba(15, 23, 42, 0.92); border-color: #94a3b8; color: #f8fafc; }
+  .r-btn.sub { background: rgba(30, 41, 59, 0.88); color: #e2e8f0; height: 36px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fever-frame"></div>
+
+  <!-- TITLE OVERLAY -->
+  <div id="title-overlay">
+    <div class="title-top">
+      <div class="live-bug"><span class="live-dot"></span><span class="live-txt">DAY 41 • NIGHT ALPINE ARENA</span></div>
+      <div class="title-logo">限界<span class="gold">スキージャンプ</span> 3D</div>
+      <div class="title-sub">0.00m 神踏切 × V字大飛行 × 実況ブース大粉砕！</div>
+    </div>
+
+    <div class="title-bottom">
+      <div class="mode-strip">
+        <button class="mode-pill active" data-mode="challenge"><span>🏆 5段階ヒル</span></button>
+        <button class="mode-pill hyper" data-mode="hyper"><span>🔥 超高速10連</span></button>
+        <button class="mode-pill" data-mode="tutorial"><span>📘 入門3歩</span></button>
+      </div>
+      <button id="play-btn" class="play-btn"><span>START JUMP!</span></button>
+      <div class="title-meta-row">
+        <span id="best-label">BEST: ---.-m</span>
+        <button id="sound-btn" class="sound-chip">🔊 SOUND ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-card">
+        <div>
+          <div class="hud-lbl" id="hud-lv-lbl">LV.1</div>
+          <div class="hud-val" id="hud-hill-lbl">K-90</div>
+        </div>
+      </div>
+      <div class="hud-center-badge">
+        <div>
+          <div class="hud-lbl" id="hud-phase-lbl">APPROACH</div>
+          <div class="hud-val gold" id="hud-dist-lbl">0.0m</div>
+        </div>
+      </div>
+      <div class="hud-card">
+        <div>
+          <div class="hud-lbl" id="hud-wind-lbl">WIND</div>
+          <div class="hud-val" id="hud-speed-lbl">102 km/h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tut-banner" class="hidden"></div>
+
+  <div class="phase-banner hidden" id="phase-banner">
+    <div class="cue-pill" id="cue-pill">踏切ライン 0.00m でタップ！</div>
+  </div>
+
+  <div id="takeoff-wrap" class="hidden">
+    <div class="to-dist" id="to-dist">-45.00m</div>
+    <div class="to-bar"><div class="to-fill" id="to-fill"></div></div>
+  </div>
+
+  <div id="v-balance-wrap" class="hidden">
+    <div class="bal-label" id="bal-label">◀ ドラッグで V字キープ ▶</div>
+    <div class="bal-track">
+      <div class="bal-sweet"></div>
+      <div class="bal-needle" id="bal-needle"></div>
+    </div>
+  </div>
+
+  <div id="callout">
+    <div class="co-main" id="co-main">GOD TAKEOFF!!</div>
+    <div class="co-sub" id="co-sub">ズレ 0.02m</div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="result-overlay" class="hidden">
+    <div class="res-card" id="res-card">
+      <div class="res-badge" id="res-badge">PERFECT LANDING</div>
+      <div class="res-title" id="res-title">神テレマーク!!</div>
+      <div class="res-big" id="res-big">148.5m</div>
+      <div class="res-grid">
+        <div class="res-cell"><div class="k">踏切ズレ</div><div class="v" id="res-to">0.04m</div></div>
+        <div class="res-cell"><div class="k" id="res-k2">着地角</div><div class="v" id="res-land">0.8°</div></div>
+        <div class="res-cell"><div class="k" id="res-k3">評価</div><div class="v" id="res-v3">S+</div></div>
+      </div>
+      <div class="res-btns">
+        <button class="r-btn primary" id="res-next-btn">もう一度ジャンプ！</button>
+        <div class="res-row">
+          <button class="r-btn save" id="res-save-btn">📸 結果を画像で保存</button>
+          <a class="r-btn x" id="res-x-btn" target="_blank" rel="noopener">𝕏 シェア</a>
+        </div>
+        <button class="r-btn sub" id="res-title-btn">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* =========================================================================
+   1. SHARED PARAMETRIC COURSE GEOMETRY (Matches Blender 4.5 EXACTLY!)
+   Three.js Y-up, forward = -Z (distance s = -z, s=0 at takeoff lip).
+   ========================================================================= */
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function inrunY(s) {
+  const neg = Math.max(0, -s);
+  const t = neg / 80.0;
+  return 0.16 * neg + 26.0 * Math.pow(t, 1.85);
+}
+function inrunSlope(s) {
+  const neg = Math.max(0, -s);
+  const t = neg / 80.0;
+  return -0.16 - (26.0 * 1.85 / 80.0) * Math.pow(t, 0.85);
+}
+function landingY(s) {
+  const u = clamp(s / 220.0, 0.0, 1.0);
+  return -3.2 - 96.0 * (3 * u * u - 2 * u * u * u) - 6.0 * u * (1 - u) * (1 - u);
+}
+function landingSlope(s) {
+  if (s >= 220.0) return 0.0;
+  const u = clamp(s / 220.0, 0.0, 1.0);
+  return (-96.0 * (6 * u - 6 * u * u) - 6.0 * ((1 - u) * (1 - u) - 2 * u * (1 - u))) / 220.0;
+}
+
+const FINISH_Y = -99.2;
+const DESTRUCT_SPONSOR_S = 228.0;
+const DESTRUCT_BOOTH_S = 235.0;
+const DESTRUCT_JUMBO_S = 243.0;
+
+/* =========================================================================
+   2. MULTI-LAYER WEB AUDIO ASMR ENGINE
+   ========================================================================= */
+const AudioFX = {
+  ctx: null,
+  enabled: true,
+  noiseBuf: null,
+  windGain: null,
+  windFilter: null,
+  slideGain: null,
+  slideFilter: null,
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    const sr = this.ctx.sampleRate;
+    this.noiseBuf = this.ctx.createBuffer(1, sr * 2, sr);
+    const data = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+    // Continuous wind loop
+    const wSrc = this.ctx.createBufferSource();
+    wSrc.buffer = this.noiseBuf;
+    wSrc.loop = true;
+    this.windFilter = this.ctx.createBiquadFilter();
+    this.windFilter.type = 'bandpass';
+    this.windFilter.frequency.value = 320;
+    this.windFilter.Q.value = 1.4;
+    this.windGain = this.ctx.createGain();
+    this.windGain.gain.value = 0;
+    wSrc.connect(this.windFilter).connect(this.windGain).connect(this.ctx.destination);
+    wSrc.start();
+
+    // Continuous ice rail carve loop
+    const sSrc = this.ctx.createBufferSource();
+    sSrc.buffer = this.noiseBuf;
+    sSrc.loop = true;
+    this.slideFilter = this.ctx.createBiquadFilter();
+    this.slideFilter.type = 'bandpass';
+    this.slideFilter.frequency.value = 1600;
+    this.slideFilter.Q.value = 2.6;
+    this.slideGain = this.ctx.createGain();
+    this.slideGain.gain.value = 0;
+    sSrc.connect(this.slideFilter).connect(this.slideGain).connect(this.ctx.destination);
+    sSrc.start();
+  },
+
+  setLoops(windAmt, slideAmt, speedFrac) {
+    if (!this.ctx || !this.enabled) {
+      if (this.windGain) this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+      if (this.slideGain) this.slideGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+      return;
+    }
+    const now = this.ctx.currentTime;
+    this.windFilter.frequency.setTargetAtTime(220 + speedFrac * 1250, now, 0.06);
+    this.windGain.gain.setTargetAtTime(windAmt * 0.22, now, 0.06);
+    this.slideFilter.frequency.setTargetAtTime(1100 + speedFrac * 2000, now, 0.05);
+    this.slideGain.gain.setTargetAtTime(slideAmt * 0.14, now, 0.05);
+  },
+
+  playTone(freq, dur, type = 'triangle', vol = 0.22, endFreq = null) {
+    if (!this.ctx || !this.enabled) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq != null) osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  },
+
+  playNoiseBurst(freq, q, dur, vol = 0.25) {
+    if (!this.ctx || !this.enabled || !this.noiseBuf) return;
+    const now = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const flt = this.ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(freq, now);
+    flt.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(flt).connect(g).connect(this.ctx.destination);
+    src.start(now);
+    src.stop(now + dur + 0.03);
+  },
+
+  takeoff(isGod) {
+    this.playTone(150, 0.26, 'sawtooth', 0.22, 65);
+    this.playNoiseBurst(800, 1.0, 0.22, 0.24);
+    if (isGod) {
+      this.playTone(587.33, 0.24, 'triangle', 0.22);
+      setTimeout(() => this.playTone(880, 0.28, 'triangle', 0.22), 55);
+      setTimeout(() => this.playTone(1174.66, 0.36, 'sine', 0.24), 110);
+    }
+  },
+
+  ring() {
+    this.playTone(784, 0.14, 'triangle', 0.22);
+    setTimeout(() => this.playTone(1046.5, 0.16, 'triangle', 0.22), 45);
+    setTimeout(() => this.playTone(1568, 0.26, 'sine', 0.20), 90);
+  },
+
+  telemark(isGod) {
+    this.playNoiseBurst(1600, 0.85, 0.42, 0.32);
+    this.playTone(110, 0.25, 'sine', 0.25, 42);
+    if (isGod) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => this.playTone(f, 0.42, 'triangle', 0.18), i * 65);
+      });
+    }
+  },
+
+  crashBoom() {
+    this.playTone(95, 0.55, 'sawtooth', 0.30, 28);
+    this.playNoiseBurst(420, 0.7, 0.50, 0.34);
+  },
+
+  glassShatter() {
+    this.playNoiseBurst(4200, 1.4, 0.38, 0.32);
+    this.playNoiseBurst(6800, 2.0, 0.26, 0.24);
+    this.playTone(1850, 0.18, 'triangle', 0.14, 720);
+  },
+
+  jumboZap() {
+    this.playTone(120, 0.65, 'sawtooth', 0.32, 24);
+    this.playNoiseBurst(1100, 1.2, 0.55, 0.36);
+    this.playTone(2100, 0.16, 'square', 0.12, 340);
+  }
+};
+
+/* =========================================================================
+   3. THREE.JS SCENE, RENDERER & LIGHTING
+   ========================================================================= */
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.88;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0a1b3f');
+scene.fog = new THREE.FogExp2('#102652', 0.0032);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / Math.max(1, window.innerHeight), 0.15, 700);
+const camPos = new THREE.Vector3(0, inrunY(-72) + 1.9, 72);
+const camLook = new THREE.Vector3(0, inrunY(-40), 40);
+
+// Starfield night sky dome
+(function buildNightSky() {
+  const starGeo = new THREE.BufferGeometry();
+  const n = 420;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.random() * Math.PI * 0.44;
+    const r = 390;
+    pos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+    pos[i * 3 + 1] = Math.cos(phi) * r + 15;
+    pos[i * 3 + 2] = -Math.abs(Math.sin(phi) * Math.sin(theta) * r) - 40;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const starMat = new THREE.PointsMaterial({ color: '#e0f2fe', size: 1.9, transparent: true, opacity: 0.85, fog: false });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // Ambient falling snow particles anchored around camera
+  const snowN = 280;
+  const sPos = new Float32Array(snowN * 3);
+  for (let i = 0; i < snowN; i++) {
+    sPos[i * 3] = (Math.random() - 0.5) * 44;
+    sPos[i * 3 + 1] = (Math.random() - 0.5) * 28;
+    sPos[i * 3 + 2] = -Math.random() * 48;
+  }
+  const sGeo = new THREE.BufferGeometry();
+  sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  window._snowPts = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: '#f0f9ff', size: 0.24, transparent: true, opacity: 0.78, fog: false }));
+  scene.add(window._snowPts);
+})();
+
+// Crisp alpine night PMREM
+(function buildEnv() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const es = new THREE.Scene();
+  es.background = new THREE.Color('#0c214a');
+  const m1 = new THREE.MeshBasicMaterial({ color: '#bae6fd' });
+  const m2 = new THREE.MeshBasicMaterial({ color: '#fde047' });
+  const l1 = new THREE.Mesh(new THREE.BoxGeometry(20, 0.8, 30), m1);
+  l1.position.set(0, 12, -4); es.add(l1);
+  const l2 = new THREE.Mesh(new THREE.BoxGeometry(10, 0.8, 20), m2);
+  l2.position.set(8, 8, -4); es.add(l2);
+  scene.environment = pmrem.fromScene(es, 0.04).texture;
+  pmrem.dispose();
+})();
+
+// Lighting
+scene.add(new THREE.AmbientLight('#789fd8', 0.36));
+scene.add(new THREE.HemisphereLight('#9bd4f8', '#111d38', 0.44));
+
+const sunKey = new THREE.DirectionalLight('#f0f6ff', 0.95);
+sunKey.position.set(55, 110, 70);
+sunKey.castShadow = true;
+sunKey.shadow.mapSize.set(1024, 1024);
+sunKey.shadow.camera.near = 10;
+sunKey.shadow.camera.far = 360;
+sunKey.shadow.camera.left = -45;
+sunKey.shadow.camera.right = 45;
+sunKey.shadow.camera.top = 70;
+sunKey.shadow.camera.bottom = -120;
+scene.add(sunKey);
+
+const lipLight = new THREE.PointLight('#fde047', 2.4, 34, 1.3);
+lipLight.position.set(0, 4.5, 0.5);
+scene.add(lipLight);
+
+const hillLight1 = new THREE.PointLight('#38bdf8', 1.35, 140, 1.3);
+hillLight1.position.set(-18, -18, -75);
+scene.add(hillLight1);
+
+const hillLight2 = new THREE.PointLight('#fff1c2', 1.45, 160, 1.2);
+hillLight2.position.set(18, -52, -165);
+scene.add(hillLight2);
+
+const finishLight = new THREE.PointLight('#fef08a', 1.55, 85, 1.2);
+finishLight.position.set(0, FINISH_Y + 18, -228);
+scene.add(finishLight);
+
+// World Anchors
+const stadiumAnchor = new THREE.Group();
+const propsAnchor = new THREE.Group();
+const ringsAnchor = new THREE.Group();
+const debrisAnchor = new THREE.Group();
+const skiRig = new THREE.Group();
+const skiLeftHolder = new THREE.Group();
+const skiRightHolder = new THREE.Group();
+skiRig.add(skiLeftHolder, skiRightHolder);
+const snowballRoot = new THREE.Group();
+snowballRoot.visible = false;
+
+scene.add(stadiumAnchor, propsAnchor, ringsAnchor, debrisAnchor, skiRig, snowballRoot);
+
+/* =========================================================================
+   4. GLB ASSET REGISTRY & LOADERS (Supports Base64 Inline & External .glb)
+   ========================================================================= */
+const assets = {
+  loaded: 0,
+  total: 3,
+  ready: false,
+  boothTpl: null,
+  jumboTpl: null,
+  sponsorTpl: null,
+  ringTpl: null,
+  glassShardTpl: null,
+  snowChunkTpl: null,
+  snowballTpl: null,
+};
+
+function enableShadows(root) {
+  root.traverse((n) => {
+    if (n.isMesh) {
+      n.castShadow = true;
+      n.receiveShadow = true;
+    }
+  });
+}
+
+function buildFallbackAssets() {
+  // Simple fallback skis
+  const sm = new THREE.Mesh(
+    new THREE.BoxGeometry(0.11, 0.03, 2.5),
+    new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.25 })
+  );
+  skiLeftHolder.add(sm.clone());
+  skiRightHolder.add(sm.clone());
+
+  // Fallback hill
+  const hm = new THREE.Mesh(
+    new THREE.BoxGeometry(26, 2, 260),
+    new THREE.MeshStandardMaterial({ color: '#dbeafe', roughness: 0.6 })
+  );
+  hm.position.set(0, -50, -130);
+  hm.rotation.x = 0.36;
+  stadiumAnchor.add(hm);
+
+  // Fallback snowball
+  const sb = new THREE.Mesh(
+    new THREE.SphereGeometry(1.0, 14, 12),
+    new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 })
+  );
+  snowballRoot.add(sb);
+
+  // Fallback props
+  const bm = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.5, 3.6), new THREE.MeshStandardMaterial({ color: '#94a3b8' }));
+  bm.position.y = 2.75;
+  assets.boothTpl = bm;
+  const jm = new THREE.Mesh(new THREE.BoxGeometry(13, 11, 1.2), new THREE.MeshStandardMaterial({ color: '#1e3a8a' }));
+  jm.position.y = 5.5;
+  assets.jumboTpl = jm;
+  const wm = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.6, 0.6), new THREE.MeshStandardMaterial({ color: '#0284c7' }));
+  wm.position.y = 0.8;
+  assets.sponsorTpl = wm;
+  assets.ringTpl = new THREE.Mesh(
+    new THREE.TorusGeometry(3.2, 0.22, 10, 24),
+    new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#f59e0b', emissiveIntensity: 0.8 })
+  );
+  assets.glassShardTpl = new THREE.Mesh(new THREE.TetrahedronGeometry(0.28), new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.08 }));
+  assets.snowChunkTpl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24), new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.75 }));
+}
+buildFallbackAssets();
+
+function loadGLB(key, url, onLoaded) {
+  const loader = new THREE.GLTFLoader();
+  const embedded = window.__EMBEDDED_GLBS__ && window.__EMBEDDED_GLBS__[key];
+  const done = () => {
+    assets.loaded++;
+    if (assets.loaded >= assets.total) {
+      assets.ready = true;
+      setupStage(state.mode, state.level);
+    }
+  };
+  const ok = (gltf) => {
+    enableShadows(gltf.scene);
+    onLoaded(gltf.scene);
+    done();
+  };
+  const fail = (err) => {
+    console.warn('[SKIJUMP] Fallback used for', key, err);
+    done();
+  };
+  if (embedded) loader.parseBase64(embedded, ok, fail);
+  else loader.load(url, ok, undefined, fail);
+}
+
+function wrapClean(node) {
+  const g = new THREE.Group();
+  const c = node.clone(true);
+  c.position.set(0, 0, 0);
+  c.rotation.set(0, 0, 0);
+  g.add(c);
+  return g;
+}
+
+function loadAllAssets() {
+  loadGLB('stadium', './assets/stadium.glb', (obj) => {
+    while (stadiumAnchor.children.length) stadiumAnchor.remove(stadiumAnchor.children[0]);
+    stadiumAnchor.add(obj);
+  });
+
+  loadGLB('skier_gear', './assets/skier_gear.glb', (obj) => {
+    const sl = obj.getObjectByName('Ski_Left');
+    const sr = obj.getObjectByName('Ski_Right');
+    const sb = obj.getObjectByName('Giant_Snowball');
+    if (sl) {
+      while (skiLeftHolder.children.length) skiLeftHolder.remove(skiLeftHolder.children[0]);
+      skiLeftHolder.add(wrapClean(sl));
+    }
+    if (sr) {
+      while (skiRightHolder.children.length) skiRightHolder.remove(skiRightHolder.children[0]);
+      skiRightHolder.add(wrapClean(sr));
+    }
+    if (sb) {
+      while (snowballRoot.children.length) snowballRoot.remove(snowballRoot.children[0]);
+      snowballRoot.add(wrapClean(sb));
+    }
+  });
+
+  loadGLB('props', './assets/props.glb', (obj) => {
+    const booth = obj.getObjectByName('Broadcast_Booth');
+    const jumbo = obj.getObjectByName('Jumbotron_Board');
+    const sp = obj.getObjectByName('Sponsor_Wall');
+    const rg = obj.getObjectByName('Aerial_Ring');
+    const gs = obj.getObjectByName('Glass_Shard');
+    const sc = obj.getObjectByName('Snow_Chunk');
+    if (booth) {
+      booth.traverse((n) => {
+        if (n.isMesh && n.material && n.material.name && n.material.name.includes('Glass')) {
+          n.material = n.material.clone();
+          n.material.transparent = true;
+          n.material.opacity = 0.42;
+          n.material.depthWrite = false;
+          n.material.roughness = 0.06;
+        }
+      });
+      assets.boothTpl = wrapClean(booth);
+    }
+    if (jumbo) assets.jumboTpl = wrapClean(jumbo);
+    if (sp) assets.sponsorTpl = wrapClean(sp);
+    if (rg) assets.ringTpl = wrapClean(rg);
+    if (gs) assets.glassShardTpl = wrapClean(gs);
+    if (sc) assets.snowChunkTpl = wrapClean(sc);
+  });
+}
+
+/* =========================================================================
+   5. STAGES, DESTRUCTIBLES & STATE
+   ========================================================================= */
+function getStageSpec(mode, lv) {
+  if (mode === 'hyper') {
+    return {
+      lvLabel: 'HYPER', name: '140km/h 超高速10連', kDist: 165, hsDist: 205,
+      baseSpeed: 39.5, windBase: 0.4, gustAmp: 1.8, ringCount: 10,
+      skyHex: '#0b102d', fogHex: '#152354'
+    };
+  }
+  if (mode === 'tutorial') {
+    const t = clamp(lv, 1, 3);
+    return {
+      lvLabel: `STEP ${t}/3`,
+      name: t === 1 ? '踏切0.00m' : (t === 2 ? 'V字バランス' : 'テレマーク着地'),
+      kDist: 110, hsDist: 135, baseSpeed: 30.0, windBase: 0.0, gustAmp: 0.0,
+      ringCount: t === 2 ? 3 : 1,
+      skyHex: '#0c2148', fogHex: '#133163',
+      tutMsg: t === 1
+        ? 'STEP 1/3: 赤と金の 0.00m 踏切ラインで1タップ！'
+        : t === 2
+          ? 'STEP 2/3: 空中ドラッグで緑ゾーンにV字キープ＆リング通過！'
+          : 'STEP 3/3: 着地スロー中に1タップで完璧テレマーク！'
+    };
+  }
+  const specs = [
+    { lvLabel: 'LV.1', name: 'K-90 ノーマルヒル', kDist: 90, hsDist: 108, baseSpeed: 29.0, windBase: 0.3, gustAmp: 0.4, ringCount: 3, skyHex: '#0a1d44', fogHex: '#122c5c' },
+    { lvLabel: 'LV.2', name: 'K-125 大倉山ナイト', kDist: 125, hsDist: 145, baseSpeed: 32.5, windBase: -1.1, gustAmp: 1.0, ringCount: 4, skyHex: '#071430', fogHex: '#0e2450' },
+    { lvLabel: 'LV.3', name: 'K-185 吹雪フライング', kDist: 185, hsDist: 205, baseSpeed: 36.2, windBase: 2.2, gustAmp: 2.2, ringCount: 5, skyHex: '#0c1836', fogHex: '#1f3258' },
+    { lvLabel: 'LV.4', name: 'K-240 成層圏ヒル', kDist: 210, hsDist: 220, baseSpeed: 39.8, windBase: -2.8, gustAmp: 2.6, ringCount: 6, skyHex: '#05081a', fogHex: '#111a42' },
+    { lvLabel: 'LV.5', name: 'K-300 伝説メテオヒル', kDist: 220, hsDist: 235, baseSpeed: 42.5, windBase: 3.1, gustAmp: 3.2, ringCount: 8, skyHex: '#180c2e', fogHex: '#2e164e' },
+  ];
+  if (lv <= 5) return specs[lv - 1];
+  return {
+    lvLabel: `LV.${lv}`, name: `ENDLESS K-${220 + (lv - 5) * 15}`,
+    kDist: 220, hsDist: 245, baseSpeed: Math.min(48, 42.5 + (lv - 5) * 1.4),
+    windBase: (lv % 2 === 0 ? 1 : -1) * Math.min(5.0, 3.0 + (lv - 5) * 0.4),
+    gustAmp: Math.min(4.2, 3.2 + (lv - 5) * 0.3), ringCount: 9,
+    skyHex: '#120828', fogHex: '#231048'
+  };
+}
+
+const bestDistStored = () => parseFloat(localStorage.getItem('day41_best_m') || '0') || 0;
+function saveBestDist(d) {
+  if (d > bestDistStored()) localStorage.setItem('day41_best_m', d.toFixed(1));
+  document.getElementById('best-label').textContent = bestDistStored() > 0 ? `BEST: ${bestDistStored().toFixed(1)}m` : 'BEST: ---.-m';
+}
+
+const state = {
+  screen: 'title', // title | approach | flight | landing | crash | result
+  mode: 'challenge',
+  level: 1,
+  spec: getStageSpec('challenge', 1),
+  clock: 0,
+  hitstop: 0,
+  shake: 0,
+
+  // Physics
+  s: -76.0,      // distance along course (s=0 is takeoff lip, s>0 over landing hill)
+  x: 0.0,
+  y: inrunY(-76.0),
+  vx: 0.0,
+  vy: 0.0,
+  vs: 0.0,
+  speedMs: 0.0,
+  pitch: 0.0,    // radians: ideal ~ 0.0 in flight
+  roll: 0.0,
+  inputX: 0.0,   // -1..1 from drag or keys
+  inputY: 0.0,   // -1..1 pitch nudge
+  wind: 0.0,
+
+  // Scoring
+  takeoffErr: null,
+  takeoffGod: false,
+  landErrDeg: null,
+  landGod: false,
+  ringsCleared: 0,
+  finalDist: 0,
+  compensationYen: 0,
+  crashReason: '',
+  isSuccess: false,
+  telemarkDone: false,
+
+  // Crash Snowball state
+  snowballR: 1.0,
+  snowballAngle: 0,
+  crashTimer: 0,
+  lensCracked: false,
+  lensCrackSeeds: [],
+  hitSponsor: false,
+  hitBooth: false,
+  hitJumbo: false,
+  resultDelay: 0,
+};
+
+let activeRings = [];
+let destructibles = { sponsors: [], booths: [], jumbo: null };
+let debrisList = [];
+let particles2D = [];
+
+function clearGroup(g) {
+  while (g.children.length) g.remove(g.children[0]);
+}
+
+function buildFinishAreaAndRings(spec) {
+  clearGroup(propsAnchor);
+  clearGroup(ringsAnchor);
+  clearGroup(debrisAnchor);
+  activeRings = [];
+  debrisList = [];
+  destructibles = { sponsors: [], booths: [], jumbo: null };
+
+  // Sponsor walls at s=228m
+  for (const sx of [-6.4, 0.0, 6.4]) {
+    const w = assets.sponsorTpl.clone(true);
+    w.position.set(sx, FINISH_Y, -DESTRUCT_SPONSOR_S);
+    w.userData = { homeY: FINISH_Y, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, hit: false };
+    propsAnchor.add(w);
+    destructibles.sponsors.push(w);
+  }
+
+  // Two glass commentary booths flanking the impact zone (one slightly near center for guaranteed cinematic smash!)
+  for (const bx of [-5.8, 3.6]) {
+    const b = assets.boothTpl.clone(true);
+    b.position.set(bx, FINISH_Y, -DESTRUCT_BOOTH_S);
+    b.userData = { vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, hit: false };
+    propsAnchor.add(b);
+    destructibles.booths.push(b);
+  }
+
+  // Giant 4K Jumbotron scoreboard right in front!
+  const jb = assets.jumboTpl.clone(true);
+  jb.position.set(0, FINISH_Y, -DESTRUCT_JUMBO_S);
+  jb.userData = { vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, hit: false };
+  propsAnchor.add(jb);
+  destructibles.jumbo = jb;
+
+  // Golden Aerial Boost Rings along natural arc
+  const count = spec.ringCount;
+  for (let i = 0; i < count; i++) {
+    const frac = (i + 1) / (count + 1);
+    const rs = 26 + frac * Math.min(165, spec.hsDist * 0.90);
+    const ry = landingY(rs) + 8.5 + Math.sin(frac * Math.PI) * 7.5;
+    const rx = (count >= 4) ? Math.sin(i * 1.45) * 2.8 : 0.0;
+    const ring = assets.ringTpl.clone(true);
+    ring.position.set(rx, ry, -rs);
+    ring.userData = { s: rs, x: rx, y: ry, cleared: false };
+    ringsAnchor.add(ring);
+    activeRings.push(ring);
+  }
+}
+
+function setupStage(mode, lv) {
+  state.mode = mode;
+  state.level = lv;
+  state.spec = getStageSpec(mode, lv);
+  scene.background = new THREE.Color(state.spec.skyHex);
+  scene.fog.color = new THREE.Color(state.spec.fogHex);
+
+  state.s = -76.0;
+  state.x = 0.0;
+  state.y = inrunY(state.s);
+  state.vx = 0;
+  state.vy = 0;
+  state.vs = 8.0;
+  state.speedMs = 8.0;
+  state.pitch = 0.0;
+  state.roll = 0.0;
+  state.inputX = 0;
+  state.inputY = 0;
+  state.wind = state.spec.windBase;
+  state.takeoffErr = null;
+  state.takeoffGod = false;
+  state.landErrDeg = null;
+  state.landGod = false;
+  state.ringsCleared = 0;
+  state.finalDist = 0;
+  state.compensationYen = 0;
+  state.crashReason = '';
+  state.isSuccess = false;
+  state.telemarkDone = false;
+  state.snowballR = 1.0;
+  state.snowballAngle = 0;
+  state.crashTimer = 0;
+  state.hitSponsor = false;
+  state.hitBooth = false;
+  state.hitJumbo = false;
+  state.lensCracked = false;
+  state.lensCrackSeeds = [];
+  state.resultDelay = 0;
+  state.hitstop = 0;
+  state.shake = 0;
+  particles2D = [];
+
+  snowballRoot.visible = false;
+  skiRig.visible = true;
+  document.getElementById('fever-frame').className = '';
+
+  buildFinishAreaAndRings(state.spec);
+
+  // Sync HUD labels
+  document.getElementById('hud-lv-lbl').textContent = state.spec.lvLabel;
+  document.getElementById('hud-hill-lbl').textContent = state.spec.name.split(' ')[0];
+  document.getElementById('hud-wind-lbl').textContent = `${state.wind >= 0 ? '向風 +' : '追風 '}${state.wind.toFixed(1)}m`;
+
+  const tut = document.getElementById('tut-banner');
+  if (state.spec.tutMsg) {
+    tut.textContent = state.spec.tutMsg;
+    tut.classList.remove('hidden');
+  } else {
+    tut.classList.add('hidden');
+  }
+}
+
+/* =========================================================================
+   6. EFFECTS (3D Debris Shards + 2D Speedlines / Snow / Lens Crack)
+   ========================================================================= */
+function spawnDebrisBurst(x, y, z, kind, count, speedScale = 1.0) {
+  const tpl = kind === 'glass' ? assets.glassShardTpl : assets.snowChunkTpl;
+  for (let i = 0; i < count; i++) {
+    const m = tpl.clone(true);
+    m.position.set(x + (Math.random() - 0.5) * 3.0, y + Math.random() * 2.5, z + (Math.random() - 0.5) * 2.0);
+    const s = (0.7 + Math.random() * 1.1) * (kind === 'glass' ? 1.15 : 1.35);
+    m.scale.setScalar(s);
+    debrisAnchor.add(m);
+    debrisList.push({
+      mesh: m,
+      vx: (Math.random() - 0.5) * 20 * speedScale,
+      vy: (4 + Math.random() * 15) * speedScale,
+      vz: (-4 - Math.random() * 18) * speedScale,
+      rx: (Math.random() - 0.5) * 14,
+      ry: (Math.random() - 0.5) * 14,
+      life: 3.2,
+    });
+  }
+}
+
+function projectTo2D(vec3) {
+  const v = vec3.clone().project(camera);
+  if (v.z > 1 || v.z < -1) return null;
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
+}
+
+function spawn2DBurst(worldPos, count, color, sizeBase = 5) {
+  const pt = projectTo2D(worldPos);
+  const cx = pt ? pt.x : fxCanvas.width * 0.5;
+  const cy = pt ? pt.y : fxCanvas.height * 0.5;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 120 + Math.random() * 520;
+    particles2D.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 90,
+      size: sizeBase * (0.6 + Math.random() * 0.9),
+      color, life: 0.45 + Math.random() * 0.45, maxLife: 0.9
+    });
+  }
+}
+
+function generateLensCrack() {
+  state.lensCracked = true;
+  state.lensCrackSeeds = [];
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  const cx = w * (0.42 + Math.random() * 0.16);
+  const cy = h * (0.38 + Math.random() * 0.18);
+  const branches = 11;
+  for (let i = 0; i < branches; i++) {
+    const ang = (i / branches) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+    const pts = [{ x: cx, y: cy }];
+    let px = cx, py = cy;
+    let curAng = ang;
+    for (let k = 0; k < 5; k++) {
+      const len = (Math.min(w, h) * 0.08) * (0.8 + Math.random() * 0.65);
+      curAng += (Math.random() - 0.5) * 0.38;
+      px += Math.cos(curAng) * len;
+      py += Math.sin(curAng) * len;
+      pts.push({ x: px, y: py });
+    }
+    state.lensCrackSeeds.push(pts);
+  }
+}
+
+let calloutTimer = 0;
+function showCallout(main, sub, isCrash = false, dur = 1.15) {
+  const el = document.getElementById('callout');
+  const m = document.getElementById('co-main');
+  const s = document.getElementById('co-sub');
+  m.textContent = main;
+  m.className = 'co-main' + (isCrash ? ' crash' : '');
+  s.textContent = sub || '';
+  el.classList.add('show');
+  calloutTimer = dur;
+}
+
+/* =========================================================================
+   7. GAME ACTIONS (TAKEOFF, FLIGHT BALANCE, TELEMARK, CRASH SNOWBALL!)
+   ========================================================================= */
+function startRun() {
+  AudioFX.init();
+  setupStage(state.mode, state.level);
+  state.screen = 'approach';
+  document.getElementById('title-overlay').classList.add('hidden');
+  document.getElementById('result-overlay').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('phase-banner').classList.remove('hidden');
+  document.getElementById('takeoff-wrap').classList.remove('hidden');
+  document.getElementById('v-balance-wrap').classList.add('hidden');
+  document.getElementById('cue-pill').textContent = '赤＆金の 0.00m で1タップ！';
+  document.getElementById('cue-pill').classList.remove('urgent');
+}
+
+function triggerTakeoff() {
+  if (state.screen !== 'approach') return;
+  const err = Math.abs(state.s);
+  if (state.s < -14.0) {
+    // Way too early -> subtle warning tap ignored so player doesn't accidentally fail instantly
+    showCallout('まだ早い！', '0.00m ラインまで待って！', false, 0.55);
+    return;
+  }
+  state.takeoffErr = err;
+  state.takeoffGod = err <= 0.65;
+  const good = err <= 1.65;
+
+  const boost = state.takeoffGod ? 1.16 : (good ? 1.07 : 0.96);
+  const popVy = state.takeoffGod ? 10.6 : (good ? 8.8 : 6.4);
+
+  state.s = Math.max(0.15, state.s);
+  state.y = Math.max(0.35, state.y + 0.35);
+  state.vs = Math.max(26, state.speedMs) * boost;
+  state.vy = popVy;
+  state.pitch = 0.02;
+  state.roll = 0.0;
+  state.screen = 'flight';
+
+  document.getElementById('takeoff-wrap').classList.add('hidden');
+  document.getElementById('v-balance-wrap').classList.remove('hidden');
+  document.getElementById('cue-pill').textContent = 'ドラッグでV字キープ！';
+  document.getElementById('cue-pill').classList.remove('urgent');
+  if (state.takeoffGod) {
+    document.getElementById('fever-frame').classList.add('on');
+    state.hitstop = 0.11;
+    state.shake = 0.45;
+    showCallout('⚡ GOD TAKEOFF!!', `ズレ ${err.toFixed(2)}m • 初速116%`, false, 1.15);
+    spawn2DBurst(new THREE.Vector3(0, 0.5, -0.5), 28, '#fde047', 6.5);
+  } else if (good) {
+    showCallout('NICE JUMP!', `ズレ ${err.toFixed(2)}m`, false, 0.9);
+  } else {
+    showCallout('LATE / EARLY', `ズレ ${err.toFixed(2)}m`, false, 0.85);
+  }
+  AudioFX.takeoff(state.takeoffGod);
+}
+
+function triggerLanding() {
+  if (state.screen !== 'flight') return;
+  const groundY = landingY(state.s);
+  const agl = state.y - groundY;
+  if (agl > 5.2) return; // Ignore taps high in the sky
+
+  if (agl <= 2.35 && Math.abs(state.pitch) < 0.72 && Math.abs(state.roll) < 0.72) {
+    // TELEMARK SUCCESS!
+    const angleErr = (Math.abs(state.pitch) * 32 + Math.abs(state.roll) * 26 + Math.abs(agl - 0.85) * 4.2);
+    state.landErrDeg = Math.min(28, angleErr);
+    state.landGod = state.landErrDeg <= 4.5 && state.takeoffGod;
+    state.telemarkDone = true;
+    state.isSuccess = true;
+    state.finalDist = Math.max(0, state.s);
+    state.screen = 'landing';
+    state.resultDelay = 1.45;
+    state.hitstop = state.landGod ? 0.10 : 0.04;
+    state.shake = 0.35;
+    document.getElementById('v-balance-wrap').classList.add('hidden');
+    document.getElementById('phase-banner').classList.add('hidden');
+    spawnDebrisBurst(state.x, groundY + 0.3, -state.s, 'snow', 18, 0.85);
+    spawn2DBurst(new THREE.Vector3(state.x, groundY + 1.0, -state.s), 26, '#e0f2fe', 6);
+    if (state.landGod) {
+      showCallout('✨ GOD TELEMARK!!', `${state.finalDist.toFixed(1)}m • ズレ ${state.landErrDeg.toFixed(1)}°`, false, 1.5);
+    } else {
+      showCallout('TELEMARK!!', `${state.finalDist.toFixed(1)}m 着地成功！`, false, 1.4);
+    }
+    AudioFX.telemark(state.landGod);
+    saveBestDist(state.finalDist);
+  } else {
+    // Bad timing tap -> wipeout snowball!
+    triggerCrash('着地タイミング失敗!!');
+  }
+}
+
+function triggerCrash(reason = 'バランス崩壊・大転倒!!') {
+  if (state.screen === 'crash' || state.screen === 'result') return;
+  state.screen = 'crash';
+  state.isSuccess = false;
+  state.crashReason = reason;
+  state.finalDist = Math.max(0, state.s);
+  state.crashTimer = 0;
+  state.snowballR = 1.15;
+  state.compensationYen = 0;
+  state.resultDelay = 3.6;
+
+  // Always start crash snowball high enough on slope so the bowling-through-booth spectacle ALWAYS plays!
+  if (state.s < 165) {
+    state.s = Math.max(state.s, 118);
+  }
+  state.y = landingY(state.s) + state.snowballR;
+  state.vs = Math.max(36, state.vs * 1.18);
+  skiRig.visible = false;
+  snowballRoot.visible = true;
+  document.getElementById('v-balance-wrap').classList.add('hidden');
+  document.getElementById('takeoff-wrap').classList.add('hidden');
+  document.getElementById('phase-banner').classList.add('hidden');
+  document.getElementById('fever-frame').className = 'danger';
+  state.shake = 0.72;
+
+  showCallout('巨大雪だるま化!!', reason, true, 1.5);
+  AudioFX.crashBoom();
+  spawnDebrisBurst(state.x, landingY(state.s) + 1.0, -state.s, 'snow', 22, 1.15);
+}
+
+/* =========================================================================
+   8. MAIN 60FPS PHYSICS STEP
+   ========================================================================= */
+function stepPhysics(dt) {
+  // Update debris
+  for (let i = debrisList.length - 1; i >= 0; i--) {
+    const d = debrisList[i];
+    d.life -= dt;
+    if (d.life <= 0) {
+      debrisAnchor.remove(d.mesh);
+      debrisList.splice(i, 1);
+      continue;
+    }
+    d.vy -= 22.0 * dt;
+    d.mesh.position.x += d.vx * dt;
+    d.mesh.position.y += d.vy * dt;
+    d.mesh.position.z += d.vz * dt;
+    d.mesh.rotation.x += d.rx * dt;
+    d.mesh.rotation.y += d.ry * dt;
+  }
+
+  // Update knocked destructibles
+  const allDest = [...destructibles.sponsors, ...destructibles.booths];
+  if (destructibles.jumbo) allDest.push(destructibles.jumbo);
+  for (const obj of allDest) {
+    const u = obj.userData;
+    if (!u || !u.hit) continue;
+    u.vy -= 18.0 * dt;
+    obj.position.x += u.vx * dt;
+    obj.position.y += u.vy * dt;
+    obj.position.z += u.vz * dt;
+    obj.rotation.x += u.rx * dt;
+    obj.rotation.y += u.ry * dt;
+    if (obj.position.y < FINISH_Y - 1.5) {
+      obj.position.y = FINISH_Y - 1.5;
+      u.vy *= -0.25;
+      u.vx *= 0.86;
+      u.vz *= 0.86;
+    }
+  }
+
+  if (calloutTimer > 0) {
+    calloutTimer -= dt;
+    if (calloutTimer <= 0) document.getElementById('callout').classList.remove('show');
+  }
+
+  // Rotate boost rings slowly
+  for (const r of activeRings) {
+    r.rotation.z += dt * 1.4;
+    if (r.userData.cleared) r.scale.multiplyScalar(0.92);
+  }
+
+  if (state.screen === 'title') {
+    AudioFX.setLoops(0, 0, 0);
+    // Crisp symmetric ski preview sitting cleanly at the takeoff lip
+    skiRig.visible = true;
+    skiRig.position.set(0, 1.48, 0.9);
+    skiRig.rotation.set(0, 0, 0);
+    skiLeftHolder.position.set(-0.46, 0, 0);
+    skiRightHolder.position.set(0.46, 0, 0);
+    skiLeftHolder.rotation.set(-0.20, 0.28, -0.10);
+    skiRightHolder.rotation.set(-0.20, -0.28, 0.10);
+    return;
+  }
+
+  if (state.screen === 'approach') {
+    const accel = 16.5 + (state.spec.baseSpeed - 29.0) * 0.65;
+    state.speedMs = Math.min(state.spec.baseSpeed, state.speedMs + accel * dt);
+    state.vs = state.speedMs;
+    state.s += state.vs * dt;
+    state.y = inrunY(Math.min(0, state.s));
+    const slopeAng = Math.atan(inrunSlope(Math.min(0, state.s)));
+
+    // Position skis firmly on the dual ice tracks
+    skiRig.position.set(0, state.y + 0.06, -state.s);
+    skiRig.rotation.set(slopeAng, 0, 0);
+    skiLeftHolder.position.set(-0.28, 0, 0);
+    skiRightHolder.position.set(0.28, 0, 0);
+    skiLeftHolder.rotation.set(0, 0, 0);
+    skiRightHolder.rotation.set(0, 0, 0);
+
+    // Update takeoff meter UI (show real negative distance to 0.00m lip!)
+    const toDistEl = document.getElementById('to-dist');
+    toDistEl.textContent = `${state.s.toFixed(2)}m`;
+    const isSweet = Math.abs(state.s) < 1.8 && state.s > -2.5;
+    toDistEl.className = 'to-dist' + (isSweet ? ' god' : '');
+    const pct = clamp((state.s + 76) / 76 * 100, 0, 100);
+    document.getElementById('to-fill').style.width = `${pct}%`;
+    document.getElementById('hud-dist-lbl').textContent = `${state.s.toFixed(1)}m`;
+    if (state.s > -14) {
+      document.getElementById('cue-pill').textContent = 'NOW!! タップで飛べ！';
+      document.getElementById('cue-pill').classList.add('urgent');
+    }
+
+    AudioFX.setLoops(0.45, 0.95, clamp(state.speedMs / 44, 0, 1));
+
+    // Missed takeoff lip -> fly off cliff into giant snowball!
+    if (state.s > 0.95) {
+      triggerCrash('踏切オーバー!! 崖から転落!!');
+    }
+  } else if (state.screen === 'flight') {
+    const groundY = landingY(state.s);
+    const agl = state.y - groundY;
+    // Slight dramatic slow-mo right before touchdown so Telemark feels razor-sharp!
+    const timeScale = (agl < 3.0 && state.vy < 0 && state.s > 45) ? 0.56 : 1.0;
+    const fdt = dt * timeScale;
+
+    // Gusting alpine wind
+    state.wind = state.spec.windBase + Math.sin(state.clock * 1.9) * state.spec.gustAmp;
+
+    // Aerodynamic V-flight balance! Player counters drift with drag/keys.
+    const drift = state.wind * 0.22 + Math.sin(state.clock * 2.7 + state.level) * 0.18;
+    state.roll = clamp(state.roll + (drift - state.inputX * 2.15) * fdt, -1.25, 1.25);
+    state.pitch = clamp(state.pitch + (0.08 * Math.sin(state.clock * 2.1) - state.inputY * 1.75) * fdt, -1.15, 1.15);
+
+    const stability = Math.max(0, 1.0 - Math.hypot(state.roll, state.pitch * 0.7) * 1.25);
+    const lift = 6.2 * stability + (state.takeoffGod ? 1.5 : 0);
+    const drag = 0.015 + (1.0 - stability) * 0.055;
+
+    state.vy += (-9.82 + lift) * fdt;
+    state.vs = Math.max(16, state.vs * (1.0 - drag * fdt));
+    state.vx = -state.roll * 6.5 + state.wind * 0.55;
+
+    state.s += state.vs * fdt;
+    state.y += state.vy * fdt;
+    state.x = clamp(state.x + state.vx * fdt, -11.5, 11.5);
+    state.speedMs = Math.hypot(state.vs, state.vy);
+
+    // Check Aerial Boost Rings!
+    for (const r of activeRings) {
+      if (r.userData.cleared) continue;
+      if (Math.abs(state.s - r.userData.s) < 3.4) {
+        const dxy = Math.hypot(state.x - r.userData.x, state.y - r.userData.y);
+        if (dxy < 4.5) {
+          r.userData.cleared = true;
+          state.ringsCleared++;
+          state.vs += 4.2;
+          state.vy += 2.6;
+          state.shake = 0.28;
+          AudioFX.ring();
+          spawn2DBurst(r.position, 22, '#fde047', 6);
+          showCallout(`RING BOOST ×${state.ringsCleared}!`, '+4.2 m/s 加速！', false, 0.72);
+        }
+      }
+    }
+
+  // Dynamic V-style skis clearly framed in the bottom third of player POV!
+    const spread = 0.34 + 0.12 * stability;
+    skiRig.position.set(state.x, state.y - 0.50, -state.s - 1.65);
+    skiRig.rotation.set(-0.22 - state.pitch * 0.40, 0, -state.roll * 0.52);
+    skiLeftHolder.position.set(-spread, 0, 0);
+    skiRightHolder.position.set(spread, 0, 0);
+    skiLeftHolder.rotation.set(0.10, 0.36, -0.16);
+    skiRightHolder.rotation.set(0.10, -0.36, 0.16);
+
+    // Balance HUD Needle
+    const needlePct = clamp(50 + state.roll * 48, 4, 96);
+    document.getElementById('bal-needle').style.left = `${needlePct}%`;
+    document.getElementById('bal-needle').style.background = stability > 0.52 ? '#4ade80' : '#fb7185';
+    document.getElementById('hud-wind-lbl').textContent = `${state.wind >= 0 ? '向風 +' : '追風 '}${state.wind.toFixed(1)}m`;
+
+    const cue = document.getElementById('cue-pill');
+    if (agl < 4.2 && state.vy < 0) {
+      cue.textContent = '着地 NOW!! 1タップでテレマーク！';
+      cue.classList.add('urgent');
+      document.getElementById('bal-label').textContent = `地面まで ${agl.toFixed(1)}m • タップで着地！`;
+    } else {
+      cue.textContent = 'ドラッグで V字バランスキープ！';
+      cue.classList.remove('urgent');
+      document.getElementById('bal-label').textContent = stability > 0.52 ? '✨ GOLDEN V-GLIDE!!' : '⚠️ バランス崩壊注意！';
+    }
+
+    AudioFX.setLoops(0.95, 0.0, clamp(state.speedMs / 46, 0, 1));
+
+    // Extreme tumble in mid-air -> crash!
+    if (Math.abs(state.roll) > 1.18) {
+      triggerCrash('空中V字バランス崩壊!!');
+    } else if (state.s >= 222.0) {
+      // Overshot the entire landing hill straight into the finish structures!!
+      triggerCrash('飛距離限界突破!! スタジアム激突!!');
+    } else if (state.y <= landingY(state.s) + 0.18 && state.vy < 0) {
+      // Touched snow without tapping Telemark!
+      triggerCrash('テレマーク未実施!! 顔面から着雪!!');
+    }
+  } else if (state.screen === 'landing') {
+    state.vs = Math.max(0, state.vs - 16.5 * dt);
+    state.s += state.vs * dt;
+    state.y = landingY(state.s);
+    const slopeAng = Math.atan(landingSlope(state.s));
+    skiRig.position.set(state.x, state.y + 0.18, -state.s);
+    skiRig.rotation.set(slopeAng, 0, 0);
+    // Iconic Telemark split stance (left ski forward, right ski tucked back!)
+    skiLeftHolder.position.set(-0.32, 0.0, -0.42);
+    skiRightHolder.position.set(0.32, 0.0, 0.42);
+    AudioFX.setLoops(0.25, state.vs > 4 ? 0.8 : 0.0, 0.4);
+
+    state.resultDelay -= dt;
+    if (state.resultDelay <= 0) openResultScreen();
+  } else if (state.screen === 'crash') {
+    state.crashTimer += dt;
+    state.vs = Math.max(18, state.vs + (state.s < 220 ? 11.5 * dt : -8.5 * dt));
+    state.s += state.vs * dt;
+    // Grow into a MASSIVE 3.4m radius snow boulder as it rolls downhill!
+    state.snowballR = Math.min(3.45, state.snowballR + dt * 0.92);
+    state.snowballAngle += (state.vs / Math.max(0.8, state.snowballR)) * dt;
+    const groundY = landingY(state.s);
+    state.y = groundY + state.snowballR;
+
+    // Curve slightly toward booth + jumbotron center for guaranteed carnage!
+    state.x = lerp(state.x, 1.2, Math.min(1, dt * 1.6));
+    snowballRoot.position.set(state.x, state.y, -state.s);
+    snowballRoot.scale.setScalar(state.snowballR);
+    snowballRoot.rotation.set(-state.snowballAngle, state.crashTimer * 1.2, state.crashTimer * 0.8);
+
+    if (Math.random() < 0.72) {
+      spawnDebrisBurst(state.x, groundY + 0.5, -state.s, 'snow', 1, 0.75);
+    }
+
+    // DOMINO IMPACT 1: Sponsor Walls at s=228m
+    if (!state.hitSponsor && state.s >= DESTRUCT_SPONSOR_S - state.snowballR) {
+      state.hitSponsor = true;
+      state.compensationYen += 1200000;
+      state.shake = 0.75;
+      AudioFX.crashBoom();
+      showCallout('看板なぎ倒し!!', '弁償 +¥1,200,000', true, 0.9);
+      for (const w of destructibles.sponsors) {
+        w.userData.hit = true;
+        w.userData.vx = (w.position.x >= state.x ? 1 : -1) * (8 + Math.random() * 6);
+        w.userData.vy = 10 + Math.random() * 5;
+        w.userData.vz = -16 - Math.random() * 6;
+        w.userData.rx = -5.5;
+        w.userData.ry = (Math.random() - 0.5) * 6;
+      }
+      spawnDebrisBurst(state.x, FINISH_Y + 1.5, -DESTRUCT_SPONSOR_S, 'snow', 18, 1.2);
+    }
+
+    // DOMINO IMPACT 2: Glass Commentary Booths at s=235m
+    if (!state.hitBooth && state.s >= DESTRUCT_BOOTH_S - state.snowballR) {
+      state.hitBooth = true;
+      state.compensationYen += 3500000;
+      state.shake = 0.95;
+      state.hitstop = 0.08;
+      AudioFX.glassShatter();
+      showCallout('実況ブース大粉砕!!', '強化ガラス粉砕 +¥3,500,000!!', true, 1.0);
+      for (const b of destructibles.booths) {
+        b.userData.hit = true;
+        b.userData.vx = b.position.x >= 0 ? 7.5 : -7.5;
+        b.userData.vy = 9.0;
+        b.userData.vz = -14.0;
+        b.userData.rx = -2.4;
+        b.userData.ry = b.position.x >= 0 ? 2.8 : -2.8;
+      }
+      spawnDebrisBurst(2.0, FINISH_Y + 4.0, -DESTRUCT_BOOTH_S, 'glass', 36, 1.4);
+      spawn2DBurst(new THREE.Vector3(2.0, FINISH_Y + 4.0, -DESTRUCT_BOOTH_S), 32, '#bae6fd', 7);
+    }
+
+    // DOMINO IMPACT 3: Giant 4K Jumbotron Scoreboard at s=243m!
+    if (!state.hitJumbo && state.s >= DESTRUCT_JUMBO_S - state.snowballR) {
+      state.hitJumbo = true;
+      state.compensationYen += 3800000;
+      state.shake = 1.25;
+      state.hitstop = 0.11;
+      AudioFX.jumboZap();
+      generateLensCrack();
+      showCallout('弁償 ¥8,500,000!!', '4K電光掲示板＆実況ブース全損!!', true, 1.6);
+      if (destructibles.jumbo) {
+        const j = destructibles.jumbo;
+        j.userData.hit = true;
+        j.userData.vx = 1.8;
+        j.userData.vy = 5.5;
+        j.userData.vz = -11.0;
+        j.userData.rx = -1.6;
+        j.userData.ry = 0.6;
+      }
+      spawnDebrisBurst(0, FINISH_Y + 6.5, -DESTRUCT_JUMBO_S, 'glass', 34, 1.55);
+      spawnDebrisBurst(0, FINISH_Y + 3.5, -DESTRUCT_JUMBO_S, 'snow', 28, 1.5);
+      spawn2DBurst(new THREE.Vector3(0, FINISH_Y + 7.5, -DESTRUCT_JUMBO_S), 42, '#fde047', 8);
+    }
+
+    AudioFX.setLoops(0.65, 0.0, 0.7);
+    state.resultDelay -= dt;
+    if (state.resultDelay <= 0 || state.s > 268) {
+      if (state.compensationYen === 0) state.compensationYen = 8500000;
+      openResultScreen();
+    }
+  } else {
+    AudioFX.setLoops(0, 0, 0);
+  }
+
+  // Update top HUD values
+  document.getElementById('hud-phase-lbl').textContent =
+    state.screen === 'approach' ? 'APPROACH' :
+    state.screen === 'flight' ? 'V-FLIGHT' :
+    state.screen === 'landing' ? 'TELEMARK' :
+    state.screen === 'crash' ? 'DISASTER!' : 'RESULT';
+    document.getElementById('hud-dist-lbl').textContent = state.screen === 'approach' ? `${state.s.toFixed(1)}m` : `${Math.max(0, state.s).toFixed(1)}m`;
+  document.getElementById('hud-speed-lbl').textContent = `${Math.round(state.speedMs * 3.6)} km/h`;
+}
+
+/* =========================================================================
+   9. RESULT SCREEN + PNG SHARE CARD GENERATOR + X SHARE
+   ========================================================================= */
+function openResultScreen() {
+  state.screen = 'result';
+  AudioFX.setLoops(0, 0, 0);
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('phase-banner').classList.add('hidden');
+  document.getElementById('takeoff-wrap').classList.add('hidden');
+  document.getElementById('v-balance-wrap').classList.add('hidden');
+  document.getElementById('callout').classList.remove('show');
+  document.getElementById('result-overlay').classList.remove('hidden');
+
+  const card = document.getElementById('res-card');
+  const badge = document.getElementById('res-badge');
+  const title = document.getElementById('res-title');
+  const big = document.getElementById('res-big');
+  const nextBtn = document.getElementById('res-next-btn');
+
+  if (state.isSuccess) {
+    card.className = 'res-card';
+    badge.className = 'res-badge';
+    badge.textContent = state.landGod ? 'S+ LEGENDARY JUMP' : 'LANDING CLEAR';
+    title.className = 'res-title';
+    title.textContent = state.landGod ? '神テレマーク!!' : '着地成功！';
+    big.className = 'res-big';
+    big.textContent = `${state.finalDist.toFixed(1)}m`;
+    document.getElementById('res-to').textContent = state.takeoffErr != null ? `${state.takeoffErr.toFixed(2)}m` : '--';
+    document.getElementById('res-k2').textContent = '着地角';
+    document.getElementById('res-land').textContent = state.landErrDeg != null ? `${state.landErrDeg.toFixed(1)}°` : '--';
+    document.getElementById('res-k3').textContent = 'リング通過';
+    document.getElementById('res-v3').textContent = `${state.ringsCleared}個`;
+    nextBtn.textContent = state.mode === 'challenge' ? `LV.${state.level + 1} へ挑戦！` : 'もう一度ジャンプ！';
+  } else {
+    card.className = 'res-card crash';
+    badge.className = 'res-badge crash';
+    badge.textContent = 'TOTAL DISASTER';
+    title.className = 'res-title crash';
+    title.textContent = '巨大雪だるま大惨事!!';
+    big.className = 'res-big crash';
+    big.textContent = `弁償 ¥${state.compensationYen.toLocaleString()}`;
+    document.getElementById('res-to').textContent = state.takeoffErr != null ? `${state.takeoffErr.toFixed(2)}m` : 'ミス';
+    document.getElementById('res-k2').textContent = '飛距離';
+    document.getElementById('res-land').textContent = `${state.finalDist.toFixed(1)}m`;
+    document.getElementById('res-k3').textContent = '破壊状況';
+    document.getElementById('res-v3').textContent = state.hitJumbo ? '全損!!' : '大破';
+    nextBtn.textContent = 'リベンジジャンプ！';
+  }
+
+  const shareText = state.isSuccess
+    ? `限界スキージャンプ3Dで ${state.finalDist.toFixed(1)}m 大飛行＆テレマーク成功！ #限界スキージャンプ #Day41`
+    : `限界スキージャンプ3Dで巨大雪だるま化して実況ブースと4K電光掲示板を粉砕…弁償¥${state.compensationYen.toLocaleString()}!! #限界スキージャンプ #Day41`;
+  const shareUrl = 'https://kam2525-hub.github.io/note_create_use/games/day41-ski-jump-3d/';
+  document.getElementById('res-x-btn').href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+}
+
+async function saveResultImage() {
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1080;
+  const ctx = c.getContext('2d');
+  // Draw current WebGL snapshot cropped to square center
+  const sw = glCanvas.width, sh = glCanvas.height;
+  const side = Math.min(sw, sh);
+  ctx.drawImage(glCanvas, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, 1080, 1080);
+
+  const grad = ctx.createLinearGradient(0, 520, 0, 1080);
+  grad.addColorStop(0, 'rgba(6,16,40,0.0)');
+  grad.addColorStop(1, 'rgba(6,16,40,0.92)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 520, 1080, 560);
+
+  ctx.fillStyle = '#fde047';
+  ctx.font = '900 58px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('限界スキージャンプ 3D', 540, 820);
+
+  ctx.fillStyle = state.isSuccess ? '#ffffff' : '#fb7185';
+  ctx.font = '900 104px sans-serif';
+  ctx.fillText(
+    state.isSuccess ? `${state.finalDist.toFixed(1)}m` : `弁償 ¥${state.compensationYen.toLocaleString()}`,
+    540, 945
+  );
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = '800 38px sans-serif';
+  ctx.fillText(state.isSuccess ? '0.00m 神踏切 × テレマーク成功！' : '巨大雪だるま化 × 実況ブース大粉砕！', 540, 1018);
+
+  c.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], 'day41-skijump-result.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: '限界スキージャンプ 3D' }); return; } catch {}
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'day41-skijump-result.png';
+    a.click();
+  }, 'image/png');
+}
+
+/* =========================================================================
+   10. 2D OVERLAY RENDERER (Speedlines, Snow Spray, Lens Crack, Sparks)
+   ========================================================================= */
+function render2DOverlays(dt) {
+  const w = fxCanvas.width;
+  const h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+
+  // Dynamic anime speedlines during high-speed run / flight / crash!
+  if ((state.screen === 'approach' && state.speedMs > 18) || state.screen === 'flight' || state.screen === 'crash') {
+    const inten = state.screen === 'crash' ? 0.62 : clamp((state.speedMs - 14) / 34, 0, 0.45);
+    const cx = w * 0.5, cy = h * 0.48;
+    fxCtx.save();
+    fxCtx.strokeStyle = state.screen === 'crash' ? `rgba(251,113,133,${inten * 0.65})` : `rgba(224,242,254,${inten * 0.65})`;
+    fxCtx.lineWidth = Math.max(1.5, w * 0.003);
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2 + (state.clock * 9.5) % (Math.PI * 2);
+      const r0 = Math.max(w, h) * (0.36 + Math.random() * 0.08);
+      const r1 = Math.max(w, h) * 0.62;
+      fxCtx.beginPath();
+      fxCtx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+      fxCtx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+      fxCtx.stroke();
+    }
+    fxCtx.restore();
+  }
+
+  // 2D Particles
+  for (let i = particles2D.length - 1; i >= 0; i--) {
+    const p = particles2D[i];
+    p.life -= dt;
+    if (p.life <= 0) { particles2D.splice(i, 1); continue; }
+    p.vy += 420 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    const a = clamp(p.life / p.maxLife, 0, 1);
+    fxCtx.globalAlpha = a;
+    fxCtx.fillStyle = p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x, p.y, p.size * a + 1.5, 0, Math.PI * 2);
+    fxCtx.fill();
+  }
+  fxCtx.globalAlpha = 1;
+
+  // Dramatic Shattered Camera Lens Cracks!
+  if (state.lensCracked && state.lensCrackSeeds.length) {
+    fxCtx.save();
+    fxCtx.strokeStyle = 'rgba(224,242,254,0.88)';
+    fxCtx.shadowColor = '#38bdf8';
+    fxCtx.shadowBlur = 8;
+    fxCtx.lineWidth = Math.max(2, w * 0.0038);
+    for (const pts of state.lensCrackSeeds) {
+      fxCtx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? fxCtx.moveTo(p.x, p.y) : fxCtx.lineTo(p.x, p.y));
+      fxCtx.stroke();
+    }
+    fxCtx.restore();
+  }
+}
+
+/* =========================================================================
+   11. INPUT HANDLING (One-Thumb Tap + Drag + Keyboard)
+   ========================================================================= */
+let ptrDown = false;
+let dragStartX = 0, dragStartY = 0;
+
+function onPointerDown(e) {
+  if (e.target.closest('button') || e.target.closest('a')) return;
+  AudioFX.init();
+  ptrDown = true;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  if (state.screen === 'approach') triggerTakeoff();
+  else if (state.screen === 'flight') triggerLanding();
+}
+function onPointerMove(e) {
+  if (!ptrDown || state.screen !== 'flight') return;
+  state.inputX = clamp((e.clientX - dragStartX) / 90, -1, 1);
+  state.inputY = clamp((e.clientY - dragStartY) / 110, -1, 1);
+}
+function onPointerUp() {
+  ptrDown = false;
+  state.inputX = 0;
+  state.inputY = 0;
+}
+document.addEventListener('pointerdown', onPointerDown, { passive: true });
+document.addEventListener('pointermove', onPointerMove, { passive: true });
+document.addEventListener('pointerup', onPointerUp, { passive: true });
+document.addEventListener('pointercancel', onPointerUp, { passive: true });
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    AudioFX.init();
+    if (state.screen === 'title') startRun();
+    else if (state.screen === 'approach') triggerTakeoff();
+    else if (state.screen === 'flight') triggerLanding();
+  } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.inputX = -1;
+  else if (e.code === 'ArrowRight' || e.code === 'KeyD') state.inputX = 1;
+  else if (e.code === 'ArrowUp' || e.code === 'KeyW') state.inputY = -0.8;
+  else if (e.code === 'ArrowDown' || e.code === 'KeyS') state.inputY = 0.8;
+});
+window.addEventListener('keyup', (e) => {
+  if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) state.inputX = 0;
+  if (['ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) state.inputY = 0;
+});
+
+// UI Buttons
+document.querySelectorAll('.mode-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    state.level = 1;
+    setupStage(state.mode, 1);
+  });
+});
+document.getElementById('play-btn').addEventListener('click', startRun);
+document.getElementById('sound-btn').addEventListener('click', () => {
+  AudioFX.enabled = !AudioFX.enabled;
+  document.getElementById('sound-btn').textContent = AudioFX.enabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+});
+document.getElementById('res-next-btn').addEventListener('click', () => {
+  if (state.isSuccess && state.mode === 'challenge') state.level++;
+  else if (state.isSuccess && state.mode === 'tutorial') state.level = (state.level % 3) + 1;
+  startRun();
+});
+document.getElementById('res-save-btn').addEventListener('click', saveResultImage);
+document.getElementById('res-title-btn').addEventListener('click', () => {
+  state.screen = 'title';
+  document.getElementById('result-overlay').classList.add('hidden');
+  document.getElementById('title-overlay').classList.remove('hidden');
+  setupStage(state.mode, state.level);
+});
+
+/* =========================================================================
+   12. MAIN LOOP, CAMERA TRACKING & DETERMINISTIC TEST/SHORTS API
+   ========================================================================= */
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  camera.aspect = w / Math.max(1, h);
+  camera.fov = camera.aspect < 0.72 ? 68 : 58;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  fxCanvas.width = Math.floor(w * dpr);
+  fxCanvas.height = Math.floor(h * dpr);
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+function stepFrame(rawDt) {
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
+  state.clock += dt;
+
+  if (state.hitstop > 0) state.hitstop = Math.max(0, state.hitstop - dt);
+  else stepPhysics(dt);
+
+  // Also make sure snow particles never blow out exposure
+  if (window._snowPts) {
+    window._snowPts.position.copy(camera.position);
+    window._snowPts.position.y -= 2;
+    const arr = window._snowPts.geometry.attributes.position.array;
+    for (let i = 0; i < arr.length; i += 3) {
+      arr[i + 1] -= (5.5 + (state.screen === 'flight' ? 9 : 0)) * dt;
+      arr[i] += state.wind * 1.4 * dt;
+      if (arr[i + 1] < -14) arr[i + 1] = 14;
+      if (arr[i] > 22) arr[i] = -22;
+      if (arr[i] < -22) arr[i] = 22;
+    }
+    window._snowPts.geometry.attributes.position.needsUpdate = true;
+  }
+
+  // Dynamic Cinematic Camera
+  const targetPos = new THREE.Vector3();
+  const targetLook = new THREE.Vector3();
+  if (state.screen === 'title') {
+    targetPos.set(Math.sin(state.clock * 0.42) * 2.2, 2.7 + Math.sin(state.clock * 0.3) * 0.25, 4.6);
+    targetLook.set(0, -24, -85);
+  }
+
+  if (state.screen === 'approach') {
+    targetPos.set(0, state.y + 1.85, -state.s + 0.65);
+    const lookS = state.s + 16;
+    targetLook.set(0, lookS < 0 ? inrunY(lookS) + 0.3 : landingY(lookS) + 2.0, -lookS);
+  } else if (state.screen === 'flight') {
+    targetPos.set(state.x, state.y + 0.85, -state.s + 0.25);
+    targetLook.set(state.x * 0.72, state.y - 2.6 - state.pitch * 4.0, -(state.s + 22));
+  } else if (state.screen === 'landing') {
+    targetPos.set(state.x + 1.8, state.y + 1.6, -state.s + 3.8);
+    targetLook.set(state.x, state.y + 0.15, -state.s - 1.5);
+  } else if (state.screen === 'crash' || state.screen === 'result') {
+    if (state.isSuccess) {
+      targetPos.set(state.x + Math.sin(state.clock * 0.6) * 4.5, state.y + 2.6, -state.s + 6.8);
+      targetLook.set(state.x, state.y + 0.5, -state.s - 4);
+    } else {
+      const lookBooth = Math.min(244, state.s + 14);
+      targetPos.set(state.x - 4.2, landingY(state.s) + state.snowballR * 1.45 + 3.2, -state.s + 10.5 + state.snowballR * 1.4);
+      targetLook.set(0.6, landingY(lookBooth) + 2.8, -lookBooth);
+    }
+  }
+
+  const k = state.screen === 'approach' ? 1.0 : (1 - Math.exp(-dt * 8.5));
+  camPos.lerp(targetPos, k);
+  camLook.lerp(targetLook, k);
+
+  if (state.shake > 0.002) {
+    state.shake = Math.max(0, state.shake - dt * 1.85);
+    const s = state.shake * 0.95;
+    camera.position.set(
+      camPos.x + (Math.random() - 0.5) * s,
+      camPos.y + (Math.random() - 0.5) * s,
+      camPos.z + (Math.random() - 0.5) * s
+    );
+  } else {
+    camera.position.copy(camPos);
+  }
+  camera.lookAt(camLook);
+
+  renderer.render(scene, camera);
+  render2DOverlays(dt);
+}
+
+let manualClockMode = false;
+let prevNow = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (manualClockMode) return;
+  const dt = (now - prevNow) / 1000;
+  prevNow = now;
+  stepFrame(dt);
+}
+
+window.__SKIJUMP_GAME__ = {
+  setManualClock(on) { manualClockMode = !!on; },
+  step(dt) { stepFrame(dt); },
+  start(mode = 'challenge', lv = 1) {
+    state.mode = mode; state.level = lv; startRun();
+  },
+  setPosForCapture(s, yOffset = 0) {
+    state.s = s;
+    state.y = (s < 0 ? inrunY(s) : landingY(s)) + yOffset;
+  },
+  triggerTakeoff,
+  setFlightInput(ix, iy) { state.inputX = ix; state.inputY = iy; },
+  triggerLanding,
+  triggerCrash,
+  getState() {
+    return {
+      ready: assets.ready,
+      screen: state.screen,
+      mode: state.mode,
+      level: state.level,
+      s: state.s,
+      y: state.y,
+      speedKmh: Math.round(state.speedMs * 3.6),
+      ringsCleared: state.ringsCleared,
+      compensationYen: state.compensationYen,
+      hitSponsor: state.hitSponsor,
+      hitBooth: state.hitBooth,
+      hitJumbo: state.hitJumbo,
+      lensCracked: state.lensCracked,
+      isSuccess: state.isSuccess,
+    };
+  }
+};
+
+saveBestDist(0);
+loadAllAssets();
+requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

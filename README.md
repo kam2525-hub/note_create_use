@@ -13,6 +13,12 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 41: 限界スキージャンプ 3D（SKY JUMP BREAK 3D｜一人称3D・0.00m神踏切×実況ブース大粉砕）
+- Blender 4.5 3Dアセット生成スクリプト（ナイタージャンプ台・双溝アイスレール・K-120/HS-145圧雪斜面・照明塔・カービングスキー板・巨大雪だるま・ガラス張り実況ブース・4K電光掲示板 PBR GLB出力）: [scripts/blender/day41_skijump_assets.py](scripts/blender/day41_skijump_assets.py)
+- ゲーム本体（親指1本タップ＆ドラッグで0.00m GOD TAKEOFF・空中V字バランス＆黄金リング加速・GOD TELEMARK着地・踏切ミス巨大雪だるま化＆実況ブース/電光掲示板ドミノ全損弁償¥8,500,000＆レンズ割れオチ・結果PNG保存＆Xシェア＆OGP対応）: [games/day41-ski-jump-3d/index.html](games/day41-ski-jump-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.6s・Blender 4.5 RTX冒頭0.00s雪だるま実況ブース粉砕フック＋共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day41/generate_shorts.py](shorts/day41/generate_shorts.py) / [shorts/day41/blender_hook_render.py](shorts/day41/blender_hook_render.py)
+- YouTube メタデータ: [shorts/day41/youtube_metadata.txt](shorts/day41/youtube_metadata.txt)
+
 ## Day 40: 限界シャンパン注ぎ（CHAMPAGNE POUR 3D｜CHRISTMAS SPECIAL）
 - ゲーム本体（Three.js 内側曲線フィット14段階Lathe液面＆表面張力ドーム・親指1本「長押し＝注ぐ／離す＝泡を落ち着かせる／左右ドラッグ＝傾き中央キープ」・炭酸スパイク物理・自宅クリスマス／銀座ビストロ／東京夜景VIP／京都ロゼ晩餐／モナコ純金王宮5段55脚タワーの全5コース＋限界エンドレス＋30秒入門・全段ドミノ崩壊＆ガラス粉砕＆泡レンズ直撃・弁償最大¥10,000,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day40-champagne-pour-3d/index.html](games/day40-champagne-pour-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・共通固定マスコット[限界くん](shorts/assets/genkaikun.png) 120px＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day40/generate_shorts.py](shorts/day40/generate_shorts.py)
