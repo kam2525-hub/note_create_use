@@ -510,6 +510,24 @@
       "core_mechanic": "Blender 4.5 PBR制作のナイタージャンプ台（助走路・双溝アイスレール・K-120/HS-145圧雪斜面・照明塔・カービングスキー板・巨大雪だるま・ガラス張り実況ブース・4K電光掲示板）！親指1本タップ＆ドラッグで0.00m『⚡GOD TAKEOFF!!』→空中V字バランス＆黄金リング加速→『✨GOD TELEMARK!!』着地！踏切・姿勢ミスで巨大雪だるま化して看板→実況ブース→4K電光掲示板をドミノ全損（弁償¥8,500,000!!）＆レンズ割れオチ・5段階ヒル＋超高速10連＋入門3歩＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day41-ski-jump-3d/index.html",
       "shorts_script": "shorts/day41/generate_shorts.py"
+    },
+    {
+      "day": 42,
+      "date": "2026-12-27",
+      "type": "game",
+      "slug": "day42-ketchup-pop-3d",
+      "title": "限界ケチャップ出し（KETCHUP POP 3D）",
+      "genre": "Three.js 3D逆さボトル変形・空気溜まり暴発回避物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 29,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 9
+      },
+      "core_mechanic": "親指1本の「長押し＝絞る／離す＝空気抜きセーブ／左右ドラッグ＝中央キープ」だけで暴れる逆さケチャップボトルを操り、オムライスの端0.00mmでピタ止め（✨神仕上げ）を狙う日常あるある3D物理！実頂点スクイッシュ変形＋内部気泡＋ラベル追従変形＋動的染みキャンバス＋空気溜まり予告＆ゴボボ詰まり物理！町の洋食屋（純白コックコート）〜銀座ビストロ（純白シャツ）〜ホテル晩餐（純白シルク＆白磁花瓶）〜チャペル披露宴（純白ウェディングドレス）〜8K生放送（純白振袖＆放送カメラ）の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応！圧力100%超過でキャップごと大暴発し純白衣装＆レンズ真っ赤（弁償最大¥3,800,000）",
+      "game_path": "games/day42-ketchup-pop-3d/index.html",
+      "shorts_script": "shorts/day42/generate_shorts.py"
     }
   ]
 }

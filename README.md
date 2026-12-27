@@ -13,6 +13,11 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 42: 限界ケチャップ出し（KETCHUP POP 3D）
+- ゲーム本体（Three.js 逆さボトル実頂点スクイッシュ変形＆追従ラベル＆内部気泡・親指1本「長押し＝絞る／離す＝空気抜きセーブ／左右ドラッグ＝中央キープ」・動的染みキャンバス・町の洋食屋／銀座ビストロ／ホテル晩餐／チャペル披露宴（純白ドレス）／8K生放送（純白振袖＆カメラ）全5コース＋限界エンドレス＋30秒入門・圧力100%キャップ飛び＆レンズ直撃大暴発・弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day42-ketchup-pop-3d/index.html](games/day42-ketchup-pop-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・固定マスコット[限界くん4表情パック](shorts/assets/genkaikun.png)切替＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day42/generate_shorts.py](shorts/day42/generate_shorts.py)
+- YouTube メタデータ: [shorts/day42/youtube_metadata.txt](shorts/day42/youtube_metadata.txt)
+
 ## Day 41: 限界スキージャンプ 3D（SKY JUMP BREAK 3D｜一人称3D・0.00m神踏切×実況ブース大粉砕）
 - Blender 4.5 3Dアセット生成スクリプト（ナイタージャンプ台・双溝アイスレール・K-120/HS-145圧雪斜面・照明塔・カービングスキー板・巨大雪だるま・ガラス張り実況ブース・4K電光掲示板 PBR GLB出力）: [scripts/blender/day41_skijump_assets.py](scripts/blender/day41_skijump_assets.py)
 - ゲーム本体（親指1本タップ＆ドラッグで0.00m GOD TAKEOFF・空中V字バランス＆黄金リング加速・GOD TELEMARK着地・踏切ミス巨大雪だるま化＆実況ブース/電光掲示板ドミノ全損弁償¥8,500,000＆レンズ割れオチ・結果PNG保存＆Xシェア＆OGP対応）: [games/day41-ski-jump-3d/index.html](games/day41-ski-jump-3d/index.html)
