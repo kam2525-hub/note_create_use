@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#041226" />
+<title>限界高飛び込み 3D（NO-SPLASH DIVE 3D）｜水しぶき0.00mL×腹打ち津波大惨事</title>
+<meta name="description" content="親指1本で超高層タワーから大回転ダイブ！離して垂直0.00°ロックで水しぶき0.00mLの神入水（全員10.0点）を狙え！腹打ちすると超巨大津波で審判席・8Kカメラ・4K電光掲示板を水没爆破（最大弁償¥15,000,000）！" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="限界高飛び込み 3D（NO-SPLASH DIVE 3D）【Day 43】" />
+<meta property="og:description" content="長押しで高速回転、離して垂直0.00°ロック！失敗すると巨大津波で中継カメラと電光掲示板を全損爆破！" />
+<meta property="og:image" content="https://kam2525-hub.github.io/note_create_use/games/day43-no-splash-dive-3d/ogp.png" />
+<meta property="og:url" content="https://kam2525-hub.github.io/note_create_use/games/day43-no-splash-dive-3d/" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+    background: #041226; color: #f8fafc;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+  }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #041226; }
+  #gl-canvas, #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #fx-canvas { z-index: 6; pointer-events: none; }
+  .hidden { display: none !important; }
+
+  #fx-frame {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8; opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  #fx-frame.gold { opacity: 1; box-shadow: inset 0 0 56px rgba(250, 204, 21, 0.92), inset 0 0 22px rgba(56, 189, 248, 0.85); }
+  #fx-frame.danger { opacity: 1; box-shadow: inset 0 0 64px rgba(244, 63, 94, 0.95), inset 0 0 24px rgba(56, 189, 248, 0.90); }
+
+  /* ===== TITLE OVERLAY ===== */
+  #title-overlay {
+    position: absolute; inset: 0; z-index: 28; pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .title-top { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .live-bug {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(4, 18, 38, 0.88); border: 1px solid rgba(56, 189, 248, 0.85);
+    padding: 3px 12px; transform: skewX(-12deg);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.42); margin-bottom: 6px;
+  }
+  .live-bug > * { transform: skewX(12deg); }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 9px #ef4444; animation: pulseDot 1s infinite; }
+  @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .live-txt { font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; color: #e0f2fe; white-space: nowrap; }
+  .title-logo {
+    font-size: clamp(29px, 8.0vw, 46px); font-weight: 900; font-style: italic;
+    line-height: 0.96; letter-spacing: -0.02em; color: #fff;
+    text-shadow: 0 4px 0 #0369a1, 0 0 28px rgba(56, 189, 248, 0.8), 0 8px 24px rgba(0, 0, 0, 0.9);
+  }
+  .title-logo .aqua {
+    color: #38bdf8;
+    text-shadow: 0 4px 0 #0c4a6e, 0 0 28px rgba(34, 211, 238, 0.95), 0 8px 22px rgba(0, 0, 0, 0.92);
+  }
+  .title-logo .gold {
+    color: #fde047;
+    text-shadow: 0 4px 0 #9a3412, 0 0 26px rgba(249, 115, 22, 0.9), 0 8px 22px rgba(0, 0, 0, 0.95);
+  }
+  .title-sub {
+    margin-top: 6px; font-size: clamp(11px, 3vw, 13px); font-weight: 900;
+    color: #e0f2fe; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    background: rgba(4, 18, 38, 0.6); padding: 3px 12px; border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+
+  .title-bottom { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .mode-strip { pointer-events: auto; display: flex; gap: 6px; width: 100%; }
+  .mode-pill {
+    flex: 1; height: 38px; border: 1.5px solid rgba(148, 163, 184, 0.55);
+    background: rgba(4, 18, 38, 0.88); color: #cbd5e1;
+    transform: skewX(-10deg); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s ease; backdrop-filter: blur(6px);
+  }
+  .mode-pill > span { transform: skewX(10deg); font-size: 11px; font-weight: 900; white-space: nowrap; }
+  .mode-pill.active {
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.96), rgba(6, 182, 212, 0.96));
+    border-color: #fde047; color: #fff; box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+  }
+  .mode-pill.endless.active {
+    background: linear-gradient(90deg, rgba(234, 88, 12, 0.96), rgba(225, 29, 72, 0.96));
+    border-color: #fde047; box-shadow: 0 0 18px rgba(249, 115, 22, 0.65);
+  }
+  .stage-dots {
+    pointer-events: auto; display: flex; gap: 5px; width: 100%;
+  }
+  .stage-dot {
+    flex: 1; height: 28px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(4, 18, 38, 0.84); color: #cbd5e1;
+    font-size: 10px; font-weight: 900; cursor: pointer;
+    white-space: nowrap;
+  }
+  .stage-dot.active {
+    background: rgba(14, 165, 233, 0.92); border-color: #fde047; color: #fff;
+  }
+  .play-btn {
+    pointer-events: auto; width: 100%; height: 56px; border: 2px solid #fde047;
+    background: linear-gradient(90deg, #0284c7 0%, #06b6d4 48%, #f97316 100%);
+    color: #fff; font-size: 20px; font-weight: 900; font-style: italic; letter-spacing: 0.08em;
+    transform: skewX(-10deg); cursor: pointer;
+    box-shadow: 0 5px 0 #082f49, 0 0 28px rgba(34, 211, 238, 0.68);
+  }
+  .play-btn > span { display: inline-block; transform: skewX(10deg); text-shadow: 0 2px 6px rgba(0,0,0,0.65); }
+  .play-btn:active { transform: skewX(-10deg) translateY(3px); box-shadow: 0 2px 0 #082f49; }
+  .title-meta-row {
+    pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 800; color: #f1f5f9; text-shadow: 0 1px 6px #000;
+  }
+  #best-label {
+    background: rgba(4, 18, 38, 0.82); border: 1px solid rgba(56, 189, 248, 0.42);
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .sound-chip {
+    background: rgba(4, 18, 38, 0.88); border: 1px solid rgba(56, 189, 248, 0.65);
+    color: #7dd3fc; padding: 4px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; cursor: pointer;
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: absolute; inset: 0; z-index: 14; pointer-events: none;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hud-card {
+    background: rgba(4, 18, 38, 0.86); border: 1px solid rgba(56, 189, 248, 0.58);
+    padding: 5px 10px; transform: skewX(-10deg); backdrop-filter: blur(5px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .hud-card > div { transform: skewX(10deg); }
+  .hud-lbl { font-size: 8.5px; font-weight: 900; letter-spacing: 0.12em; color: #7dd3fc; white-space: nowrap; }
+  .hud-val { font-size: clamp(15px, 4.2vw, 20px); font-weight: 900; font-style: italic; color: #fff; line-height: 1.05; white-space: nowrap; }
+  .hud-val.gold { color: #fde047; }
+  .hud-val.ok { color: #4ade80; }
+  .hud-val.red { color: #fb7185; }
+  .hud-center {
+    background: rgba(4, 18, 38, 0.88); border: 1.5px solid rgba(253, 224, 71, 0.72);
+    padding: 4px 12px; transform: skewX(-10deg); text-align: center;
+  }
+  .hud-center > div { transform: skewX(10deg); }
+
+  .hud-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cue-pill {
+    display: inline-block; padding: 6px 18px; border-radius: 999px;
+    background: rgba(4, 18, 38, 0.90); border: 2px solid #fde047;
+    font-size: clamp(13px, 3.6vw, 17px); font-weight: 900; color: #fde047;
+    text-shadow: 0 2px 8px #000; box-shadow: 0 0 22px rgba(253, 224, 71, 0.35);
+    white-space: nowrap;
+  }
+  .cue-pill.tuck {
+    background: rgba(14, 116, 144, 0.94); border-color: #67e8f9; color: #fff;
+  }
+  .cue-pill.lock {
+    background: rgba(21, 128, 61, 0.94); border-color: #fde047; color: #fef08a;
+  }
+  .cue-pill.urgent {
+    background: rgba(190, 18, 60, 0.94); border-color: #fde047; color: #fff;
+    animation: pulseCue 0.34s infinite alternate;
+  }
+  @keyframes pulseCue { from { transform: scale(1.0); } to { transform: scale(1.06); } }
+
+  .hud-mini-bar {
+    width: 100%; max-width: 340px; height: 10px; border-radius: 999px;
+    background: rgba(4, 18, 38, 0.85); border: 1px solid rgba(56, 189, 248, 0.5);
+    overflow: hidden;
+  }
+  .hud-mini-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #fde047);
+    transition: width 0.06s linear;
+  }
+
+  .hud-icon-btn {
+    pointer-events: auto; position: absolute; right: 10px; bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 18; width: 38px; height: 38px; border-radius: 999px;
+    background: rgba(4, 18, 38, 0.86); border: 1px solid rgba(56, 189, 248, 0.65);
+    color: #bae6fd; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hud-home-btn {
+    pointer-events: auto; position: absolute; left: 10px; bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 18; padding: 0 12px; height: 38px; border-radius: 999px;
+    background: rgba(4, 18, 38, 0.86); border: 1px solid rgba(148, 163, 184, 0.55);
+    color: #e2e8f0; font-size: 11px; font-weight: 900; cursor: pointer;
+  }
+
+  /* ===== TUTORIAL BANNER ===== */
+  #tut-banner {
+    position: absolute; left: 50%; top: 14%; transform: translateX(-50%);
+    z-index: 19; pointer-events: none; width: min(92vw, 400px); text-align: center;
+    background: rgba(4, 18, 38, 0.90); border: 2px solid #38bdf8; border-radius: 12px;
+    padding: 8px 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+  }
+  #tut-step-lbl { font-size: 10px; font-weight: 900; color: #38bdf8; letter-spacing: 0.1em; }
+  #tut-step-txt { font-size: 14px; font-weight: 900; color: #fef08a; margin-top: 2px; }
+
+  /* ===== JUDGES CARDS OVERLAY ===== */
+  #judge-cards {
+    position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
+    z-index: 20; pointer-events: none; display: flex; gap: 8px;
+  }
+  .judge-card {
+    width: 58px; padding: 6px 4px; border-radius: 8px; text-align: center;
+    background: linear-gradient(180deg, #fff, #e2e8f0); color: #0f172a;
+    border: 2.5px solid #f59e0b; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    transform: scale(0.8); opacity: 0; transition: all 0.25s cubic-bezier(.2,1.5,.4,1);
+  }
+  .judge-card.show { transform: scale(1.0); opacity: 1; }
+  .judge-card .jc-num { font-size: 20px; font-weight: 900; line-height: 1.0; color: #0369a1; }
+  .judge-card.ten .jc-num { color: #b45309; }
+  .judge-card .jc-lbl { font-size: 8px; font-weight: 900; color: #475569; margin-top: 2px; }
+
+  /* ===== RESULT MODAL ===== */
+  #result-overlay {
+    position: absolute; inset: 0; z-index: 35;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(2, 8, 22, 0.56); backdrop-filter: blur(4px);
+  }
+  .result-card {
+    width: min(94vw, 390px); border-radius: 16px; padding: 16px 16px 14px;
+    background: linear-gradient(180deg, rgba(7, 25, 52, 0.97), rgba(4, 14, 30, 0.98));
+    border: 2px solid #38bdf8; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.78);
+    text-align: center;
+  }
+  .result-card.crash { border-color: #fb7185; box-shadow: 0 18px 48px rgba(190, 18, 60, 0.45); }
+  .result-card.god { border-color: #fde047; box-shadow: 0 18px 48px rgba(250, 204, 21, 0.45); }
+  .res-badge {
+    display: inline-block; padding: 3px 14px; border-radius: 999px;
+    font-size: 11px; font-weight: 900; letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .res-badge.god { background: linear-gradient(90deg, #f59e0b, #facc15); color: #1e1b4b; }
+  .res-badge.ok { background: #0284c7; color: #fff; }
+  .res-badge.crash { background: #e11d48; color: #fff; }
+  .res-title { font-size: clamp(22px, 6.2vw, 28px); font-weight: 900; font-style: italic; color: #fff; line-height: 1.1; }
+  .res-hero {
+    margin: 8px 0 10px; font-size: clamp(30px, 8.6vw, 42px); font-weight: 900; font-style: italic;
+    line-height: 1.05; letter-spacing: -0.02em;
+  }
+  .res-hero.god { color: #fde047; text-shadow: 0 0 18px rgba(250, 204, 21, 0.65); }
+  .res-hero.ok { color: #38bdf8; }
+  .res-hero.crash { color: #fb7185; text-shadow: 0 0 18px rgba(244, 63, 94, 0.65); }
+  .res-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  .res-stat {
+    background: rgba(15, 36, 70, 0.85); border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px; padding: 6px 4px;
+  }
+  .res-stat .rs-k { font-size: 9px; font-weight: 800; color: #93c5fd; }
+  .res-stat .rs-v { font-size: 13.5px; font-weight: 900; color: #fff; margin-top: 2px; white-space: nowrap; }
+  .res-detail { font-size: 11px; color: #cbd5e1; margin-bottom: 11px; line-height: 1.38; font-weight: 700; }
+  .res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  .res-btn {
+    height: 44px; border-radius: 10px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 900; color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .res-btn.primary {
+    grid-column: span 2; height: 48px; font-size: 15.5px;
+    background: linear-gradient(90deg, #0284c7, #06b6d4, #f97316);
+    border: 1.5px solid #fde047;
+  }
+  .res-btn.save { background: rgba(14, 116, 144, 0.92); border: 1px solid #38bdf8; }
+  .res-btn.share { background: #0f172a; border: 1px solid #94a3b8; }
+  .res-btn.sub { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.45); font-size: 12px; height: 36px; grid-column: span 2; }
+  .save-toast { font-size: 10.5px; font-weight: 800; color: #4ade80; min-height: 14px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-frame"></div>
+
+  <!-- TITLE -->
+  <div id="title-overlay">
+    <div class="title-top">
+      <div class="live-bug">
+        <span class="live-dot"></span>
+        <span class="live-txt">DAY 43 ・ WORLD AQUATICS LIVE</span>
+      </div>
+      <div class="title-logo">限界<span class="aqua">高飛び込み</span> <span class="gold">3D</span></div>
+      <div class="title-sub">長押しで高速回転 → 離して垂直0.00°ロック!!</div>
+    </div>
+
+    <div class="title-bottom">
+      <div class="mode-strip">
+        <button class="mode-pill active" id="mode-challenge" data-mode="challenge"><span>🏆 全5コース</span></button>
+        <button class="mode-pill endless" id="mode-endless" data-mode="endless"><span>🔥 限界エンドレス</span></button>
+        <button class="mode-pill" id="mode-tutorial" data-mode="tutorial"><span>📘 30秒入門</span></button>
+      </div>
+      <div class="stage-dots" id="stage-dots">
+        <button class="stage-dot active" data-lv="1">10m</button>
+        <button class="stage-dot" data-lv="2">20m</button>
+        <button class="stage-dot" data-lv="3">35m</button>
+        <button class="stage-dot" data-lv="4">60m</button>
+        <button class="stage-dot" data-lv="5">100m</button>
+      </div>
+      <button class="play-btn" id="start-btn"><span>🏊 飛び込む!!</span></button>
+      <div class="title-meta-row">
+        <span id="best-label">BEST: 最小 -- mL / 連続 0回</span>
+        <button class="sound-chip" id="title-sound-btn">🔊 音 ON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-card">
+        <div>
+          <div class="hud-lbl" id="hud-stage-lbl">LV.1 市民ナイター</div>
+          <div class="hud-val gold" id="hud-height">10m</div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div>
+          <div class="hud-lbl">ROTATION</div>
+          <div class="hud-val" id="hud-flips">0.0 / 1</div>
+        </div>
+      </div>
+      <div class="hud-card" style="text-align:right">
+        <div>
+          <div class="hud-lbl">ANGLE ERR</div>
+          <div class="hud-val" id="hud-angle">--°</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="cue-pill" id="cue-pill">タップしてジャンプ!!</div>
+      <div class="hud-mini-bar"><div class="hud-mini-fill" id="alt-bar"></div></div>
+    </div>
+  </div>
+
+  <button class="hud-home-btn hidden" id="hud-home-btn">← 戻る</button>
+  <button class="hud-icon-btn hidden" id="hud-sound-btn">🔊</button>
+
+  <div id="tut-banner" class="hidden">
+    <div id="tut-step-lbl">STEP 1 / 3</div>
+    <div id="tut-step-txt">タップしてジャンプし、長押しで回転してみよう！</div>
+  </div>
+
+  <div id="judge-cards" class="hidden">
+    <div class="judge-card" id="jc-0"><div class="jc-num">10</div><div class="jc-lbl">JUDGE A</div></div>
+    <div class="judge-card" id="jc-1"><div class="jc-num">10</div><div class="jc-lbl">JUDGE B</div></div>
+    <div class="judge-card" id="jc-2"><div class="jc-num">10</div><div class="jc-lbl">JUDGE C</div></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-overlay" class="hidden">
+    <div class="result-card" id="result-card">
+      <div class="res-badge ok" id="res-badge">RESULT</div>
+      <div class="res-title" id="res-title">NICE ENTRY!</div>
+      <div class="res-hero ok" id="res-hero">0.00 mL</div>
+      <div class="res-stats">
+        <div class="res-stat"><div class="rs-k" id="rs-k1">角度ズレ</div><div class="rs-v" id="rs-v1">0.0°</div></div>
+        <div class="res-stat"><div class="rs-k" id="rs-k2">審判合計</div><div class="rs-v" id="rs-v2">30.0</div></div>
+        <div class="res-stat"><div class="rs-k" id="rs-k3">回転数</div><div class="rs-v" id="rs-v3">1 / 1</div></div>
+      </div>
+      <div class="res-detail" id="res-detail"></div>
+      <div class="res-actions">
+        <button class="res-btn primary" id="res-next-btn">▶ 次へ進む</button>
+        <button class="res-btn save" id="res-save-btn">📸 画像を保存</button>
+        <button class="res-btn share" id="res-share-btn">𝕏 シェア</button>
+        <button class="res-btn sub" id="res-home-btn">タイトル・コース選択へ</button>
+      </div>
+      <div class="save-toast" id="save-toast"></div>
+    </div>
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+<script src="./GLTFLoader.js"></script>
+<script>
+(() => {
+'use strict';
+
+// =========================================================================
+// 0. CONSTANTS & STAGES
+// =========================================================================
+const DEMO_MODE = new URLSearchParams(window.location.search).get('demo') === '1';
+const STORAGE_KEY = 'day43_nosplash_dive_v1';
+
+const STAGES = [
+  {
+    lv: 1, name: '市民ナイタープール', short: '10m', heightM: 10, reqFlips: 1,
+    spinSpeed: 6.4, maxYen: 1200000, gravity: 15.5,
+    skyTop: '#071b3d', skyBot: '#0f4c75', fogColor: '#0b355c', fogDist: 95,
+    sunColor: '#e0f2fe', sunInt: 1.55, waterColor: '#0ea5e9', accent: '#38bdf8',
+    props: ['judge', 'cam']
+  },
+  {
+    lv: 2, name: '国際アクアティクス', short: '20m', heightM: 20, reqFlips: 2,
+    spinSpeed: 7.4, maxYen: 3800000, gravity: 16.5,
+    skyTop: '#04122b', skyBot: '#1d4ed8', fogColor: '#0f2f6b', fogDist: 125,
+    sunColor: '#fff7ed', sunInt: 1.7, waterColor: '#06b6d4', accent: '#22d3ee',
+    props: ['judge', 'cam', 'board']
+  },
+  {
+    lv: 3, name: '断崖サンセット', short: '35m', heightM: 35, reqFlips: 3,
+    spinSpeed: 8.2, maxYen: 6500000, gravity: 17.5,
+    skyTop: '#31102f', skyBot: '#ea580c', fogColor: '#7c2d12', fogDist: 165,
+    sunColor: '#fed7aa', sunInt: 2.0, waterColor: '#0284c7', accent: '#fb923c',
+    props: ['judge', 'cam', 'board', 'vip']
+  },
+  {
+    lv: 4, name: '東京ベイ屋上夜景', short: '60m', heightM: 60, reqFlips: 4,
+    spinSpeed: 8.9, maxYen: 10800000, gravity: 18.8,
+    skyTop: '#020617', skyBot: '#312e81', fogColor: '#1e1b4b', fogDist: 230,
+    sunColor: '#c4b5fd', sunInt: 1.65, waterColor: '#0ea5e9', accent: '#a855f7',
+    props: ['judge', 'cam', 'board', 'vip']
+  },
+  {
+    lv: 5, name: '宇宙タワー100m', short: '100m', heightM: 100, reqFlips: 6,
+    spinSpeed: 9.8, maxYen: 15000000, gravity: 20.5,
+    skyTop: '#02010f', skyBot: '#0e7490', fogColor: '#082f49', fogDist: 330,
+    sunColor: '#fef08a', sunInt: 1.9, waterColor: '#06b6d4', accent: '#fde047',
+    props: ['judge', 'cam', 'board', 'vip']
+  },
+];
+
+const GOD_DEG = 3.2;
+const SAFE_DEG = 13.5;
+
+const state = {
+  screen: 'title', // title | ready | air | impact | result
+  mode: 'challenge', // challenge | endless | tutorial
+  level: 1,
+  endlessWave: 1,
+  endlessStreak: 0,
+  tutStep: 1, // 1: hold spin, 2: release vertical, 3: real 10m dive
+  clock: 0,
+  hitstop: 0,
+  shake: 0,
+  soundOn: true,
+
+  // Active dive config
+  heightM: 10,
+  reqFlips: 1,
+  spinSpeed: 6.4,
+  gravity: 15.5,
+  maxYen: 1200000,
+  stageName: STAGES[0].name,
+  waterColor: STAGES[0].waterColor,
+
+  // Diver kinematics
+  x: -3.2, y: 11.2, z: 0,
+  vx: 0, vy: 0,
+  rotZ: 0,     // 0 = upright standing; negative = forward flip; -PI (mod 2PI) = head-first vertical!
+  angVel: 0,
+  tuck: 0,     // 0 = straight streamlined, 1 = tight tuck ball
+  holding: false,
+  holdTime: 0,
+  hasReleasedOnce: false,
+  timeScale: 1.0,
+  bulletTimeActive: false,
+
+  // Outcome
+  angleErrDeg: 0,
+  flipsDone: 0,
+  splashMl: 0,
+  judgeScore: 0,
+  judges: [0, 0, 0],
+  resultKind: 'ok', // god | ok | under | crash
+  compensationYen: 0,
+  impactTimer: 0,
+  destroyedStage: 0, // 0..4 domino progression
+  lensCracked: false,
+  lensDrops: [],
+  sparks: [],
+  bubbles: [],
+  trail: [],
+  tsunamiAmp: 0,
+  tsunamiPhase: 0,
+  waveOriginX: 0,
+  bestMl: null,
+  bestStreak: 0,
+};
+
+function loadBest() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (typeof obj.bestMl === 'number') state.bestMl = obj.bestMl;
+      if (typeof obj.bestStreak === 'number') state.bestStreak = obj.bestStreak;
+    }
+  } catch (_) {}
+}
+function saveBest() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ bestMl: state.bestMl, bestStreak: state.bestStreak }));
+  } catch (_) {}
+}
+loadBest();
+
+// =========================================================================
+// 1. WEB AUDIO ASMR SYNTHESIZER
+// =========================================================================
+const audio = {
+  ctx: null,
+  noiseBuf: null,
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return;
+    }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const sr = this.ctx.sampleRate;
+      const buf = this.ctx.createBuffer(1, sr * 2, sr);
+      const data = buf.getChannelData(0);
+      let b0 = 0;
+      for (let i = 0; i < data.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.92 * b0 + w * 0.18;
+        data[i] = w * 0.6 + b0 * 0.4;
+      }
+      this.noiseBuf = buf;
+    } catch (_) {}
+  },
+  ok() { return state.soundOn && this.ctx && !DEMO_MODE; },
+  playTone(freq, dur, type = 'sine', gain = 0.16, slide = 0) {
+    if (!this.ok()) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  playNoise(dur, filterFreq, q, gain = 0.22, band = 'bandpass') {
+    if (!this.ok() || !this.noiseBuf) return;
+    const t = this.ctx.currentTime;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = band;
+    f.frequency.setValueAtTime(filterFreq, t);
+    f.Q.setValueAtTime(q, t);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(this.ctx.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  },
+  jump() {
+    this.playTone(130, 0.22, 'triangle', 0.20, 390);
+    this.playNoise(0.14, 900, 1.5, 0.12);
+  },
+  flipTick() {
+    this.playTone(660, 0.08, 'sine', 0.12, 990);
+  },
+  targetMet() {
+    this.playTone(880, 0.12, 'triangle', 0.16);
+    setTimeout(() => this.playTone(1318, 0.20, 'triangle', 0.18), 75);
+  },
+  playPlop(startDelay, fStart, fEnd, dur, gain = 0.28) {
+    if (!this.ok()) return;
+    const t0 = this.ctx.currentTime + startDelay;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(Math.max(40, fStart), t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60, fEnd), t0 + dur * 0.82);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  },
+  godEntry() {
+    // Crystal-clear Minnaert bubble "PO-CHAN... ko-po-po" + gentle 10.0 sparkle chord
+    this.playPlop(0.0, 220, 640, 0.075, 0.30);
+    this.playNoise(0.06, 1500, 1.8, 0.14, 'bandpass');
+    this.playPlop(0.055, 520, 1360, 0.095, 0.24);
+    setTimeout(() => this.playNoise(0.18, 2400, 1.6, 0.14, 'bandpass'), 55);
+    // Underwater rising bubbles
+    this.playPlop(0.14, 360, 780, 0.07, 0.10);
+    this.playPlop(0.22, 480, 960, 0.065, 0.09);
+    this.playPlop(0.31, 620, 1220, 0.06, 0.08);
+    // Subtle 10.0 chime so water plop remains the star
+    setTimeout(() => this.playTone(784, 0.24, 'sine', 0.07), 220);
+    setTimeout(() => this.playTone(1046, 0.34, 'sine', 0.08), 320);
+  },
+  niceEntry() {
+    // Crisp fuller "PO-CHAN! cha-pa!" + trailing bubble
+    this.playPlop(0.0, 165, 480, 0.09, 0.30);
+    this.playPlop(0.065, 380, 980, 0.11, 0.22);
+    setTimeout(() => this.playNoise(0.34, 1300, 1.2, 0.24, 'bandpass'), 65);
+    this.playPlop(0.15, 290, 680, 0.08, 0.12);
+  },
+  bellyCrash() {
+    // Massive slap + tsunami roar + electric zap
+    this.playTone(115, 0.42, 'sawtooth', 0.30, 34);
+    this.playNoise(0.22, 1400, 0.8, 0.42, 'lowpass');
+    this.playNoise(1.45, 420, 0.7, 0.36, 'lowpass');
+    setTimeout(() => this.playNoise(0.35, 3400, 3.0, 0.22), 260);
+    setTimeout(() => this.playTone(95, 0.28, 'square', 0.16, 40), 320);
+  },
+  glassBreak() {
+    this.playNoise(0.48, 5200, 1.4, 0.26, 'highpass');
+    this.playTone(2200, 0.10, 'triangle', 0.14, 620);
+  }
+};
+
+// =========================================================================
+// 2. THREE.JS SCENE & PMREM LIGHTING
+// =========================================================================
+const glCanvas = document.getElementById('gl-canvas');
+const fxCanvas = document.getElementById('fx-canvas');
+const fxCtx = fxCanvas.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: glCanvas,
+  antialias: !DEMO_MODE,
+  preserveDrawingBuffer: DEMO_MODE,
+  powerPreference: 'high-performance',
+});
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.86;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = DEMO_MODE ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#071b3d');
+scene.fog = new THREE.Fog('#0b355c', 48, 155);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.2, 650);
+
+// Rich Procedural Sky Dome (high-res skyline silhouette + stars + stadium glow)
+const skyCanvas = document.createElement('canvas');
+skyCanvas.width = 1024; skyCanvas.height = 512;
+const skyCtx = skyCanvas.getContext('2d');
+const skyTex = new THREE.CanvasTexture(skyCanvas);
+skyTex.encoding = THREE.sRGBEncoding;
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 28, 18),
+  new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+);
+scene.add(skyDome);
+
+function updateSky(topCol, botCol, accentCol = '#38bdf8') {
+  const g = skyCtx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, topCol);
+  g.addColorStop(0.42, botCol);
+  g.addColorStop(0.60, '#06152b');
+  g.addColorStop(1.0, '#020814');
+  skyCtx.fillStyle = g;
+  skyCtx.fillRect(0, 0, 1024, 512);
+
+  // Fine twinkling stars
+  for (let i = 0; i < 180; i++) {
+    const sx = (i * 137) % 1024;
+    const sy = (i * 61) % 185;
+    const r = (i % 7 === 0) ? 1.8 : 1.0;
+    skyCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.85)' : 'rgba(186,230,253,0.58)';
+    skyCtx.beginPath();
+    skyCtx.arc(sx, sy, r, 0, Math.PI * 2);
+    skyCtx.fill();
+  }
+
+  // Soft stadium glow flares
+  for (const gx of [190, 512, 834]) {
+    const rg = skyCtx.createRadialGradient(gx, 195, 6, gx, 195, 130);
+    rg.addColorStop(0, accentCol + '40');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    skyCtx.fillStyle = rg;
+    skyCtx.fillRect(gx - 132, 62, 264, 264);
+  }
+
+  // Fine distant city skyline silhouette
+  for (let x = 0; x < 1024; x += 14) {
+    const bh = 16 + ((x * 37) % 62);
+    const bw = 10 + ((x * 11) % 10);
+    skyCtx.fillStyle = 'rgba(5, 14, 30, 0.80)';
+    skyCtx.fillRect(x, 286 - bh, bw, bh + 32);
+    skyCtx.fillStyle = 'rgba(253, 224, 71, 0.48)';
+    for (let wy = 286 - bh + 5; wy < 280; wy += 7) {
+      if ((x + wy) % 3 === 0) skyCtx.fillRect(x + 2, wy, 2, 2);
+      if ((x * 3 + wy) % 4 === 0 && bw > 11) skyCtx.fillRect(x + 6, wy, 2, 2);
+    }
+  }
+  skyTex.needsUpdate = true;
+}
+updateSky(STAGES[0].skyTop, STAGES[0].skyBot, STAGES[0].accent);
+
+// Balanced PMREM Environment (crisp metallic shine without washing out colors!)
+function buildEnvMap() {
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#061a33');
+    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ color: '#7dd3fc', side: THREE.DoubleSide }));
+    c1.position.set(0, 20, 0); c1.rotation.x = Math.PI / 2; envScene.add(c1);
+    const c2 = new THREE.Mesh(new THREE.PlaneGeometry(20, 8), new THREE.MeshBasicMaterial({ color: '#fde68a', side: THREE.DoubleSide }));
+    c2.position.set(16, 8, 14); c2.lookAt(0, 0, 0); envScene.add(c2);
+    const rt = pmrem.fromScene(envScene, 0.06);
+    scene.environment = rt.texture;
+    pmrem.dispose();
+  } catch (_) {}
+}
+buildEnvMap();
+
+// Dramatic high-contrast lights
+const hemiLight = new THREE.HemisphereLight('#7dd3fc', '#08203a', 0.48);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight('#fff7ed', 1.25);
+sunLight.position.set(14, 34, 24);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(DEMO_MODE ? 512 : 1024, DEMO_MODE ? 512 : 1024);
+sunLight.shadow.camera.near = 2;
+sunLight.shadow.camera.far = 180;
+sunLight.shadow.camera.left = -26;
+sunLight.shadow.camera.right = 28;
+sunLight.shadow.camera.top = 36;
+sunLight.shadow.camera.bottom = -16;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+const rimLight = new THREE.DirectionalLight('#22d3ee', 0.55);
+rimLight.position.set(-18, 16, -18);
+scene.add(rimLight);
+
+// Elegant Underwater Golden Shaft + Expanding Ripple Rings (for GOD entry!)
+const godBeam = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.18, 0.92, 5.2, 20, 1, true),
+  new THREE.MeshBasicMaterial({ color: '#facc15', transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+godBeam.position.set(0, -2.55, 0);
+scene.add(godBeam);
+
+const godRings = [];
+for (let i = 0; i < 3; i++) {
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.32, 0.50, 32),
+    new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, 0.08 + i * 0.02, 0);
+  scene.add(ring);
+  godRings.push(ring);
+}
+
+// =========================================================================
+// 3. DYNAMIC WATER SURFACE (Waves + Belly-flop Tsunami!)
+// =========================================================================
+const W_SEGS_X = 44, W_SEGS_Z = 34;
+const waterGeo = new THREE.PlaneGeometry(20.1, 16.1, W_SEGS_X, W_SEGS_Z);
+waterGeo.rotateX(-Math.PI / 2);
+const waterBaseY = new Float32Array(waterGeo.attributes.position.count);
+const waterMat = new THREE.MeshPhysicalMaterial({
+  color: '#0284c7',
+  roughness: 0.14,
+  metalness: 0.10,
+  transparent: true,
+  opacity: 0.78,
+  clearcoat: 0.9,
+  clearcoatRoughness: 0.1,
+  side: THREE.DoubleSide,
+});
+const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+waterMesh.position.set(2.0, 0.0, 0.0);
+waterMesh.receiveShadow = true;
+scene.add(waterMesh);
+
+// Tsunami giant sculpted wave wall (rich deep cobalt + foaming crest!)
+const tsunamiWall = new THREE.Group();
+const twMat = new THREE.MeshPhysicalMaterial({
+  color: '#0369a1', roughness: 0.12, metalness: 0.08, transparent: true, opacity: 0.94, side: THREE.DoubleSide
+});
+const twFoamMat = new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.95 });
+const twCore = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 4.8, 16.5, 20, 6, true, 0, Math.PI), twMat);
+twCore.rotation.x = Math.PI / 2;
+twCore.rotation.z = Math.PI / 2;
+twCore.position.y = 0.0;
+tsunamiWall.add(twCore);
+const twCrest = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.15, 16.8, 12), twFoamMat);
+twCrest.rotation.x = Math.PI / 2;
+twCrest.position.set(1.3, 3.2, 0);
+tsunamiWall.add(twCrest);
+tsunamiWall.visible = false;
+scene.add(tsunamiWall);
+
+// Splash Column (for big entry & tsunami)
+const splashColumn = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.55, 2.4, 1.0, 16, 1, false),
+  new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.0, depthWrite: false })
+);
+scene.add(splashColumn);
+
+// =========================================================================
+// 4. ANCHORS & ARTICULATED DIVER RIG
+// =========================================================================
+const arenaAnchor = new THREE.Group();
+scene.add(arenaAnchor);
+const extraTowerAnchor = new THREE.Group(); // Extended columns & top deck for 20m..100m
+scene.add(extraTowerAnchor);
+const propsAnchor = new THREE.Group();
+scene.add(propsAnchor);
+
+const diverRoot = new THREE.Group();
+const diverTorso = new THREE.Group();
+const diverArmL = new THREE.Group();
+const diverArmR = new THREE.Group();
+const diverThighL = new THREE.Group();
+const diverThighR = new THREE.Group();
+const diverShinL = new THREE.Group();
+const diverShinR = new THREE.Group();
+
+diverArmL.position.set(0, 0.49, -0.215);
+diverArmR.position.set(0, 0.49, 0.215);
+diverThighL.position.set(0, 0.01, -0.095);
+diverThighR.position.set(0, 0.01, 0.095);
+diverShinL.position.set(0, -0.43, 0);
+diverShinR.position.set(0, -0.43, 0);
+
+diverTorso.add(diverArmL, diverArmR, diverThighL, diverThighR);
+diverThighL.add(diverShinL);
+diverThighR.add(diverShinR);
+diverRoot.add(diverTorso);
+scene.add(diverRoot);
+
+// Glowing vertical ring halo around diver when target flips met
+const flipHalo = new THREE.Mesh(
+  new THREE.TorusGeometry(1.18, 0.055, 10, 32),
+  new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.0, depthWrite: false })
+);
+flipHalo.position.set(0, 0.12, 0);
+diverRoot.add(flipHalo);
+
+// Dynamic 3D particle pools
+const waterDrops = [];
+const glassShards = [];
+const debrisGroup = new THREE.Group();
+scene.add(debrisGroup);
+
+const assets = {
+  ready: false,
+  loaded: 0,
+  total: 3,
+  topDeckTpl: null,
+  judgeTpl: null,
+  camTpl: null,
+  boardTpl: null,
+  vipTpl: null,
+  shardTpl: null,
+  dropTpl: null,
+};
+
+const activeProps = {
+  judge: null,
+  cam: null,
+  board: null,
+  vip: null,
+  judgeBase: null,
+  camBase: null,
+  boardBase: null,
+  vipBase: null,
+};
+
+function prepMesh(obj) {
+  obj.traverse((n) => {
+    if (n.isMesh) {
+      n.castShadow = true;
+      n.receiveShadow = true;
+      if (n.material && n.material.isMeshStandardMaterial) {
+        n.material.envMapIntensity = 0.42;
+      }
+    }
+  });
+}
+
+function clearGroup(g) {
+  while (g.children.length) g.remove(g.children[0]);
+}
+
+function buildFallback() {
+  // Simple safe fallback if GLB ever fails
+  const bm = new THREE.MeshStandardMaterial({ color: '#ef4444' });
+  const sm = new THREE.MeshStandardMaterial({ color: '#f3c6a5' });
+  diverTorso.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.36), bm));
+  diverArmL.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.1), sm));
+  diverArmR.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.1), sm));
+  diverThighL.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.15), bm));
+  diverThighR.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.15), bm));
+  diverShinL.add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), sm));
+  diverShinR.add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), sm));
+
+  assets.shardTpl = new THREE.Mesh(new THREE.TetrahedronGeometry(0.24), new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.1 }));
+  assets.dropTpl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial({ color: '#7dd3fc' }));
+}
+buildFallback();
+
+function wrapZero(node) {
+  const g = new THREE.Group();
+  const c = node.clone(true);
+  c.position.set(0, 0, 0);
+  c.rotation.set(0, 0, 0);
+  g.add(c);
+  return g;
+}
+
+function loadGLB(key, onOk) {
+  const loader = new THREE.GLTFLoader();
+  const b64 = window.__EMBEDDED_GLBS__ && window.__EMBEDDED_GLBS__[key];
+  const finish = () => {
+    assets.loaded++;
+    if (assets.loaded >= assets.total) {
+      assets.ready = true;
+      buildParticlePools();
+      setupStage(state.mode, state.level);
+    }
+  };
+  const ok = (gltf) => {
+    prepMesh(gltf.scene);
+    onOk(gltf.scene);
+    finish();
+  };
+  const fail = (e) => { console.warn('[DAY43] GLB fallback', key, e); finish(); };
+  if (b64) loader.parseBase64(b64, ok, fail);
+  else loader.load('./assets/' + key + '.glb', ok, undefined, fail);
+}
+
+function loadAllAssets() {
+  loadGLB('arena', (root) => {
+    clearGroup(arenaAnchor);
+    const deck = root.getObjectByName('Dive_Top_Deck');
+    if (deck) {
+      assets.topDeckTpl = deck.clone(true);
+      deck.parent.remove(deck);
+    }
+    arenaAnchor.add(root);
+  });
+
+  loadGLB('diver', (root) => {
+    const map = [
+      ['Diver_Torso', diverTorso],
+      ['Diver_Arm_L', diverArmL],
+      ['Diver_Arm_R', diverArmR],
+      ['Diver_Thigh_L', diverThighL],
+      ['Diver_Thigh_R', diverThighR],
+      ['Diver_Shin_L', diverShinL],
+      ['Diver_Shin_R', diverShinR],
+    ];
+    for (const [nm, holder] of map) {
+      const obj = root.getObjectByName(nm);
+      if (obj) {
+        // Keep child joint anchors intact for torso & thighs
+        const toRemove = holder.children.filter((ch) => !ch.isGroup || ch.userData.isModel);
+        toRemove.forEach((ch) => holder.remove(ch));
+        const w = wrapZero(obj);
+        w.userData.isModel = true;
+        holder.add(w);
+      }
+    }
+  });
+
+  loadGLB('props', (root) => {
+    assets.judgeTpl = root.getObjectByName('Judge_Desk');
+    assets.camTpl = root.getObjectByName('Broadcast_Cam_8K');
+    assets.boardTpl = root.getObjectByName('Score_Board_4K');
+    assets.vipTpl = root.getObjectByName('Vip_Champagne_Table');
+    assets.shardTpl = root.getObjectByName('Glass_Shard') || assets.shardTpl;
+    assets.dropTpl = root.getObjectByName('Water_Drop_Mesh') || assets.dropTpl;
+  });
+}
+
+function buildParticlePools() {
+  clearGroup(debrisGroup);
+  waterDrops.length = 0;
+  glassShards.length = 0;
+
+  // Water splash droplets (140 3D droplets!)
+  const dropGeo = new THREE.SphereGeometry(0.18, 7, 5);
+  const dropMat = new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.90 });
+  const dropCount = DEMO_MODE ? 90 : 140;
+  for (let i = 0; i < dropCount; i++) {
+    const m = new THREE.Mesh(dropGeo, dropMat);
+    m.visible = false;
+    debrisGroup.add(m);
+    waterDrops.push({ mesh: m, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, baseScale: 1 });
+  }
+
+  // Glass shards from 4K scoreboard & 8K lens
+  const shardMat = new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.08, metalness: 0.35, emissive: '#38bdf8', emissiveIntensity: 0.25 });
+  const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
+  for (let i = 0; i < 42; i++) {
+    const m = new THREE.Mesh(shardGeo, shardMat);
+    m.scale.set(1.2, 0.22, 0.9);
+    m.visible = false;
+    debrisGroup.add(m);
+    glassShards.push({ mesh: m, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, life: 0 });
+  }
+}
+
+function spawnWaterBurst(ox, oy, oz, count, speedMin, speedMax, upBoost, spreadScale = 1.0) {
+  let spawned = 0;
+  for (const d of waterDrops) {
+    if (d.life <= 0) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = speedMin + Math.random() * (speedMax - speedMin);
+      d.mesh.position.set(ox + (Math.random() - 0.5) * 1.4, oy + 0.15, oz + (Math.random() - 0.5) * 1.4);
+      d.vx = Math.cos(a) * spd * spreadScale;
+      d.vz = Math.sin(a) * spd * spreadScale;
+      d.vy = upBoost * (0.65 + Math.random() * 0.75);
+      d.maxLife = 0.8 + Math.random() * 1.2;
+      d.life = d.maxLife;
+      d.baseScale = 0.65 + Math.random() * 1.65;
+      d.mesh.scale.setScalar(d.baseScale);
+      d.mesh.visible = true;
+      spawned++;
+      if (spawned >= count) break;
+    }
+  }
+}
+
+function spawnGlassBurst(ox, oy, oz, count) {
+  let spawned = 0;
+  for (const g of glassShards) {
+    if (g.life <= 0) {
+      g.mesh.position.set(ox + (Math.random() - 0.5) * 2.8, oy + (Math.random() - 0.5) * 1.8, oz + (Math.random() - 0.5) * 0.8);
+      g.vx = (Math.random() - 0.5) * 14;
+      g.vy = 4 + Math.random() * 10;
+      g.vz = 3 + Math.random() * 11;
+      g.rx = (Math.random() - 0.5) * 12;
+      g.ry = (Math.random() - 0.5) * 12;
+      g.rz = (Math.random() - 0.5) * 12;
+      g.life = 2.4 + Math.random() * 1.2;
+      g.mesh.visible = true;
+      spawned++;
+      if (spawned >= count) break;
+    }
+  }
+}
+
+// =========================================================================
+// 5. STAGE SETUP & DYNAMIC TOWER EXTENSION
+// =========================================================================
+function getStageConfig(mode, lv) {
+  if (mode === 'tutorial') {
+    return {
+      lv: 1, name: '30秒入門トレーニング', heightM: 10, reqFlips: 1,
+      spinSpeed: 6.2, maxYen: 1200000, gravity: 14.5,
+      skyTop: '#071b3d', skyBot: '#0284c7', fogColor: '#0b355c', fogDist: 100,
+      sunColor: '#e0f2fe', sunInt: 1.65, waterColor: '#0ea5e9', accent: '#38bdf8',
+      props: ['judge', 'cam', 'board']
+    };
+  }
+  if (mode === 'endless') {
+    const w = state.endlessWave;
+    const h = 10 + (w - 1) * 10;
+    const base = STAGES[Math.min(4, Math.floor((w - 1) / 2))];
+    return {
+      ...base,
+      lv: w,
+      name: `限界エンドレス WAVE ${w}`,
+      heightM: h,
+      reqFlips: Math.max(1, Math.min(12, Math.floor(w * 0.9 + 0.6))),
+      spinSpeed: Math.min(12.2, 6.6 + w * 0.48),
+      maxYen: 1500000 + w * 1800000,
+      gravity: Math.min(22.0, 15.5 + w * 0.45),
+    };
+  }
+  return STAGES[Math.max(0, Math.min(STAGES.length - 1, lv - 1))];
+}
+
+function buildTowerExtension(heightM) {
+  clearGroup(extraTowerAnchor);
+  if (heightM <= 10.5) return;
+  const colMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.45, metalness: 0.25 });
+  const neonMat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
+  const extH = heightM - 9.8;
+  // Twin extended steel columns from 9.8m up to heightM
+  for (const sz of [-1.6, 1.6]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.15, extH, 0.85), colMat);
+    col.position.set(-10.55, 9.8 + extH * 0.5, sz);
+    col.castShadow = true; col.receiveShadow = true;
+    extraTowerAnchor.add(col);
+  }
+  // Glowing height bands every 10m
+  for (let my = 15; my < heightM; my += 10) {
+    const brace = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 3.8), colMat);
+    brace.position.set(-10.55, my, 0);
+    extraTowerAnchor.add(brace);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 3.9), neonMat);
+    strip.position.set(-9.8, my, 0);
+    extraTowerAnchor.add(strip);
+  }
+  // Top platform slab from Blender GLB (or fallback box)
+  if (assets.topDeckTpl) {
+    const deck = assets.topDeckTpl.clone(true);
+    deck.position.set(0, heightM, 0);
+    extraTowerAnchor.add(deck);
+  } else {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.45, 2.6), colMat);
+    slab.position.set(-7.4, heightM - 0.22, 0);
+    extraTowerAnchor.add(slab);
+  }
+}
+
+function placePropsForStage(cfg) {
+  clearGroup(propsAnchor);
+  activeProps.judge = activeProps.cam = activeProps.board = activeProps.vip = null;
+
+  const put = (tpl, pos, rotY, key) => {
+    if (!tpl) return;
+    const g = wrapZero(tpl);
+    g.position.set(pos[0], pos[1], pos[2]);
+    g.rotation.y = rotY;
+    propsAnchor.add(g);
+    activeProps[key] = g;
+    activeProps[key + 'Base'] = { x: pos[0], y: pos[1], z: pos[2], ry: rotY };
+  };
+
+  // Pool right deck starts at X = 12.0, deck top = 0.25
+  put(assets.judgeTpl, [14.1, 0.25, -1.8], 0, 'judge');
+  put(assets.camTpl, [13.5, 0.25, 3.4], -0.25, 'cam');
+  if (cfg.props.includes('board')) {
+    put(assets.boardTpl, [7.2, 0.25, -10.8], -0.18, 'board');
+  } else {
+    // Always show scoreboard nicely in distance for iconic arena silhouette
+    put(assets.boardTpl, [7.2, 0.25, -10.8], -0.18, 'board');
+  }
+  if (cfg.props.includes('vip')) {
+    put(assets.vipTpl, [15.4, 0.25, 5.2], 0, 'vip');
+  }
+}
+
+function setupStage(mode, lv) {
+  state.mode = mode;
+  state.level = lv;
+  const cfg = getStageConfig(mode, lv);
+  state.heightM = cfg.heightM;
+  state.reqFlips = cfg.reqFlips;
+  state.spinSpeed = cfg.spinSpeed;
+  state.gravity = cfg.gravity;
+  state.maxYen = cfg.maxYen;
+  state.stageName = cfg.name;
+  state.waterColor = cfg.waterColor;
+
+  updateSky(cfg.skyTop, cfg.skyBot, cfg.accent);
+  scene.background = new THREE.Color(cfg.skyTop);
+  scene.fog = new THREE.Fog(cfg.fogColor, 58, cfg.fogDist + 95);
+  sunLight.color.set(cfg.sunColor);
+  sunLight.intensity = cfg.sunInt * 0.78;
+  waterMat.color.set(cfg.waterColor);
+
+  buildTowerExtension(cfg.heightM);
+  placePropsForStage(cfg);
+  resetDiverToBoard();
+  updateHUD();
+}
+
+function resetDiverToBoard() {
+  state.x = -3.95;
+  state.y = state.heightM + 1.02;
+  state.z = 0;
+  state.vx = 0;
+  state.vy = 0;
+  state.rotZ = 0;
+  state.angVel = 0;
+  state.tuck = 0;
+  state.holding = false;
+  state.holdTime = 0;
+  state.hasReleasedOnce = false;
+  state.timeScale = 1.0;
+  state.bulletTimeActive = false;
+  state.hitstop = 0;
+  state.shake = 0;
+  state.impactTimer = 0;
+  state.destroyedStage = 0;
+  state.lensCracked = false;
+  state.lensDrops = [];
+  state.sparks = [];
+  state.bubbles = [];
+  state.trail = [];
+  state.tsunamiAmp = 0;
+  state.tsunamiPhase = 0;
+  state.compensationYen = 0;
+  tsunamiWall.visible = false;
+  splashColumn.material.opacity = 0;
+  godBeam.material.opacity = 0;
+  godRings.forEach((r) => { r.material.opacity = 0; r.scale.setScalar(1); });
+  flipHalo.material.opacity = 0;
+  diverRoot.visible = true;
+
+  for (const d of waterDrops) { d.life = 0; d.mesh.visible = false; }
+  for (const g of glassShards) { g.life = 0; g.mesh.visible = false; }
+
+  // Reset prop positions
+  ['judge', 'cam', 'board', 'vip'].forEach((k) => {
+    const obj = activeProps[k];
+    const base = activeProps[k + 'Base'];
+    if (obj && base) {
+      obj.position.set(base.x, base.y, base.z);
+      obj.rotation.set(0, base.ry, 0);
+    }
+  });
+
+  document.getElementById('fx-frame').className = '';
+  document.getElementById('judge-cards').classList.add('hidden');
+  document.querySelectorAll('.judge-card').forEach((el) => el.classList.remove('show', 'ten'));
+  applyDiverPose();
+}
+
+// =========================================================================
+// 6. DIVER POSE & ANGLE MATH
+// =========================================================================
+function applyDiverPose() {
+  diverRoot.position.set(state.x, state.y, state.z);
+  diverRoot.rotation.set(0, 0, state.rotZ);
+
+  const t = state.tuck;
+  // Arms: straight overhead streamlined (PI) when t=0; clutching knees (+1.02) when tucked t=1
+  const armAngle = THREE.MathUtils.lerp(Math.PI - 0.04, 1.05, t);
+  const armZIn = THREE.MathUtils.lerp(0.11, 0.02, t);
+  diverArmL.rotation.set(0, 0, armAngle);
+  diverArmR.rotation.set(0, 0, armAngle);
+  diverArmL.rotation.x = armZIn;
+  diverArmR.rotation.x = -armZIn;
+
+  // Thighs: straight down (0) when t=0; pulled up to chest (+2.12) when tucked
+  const thAngle = THREE.MathUtils.lerp(0.0, 2.12, t);
+  diverThighL.rotation.set(0, 0, thAngle);
+  diverThighR.rotation.set(0, 0, thAngle);
+
+  // Shins: straight (0) when t=0; bent tightly behind thigh (-2.25) when tucked
+  const shAngle = THREE.MathUtils.lerp(0.0, -2.25, t);
+  diverShinL.rotation.set(0, 0, shAngle);
+  diverShinR.rotation.set(0, 0, shAngle);
+}
+
+// Head-first vertical means rotZ ≡ -PI (mod 2PI). Returns signed deg error in [-180, 180].
+function getHeadFirstErrorDeg(rotZ) {
+  let diff = (rotZ + Math.PI) % (Math.PI * 2);
+  if (diff > Math.PI) diff -= Math.PI * 2;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return THREE.MathUtils.radToDeg(diff);
+}
+
+// Counts completed full flips relative to head-first entry:
+// Starting at 0, rotating negatively: -PI is 0.5, -3PI is 1.5 (counts as 1 full flip + head entry!).
+function getFlipsCompleted(rotZ) {
+  const absRot = Math.max(0, -rotZ);
+  return Math.max(0, Math.floor((absRot + Math.PI * 0.48) / (Math.PI * 2) - 0.02));
+}
+
+function getFlipsFloat(rotZ) {
+  return Math.max(0, (-rotZ - Math.PI * 0.5) / (Math.PI * 2));
+}
+
+// =========================================================================
+// 7. SIMULATION STEP (Separated for DEMO_MODE determinism)
+// =========================================================================
+function triggerJump() {
+  if (state.screen !== 'ready') return;
+  audio.init();
+  audio.jump();
+  state.screen = 'air';
+  // Launch forward nicely toward center of pool (X ≈ +1.2..+2.0)
+  const estT = Math.max(1.2, Math.sqrt((2 * state.heightM) / state.gravity) + 0.35);
+  state.vx = Math.min(4.8, Math.max(2.3, 5.4 / estT));
+  state.vy = 4.6 + Math.min(2.6, state.heightM * 0.025);
+  state.rotZ = -0.18;
+  state.angVel = -2.2; // natural gentle forward flip impulse
+  state.lastWholeFlip = 0;
+  updateHUD();
+}
+
+function resolveWaterEntry() {
+  state.screen = 'impact';
+  state.impactTimer = 0;
+  state.timeScale = 1.0;
+  state.bulletTimeActive = false;
+  state.waveOriginX = state.x;
+
+  const signedErr = getHeadFirstErrorDeg(state.rotZ);
+  const absErr = Math.abs(signedErr);
+  state.angleErrDeg = absErr;
+  const flips = getFlipsCompleted(state.rotZ);
+  state.flipsDone = flips;
+
+  const flipsMet = flips >= state.reqFlips;
+
+  if (absErr <= GOD_DEG && flipsMet) {
+    state.resultKind = 'god';
+    state.splashMl = +(Math.max(0, (absErr / GOD_DEG) * 0.72)).toFixed(2);
+    state.judges = [10, 10, 10];
+    state.judgeScore = 30.0;
+    state.hitstop = 0.16;
+    state.shake = 0.16;
+    state.compensationYen = 0;
+    godBeam.position.set(state.x, -2.55, 0);
+    godBeam.material.opacity = 0.72;
+    godRings.forEach((r) => { r.position.x = state.x; r.position.z = 0; r.material.opacity = 0.92; r.scale.setScalar(0.8); });
+    splashColumn.position.set(state.x, 0.35, 0);
+    splashColumn.scale.set(0.18, 0.75, 0.18);
+    splashColumn.material.opacity = 0.38;
+    spawnWaterBurst(state.x, 0, 0, 16, 0.6, 1.8, 3.2, 0.5);
+    for (let i = 0; i < 34; i++) {
+      state.bubbles.push({
+        x: state.x + (Math.random() - 0.5) * 1.4,
+        y: -0.3 - Math.random() * 2.5,
+        vy: 1.4 + Math.random() * 2.2,
+        r: 4 + Math.random() * 10
+      });
+    }
+    audio.godEntry();
+    document.getElementById('fx-frame').className = 'gold';
+    if (state.bestMl === null || state.splashMl < state.bestMl) state.bestMl = state.splashMl;
+    if (state.mode === 'endless') {
+      state.endlessStreak++;
+      if (state.endlessStreak > state.bestStreak) state.bestStreak = state.endlessStreak;
+    }
+    saveBest();
+    showJudgeCards(state.judges, true);
+  } else if (absErr <= SAFE_DEG && flipsMet) {
+    state.resultKind = 'ok';
+    const ratio = (absErr - GOD_DEG) / (SAFE_DEG - GOD_DEG);
+    state.splashMl = +(3.5 + ratio * 58.0).toFixed(1);
+    const j1 = Math.max(7.0, +(9.8 - ratio * 2.4).toFixed(1));
+    const j2 = Math.max(7.0, +(j1 - 0.2).toFixed(1));
+    const j3 = Math.min(9.9, +(j1 + 0.1).toFixed(1));
+    state.judges = [j1, j2, j3];
+    state.judgeScore = +(j1 + j2 + j3).toFixed(1);
+    state.hitstop = 0.08;
+    state.shake = 0.28;
+    state.compensationYen = 0;
+    splashColumn.position.set(state.x, 1.4, 0);
+    splashColumn.scale.set(0.65, 3.0, 0.65);
+    splashColumn.material.opacity = 0.72;
+    spawnWaterBurst(state.x, 0, 0, 38, 1.5, 4.5, 5.8, 0.85);
+    audio.niceEntry();
+    if (state.bestMl === null || state.splashMl < state.bestMl) state.bestMl = state.splashMl;
+    if (state.mode === 'endless') {
+      state.endlessStreak++;
+      if (state.endlessStreak > state.bestStreak) state.bestStreak = state.endlessStreak;
+    }
+    saveBest();
+    showJudgeCards(state.judges, false);
+  } else if (absErr <= SAFE_DEG && !flipsMet) {
+    state.resultKind = 'under';
+    state.splashMl = +(82 + (state.reqFlips - flips) * 65).toFixed(0);
+    state.judges = [4.0, 3.5, 4.5];
+    state.judgeScore = 12.0;
+    state.hitstop = 0.10;
+    state.shake = 0.45;
+    state.compensationYen = 0;
+    splashColumn.position.set(state.x, 2.2, 0);
+    splashColumn.scale.set(1.1, 4.6, 1.1);
+    splashColumn.material.opacity = 0.85;
+    spawnWaterBurst(state.x, 0, 0, 62, 2.0, 7.0, 8.2, 1.0);
+    audio.niceEntry();
+    showJudgeCards(state.judges, false);
+  } else {
+    // MASSIVE BELLY-FLOP TSUNAMI DISASTER!!
+    state.resultKind = 'crash';
+    const severity = Math.min(1.0, (absErr - SAFE_DEG) / 76.5);
+    state.splashMl = Math.round(45000 + severity * 180000);
+    state.judges = [0.0, 0.0, 0.5];
+    state.judgeScore = 0.5;
+    state.compensationYen = Math.round(state.maxYen * (0.58 + 0.42 * severity) / 10000) * 10000;
+    state.hitstop = 0.18;
+    state.shake = 1.45;
+    state.tsunamiAmp = 1.0;
+    state.tsunamiPhase = 0;
+    tsunamiWall.visible = true;
+    tsunamiWall.position.set(state.x + 1.5, -1.2, 0);
+    splashColumn.position.set(state.x, 2.8, 0);
+    splashColumn.scale.set(1.25, 5.4, 1.25);
+    splashColumn.material.opacity = 0.56;
+    spawnWaterBurst(state.x, 0.2, 0, 95, 4.5, 16.5, 12.5, 1.15);
+    audio.bellyCrash();
+    document.getElementById('fx-frame').className = 'danger';
+    // Populate lens water droplets mostly around screen perimeter so destruction stays crisp!
+    state.lensDrops = [];
+    for (let i = 0; i < 24; i++) {
+      let dx = Math.random();
+      let dy = Math.random() * 0.92;
+      if (dx > 0.22 && dx < 0.78 && dy > 0.24 && dy < 0.72) {
+        dx = dx < 0.5 ? dx * 0.35 : 0.78 + (1 - dx) * 0.45;
+      }
+      state.lensDrops.push({
+        x: dx,
+        y: dy,
+        r: 6 + Math.random() * 19,
+        vy: 0.04 + Math.random() * 0.10,
+        delay: Math.random() * 0.38
+      });
+    }
+    showJudgeCards(state.judges, false);
+  }
+  updateHUD();
+}
+
+function showJudgeCards(scores, allTen) {
+  if (DEMO_MODE) return;
+  const wrap = document.getElementById('judge-cards');
+  wrap.classList.remove('hidden');
+  scores.forEach((sc, i) => {
+    const el = document.getElementById('jc-' + i);
+    if (!el) return;
+    el.querySelector('.jc-num').textContent = sc.toFixed(sc === 10 ? 0 : 1);
+    el.classList.toggle('ten', sc >= 10);
+    setTimeout(() => el.classList.add('show'), 25 + i * 40);
+  });
+}
+
+function stepSim(rawDt) {
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
+  state.clock += dt;
+
+  // Hitstop freeze
+  if (state.hitstop > 0) {
+    state.hitstop = Math.max(0, state.hitstop - dt);
+    return;
+  }
+
+  // Update water mesh ripples & tsunami wave
+  const posAttr = waterGeo.attributes.position;
+  for (let i = 0; i < posAttr.count; i++) {
+    const lx = posAttr.getX(i);
+    const lz = posAttr.getZ(i);
+    const wx = lx + 2.0;
+    let y = Math.sin(wx * 0.55 + state.clock * 2.1) * 0.07 + Math.cos(lz * 0.65 + state.clock * 1.6) * 0.05;
+    if (state.tsunamiAmp > 0.01) {
+      const dist = Math.hypot(wx - state.waveOriginX, lz);
+      const ring = Math.exp(-Math.pow((dist - state.tsunamiPhase * 15.0) * 0.35, 2));
+      y += ring * state.tsunamiAmp * 3.8 * Math.sin(dist * 0.8 - state.clock * 9.0 + 1.2);
+    } else if (state.screen === 'impact' && state.resultKind === 'ok') {
+      const dist = Math.hypot(wx - state.waveOriginX, lz);
+      y += Math.exp(-dist * 0.25) * Math.sin(dist * 2.4 - state.impactTimer * 12) * 0.32 * Math.max(0, 1 - state.impactTimer * 0.5);
+    }
+    posAttr.setY(i, y);
+  }
+  posAttr.needsUpdate = true;
+  waterGeo.computeVertexNormals();
+
+  // Animate 3D droplets & glass shards
+  for (const d of waterDrops) {
+    if (d.life > 0) {
+      d.life -= dt;
+      d.vy -= 21.0 * dt;
+      d.mesh.position.x += d.vx * dt;
+      d.mesh.position.y += d.vy * dt;
+      d.mesh.position.z += d.vz * dt;
+      const s = d.baseScale * Math.max(0.15, d.life / d.maxLife);
+      d.mesh.scale.setScalar(s);
+      if (d.life <= 0 || d.mesh.position.y < -1.2) { d.life = 0; d.mesh.visible = false; }
+    }
+  }
+  for (const g of glassShards) {
+    if (g.life > 0) {
+      g.life -= dt;
+      g.vy -= 22.0 * dt;
+      g.mesh.position.x += g.vx * dt;
+      g.mesh.position.y += g.vy * dt;
+      g.mesh.position.z += g.vz * dt;
+      g.mesh.rotation.x += g.rx * dt;
+      g.mesh.rotation.y += g.ry * dt;
+      g.mesh.rotation.z += g.rz * dt;
+      if (g.mesh.position.y < 0.2 && g.vy < 0) {
+        g.mesh.position.y = 0.2;
+        g.vy = -g.vy * 0.38;
+        g.vx *= 0.72;
+        g.vz *= 0.72;
+      }
+      if (g.life <= 0) g.mesh.visible = false;
+    }
+  }
+
+  // Gentle board bounce on title & ready
+  if (state.screen === 'title' || state.screen === 'ready') {
+    state.y = state.heightM + 1.02 + Math.sin(state.clock * 4.4) * 0.04;
+    state.tuck = 0;
+    state.rotZ = Math.sin(state.clock * 2.2) * 0.03;
+    applyDiverPose();
+    return;
+  }
+
+  if (state.screen === 'air') {
+    // Smooth bullet-time right above the water for thrilling 0.00° lock!
+    const lowThresh = Math.max(4.4, state.heightM * 0.26);
+    if (state.y < lowThresh && state.vy < 0) {
+      state.bulletTimeActive = true;
+      state.timeScale = THREE.MathUtils.lerp(state.timeScale, 0.56, dt * 8.0);
+    } else {
+      state.bulletTimeActive = false;
+      state.timeScale = 1.0;
+    }
+    const sdt = dt * state.timeScale;
+
+    if (state.holding) {
+      state.holdTime += dt;
+      state.tuck = THREE.MathUtils.lerp(state.tuck, 1.0, dt * 11.0);
+      state.angVel = THREE.MathUtils.lerp(state.angVel, -state.spinSpeed, dt * 10.5);
+      if (state.mode === 'tutorial' && state.tutStep === 1 && state.holdTime > 0.35) {
+        state.tutStep = 2;
+        updateTutUI();
+      }
+    } else {
+      if (state.holdTime > 0.12) state.hasReleasedOnce = true;
+      state.tuck = THREE.MathUtils.lerp(state.tuck, 0.0, dt * 14.0);
+      // Strong straightening brake on release so players can nail 0.00° cleanly!
+      state.angVel = THREE.MathUtils.lerp(state.angVel, 0.0, dt * 12.5);
+      // Gentle magnetic micro-assist within 4.5° when straight to make GOD feel sublime
+      const errDeg = getHeadFirstErrorDeg(state.rotZ);
+      if (Math.abs(errDeg) < 4.5 && Math.abs(state.angVel) < 1.2) {
+        state.rotZ -= THREE.MathUtils.degToRad(errDeg) * Math.min(1, dt * 3.8);
+      }
+    }
+
+    state.rotZ += state.angVel * sdt;
+    state.vy -= state.gravity * sdt;
+    state.x += state.vx * sdt;
+    state.y += state.vy * sdt;
+
+    const wholeFlips = getFlipsCompleted(state.rotZ);
+    if (wholeFlips > (state.lastWholeFlip || 0)) {
+      state.lastWholeFlip = wholeFlips;
+      if (wholeFlips === state.reqFlips) {
+        audio.targetMet();
+        if (state.mode === 'tutorial' && state.tutStep === 2) {
+          state.tutStep = 3;
+          updateTutUI();
+        }
+      } else {
+        audio.flipTick();
+      }
+    }
+
+    // Ring halo glows cyan -> gold when required flips met
+    if (wholeFlips >= state.reqFlips) {
+      flipHalo.material.color.set(Math.abs(getHeadFirstErrorDeg(state.rotZ)) <= GOD_DEG ? '#fde047' : '#38bdf8');
+      flipHalo.material.opacity = 0.52 + Math.sin(state.clock * 14) * 0.2;
+      flipHalo.rotation.y += dt * 4.5;
+    } else {
+      flipHalo.material.opacity = 0.0;
+    }
+
+    // Trail record
+    state.trail.push({ x: state.x, y: state.y, z: state.z, t: 0.45, gold: wholeFlips >= state.reqFlips });
+    if (state.trail.length > 28) state.trail.shift();
+
+    applyDiverPose();
+    updateHUD();
+
+    if (state.y <= 0.45) {
+      state.y = 0.35;
+      resolveWaterEntry();
+    }
+    return;
+  }
+
+  if (state.screen === 'impact') {
+    state.impactTimer += dt;
+    // Sink smoothly on success/under; bounce slightly back on belly flop
+    if (state.resultKind === 'crash') {
+      if (state.impactTimer < 0.25) state.y = Math.max(0.2, state.y - dt * 1.4);
+      else state.y = Math.max(-1.6, state.y - dt * 2.2);
+      state.tsunamiPhase += dt * 0.92;
+      state.tsunamiAmp = Math.max(0.18, 1.0 - state.impactTimer * 0.22);
+
+      // Move sculpted tsunami wave crest sweeping right over judges -> 8K cam -> 4K scoreboard -> VIP!
+      const wallX = state.waveOriginX + 1.0 + Math.min(10.5, state.tsunamiPhase * 9.5);
+      tsunamiWall.position.set(wallX, -1.6 + Math.min(1.6, state.impactTimer * 3.0), -1.0);
+      const sc = 0.42 + Math.min(0.62, state.impactTimer * 0.72);
+      tsunamiWall.scale.set(sc * 0.85, sc, 0.72);
+
+      splashColumn.scale.x += dt * 1.4;
+      splashColumn.scale.z += dt * 1.4;
+      splashColumn.material.opacity = Math.max(0, 0.56 - state.impactTimer * 0.45);
+
+      // Domino destruction stages!
+      if (state.impactTimer > 0.22 && state.destroyedStage < 1) {
+        state.destroyedStage = 1;
+        state.shake = Math.max(state.shake, 0.95);
+        spawnWaterBurst(13.5, 1.2, -1.5, 42, 4.0, 12.0, 8.5, 1.0);
+      }
+      if (state.impactTimer > 0.42 && state.destroyedStage < 2) {
+        state.destroyedStage = 2;
+        state.shake = Math.max(state.shake, 1.1);
+        audio.glassBreak();
+        spawnGlassBurst(13.2, 2.2, 3.2, 18);
+        state.lensCracked = true;
+      }
+      if (state.impactTimer > 0.65 && state.destroyedStage < 3) {
+        state.destroyedStage = 3;
+        audio.glassBreak();
+        spawnGlassBurst(7.2, 5.2, -10.0, 24);
+      }
+      if (state.impactTimer > 0.90 && state.destroyedStage < 4) {
+        state.destroyedStage = 4;
+      }
+
+      // Animate knocked-over props!
+      if (state.destroyedStage >= 1 && activeProps.judge) {
+        const t = state.impactTimer - 0.22;
+        activeProps.judge.position.x = activeProps.judgeBase.x + t * 5.2;
+        activeProps.judge.position.y = activeProps.judgeBase.y + Math.max(0, Math.sin(t * 5) * 1.5 - t * 0.3);
+        activeProps.judge.rotation.z = -t * 2.2;
+      }
+      if (state.destroyedStage >= 2 && activeProps.cam) {
+        const t = state.impactTimer - 0.42;
+        activeProps.cam.position.x = activeProps.camBase.x + t * 4.5;
+        activeProps.cam.rotation.z = -t * 3.1;
+        activeProps.cam.rotation.x = t * 1.8;
+      }
+      if (state.destroyedStage >= 3 && activeProps.board) {
+        const t = state.impactTimer - 0.65;
+        activeProps.board.rotation.x = -Math.min(1.15, t * 1.65);
+        activeProps.board.rotation.z = -Math.min(0.42, t * 0.55);
+      }
+      if (state.destroyedStage >= 4 && activeProps.vip) {
+        const t = state.impactTimer - 0.90;
+        activeProps.vip.position.x = activeProps.vipBase.x + t * 4.0;
+        activeProps.vip.rotation.z = -t * 2.6;
+      }
+    } else {
+      state.y -= dt * (state.resultKind === 'god' ? 4.8 : 3.2);
+      splashColumn.material.opacity = Math.max(0, splashColumn.material.opacity - dt * 0.72);
+      if (state.resultKind === 'god') {
+        godBeam.material.opacity = Math.max(0, 0.72 - state.impactTimer * 0.28);
+        godRings.forEach((r, idx) => {
+          const prog = Math.max(0, state.impactTimer - idx * 0.14);
+          r.scale.setScalar(0.8 + prog * 6.5);
+          r.material.opacity = prog > 0 ? Math.max(0, 0.92 - prog * 0.65) : 0;
+        });
+      }
+      if (state.y < -4.2) diverRoot.visible = false;
+    }
+
+    applyDiverPose();
+
+    const waitDur = state.resultKind === 'crash' ? 1.85 : 1.45;
+    if (state.impactTimer >= waitDur && !DEMO_MODE) {
+      showResultScreen();
+    }
+  }
+}
+
+// =========================================================================
+// 8. 2D FX CANVAS (Angle Arc, Speed Lines, Lens Cracks & Water Drops, Stamp)
+// =========================================================================
+function projectToScreen(wx, wy, wz) {
+  const v = new THREE.Vector3(wx, wy, wz);
+  v.project(camera);
+  return {
+    x: (v.x * 0.5 + 0.5) * fxCanvas.width,
+    y: (-v.y * 0.5 + 0.5) * fxCanvas.height,
+    inFront: v.z < 1.0,
+  };
+}
+
+function step2DFX(dt) {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+  // 1) Air motion trail & intuitive head-first angle target gauge
+  if (state.screen === 'air' || state.screen === 'impact') {
+    for (let i = 0; i < state.trail.length; i++) {
+      const tr = state.trail[i];
+      tr.t -= dt * 1.4;
+      const p = projectToScreen(tr.x, tr.y, tr.z);
+      if (p.inFront && tr.t > 0) {
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, (4 + i * 0.65) * dpr, 0, Math.PI * 2);
+        fxCtx.fillStyle = tr.gold
+          ? `rgba(253, 224, 71, ${tr.t * 0.42})`
+          : `rgba(56, 189, 248, ${tr.t * 0.35})`;
+        fxCtx.fill();
+      }
+    }
+    state.trail = state.trail.filter((t) => t.t > 0);
+  }
+
+  if (state.screen === 'air') {
+    const p = projectToScreen(state.x, state.y, state.z);
+    if (p.inFront) {
+      const r = (state.bulletTimeActive ? 68 : 50) * dpr;
+      const errDeg = getHeadFirstErrorDeg(state.rotZ);
+      const absErr = Math.abs(errDeg);
+      const flipsOk = getFlipsCompleted(state.rotZ) >= state.reqFlips;
+
+      fxCtx.save();
+      fxCtx.translate(p.x, p.y);
+
+      // Outer gauge circle
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, r, 0, Math.PI * 2);
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+      fxCtx.lineWidth = 4 * dpr;
+      fxCtx.stroke();
+
+      // Safe zone arc at BOTTOM (head-first vertical = +PI/2 in canvas coords!)
+      const safeRad = THREE.MathUtils.degToRad(SAFE_DEG);
+      const godRad = THREE.MathUtils.degToRad(GOD_DEG);
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, r, Math.PI / 2 - safeRad, Math.PI / 2 + safeRad);
+      fxCtx.strokeStyle = flipsOk ? 'rgba(56, 189, 248, 0.92)' : 'rgba(248, 113, 113, 0.65)';
+      fxCtx.lineWidth = 9 * dpr;
+      fxCtx.stroke();
+
+      // GOD zone arc (bright gold needle window)
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, r, Math.PI / 2 - godRad - 0.04, Math.PI / 2 + godRad + 0.04);
+      fxCtx.strokeStyle = '#fde047';
+      fxCtx.lineWidth = 11 * dpr;
+      fxCtx.stroke();
+
+      // Pointer arrow showing current HEAD direction!
+      // When rotZ = 0, head points UP (-PI/2); when rotZ = -PI, head points DOWN (+PI/2)
+      const headAng = -Math.PI / 2 - state.rotZ;
+      const nx = Math.cos(headAng) * (r + 8 * dpr);
+      const ny = Math.sin(headAng) * (r + 8 * dpr);
+      const color = (absErr <= GOD_DEG && flipsOk) ? '#fde047' : ((absErr <= SAFE_DEG && flipsOk) ? '#4ade80' : '#fb7185');
+      fxCtx.beginPath();
+      fxCtx.moveTo(0, 0);
+      fxCtx.lineTo(nx, ny);
+      fxCtx.strokeStyle = color;
+      fxCtx.lineWidth = 3.5 * dpr;
+      fxCtx.stroke();
+      fxCtx.beginPath();
+      fxCtx.arc(nx, ny, 7 * dpr, 0, Math.PI * 2);
+      fxCtx.fillStyle = color;
+      fxCtx.fill();
+
+      // Compact dark pill readout positioned cleanly below or above so it NEVER collides with needle dot!
+      const lblY = (headAng < 0 && Math.sin(headAng) < -0.3) ? (r + 22 * dpr) : (-r - 18 * dpr);
+      const errTxt = `${absErr.toFixed(1)}°`;
+      fxCtx.font = `900 ${Math.round(13 * dpr)}px sans-serif`;
+      fxCtx.textAlign = 'center';
+      const tw = fxCtx.measureText(errTxt).width + 14 * dpr;
+      const th = 20 * dpr;
+      fxCtx.fillStyle = 'rgba(4, 18, 38, 0.88)';
+      fxCtx.beginPath();
+      fxCtx.roundRect(-tw / 2, lblY - th * 0.72, tw, th, 9 * dpr);
+      fxCtx.fill();
+      fxCtx.strokeStyle = color;
+      fxCtx.lineWidth = 1.6 * dpr;
+      fxCtx.stroke();
+      fxCtx.fillStyle = color;
+      fxCtx.fillText(errTxt, 0, lblY);
+
+      fxCtx.restore();
+    }
+
+    // Dramatic speed lines when falling fast
+    if (state.vy < -8.0 && !state.bulletTimeActive) {
+      fxCtx.strokeStyle = 'rgba(224, 242, 254, 0.22)';
+      fxCtx.lineWidth = 2 * dpr;
+      for (let i = 0; i < 12; i++) {
+        const lx = ((i * 97 + state.clock * 140) % w);
+        const ly = ((i * 173 + state.clock * 950) % h);
+        fxCtx.beginPath();
+        fxCtx.moveTo(lx, ly);
+        fxCtx.lineTo(lx, ly + 42 * dpr);
+        fxCtx.stroke();
+      }
+    }
+  }
+
+  // 2) GOD Golden Splash Callout
+  if ((state.screen === 'impact' || state.screen === 'result') && state.resultKind === 'god') {
+    const alpha = Math.min(1, state.impactTimer * 4);
+    fxCtx.save();
+    fxCtx.globalAlpha = state.screen === 'result' ? 0.25 : alpha;
+    fxCtx.textAlign = 'center';
+    fxCtx.font = `900 italic ${Math.round(Math.min(w * 0.095, 48 * dpr))}px sans-serif`;
+    fxCtx.lineWidth = 8 * dpr;
+    fxCtx.strokeStyle = '#78350f';
+    fxCtx.strokeText('✨ GOD ENTRY!!', w / 2, h * 0.34);
+    fxCtx.fillStyle = '#fde047';
+    fxCtx.fillText('✨ GOD ENTRY!!', w / 2, h * 0.34);
+    fxCtx.font = `900 ${Math.round(Math.min(w * 0.058, 24 * dpr))}px sans-serif`;
+    fxCtx.strokeStyle = '#082f49';
+    fxCtx.strokeText(`水しぶき ${state.splashMl.toFixed(2)} mL`, w / 2, h * 0.41);
+    fxCtx.fillStyle = '#e0f2fe';
+    fxCtx.fillText(`水しぶき ${state.splashMl.toFixed(2)} mL`, w / 2, h * 0.41);
+    fxCtx.restore();
+  }
+
+  // 3) CRASH: Lens Water Drops + Cracks + Huge Compensation Stamp!
+  if ((state.screen === 'impact' || state.screen === 'result') && state.resultKind === 'crash') {
+    // Water droplets sliding down camera lens
+    for (const d of state.lensDrops) {
+      if (state.impactTimer < d.delay) continue;
+      d.y = Math.min(1.06, d.y + d.vy * dt);
+      const px = d.x * w, py = d.y * h, pr = d.r * dpr;
+      const gr = fxCtx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
+      gr.addColorStop(0, 'rgba(255,255,255,0.68)');
+      gr.addColorStop(0.65, 'rgba(125,211,252,0.34)');
+      gr.addColorStop(1, 'rgba(14,165,233,0.06)');
+      fxCtx.beginPath();
+      fxCtx.arc(px, py, pr, 0, Math.PI * 2);
+      fxCtx.fillStyle = gr;
+      fxCtx.fill();
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+      fxCtx.lineWidth = 1.2 * dpr;
+      fxCtx.stroke();
+    }
+
+    // Cracked camera lens spiderweb
+    if (state.lensCracked) {
+      const cx = w * 0.72, cy = h * 0.28;
+      fxCtx.save();
+      fxCtx.strokeStyle = 'rgba(255,255,255,0.86)';
+      fxCtx.lineWidth = 2.4 * dpr;
+      const rays = 11;
+      for (let i = 0; i < rays; i++) {
+        const a = (i / rays) * Math.PI * 2 + 0.3;
+        const len = (0.16 + ((i * 37) % 10) * 0.032) * Math.max(w, h);
+        fxCtx.beginPath();
+        fxCtx.moveTo(cx, cy);
+        fxCtx.lineTo(cx + Math.cos(a) * len * 0.45, cy + Math.sin(a) * len * 0.45 + Math.sin(i * 3) * 14 * dpr);
+        fxCtx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+        fxCtx.stroke();
+      }
+      for (const rr of [28, 66, 118]) {
+        fxCtx.beginPath();
+        fxCtx.arc(cx, cy, rr * dpr, 0, Math.PI * 2);
+        fxCtx.strokeStyle = 'rgba(224,242,254,0.52)';
+        fxCtx.lineWidth = 1.5 * dpr;
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
+
+    // Electric short flash around 0.42s..0.7s
+    if (state.impactTimer > 0.42 && state.impactTimer < 0.72 && Math.sin(state.impactTimer * 70) > 0) {
+      fxCtx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      fxCtx.fillRect(0, 0, w, h);
+    }
+
+    // Giant comedic disaster stamp during impact
+    if (state.screen === 'impact') {
+      fxCtx.save();
+      fxCtx.translate(w / 2, h * 0.40);
+      fxCtx.rotate(-0.08);
+      fxCtx.textAlign = 'center';
+      fxCtx.font = `900 italic ${Math.round(Math.min(w * 0.11, 52 * dpr))}px sans-serif`;
+      fxCtx.lineWidth = 9 * dpr;
+      fxCtx.strokeStyle = '#450a0a';
+      fxCtx.strokeText('腹打ち津波!!', 0, 0);
+      fxCtx.fillStyle = '#fde047';
+      fxCtx.fillText('腹打ち津波!!', 0, 0);
+      fxCtx.font = `900 ${Math.round(Math.min(w * 0.085, 36 * dpr))}px sans-serif`;
+      fxCtx.strokeStyle = '#fff';
+      fxCtx.lineWidth = 6 * dpr;
+      const yenStr = `弁償 ¥${state.compensationYen.toLocaleString()}`;
+      fxCtx.strokeText(yenStr, 0, 44 * dpr);
+      fxCtx.fillStyle = '#e11d48';
+      fxCtx.fillText(yenStr, 0, 44 * dpr);
+      fxCtx.restore();
+    }
+  }
+}
+
+// =========================================================================
+// 9. CAMERA CHOREOGRAPHY & RENDER
+// =========================================================================
+const camPos = new THREE.Vector3(10, 14, 24);
+const camLook = new THREE.Vector3(0, 5, 0);
+
+function renderFrame(dt, snap = false) {
+  const tPos = new THREE.Vector3();
+  const tLook = new THREE.Vector3();
+  const h = state.heightM;
+
+  if (state.screen === 'title') {
+    const sway = Math.sin(state.clock * 0.45) * 2.2;
+    const isPortrait = window.innerWidth < window.innerHeight;
+    const distZ = (isPortrait ? 31 : 21) + Math.min(28, h * 0.35);
+    tPos.set(4.5 + sway, 6.8 + h * 0.55, distZ);
+    tLook.set(2.2, h * 0.42, -2.0);
+  } else if (state.screen === 'ready') {
+    const distZ = 16 + Math.min(22, h * 0.25);
+    tPos.set(-0.2, h + 1.8, distZ);
+    tLook.set(-1.6, h * 0.62, 0);
+  } else if (state.screen === 'air') {
+    const zoom = state.bulletTimeActive ? 10.5 : (13.8 + Math.min(8, h * 0.08));
+    tPos.set(state.x + 1.8, Math.max(2.6, state.y + 1.4), zoom);
+    tLook.set(state.x + 0.6, Math.max(0.8, state.y - 1.2), 0);
+  } else if (state.screen === 'impact' || state.screen === 'result') {
+    if (state.resultKind === 'crash') {
+      // Wide cinematic disaster shot framing deep cobalt tsunami + judges + 8K cam + 4K scoreboard!
+      tPos.set(state.waveOriginX - 2.0, 6.2 + Math.sin(state.clock * 3) * 0.12, 23.5);
+      tLook.set(9.2, 2.2, -1.8);
+    } else if (state.resultKind === 'god') {
+      tPos.set(state.x + Math.sin(state.clock * 0.8) * 2.8, 3.2, 11.8);
+      tLook.set(state.x, -0.2, 0);
+    } else {
+      tPos.set(state.x + 2.5, 3.8, 15.0);
+      tLook.set(state.x, 0.2, 0);
+    }
+  }
+
+  const k = snap ? 1.0 : (1 - Math.exp(-Math.max(0.001, dt) * (state.screen === 'air' ? 9.5 : 4.8)));
+  camPos.lerp(tPos, k);
+  camLook.lerp(tLook, k);
+
+  if (state.shake > 0.005) {
+    state.shake = Math.max(0, state.shake - dt * 1.9);
+    const s = state.shake * 0.9;
+    camera.position.set(
+      camPos.x + (Math.random() - 0.5) * s,
+      camPos.y + (Math.random() - 0.5) * s,
+      camPos.z + (Math.random() - 0.5) * s
+    );
+  } else {
+    camera.position.copy(camPos);
+  }
+  camera.lookAt(camLook);
+
+  renderer.render(scene, camera);
+}
+
+// =========================================================================
+// 10. UI & RESULT SHARE / PNG GENERATOR
+// =========================================================================
+const titleOverlay = document.getElementById('title-overlay');
+const hudEl = document.getElementById('hud');
+const resultOverlay = document.getElementById('result-overlay');
+const tutBanner = document.getElementById('tut-banner');
+const homeBtn = document.getElementById('hud-home-btn');
+const hudSoundBtn = document.getElementById('hud-sound-btn');
+
+function updateBestText() {
+  const mlTxt = state.bestMl === null ? '--' : state.bestMl.toFixed(2);
+  document.getElementById('best-label').textContent = `BEST: 最小 ${mlTxt} mL / 連続 ${state.bestStreak}回`;
+}
+updateBestText();
+
+function updateTutUI() {
+  if (state.mode !== 'tutorial' || state.screen === 'title' || state.screen === 'result') {
+    tutBanner.classList.add('hidden');
+    return;
+  }
+  tutBanner.classList.remove('hidden');
+  const lbl = document.getElementById('tut-step-lbl');
+  const txt = document.getElementById('tut-step-txt');
+  lbl.textContent = `STEP ${state.tutStep} / 3`;
+  if (state.tutStep === 1) txt.textContent = 'タップして跳び、空中で長押し＝高速回転！';
+  else if (state.tutStep === 2) txt.textContent = '1回転したら指を離して、垂直0.00°ロック！';
+  else txt.textContent = 'ナイス回転！そのまま頭を真下に向けて入水!!';
+}
+
+function updateHUD() {
+  document.getElementById('hud-stage-lbl').textContent =
+    state.mode === 'endless' ? `ENDLESS W${state.endlessWave}` :
+    state.mode === 'tutorial' ? '30秒入門' :
+    `LV.${state.level} ${STAGES[state.level - 1].name}`;
+  document.getElementById('hud-height').textContent = `${state.heightM}m`;
+
+  const fl = getFlipsCompleted(state.rotZ);
+  const fEl = document.getElementById('hud-flips');
+  fEl.textContent = `${fl} / ${state.reqFlips}`;
+  fEl.className = 'hud-val ' + (fl >= state.reqFlips ? 'ok' : '');
+
+  const aEl = document.getElementById('hud-angle');
+  if (state.screen === 'ready') {
+    aEl.textContent = '--°';
+    aEl.className = 'hud-val';
+  } else {
+    const err = Math.abs(getHeadFirstErrorDeg(state.rotZ));
+    aEl.textContent = `${err.toFixed(1)}°`;
+    aEl.className = 'hud-val ' + (err <= GOD_DEG && fl >= state.reqFlips ? 'gold' : err <= SAFE_DEG ? 'ok' : 'red');
+  }
+
+  const pct = Math.max(0, Math.min(100, (state.y / Math.max(1, state.heightM + 1.0)) * 100));
+  document.getElementById('alt-bar').style.width = pct.toFixed(1) + '%';
+
+  const cue = document.getElementById('cue-pill');
+  if (state.screen === 'ready') {
+    cue.textContent = 'タップしてジャンプ!!';
+    cue.className = 'cue-pill';
+  } else if (state.screen === 'air') {
+    if (state.bulletTimeActive && fl >= state.reqFlips) {
+      cue.textContent = '⚡ 離して垂直 0.00° ロック!!';
+      cue.className = 'cue-pill urgent';
+    } else if (fl >= state.reqFlips) {
+      cue.textContent = '✨ 回転OK！離して頭から垂直に！';
+      cue.className = 'cue-pill lock';
+    } else if (state.holding) {
+      cue.textContent = '🌀 回転中…（目標まで長押し）';
+      cue.className = 'cue-pill tuck';
+    } else {
+      cue.textContent = '長押し＝高速回転 ／ 離す＝垂直ロック';
+      cue.className = 'cue-pill';
+    }
+  } else if (state.screen === 'impact') {
+    cue.textContent = state.resultKind === 'god' ? '✨ GOD NO-SPLASH!!'
+      : state.resultKind === 'crash' ? '💥 腹打ち津波 大惨事!!'
+      : state.resultKind === 'under' ? '回転不足!!'
+      : '🔵 NICE ENTRY!';
+    cue.className = 'cue-pill ' + (state.resultKind === 'crash' ? 'urgent' : 'lock');
+  }
+}
+
+function startGame(mode = state.mode, lv = state.level) {
+  audio.init();
+  state.mode = mode;
+  state.level = lv;
+  if (mode === 'endless') { state.endlessWave = 1; state.endlessStreak = 0; }
+  if (mode === 'tutorial') state.tutStep = 1;
+  setupStage(mode, lv);
+  state.screen = 'ready';
+  titleOverlay.classList.add('hidden');
+  resultOverlay.classList.add('hidden');
+  hudEl.classList.remove('hidden');
+  homeBtn.classList.remove('hidden');
+  hudSoundBtn.classList.remove('hidden');
+  updateTutUI();
+  updateHUD();
+}
+
+function goHome() {
+  state.screen = 'title';
+  setupStage(state.mode, state.level);
+  titleOverlay.classList.remove('hidden');
+  hudEl.classList.add('hidden');
+  resultOverlay.classList.add('hidden');
+  tutBanner.classList.add('hidden');
+  homeBtn.classList.add('hidden');
+  hudSoundBtn.classList.add('hidden');
+  updateBestText();
+}
+
+function showResultScreen() {
+  if (DEMO_MODE) return;
+  state.screen = 'result';
+  tutBanner.classList.add('hidden');
+  const card = document.getElementById('result-card');
+  const badge = document.getElementById('res-badge');
+  const title = document.getElementById('res-title');
+  const hero = document.getElementById('res-hero');
+  const detail = document.getElementById('res-detail');
+  const nextBtn = document.getElementById('res-next-btn');
+  document.getElementById('save-toast').textContent = '';
+
+  document.getElementById('rs-v1').textContent = `${state.angleErrDeg.toFixed(1)}°`;
+  document.getElementById('rs-v2').textContent = `${state.judgeScore.toFixed(1)} / 30`;
+  document.getElementById('rs-v3').textContent = `${state.flipsDone} / ${state.reqFlips}`;
+
+  if (state.resultKind === 'god') {
+    card.className = 'result-card god';
+    badge.className = 'res-badge god'; badge.textContent = '✨ GOD NO-SPLASH';
+    title.textContent = '完全無飛沫の神入水!!';
+    hero.className = 'res-hero god'; hero.textContent = `${state.splashMl.toFixed(2)} mL`;
+    detail.textContent = `審判全員 10.0 満点！角度ズレわずか ${state.angleErrDeg.toFixed(2)}° の歴史的ダイブ！`;
+    nextBtn.textContent = state.mode === 'endless' ? `🔥 WAVE ${state.endlessWave + 1} (${state.heightM + 10}m) へ!!`
+      : state.mode === 'tutorial' ? '🏆 全5コース本番へ!!'
+      : state.level < 5 ? `▶ LV.${state.level + 1} ${STAGES[state.level].short} へ進む`
+      : '🔥 限界エンドレスへ挑戦!!';
+  } else if (state.resultKind === 'ok') {
+    card.className = 'result-card';
+    badge.className = 'res-badge ok'; badge.textContent = 'CLEAR!';
+    title.textContent = 'NICE ENTRY!';
+    hero.className = 'res-hero ok'; hero.textContent = `${state.splashMl.toFixed(1)} mL`;
+    detail.textContent = `クリア成功！次は ±${GOD_DEG}° 以内で水しぶき 0.00mL の GOD を狙おう！`;
+    nextBtn.textContent = state.mode === 'endless' ? `🔥 WAVE ${state.endlessWave + 1} (${state.heightM + 10}m) へ`
+      : state.mode === 'tutorial' ? '🏆 全5コース本番へ!!'
+      : state.level < 5 ? `▶ LV.${state.level + 1} ${STAGES[state.level].short} へ進む`
+      : '🔄 もう一度100mに挑戦';
+  } else if (state.resultKind === 'under') {
+    card.className = 'result-card crash';
+    badge.className = 'res-badge crash'; badge.textContent = 'ROTATION SHORT';
+    title.textContent = '回転が足りなかった…!';
+    hero.className = 'res-hero crash'; hero.textContent = `${state.flipsDone} / ${state.reqFlips} 回転`;
+    detail.textContent = `入水角度は良かったのに回転数が足りず減点！空中で長押しして ${state.reqFlips}回転しよう！`;
+    nextBtn.textContent = '🔄 もう一回リトライ';
+  } else {
+    card.className = 'result-card crash';
+    badge.className = 'res-badge crash'; badge.textContent = '💥 大惨事・津波発生';
+    title.textContent = '腹打ち津波で全損!!';
+    hero.className = 'res-hero crash'; hero.textContent = `弁償 ¥${state.compensationYen.toLocaleString()}`;
+    detail.textContent = `推定水しぶき ${state.splashMl.toLocaleString()} mL！審判席・8K中継カメラ・4K電光掲示板が水没大破しました。`;
+    nextBtn.textContent = '🔄 リベンジする!!';
+  }
+  resultOverlay.classList.remove('hidden');
+}
+
+function generateResultPNG() {
+  const c = document.createElement('canvas');
+  c.width = 1200; c.height = 630;
+  const ctx = c.getContext('2d');
+  // Draw current WebGL + FX frame as rich background
+  ctx.fillStyle = '#041226';
+  ctx.fillRect(0, 0, 1200, 630);
+  try {
+    const scale = Math.max(1200 / glCanvas.width, 630 / glCanvas.height);
+    const dw = glCanvas.width * scale, dh = glCanvas.height * scale;
+    ctx.drawImage(glCanvas, (1200 - dw) / 2, (630 - dh) / 2, dw, dh);
+    ctx.drawImage(fxCanvas, (1200 - dw) / 2, (630 - dh) / 2, dw, dh);
+  } catch (_) {}
+  ctx.fillStyle = 'rgba(4, 14, 30, 0.72)';
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.strokeStyle = state.resultKind === 'god' ? '#fde047' : state.resultKind === 'crash' ? '#fb7185' : '#38bdf8';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(18, 18, 1164, 594);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = '900 28px sans-serif';
+  ctx.fillText(`限界高飛び込み 3D  ｜  ${state.stageName} (${state.heightM}m)`, 600, 120);
+
+  ctx.font = '900 italic 86px sans-serif';
+  ctx.fillStyle = state.resultKind === 'god' ? '#fde047' : state.resultKind === 'crash' ? '#fb7185' : '#fff';
+  const mainTxt = state.resultKind === 'crash'
+    ? `弁償 ¥${state.compensationYen.toLocaleString()}`
+    : `水しぶき ${state.splashMl.toFixed(state.resultKind === 'god' ? 2 : 1)} mL`;
+  ctx.fillText(mainTxt, 600, 290);
+
+  ctx.font = '900 36px sans-serif';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(`角度ズレ ${state.angleErrDeg.toFixed(1)}°  ｜  審判 ${state.judgeScore.toFixed(1)}/30  ｜  ${state.flipsDone}/${state.reqFlips}回転`, 600, 390);
+
+  ctx.font = '800 26px sans-serif';
+  ctx.fillStyle = '#fde047';
+  ctx.fillText(state.resultKind === 'god' ? '✨ GOD NO-SPLASH 達成!!' : state.resultKind === 'crash' ? '💥 腹打ち津波で中継カメラ＆電光掲示板が全損' : '挑戦ありがとう！次は 0.00mL を目指せ！', 600, 490);
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = '700 22px sans-serif';
+  ctx.fillText('#限界高飛び込み3D #100日ゲーム制作', 600, 560);
+  return c;
+}
+
+function saveResultImage() {
+  const c = generateResultPNG();
+  const toast = document.getElementById('save-toast');
+  c.toBlob(async (blob) => {
+    if (!blob) return;
+    const file = new File([blob], 'day43-dive-result.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: '限界高飛び込み 3D' });
+        toast.textContent = '✅ 画像をシェアしました！';
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'day43-dive-result.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast.textContent = '✅ PNG画像を保存しました！';
+  }, 'image/png');
+}
+
+function shareX() {
+  const rec = state.resultKind === 'crash'
+    ? `腹打ち津波で弁償 ¥${state.compensationYen.toLocaleString()} の大惨事!!💥`
+    : `高さ${state.heightM}mから水しぶき ${state.splashMl.toFixed(state.resultKind === 'god' ? 2 : 1)}mL（審判${state.judgeScore.toFixed(1)}点）!!`;
+  const text = `【限界高飛び込み 3D】${rec}\n#限界高飛び込み3D #バカゲー #100日チャレンジ\nhttps://kam2525-hub.github.io/note_create_use/games/day43-no-splash-dive-3d/`;
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank', 'noopener');
+}
+
+// =========================================================================
+// 11. INPUT HANDLERS (One-Thumb Anywhere!)
+// =========================================================================
+function handlePressStart(e) {
+  if (e.target.closest('button')) return;
+  audio.init();
+  if (state.screen === 'ready') {
+    triggerJump();
+    state.holding = true;
+    state.holdTime = 0;
+  } else if (state.screen === 'air') {
+    state.holding = true;
+  }
+}
+function handlePressEnd() {
+  state.holding = false;
+}
+
+const appEl = document.getElementById('app');
+appEl.addEventListener('pointerdown', handlePressStart, { passive: true });
+window.addEventListener('pointerup', handlePressEnd, { passive: true });
+window.addEventListener('pointercancel', handlePressEnd, { passive: true });
+
+// Keyboard support for PC convenience
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyZ') {
+    if (!e.repeat) {
+      if (state.screen === 'title') startGame();
+      else if (state.screen === 'ready') { triggerJump(); state.holding = true; }
+      else if (state.screen === 'air') state.holding = true;
+    }
+    e.preventDefault();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'KeyZ') state.holding = false;
+});
+
+// UI Buttons
+document.querySelectorAll('.mode-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    document.getElementById('stage-dots').style.visibility = state.mode === 'challenge' ? 'visible' : 'hidden';
+    setupStage(state.mode, state.level);
+  });
+});
+document.querySelectorAll('.stage-dot').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.stage-dot').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.level = parseInt(btn.dataset.lv, 10) || 1;
+    setupStage('challenge', state.level);
+  });
+});
+document.getElementById('start-btn').addEventListener('click', () => startGame(state.mode, state.level));
+homeBtn.addEventListener('click', goHome);
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById('title-sound-btn').textContent = state.soundOn ? '🔊 音 ON' : '🔇 音 OFF';
+  hudSoundBtn.textContent = state.soundOn ? '🔊' : '🔇';
+}
+document.getElementById('title-sound-btn').addEventListener('click', toggleSound);
+hudSoundBtn.addEventListener('click', toggleSound);
+
+document.getElementById('res-next-btn').addEventListener('click', () => {
+  if (state.resultKind === 'god' || state.resultKind === 'ok') {
+    if (state.mode === 'tutorial') startGame('challenge', 1);
+    else if (state.mode === 'endless') { state.endlessWave++; startGame('endless', state.endlessWave); }
+    else if (state.level < 5) startGame('challenge', state.level + 1);
+    else if (state.resultKind === 'god') startGame('endless', 1);
+    else startGame('challenge', 5);
+  } else {
+    startGame(state.mode, state.level);
+  }
+});
+document.getElementById('res-save-btn').addEventListener('click', saveResultImage);
+document.getElementById('res-share-btn').addEventListener('click', shareX);
+document.getElementById('res-home-btn').addEventListener('click', goHome);
+
+// =========================================================================
+// 12. RESIZE, LOOP & DEMO_MODE HOOK
+// =========================================================================
+function onResize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const dpr = DEMO_MODE ? 1.25 : Math.min(2, window.devicePixelRatio || 1);
+  camera.aspect = w / h;
+  camera.fov = w > h ? 46 : 56;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h);
+  if (DEMO_MODE) {
+    fxCanvas.width = glCanvas.width;
+    fxCanvas.height = glCanvas.height;
+  } else {
+    fxCanvas.width = Math.floor(w * dpr);
+    fxCanvas.height = Math.floor(h * dpr);
+  }
+}
+window.addEventListener('resize', onResize);
+onResize();
+
+let manualClockMode = DEMO_MODE;
+let prevNow = performance.now();
+
+function stepAll(dt) {
+  stepSim(dt);
+  renderFrame(dt);
+  step2DFX(dt);
+}
+
+function snapCameraToTarget() {
+  renderFrame(0.016, true);
+}
+
+function animate(now) {
+  if (DEMO_MODE) return;
+  requestAnimationFrame(animate);
+  if (manualClockMode) return;
+  const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
+  prevNow = now;
+  stepAll(dt);
+}
+
+window.__DAY43_DEMO__ = {
+  isReady() { return assets.ready === true; },
+  setManualClock(on) { manualClockMode = !!on; },
+  step(dt = 1 / 60) { stepAll(dt); },
+  advance(dt = 1 / 60) { stepAll(dt); },
+  stepOnly(dt = 1 / 60) { stepSim(dt); },
+  start(mode = 'challenge', lv = 1) { startGame(mode, lv); },
+  startStage(lv = 1, opts = {}) {
+    startGame('challenge', lv);
+    if (opts && opts.hideHud) {
+      hudEl.classList.add('hidden');
+      homeBtn.classList.add('hidden');
+      hudSoundBtn.classList.add('hidden');
+      tutBanner.classList.add('hidden');
+      titleOverlay.classList.add('hidden');
+      resultOverlay.classList.add('hidden');
+    }
+    snapCameraToTarget();
+  },
+  triggerJump,
+  setHold(v) { state.holding = !!v; },
+  forceMidairSpin(rotZ = -4.2, tuck = 1.0, yRatio = 0.56, xPos = -0.6) {
+    state.screen = 'air';
+    state.y = state.heightM * yRatio;
+    state.x = xPos;
+    state.vy = -6.0;
+    state.rotZ = rotZ;
+    state.tuck = tuck;
+    state.holding = true;
+    applyDiverPose();
+    updateHUD();
+    snapCameraToTarget();
+  },
+  forceGodEntry(warmupSteps = 10) {
+    state.screen = 'air';
+    state.x = 0.2;
+    state.y = 0.35;
+    state.rotZ = -(state.reqFlips * 2 + 1) * Math.PI + 0.015;
+    state.tuck = 0;
+    state.holding = false;
+    resolveWaterEntry();
+    state.hitstop = 0;
+    for (let i = 0; i < warmupSteps; i++) stepSim(0.03);
+    applyDiverPose();
+    snapCameraToTarget();
+  },
+  forceCrashTsunami(warmupSteps = 22) {
+    state.screen = 'air';
+    state.x = 1.4;
+    state.y = 0.35;
+    state.rotZ = -Math.PI * 0.52;
+    state.tuck = 0;
+    state.holding = false;
+    resolveWaterEntry();
+    state.hitstop = 0;
+    for (let i = 0; i < warmupSteps; i++) stepSim(0.03);
+    applyDiverPose();
+    snapCameraToTarget();
+  },
+  openResult() {
+    showResultScreen();
+  },
+  getState() {
+    return {
+      ready: assets.ready,
+      screen: state.screen,
+      mode: state.mode,
+      level: state.level,
+      heightM: state.heightM,
+      y: +state.y.toFixed(2),
+      rotZ: +state.rotZ.toFixed(3),
+      flipsDone: state.flipsDone,
+      angleErrDeg: +state.angleErrDeg.toFixed(2),
+      splashMl: state.splashMl,
+      resultKind: state.resultKind,
+      compensationYen: state.compensationYen,
+      destroyedStage: state.destroyedStage,
+      lensCracked: state.lensCracked,
+    };
+  },
+};
+
+loadAllAssets();
+if (!DEMO_MODE) requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

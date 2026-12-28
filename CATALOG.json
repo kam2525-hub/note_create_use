@@ -528,6 +528,24 @@
       "core_mechanic": "親指1本の「長押し＝絞る／離す＝空気抜きセーブ／左右ドラッグ＝中央キープ」だけで暴れる逆さケチャップボトルを操り、オムライスの端0.00mmでピタ止め（✨神仕上げ）を狙う日常あるある3D物理！実頂点スクイッシュ変形＋内部気泡＋ラベル追従変形＋動的染みキャンバス＋空気溜まり予告＆ゴボボ詰まり物理！町の洋食屋（純白コックコート）〜銀座ビストロ（純白シャツ）〜ホテル晩餐（純白シルク＆白磁花瓶）〜チャペル披露宴（純白ウェディングドレス）〜8K生放送（純白振袖＆放送カメラ）の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応！圧力100%超過でキャップごと大暴発し純白衣装＆レンズ真っ赤（弁償最大¥3,800,000）",
       "game_path": "games/day42-ketchup-pop-3d/index.html",
       "shorts_script": "shorts/day42/generate_shorts.py"
+    },
+    {
+      "day": 43,
+      "date": "2026-12-28",
+      "type": "game",
+      "slug": "day43-no-splash-dive-3d",
+      "title": "限界高飛び込み 3D（NO-SPLASH DIVE 3D）",
+      "genre": "Three.js＋Blender 4.5 高飛び込み水しぶき0.00mL＆腹打ち津波物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 30,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 10
+      },
+      "core_mechanic": "Blender 4.5 PBR競技用プール・超高層タワー・関節分離ダイバー・審判席・8K中継カメラ・4K電光掲示板・VIPシャンパン席！親指1本「長押し＝タック高速回転／離す＝伸身垂直0.00°ロック」＋水面直前バレットタイム＋Minnaert気泡共振リアル「ぽちゃん♪」ASMR！±3.2°以内で水しぶき0.00mL『✨GOD ENTRY!!』（審判全員10.0点）、腹打ちすると超巨大津波で全損ドミノ＆レンズ水滴ヒビ（弁償最大¥15,000,000）！全5コース（10m〜100m）＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day43-no-splash-dive-3d/index.html",
+      "shorts_script": "shorts/day43/generate_shorts.py"
     }
   ]
 }

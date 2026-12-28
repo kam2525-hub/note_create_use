@@ -13,6 +13,12 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 43: 限界高飛び込み 3D（NO-SPLASH DIVE 3D｜水しぶき0.00mL×腹打ち津波大惨事）
+- Blender 4.5 3Dアセット生成スクリプト（競技用プール・多段タワー・関節分離ダイバー・審判席・8K中継カメラ・4K電光掲示板・VIPシャンパン席 PBR GLB出力）: [scripts/blender/day43_dive_assets.py](scripts/blender/day43_dive_assets.py)
+- ゲーム本体（親指1本「長押し＝タック高速回転／離す＝伸身垂直0.00°ロック」・水面直前バレットタイム・Minnaert気泡共振リアル「ぽちゃん♪」ASMR・GOD無飛沫10.0満点・腹打ち巨大津波ドミノ全損最大弁償¥15,000,000＆レンズ水滴ヒビオチ・全5コース10m〜100m＋限界エンドレス＋30秒入門＋結果PNG保存＆Xシェア＆OGP対応）: [games/day43-no-splash-dive-3d/index.html](games/day43-no-splash-dive-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・リアル水音ASMR・-14 LUFSマスタリング）: [shorts/day43/generate_shorts.py](shorts/day43/generate_shorts.py)
+- YouTube メタデータ: [shorts/day43/youtube_metadata.txt](shorts/day43/youtube_metadata.txt)
+
 ## Day 42: 限界ケチャップ出し（KETCHUP POP 3D）
 - ゲーム本体（Three.js 逆さボトル実頂点スクイッシュ変形＆追従ラベル＆内部気泡・親指1本「長押し＝絞る／離す＝空気抜きセーブ／左右ドラッグ＝中央キープ」・動的染みキャンバス・町の洋食屋／銀座ビストロ／ホテル晩餐／チャペル披露宴（純白ドレス）／8K生放送（純白振袖＆カメラ）全5コース＋限界エンドレス＋30秒入門・圧力100%キャップ飛び＆レンズ直撃大暴発・弁償最大¥3,800,000・結果PNG保存＆Xシェア＆OGP対応）: [games/day42-ketchup-pop-3d/index.html](games/day42-ketchup-pop-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・固定マスコット[限界くん4表情パック](shorts/assets/genkaikun.png)切替＋上端12px赤→黄帯・[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・-14 LUFSマスタリング）: [shorts/day42/generate_shorts.py](shorts/day42/generate_shorts.py)
