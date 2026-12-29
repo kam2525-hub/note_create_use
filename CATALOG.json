@@ -546,6 +546,24 @@
       "core_mechanic": "Blender 4.5 PBR競技用プール・超高層タワー・関節分離ダイバー・審判席・8K中継カメラ・4K電光掲示板・VIPシャンパン席！親指1本「長押し＝タック高速回転／離す＝伸身垂直0.00°ロック」＋水面直前バレットタイム＋Minnaert気泡共振リアル「ぽちゃん♪」ASMR！±3.2°以内で水しぶき0.00mL『✨GOD ENTRY!!』（審判全員10.0点）、腹打ちすると超巨大津波で全損ドミノ＆レンズ水滴ヒビ（弁償最大¥15,000,000）！全5コース（10m〜100m）＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day43-no-splash-dive-3d/index.html",
       "shorts_script": "shorts/day43/generate_shorts.py"
+    },
+    {
+      "day": 44,
+      "date": "2026-12-29",
+      "type": "game",
+      "slug": "day44-jenga-pull-3d",
+      "title": "限界ジェンガ抜き（JENGA PULL 3D）",
+      "genre": "Three.js 54本木製ジェンガ摩擦＆重心雪崩崩壊物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 29,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 9
+      },
+      "core_mechanic": "親指1本の「長押し＝引き抜く／離す＝揺れ鎮静＆寸止めセーブ／左右ドラッグ＝引き角度中央キープ」だけで54本の面取り木製ブロックタワーから引き抜け！木目シェーディング4色＋節引っ掛かり予告＆摩擦スパイク＋揺れ0.00°『✨神抽出!!』！限界突破すると54本が雪崩崩壊してカメラレンズ直撃ヒビ＆年末こたつ（みかん皿＆湯呑み）〜デザイナーズ書斎（ノートPC火花）〜銀座ワインバー（赤ワイン＆グラス粉砕）〜京都料亭（九谷焼大壺＆金屏風）〜VIPペントハウス（シャンパンタワー＆8K機材）を全損（弁償最大¥4,800,000）！全5コース＋限界エンドレス＋30秒入門＋木製摩擦/崩壊ASMR＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day44-jenga-pull-3d/index.html",
+      "shorts_script": "shorts/day44/generate_shorts.py"
     }
   ]
 }
