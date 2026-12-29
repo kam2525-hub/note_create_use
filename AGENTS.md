@@ -14,6 +14,9 @@
 - 題材相談（「今日のゲーム何がいい？」等）→ `daily-topic-ideation`
 - 試遊プロトタイプ作成（「○番作って」等）→ `daily-game-prototype`
 - 本番反映・OGP・Shorts・YouTubeアップ・Drive送付（「動画上げといて送っといて」等）→ `daily-publish-shorts`
+- Google製品・クラウド技術選定や設定ガイド（`google/skills` オンデマンド検索ルーター）→ `finding-google-skills`
+- Web UIアニメーション実装・調整（`motiondivision/motion` 公式ガイド。ローカル同梱 `lib/motion.min.js` / `lib/motion.esm.min.js` 利用可）→ `motion-animate`
+- `.agents/plugins/stitch-{design,build,utilities}`（`google-labs-code/stitch-skills` 公式プラグイン3種：UIデザイン・`DESIGN.md`抽出・コード生成）
 
 ## 必須ガードレール（Day 32–40 実践知）
 1. **試遊プレビュー最優先**: 新規ゲームはまず1ファイル完結 HTML アーティファクト（Three.js インライン同梱・外部CDNゼロ・ローカルサーバー不使用）で提示し、確認前に本番コミットしない。
