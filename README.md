@@ -13,6 +13,11 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 45: 限界除夜の鐘（JOYA BELL 3D）
+- ゲーム本体（Three.js 大晦日鐘楼＆非整数倍音うなり梵鐘ASMR・親指1本「長押し＝撞木を引く／左右ドラッグ＝突風＆共振芯合わせ／離す＝撞く」・GOD GONG 108.0dB・100%超過で2トンの梵鐘吹っ飛び五重塔/金屏風/8K中継カメラ/蜘蛛の巣レンズヒビ全損最大¥88,000,000・全5コース＋限界108連エンドレス＋30秒入門＋結果PNG保存＆Xシェア＆OGP対応）: [games/day45-joya-bell-3d/index.html](games/day45-joya-bell-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・太鼓×琴BGM＆リアル梵鐘うなり/崩壊ASMR・-14 LUFSマスタリング）: [shorts/day45/generate_shorts.py](shorts/day45/generate_shorts.py)
+- YouTube メタデータ: [shorts/day45/youtube_metadata.txt](shorts/day45/youtube_metadata.txt)
+
 ## Day 44: 限界ジェンガ抜き（JENGA PULL 3D）
 - ゲーム本体（Three.js 54本面取り木製ブロック＆シーム線＋4色木目プロシージャルテクスチャ・親指1本「長押し＝引き抜く／離す＝揺れ鎮静＆寸止めセーブ／左右ドラッグ＝角度キープ」・節引っ掛かり予告＆摩擦スパイク・54本雪崩崩壊＆ワイングラス/ノートPC/九谷焼大壺/シャンパンタワー全損・弁償最大¥4,800,000＆レンズヒビオチ・全5コース＋限界エンドレス＋30秒入門＋リアル木製摩擦/崩壊/ガラス破砕ASMR＋結果PNG保存＆Xシェア＆OGP対応）: [games/day44-jenga-pull-3d/index.html](games/day44-jenga-pull-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・木製マリンバBGM＆雪崩クラッシュASMR・-14 LUFSマスタリング）: [shorts/day44/generate_shorts.py](shorts/day44/generate_shorts.py)
