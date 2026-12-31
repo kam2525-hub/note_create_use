@@ -582,6 +582,24 @@
       "core_mechanic": "大晦日スペシャル！親指1本の「長押し＝撞木を引く／左右ドラッグ＝突風＆共振に抗って撞座へ0.00cm芯合わせ／離す＝撞く」だけで極上余韻108.0dB『✨GOD GONG!!』を狙え！非整数倍音うなり梵鐘ASMR（1.00＋1.016デチューン）搭載！100%超過や大芯ズレで2トンの梵鐘が鉄環ごと吹っ飛び、五重塔・金屏風・8K中継カメラ＆蜘蛛の巣レンズヒビ全損大惨事（弁償最大¥88,000,000）！町内の鐘楼〜吹雪の山寺〜京都・古都大寺〜五重塔・生中継〜国宝・純金大鐘の全5コース＋限界108連エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day45-joya-bell-3d/index.html",
       "shorts_script": "shorts/day45/generate_shorts.py"
+    },
+    {
+      "day": 46,
+      "date": "2026-12-31",
+      "type": "game",
+      "slug": "day46-ramen-yugiri-3d",
+      "title": "限界ラーメン湯切り 3D（RAMEN YUGIRI 3D）",
+      "genre": "Three.js ラーメンテボ上下スナップ＆天井張り付き物理（Day 13続編）",
+      "sequel_of": "day13-yugiri-3d",
+      "topic_score": {
+        "total": 30,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 10
+      },
+      "core_mechanic": "Day 13「カップ焼きそば湯切り（エンゲージド率50%）」続編！親指1本の「長押し＝テボを溜める／左右ドラッグ＝換気ダクト風に抗って丼の芯へ0.00cm合わせ／離す＝チャッ!!」だけで残湯0.00mL『✨GOD チャッ!!』を狙え！多層メッシュ水切り＆Minnaert水滴ASMR搭載！94%超えや大芯ズレで熱々麺・チャーシュー・味玉が天井フードに張り付き、純白スーツ/振袖・ワイングラス・8K放送カメラ＆レンズ直撃大惨事（弁償最大¥1,200,000）！町中華〜深夜屋台〜爆盛二郎〜銀座ミシュラン〜8K生放送純金の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day46-ramen-yugiri-3d/index.html",
+      "shorts_script": "shorts/day46/generate_shorts.py"
     }
   ]
 }
