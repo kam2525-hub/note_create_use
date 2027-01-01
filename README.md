@@ -13,6 +13,11 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 47: 限界書き初め一筆 3D（KAKIZOME BRUSH 3D｜元日スペシャル）
+- ゲーム本体（Three.js 書き初め筆圧一筆書き＆和紙擦れ/琴ASMR・親指1本「長押し＝運筆＆筆圧UP／左右ドラッグ＝新春の突風＆芯合わせ／離す＝寸止め回復」・神筆完遂＆落款印・筆圧100%超過で墨汁大爆発し純白の障子/道着/振袖/国宝金屏風/8Kカメラ＆レンズ真っ黒全損最大¥3,800,000・自宅和室「一」〜書道教室「福」〜京都料亭「寿」〜初詣神社「龍」〜8K生放送「謹賀新年」の全5舞台＋限界エンドレス＋30秒入門＋結果PNG保存＆Xシェア＆OGP対応）: [games/day47-kakizome-brush-3d/index.html](games/day47-kakizome-brush-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・148 BPM琴×太鼓お正月グルーヴBGM＆リアル和紙擦れ/落款印/墨汁大爆発ASMR・-14 LUFSマスタリング）: [shorts/day47/generate_shorts.py](shorts/day47/generate_shorts.py)
+- YouTube メタデータ: [shorts/day47/youtube_metadata.txt](shorts/day47/youtube_metadata.txt)
+
 ## Day 46: 限界ラーメン湯切り 3D（RAMEN YUGIRI 3D｜Day 13 湯切り続編）
 - ゲーム本体（Three.js ラーメンテボ上下スナップ＆多層メッシュ水切り/Minnaert水滴ASMR・親指1本「長押し＝溜める／左右ドラッグ＝換気ダクト風＆芯合わせ／離す＝チャッ!!」・GOD チャッ!! 残湯0.00mL・94%超過で熱々麺/チャーシュー/味玉が天井フードに張り付き純白スーツ/振袖＆8K放送カメラ＆レンズ全損最大¥1,200,000・町中華〜深夜屋台〜爆盛二郎〜銀座ミシュラン〜8K生放送純金の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存＆Xシェア＆OGP対応）: [games/day46-ramen-yugiri-3d/index.html](games/day46-ramen-yugiri-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・148 BPM太鼓×三味線グルーヴBGM＆リアル湯切りチャッ!!/天井ベチャァASMR・-14 LUFSマスタリング）: [shorts/day46/generate_shorts.py](shorts/day46/generate_shorts.py)

@@ -600,6 +600,24 @@
       "core_mechanic": "Day 13「カップ焼きそば湯切り（エンゲージド率50%）」続編！親指1本の「長押し＝テボを溜める／左右ドラッグ＝換気ダクト風に抗って丼の芯へ0.00cm合わせ／離す＝チャッ!!」だけで残湯0.00mL『✨GOD チャッ!!』を狙え！多層メッシュ水切り＆Minnaert水滴ASMR搭載！94%超えや大芯ズレで熱々麺・チャーシュー・味玉が天井フードに張り付き、純白スーツ/振袖・ワイングラス・8K放送カメラ＆レンズ直撃大惨事（弁償最大¥1,200,000）！町中華〜深夜屋台〜爆盛二郎〜銀座ミシュラン〜8K生放送純金の全5コース＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day46-ramen-yugiri-3d/index.html",
       "shorts_script": "shorts/day46/generate_shorts.py"
+    },
+    {
+      "day": 47,
+      "date": "2027-01-01",
+      "type": "game",
+      "slug": "day47-kakizome-brush-3d",
+      "title": "限界書き初め一筆 3D（KAKIZOME BRUSH 3D）",
+      "genre": "Three.js 書き初め筆圧一筆書き＆墨汁大爆発物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 28,
+        "familiarity": 10,
+        "fail_impact": 9,
+        "simplicity": 9
+      },
+      "core_mechanic": "元日スペシャル！親指1本の「長押し＝運筆＆筆圧UP／左右ドラッグ＝新春の突風に抗ってお手本中央キープ／離す＝寸止め回復」だけで一筆書き完遂＆落款印「神筆」を狙え！和紙擦れASMR＆琴の音色搭載！筆圧100%超過や半紙破れで墨汁が大爆発し、純白の障子・道着・振袖・国宝金屏風・8K放送カメラ＆レンズ真っ黒大惨事（弁償最大¥3,800,000）！自宅和室「一」〜書道教室「福」〜京都料亭「寿」〜初詣神社「龍」〜8K生放送「謹賀新年」の全5舞台＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day47-kakizome-brush-3d/index.html",
+      "shorts_script": "shorts/day47/generate_shorts.py"
     }
   ]
 }
