@@ -13,6 +13,11 @@
 - 限界くん固定4表情パック: `shorts/assets/genkaikun.png` / `genkaikun_panic.png` / `genkaikun_shock.png` / `genkaikun_smug.png`
 - Day 41〜50 ネタ帳＆外部AIプロンプト集: [shorts/IDEA_BACKLOG.md](shorts/IDEA_BACKLOG.md)
 
+## Day 48: 限界お餅のばし 3D（MOCHI STRETCH 3D｜お正月スペシャル）
+- ゲーム本体（Three.js リアルタイム36段弾性お餅メッシュ＆糸引き・親指1本「長押し＝箸で引き上げ／離す＝寸止め回復／左右ドラッグ＝横風＆熱気泡中央キープ」・緑帯黄金超加速＆GOD LIFT・張力100%超過で「ブチィィッ!!」反動大暴発し純白セーター/障子/訪問着/振袖/国宝金屏風/8Kカメラ＆レンズ直撃ベチャァ全損最大¥4,800,000・こたつ焼き餅〜お雑煮〜浅草きな粉〜京都白味噌いくら〜8K生放送10kg大鏡餅の全5舞台＋限界エンドレス＋30秒入門＋粘着伸び/反動ASMR＋結果PNG保存＆Xシェア＆OGP対応）: [games/day48-mochi-stretch-3d/index.html](games/day48-mochi-stretch-3d/index.html)
+- Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・148 BPM琴×太鼓お正月グルーヴBGM＆リアル粘着伸び/ブチィッ大暴発ASMR・-14 LUFSマスタリング）: [shorts/day48/generate_shorts.py](shorts/day48/generate_shorts.py)
+- YouTube メタデータ: [shorts/day48/youtube_metadata.txt](shorts/day48/youtube_metadata.txt)
+
 ## Day 47: 限界書き初め一筆 3D（KAKIZOME BRUSH 3D｜元日スペシャル）
 - ゲーム本体（Three.js 書き初め筆圧一筆書き＆和紙擦れ/琴ASMR・親指1本「長押し＝運筆＆筆圧UP／左右ドラッグ＝新春の突風＆芯合わせ／離す＝寸止め回復」・神筆完遂＆落款印・筆圧100%超過で墨汁大爆発し純白の障子/道着/振袖/国宝金屏風/8Kカメラ＆レンズ真っ黒全損最大¥3,800,000・自宅和室「一」〜書道教室「福」〜京都料亭「寿」〜初詣神社「龍」〜8K生放送「謹賀新年」の全5舞台＋限界エンドレス＋30秒入門＋結果PNG保存＆Xシェア＆OGP対応）: [games/day47-kakizome-brush-3d/index.html](games/day47-kakizome-brush-3d/index.html)
 - Shorts 生成スクリプト（60fps・14.4s・1080×1920・限界くん固定4表情パック切替＋上端12px赤→黄帯＋[SHORTS_RULES.md](shorts/SHORTS_RULES.md) セクション8「ナレーション途切れゼロ」完全準拠・148 BPM琴×太鼓お正月グルーヴBGM＆リアル和紙擦れ/落款印/墨汁大爆発ASMR・-14 LUFSマスタリング）: [shorts/day47/generate_shorts.py](shorts/day47/generate_shorts.py)

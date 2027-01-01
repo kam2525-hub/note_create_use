@@ -618,6 +618,24 @@
       "core_mechanic": "元日スペシャル！親指1本の「長押し＝運筆＆筆圧UP／左右ドラッグ＝新春の突風に抗ってお手本中央キープ／離す＝寸止め回復」だけで一筆書き完遂＆落款印「神筆」を狙え！和紙擦れASMR＆琴の音色搭載！筆圧100%超過や半紙破れで墨汁が大爆発し、純白の障子・道着・振袖・国宝金屏風・8K放送カメラ＆レンズ真っ黒大惨事（弁償最大¥3,800,000）！自宅和室「一」〜書道教室「福」〜京都料亭「寿」〜初詣神社「龍」〜8K生放送「謹賀新年」の全5舞台＋限界エンドレス＋30秒入門＋結果PNG保存・Xシェア・OGP対応",
       "game_path": "games/day47-kakizome-brush-3d/index.html",
       "shorts_script": "shorts/day47/generate_shorts.py"
+    },
+    {
+      "day": 48,
+      "date": "2027-01-02",
+      "type": "game",
+      "slug": "day48-mochi-stretch-3d",
+      "title": "限界お餅のばし 3D（MOCHI STRETCH 3D）",
+      "genre": "Three.js 弾性お餅引き伸ばし＆反動大暴発物理",
+      "sequel_of": null,
+      "topic_score": {
+        "total": 30,
+        "familiarity": 10,
+        "fail_impact": 10,
+        "simplicity": 10
+      },
+      "core_mechanic": "お正月スペシャル！親指1本の「長押し＝箸で引き上げ／離す＝寸止め回復／左右ドラッグ＝横風に抗って中央キープ」だけでリアルタイム36段弾性メッシュの熱々焼き餅・お雑煮を限界まで伸ばせ！緑帯（58〜86%）で黄金超加速＆一滴もこぼさない『✨ GOD LIFT!!』、張力100%超過で「ブチィィッ!!」と反動大暴発し熱々お餅＆汁が純白セーター・障子・訪問着・振袖・国宝金屏風・8Kカメラ＆レンズ直撃ベチャァ大惨事（弁償最大¥4,800,000）！こたつ焼き餅〜お雑煮〜浅草きな粉〜京都白味噌いくら〜8K生放送10kg大鏡餅の全5舞台＋限界エンドレス＋30秒入門＋粘着伸び/反動ASMR＋結果PNG保存・Xシェア・OGP対応",
+      "game_path": "games/day48-mochi-stretch-3d/index.html",
+      "shorts_script": "shorts/day48/generate_shorts.py"
     }
   ]
 }
